@@ -1,0 +1,1919 @@
+{
+  "annotations": {
+    "list": []
+  },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": true,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Avaya | Availability & Resources",
+      "tooltip": "Avaya | Availability & Resources",
+      "type": "link",
+      "url": "/d/nawari-avaya-fleet-overview"
+    },
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": true,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Avaya SBCE | Health & Traffic",
+      "tooltip": "Avaya SBCE | Reachability, CPU, RAM & Traffic",
+      "type": "link",
+      "url": "/d/nawari-sbce-health"
+    },
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": true,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Avaya Apps | SMGR & AADS",
+      "tooltip": "Avaya Apps | SMGR, AADS, AWG & Breeze",
+      "type": "link",
+      "url": "/d/nawari-avaya-apps"
+    }
+  ],
+  "liveNow": false,
+  "panels": [
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "id": 1,
+      "title": "Avaya Node Hardware Resources",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "noValue": "No recent sample"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 0,
+        "y": 1
+      },
+      "id": 2,
+      "options": {
+        "orientation": "auto",
+        "showThresholdMarkers": false,
+        "showThresholdLabels": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers|Telephony/"
+          },
+          "host": {
+            "filter": "/^${device:regex}$/"
+          },
+          "item": {
+            "filter": "/^(Appliance CPU utilization|.* Host CPU Utilization|Host CPU Utilization)$/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "mode": 0,
+          "options": {
+            "showDisabledItems": false
+          },
+          "refId": "A",
+          "resultFormat": "time_series"
+        }
+      ],
+      "title": "CPU Utilization",
+      "type": "gauge",
+      "description": "**What it shows:**\nReal-time processor CPU utilization percentage for the selected Avaya device in the device selector.\n\n**Data source:**\nSNMPv3 `HOST-RESOURCES-MIB` and `UCD-SNMP-MIB` on selected device.\n\n**Why it matters:**\nDetects compute bottlenecking on individual Avaya servers before telephony performance degrades.\n\n**Calculation:**\nPercentage calculated as `100 - ssCpuIdle` or average of `hrProcessorLoad`. Unit: Percent (%).\n\n**Interpretation:**\nNormal: 2% to 25%. Warning: > 75%, Critical: > 90%.\n\n**Collection and freshness:**\nPolled every 60 seconds.\n\n**Troubleshooting:**\nReview top CPU-consuming tasks via device management console or SSH.\n\n**Limitations:**\nVACM restricted on Communication Manager processors (Hdq-AVCM1 (10.2.156.26), Hdq-AVCM2 (10.2.156.27), DR-AVCM1 (10.2.156.28)).\n\nLatest sample in the 5-minute window for relative dashboard ranges. With an absolute range, this shows the last reading in that historical window. Use the trend tooltip for sample time.",
+      "timeFrom": "5m"
+    },
+    {
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "noValue": "No recent sample"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 6,
+        "y": 1
+      },
+      "id": 3,
+      "options": {
+        "orientation": "auto",
+        "showThresholdMarkers": false,
+        "showThresholdLabels": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers|Telephony/"
+          },
+          "host": {
+            "filter": "/^${device:regex}$/"
+          },
+          "item": {
+            "filter": "/^(Appliance memory utilization|.* Active Memory Utilization|Host Memory Utilization)$/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "mode": 0,
+          "options": {
+            "showDisabledItems": false
+          },
+          "refId": "A",
+          "resultFormat": "time_series"
+        }
+      ],
+      "title": "RAM Utilization",
+      "type": "gauge",
+      "description": "Zabbix memory utilization percentage for each named node. On SIPAVSBCE2 (10.2.156.132) the current formula subtracts reported available memory, cache and buffers from total memory, then divides by total and multiplies by 100. Other nodes may use a different memory accounting formula. Historical samples can include earlier formulas. A utilization reading alone cannot establish memory pressure.\n\nLatest sample in the 5-minute window for relative dashboard ranges. With an absolute range, this shows the last reading in that historical window. Use the trend tooltip for sample time.",
+      "timeFrom": "5m"
+    },
+    {
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          },
+          "unit": "s",
+          "noValue": "No data"
+        }
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 12,
+        "y": 1
+      },
+      "id": 4,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        },
+        "textMode": "auto"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers|Telephony/"
+          },
+          "host": {
+            "filter": "/^${device:regex}$/"
+          },
+          "item": {
+            "filter": "/^(System [Uu]ptime|Session Manager System Uptime|Chassis System Uptime)$/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "mode": 0,
+          "options": {
+            "showDisabledItems": false
+          },
+          "refId": "A",
+          "resultFormat": "time_series"
+        }
+      ],
+      "title": "SNMP Uptime",
+      "type": "stat",
+      "description": "Seconds reported by the configured SNMP uptime item. If the item uses sysUpTime.0, the value is time since the SNMP management subsystem was reinitialized. Blank means no sample in the selected range."
+    },
+    {
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [
+            {
+              "options": {
+                "0": {
+                  "color": "red",
+                  "text": "NO ICMP REPLY"
+                },
+                "1": {
+                  "color": "green",
+                  "text": "REACHABLE"
+                }
+              },
+              "type": "value"
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 1
+              }
+            ]
+          },
+          "noValue": "No sample in range"
+        }
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 18,
+        "y": 1
+      },
+      "id": 5,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        },
+        "textMode": "auto"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers|Telephony/"
+          },
+          "host": {
+            "filter": "/^${device:regex}$/"
+          },
+          "item": {
+            "filter": "/^(ICMP ping|SBCE Appliance Reachability|VIP Fast Reachability( .*)?)$/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "mode": 0,
+          "options": {
+            "showDisabledItems": false
+          },
+          "refId": "A",
+          "resultFormat": "time_series"
+        }
+      ],
+      "title": "ICMP Reachability",
+      "type": "stat",
+      "description": "Latest ICMP check for the selected Avaya node. SNMP and HTTPS service checks are separate measurements."
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 5
+      },
+      "id": 6,
+      "title": "Resource Trends",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 15,
+            "lineWidth": 2,
+            "showPoints": "never",
+            "spanNulls": true
+          },
+          "unit": "percent",
+          "displayName": "${__field.labels.host} | ${__field.labels.item}",
+          "color": {
+            "mode": "palette-classic-by-name"
+          },
+          "noValue": "No sample in range"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:Hdq\\-AVSBC\\-10\\.2\\.156\\.131\\-SBC|Hdq\\-AVSBC)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Hdq-AVSBC (10.2.156.131) | ${__field.labels.item}"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:SIPAVSBCE2\\-10\\.2\\.156\\.132\\-SBC|SIPAVSBCE2)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "SIPAVSBCE2 (10.2.156.132) | ${__field.labels.item}"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:Hdq\\-AVSMGR)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Hdq-AVSMGR (10.2.156.21) | ${__field.labels.item}"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:Hdq\\-AVSM1)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Hdq-AVSM1 (10.2.156.22) | ${__field.labels.item}"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:DR\\-AVSM2)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "DR-AVSM2 (10.2.156.24) | ${__field.labels.item}"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:Hdq\\-AVAADS)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Hdq-AVAADS (10.2.156.33) | ${__field.labels.item}"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:Hdq\\-AVAWG)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Hdq-AVAWG (10.2.156.48) | ${__field.labels.item}"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:Avaya\\ SBCE\\ Element\\ Management\\ System\\ \\(EMS\\)|Hdq\\-AVEMS)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Hdq-AVEMS (10.2.156.38) | ${__field.labels.item}"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:DRv\\-AVG450\\-002)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "DRv-AVG450-002 (10.2.156.50) | ${__field.labels.item}"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:Hdq\\-AVCM1)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Hdq-AVCM1 (10.2.156.26) | ${__field.labels.item}"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:Hdq\\-AVCM2)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Hdq-AVCM2 (10.2.156.27) | ${__field.labels.item}"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:DR\\-AVCM1)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "DR-AVCM1 (10.2.156.28) | ${__field.labels.item}"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:Hdq\\-AVBRZ)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Hdq-AVBRZ (10.2.156.51) | ${__field.labels.item}"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:Avaya\\ Communication\\ Manager\\ Virtual\\ IP|CM\\-VIP|CM\\ VIP)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "CM-VIP (10.2.156.30) | ${__field.labels.item}"
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 6
+      },
+      "id": 7,
+      "options": {
+        "legend": {
+          "calcs": [
+            "mean",
+            "max",
+            "lastNotNull"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers|Telephony/"
+          },
+          "host": {
+            "filter": "/^${device:regex}$/"
+          },
+          "item": {
+            "filter": "/^(Appliance CPU utilization|.* Host CPU Utilization|Host CPU Utilization)$/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "mode": 0,
+          "options": {
+            "showDisabledItems": false
+          },
+          "refId": "A",
+          "resultFormat": "time_series"
+        }
+      ],
+      "title": "CPU Utilization Trend (%)",
+      "type": "timeseries",
+      "description": "**What it shows:**\nHistorical trend of CPU utilization percentage over the selected time range for $device.\n\n**Data source:**\nZabbix history table for SNMP CPU metrics on selected device.\n\n**Why it matters:**\nIdentifies compute trends, cyclical workload spikes (e.g. daily backups), and capacity exhaustion trajectories.\n\n**Calculation:**\nPercentage time series with mean, max, and current calculation aggregations.\n\n**Interpretation:**\nFlat baseline with periodic low spikes is healthy. Sustained upward trends indicate increasing system load.\n\n**Collection and freshness:**\nUpdated every 60 seconds. History retained for 7 days.\n\n**Troubleshooting:**\nCorrelate spikes with scheduled cron jobs, large report generations, or peak call hours.\n\n**Limitations:**\nHistorical average; transient micro-bursts shorter than polling interval may be smoothed."
+    },
+    {
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 15,
+            "lineWidth": 2,
+            "showPoints": "never",
+            "spanNulls": true
+          },
+          "unit": "percent",
+          "displayName": "${__field.labels.host} | ${__field.labels.item}",
+          "color": {
+            "mode": "palette-classic-by-name"
+          },
+          "noValue": "No sample in range"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:Hdq\\-AVSBC\\-10\\.2\\.156\\.131\\-SBC|Hdq\\-AVSBC)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Hdq-AVSBC (10.2.156.131) | ${__field.labels.item}"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:SIPAVSBCE2\\-10\\.2\\.156\\.132\\-SBC|SIPAVSBCE2)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "SIPAVSBCE2 (10.2.156.132) | ${__field.labels.item}"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:Hdq\\-AVSMGR)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Hdq-AVSMGR (10.2.156.21) | ${__field.labels.item}"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:Hdq\\-AVSM1)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Hdq-AVSM1 (10.2.156.22) | ${__field.labels.item}"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:DR\\-AVSM2)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "DR-AVSM2 (10.2.156.24) | ${__field.labels.item}"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:Hdq\\-AVAADS)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Hdq-AVAADS (10.2.156.33) | ${__field.labels.item}"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:Hdq\\-AVAWG)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Hdq-AVAWG (10.2.156.48) | ${__field.labels.item}"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:Avaya\\ SBCE\\ Element\\ Management\\ System\\ \\(EMS\\)|Hdq\\-AVEMS)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Hdq-AVEMS (10.2.156.38) | ${__field.labels.item}"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:DRv\\-AVG450\\-002)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "DRv-AVG450-002 (10.2.156.50) | ${__field.labels.item}"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:Hdq\\-AVCM1)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Hdq-AVCM1 (10.2.156.26) | ${__field.labels.item}"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:Hdq\\-AVCM2)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Hdq-AVCM2 (10.2.156.27) | ${__field.labels.item}"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:DR\\-AVCM1)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "DR-AVCM1 (10.2.156.28) | ${__field.labels.item}"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:Hdq\\-AVBRZ)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Hdq-AVBRZ (10.2.156.51) | ${__field.labels.item}"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:Avaya\\ Communication\\ Manager\\ Virtual\\ IP|CM\\-VIP|CM\\ VIP)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "CM-VIP (10.2.156.30) | ${__field.labels.item}"
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 6
+      },
+      "id": 8,
+      "options": {
+        "legend": {
+          "calcs": [
+            "mean",
+            "max",
+            "lastNotNull"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers|Telephony/"
+          },
+          "host": {
+            "filter": "/^${device:regex}$/"
+          },
+          "item": {
+            "filter": "/^(Appliance memory utilization|.* Active Memory Utilization|Host Memory Utilization)$/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "mode": 0,
+          "options": {
+            "showDisabledItems": false
+          },
+          "refId": "A",
+          "resultFormat": "time_series"
+        }
+      ],
+      "title": "Memory Utilization Trend (%)",
+      "type": "timeseries",
+      "description": "Zabbix memory utilization percentage for each named node. On SIPAVSBCE2 (10.2.156.132) the current formula subtracts reported available memory, cache and buffers from total memory, then divides by total and multiplies by 100. Other nodes may use a different memory accounting formula. Historical samples can include earlier formulas. A utilization reading alone cannot establish memory pressure."
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 14
+      },
+      "id": 9,
+      "title": "Fleet-Wide Avaya Infrastructure Capacity Comparison",
+      "type": "row"
+    },
+    {
+      "id": 13,
+      "title": "Fleet CPU utilization",
+      "type": "bargauge",
+      "timeFrom": "5m",
+      "description": "Latest CPU utilization percentage per Avaya device with a sample in the five-minute window. Devices without a sample have no bar. Absolute historical ranges use their selected interval.",
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 15
+      },
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers|Telephony/"
+          },
+          "host": {
+            "filter": "/.*/"
+          },
+          "item": {
+            "filter": "/^(Appliance CPU utilization|.* Host CPU Utilization|Host CPU Utilization)$/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "mode": 0,
+          "options": {
+            "showDisabledItems": false,
+            "disableDataAlignment": true,
+            "useTrends": "false"
+          },
+          "refId": "A",
+          "resultFormat": "time_series"
+        }
+      ],
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "namePlacement": "left",
+        "showUnfilled": true,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "min": 0,
+          "max": 100,
+          "unit": "percent",
+          "noValue": "No recent sample",
+          "displayName": "${__field.labels.host}",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:Hdq\\-AVSBC\\-10\\.2\\.156\\.131\\-SBC|Hdq\\-AVSBC)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Hdq-AVSBC (10.2.156.131)"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:SIPAVSBCE2\\-10\\.2\\.156\\.132\\-SBC|SIPAVSBCE2)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "SIPAVSBCE2 (10.2.156.132)"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:Hdq\\-AVSMGR)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Hdq-AVSMGR (10.2.156.21)"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:Hdq\\-AVSM1)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Hdq-AVSM1 (10.2.156.22)"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:DR\\-AVSM2)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "DR-AVSM2 (10.2.156.24)"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:Hdq\\-AVAADS)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Hdq-AVAADS (10.2.156.33)"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:Hdq\\-AVAWG)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Hdq-AVAWG (10.2.156.48)"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:Avaya\\ SBCE\\ Element\\ Management\\ System\\ \\(EMS\\)|Hdq\\-AVEMS)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Hdq-AVEMS (10.2.156.38)"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:DRv\\-AVG450\\-002)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "DRv-AVG450-002 (10.2.156.50)"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:Hdq\\-AVCM1)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Hdq-AVCM1 (10.2.156.26)"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:Hdq\\-AVCM2)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Hdq-AVCM2 (10.2.156.27)"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:DR\\-AVCM1)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "DR-AVCM1 (10.2.156.28)"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:Hdq\\-AVBRZ)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Hdq-AVBRZ (10.2.156.51)"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:Avaya\\ Communication\\ Manager\\ Virtual\\ IP|CM\\-VIP|CM\\ VIP)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "CM-VIP (10.2.156.30)"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 14,
+      "title": "Fleet active RAM utilization",
+      "type": "bargauge",
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "targets": [
+        {
+          "refId": "RAM",
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "queryType": "0",
+          "group": {
+            "filter": "/.*/"
+          },
+          "host": {
+            "filter": "/^(SIPAVSBCE2-10[.]2[.]156[.]132-SBC|Hdq-AVSM1|DR-AVSM2|Hdq-AVSMGR|Hdq-AVAADS|Hdq-AVAWG|Hdq-AVBRZ)$/"
+          },
+          "item": {
+            "filter": "/^(Appliance memory utilization|.* Active Memory Utilization)$/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "itemTag": {
+            "filter": ""
+          },
+          "options": {
+            "showDisabledItems": false,
+            "disableDataAlignment": true,
+            "useTrends": "false",
+            "useZabbixValueMapping": false
+          },
+          "resultFormat": "time_series"
+        }
+      ],
+      "description": "Latest percentages for hosts confirmed to use the same free, cache and buffer accounting. A relative range uses five minutes. Devices without a sample have no bar. Historical ranges retain the selected interval.",
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "namePlacement": "left",
+        "showUnfilled": true,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "No recent sample",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "unit": "percent",
+          "displayName": "${__field.labels.host}",
+          "min": 0,
+          "max": 100
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:Hdq\\-AVSBC\\-10\\.2\\.156\\.131\\-SBC|Hdq\\-AVSBC)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Hdq-AVSBC (10.2.156.131)"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:SIPAVSBCE2\\-10\\.2\\.156\\.132\\-SBC|SIPAVSBCE2)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "SIPAVSBCE2 (10.2.156.132)"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:Hdq\\-AVSMGR)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Hdq-AVSMGR (10.2.156.21)"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:Hdq\\-AVSM1)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Hdq-AVSM1 (10.2.156.22)"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:DR\\-AVSM2)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "DR-AVSM2 (10.2.156.24)"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:Hdq\\-AVAADS)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Hdq-AVAADS (10.2.156.33)"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:Hdq\\-AVAWG)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Hdq-AVAWG (10.2.156.48)"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:Avaya\\ SBCE\\ Element\\ Management\\ System\\ \\(EMS\\)|Hdq\\-AVEMS)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Hdq-AVEMS (10.2.156.38)"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:DRv\\-AVG450\\-002)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "DRv-AVG450-002 (10.2.156.50)"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:Hdq\\-AVCM1)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Hdq-AVCM1 (10.2.156.26)"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:Hdq\\-AVCM2)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Hdq-AVCM2 (10.2.156.27)"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:DR\\-AVCM1)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "DR-AVCM1 (10.2.156.28)"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:Hdq\\-AVBRZ)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Hdq-AVBRZ (10.2.156.51)"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:Avaya\\ Communication\\ Manager\\ Virtual\\ IP|CM\\-VIP|CM\\ VIP)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "CM-VIP (10.2.156.30)"
+              }
+            ]
+          }
+        ]
+      },
+      "timeFrom": "5m",
+      "gridPos": {
+        "x": 0,
+        "y": 23,
+        "w": 24,
+        "h": 8
+      }
+    },
+    {
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "lineWidth": 2,
+            "showPoints": "never",
+            "spanNulls": true
+          },
+          "unit": "percent",
+          "displayName": "${__field.labels.host} | ${__field.labels.item}",
+          "color": {
+            "mode": "palette-classic-by-name"
+          },
+          "noValue": "No sample in range"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:Hdq\\-AVSBC\\-10\\.2\\.156\\.131\\-SBC|Hdq\\-AVSBC)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Hdq-AVSBC (10.2.156.131) | ${__field.labels.item}"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:SIPAVSBCE2\\-10\\.2\\.156\\.132\\-SBC|SIPAVSBCE2)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "SIPAVSBCE2 (10.2.156.132) | ${__field.labels.item}"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:Hdq\\-AVSMGR)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Hdq-AVSMGR (10.2.156.21) | ${__field.labels.item}"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:Hdq\\-AVSM1)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Hdq-AVSM1 (10.2.156.22) | ${__field.labels.item}"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:DR\\-AVSM2)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "DR-AVSM2 (10.2.156.24) | ${__field.labels.item}"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:Hdq\\-AVAADS)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Hdq-AVAADS (10.2.156.33) | ${__field.labels.item}"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:Hdq\\-AVAWG)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Hdq-AVAWG (10.2.156.48) | ${__field.labels.item}"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:Avaya\\ SBCE\\ Element\\ Management\\ System\\ \\(EMS\\)|Hdq\\-AVEMS)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Hdq-AVEMS (10.2.156.38) | ${__field.labels.item}"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:DRv\\-AVG450\\-002)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "DRv-AVG450-002 (10.2.156.50) | ${__field.labels.item}"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:Hdq\\-AVCM1)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Hdq-AVCM1 (10.2.156.26) | ${__field.labels.item}"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:Hdq\\-AVCM2)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Hdq-AVCM2 (10.2.156.27) | ${__field.labels.item}"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:DR\\-AVCM1)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "DR-AVCM1 (10.2.156.28) | ${__field.labels.item}"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:Hdq\\-AVBRZ)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Hdq-AVBRZ (10.2.156.51) | ${__field.labels.item}"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:Avaya\\ Communication\\ Manager\\ Virtual\\ IP|CM\\-VIP|CM\\ VIP)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "CM-VIP (10.2.156.30) | ${__field.labels.item}"
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 31
+      },
+      "id": 10,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers|Telephony/"
+          },
+          "host": {
+            "filter": "/.*/"
+          },
+          "item": {
+            "filter": "/^(Appliance CPU utilization|.* Host CPU Utilization|Host CPU Utilization)$/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "mode": 0,
+          "options": {
+            "showDisabledItems": false
+          },
+          "refId": "A",
+          "resultFormat": "time_series"
+        }
+      ],
+      "title": "Fleet CPU Utilization Comparison (%)",
+      "type": "timeseries",
+      "description": "**What it shows:**\nComparative CPU utilization percentage across all monitored Avaya infrastructure servers.\n\n**Data source:**\nSNMPv3 CPU utilization metrics polled simultaneously across SMGR, SM1, SM2, AADS, AWG, and SBCE2.\n\n**Why it matters:**\nEnables instant fleet-wide comparison to identify compute anomalies, unbalanced workloads, or rogue processes.\n\n**Calculation:**\nMulti-series line graph with percentage scaling (0 - 100%).\n\n**Interpretation:**\nNormal: all nodes track within healthy baselines (< 30%). Outliers stand out immediately for triage.\n\n**Collection and freshness:**\nPolled every 60 seconds across all nodes.\n\n**Troubleshooting:**\nSelect the anomalous device in the $device dropdown above to drill down into dedicated diagnostics.\n\n**Limitations:**\nExcludes CM processors (.26/.27/.28) due to VACM view restrictions."
+    },
+    {
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "lineWidth": 2,
+            "showPoints": "never",
+            "spanNulls": true
+          },
+          "unit": "percent",
+          "displayName": "${__field.labels.host} | ${__field.labels.item}",
+          "color": {
+            "mode": "palette-classic-by-name"
+          },
+          "noValue": "No sample in range"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:Hdq\\-AVSBC\\-10\\.2\\.156\\.131\\-SBC|Hdq\\-AVSBC)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Hdq-AVSBC (10.2.156.131) | ${__field.labels.item}"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:SIPAVSBCE2\\-10\\.2\\.156\\.132\\-SBC|SIPAVSBCE2)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "SIPAVSBCE2 (10.2.156.132) | ${__field.labels.item}"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:Hdq\\-AVSMGR)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Hdq-AVSMGR (10.2.156.21) | ${__field.labels.item}"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:Hdq\\-AVSM1)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Hdq-AVSM1 (10.2.156.22) | ${__field.labels.item}"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:DR\\-AVSM2)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "DR-AVSM2 (10.2.156.24) | ${__field.labels.item}"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:Hdq\\-AVAADS)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Hdq-AVAADS (10.2.156.33) | ${__field.labels.item}"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:Hdq\\-AVAWG)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Hdq-AVAWG (10.2.156.48) | ${__field.labels.item}"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:Avaya\\ SBCE\\ Element\\ Management\\ System\\ \\(EMS\\)|Hdq\\-AVEMS)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Hdq-AVEMS (10.2.156.38) | ${__field.labels.item}"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:DRv\\-AVG450\\-002)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "DRv-AVG450-002 (10.2.156.50) | ${__field.labels.item}"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:Hdq\\-AVCM1)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Hdq-AVCM1 (10.2.156.26) | ${__field.labels.item}"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:Hdq\\-AVCM2)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Hdq-AVCM2 (10.2.156.27) | ${__field.labels.item}"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:DR\\-AVCM1)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "DR-AVCM1 (10.2.156.28) | ${__field.labels.item}"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:Hdq\\-AVBRZ)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Hdq-AVBRZ (10.2.156.51) | ${__field.labels.item}"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:Avaya\\ Communication\\ Manager\\ Virtual\\ IP|CM\\-VIP|CM\\ VIP)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "CM-VIP (10.2.156.30) | ${__field.labels.item}"
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 31
+      },
+      "id": 11,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers|Telephony/"
+          },
+          "host": {
+            "filter": "/.*/"
+          },
+          "item": {
+            "filter": "/^(Appliance memory utilization|.* Active Memory Utilization|Host Memory Utilization)$/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "mode": 0,
+          "options": {
+            "showDisabledItems": false
+          },
+          "refId": "A",
+          "resultFormat": "time_series"
+        }
+      ],
+      "title": "Fleet Memory Utilization Comparison (%)",
+      "type": "timeseries",
+      "description": "Zabbix memory utilization percentage for each named node. On SIPAVSBCE2 (10.2.156.132) the current formula subtracts reported available memory, cache and buffers from total memory, then divides by total and multiplies by 100. Other nodes may use a different memory accounting formula. Historical samples can include earlier formulas. A utilization reading alone cannot establish memory pressure."
+    },
+    {
+      "datasource": {
+        "type": "text"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 24,
+        "x": 0,
+        "y": 39
+      },
+      "id": 12,
+      "options": {
+        "content": "### Avaya telemetry coverage\n**Resource telemetry:** Hdq-AVSMGR (10.2.156.21), Hdq-AVSM1 (10.2.156.22), DR-AVSM2 (10.2.156.24), Hdq-AVAADS (10.2.156.33), Hdq-AVAWG (10.2.156.48), SIPAVSBCE2 (10.2.156.132).\n**Communication Manager:** Hdq-AVCM1 (10.2.156.26), Hdq-AVCM2 (10.2.156.27), DR-AVCM1 (10.2.156.28). SNMP access controls limit resource coverage. Use ICMP latency, CM-VIP (10.2.156.30) ownership and collected traps for diagnostics.\n**Breeze:** Hdq-AVBRZ (10.2.156.51) has no verified resource measurements.",
+        "mode": "markdown"
+      },
+      "title": "Telemetry Lineage & Discovery Notice",
+      "type": "text",
+      "description": "**What it shows:** Telemetry Lineage & Discovery Notice within Avaya Servers | CPU, Memory & Uptime.\n\n**Limitations:** Informational or narrative panel; if telemetry is missing data or uncollected, null state is preserved without fabricating values."
+    }
+  ],
+  "refresh": "1m",
+  "schemaVersion": 39,
+  "tags": [
+    "nawari",
+    "avaya",
+    "resources",
+    "capacity",
+    "production"
+  ],
+  "templating": {
+    "list": [
+      {
+        "current": {
+          "selected": false,
+          "text": "SIPAVSBCE2-10.2.156.132-SBC",
+          "value": "SIPAVSBCE2-10.2.156.132-SBC"
+        },
+        "datasource": {
+          "type": "alexanderzobnin-zabbix-datasource",
+          "uid": "PA67C5EADE9207728"
+        },
+        "definition": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers|Telephony/.*",
+        "hide": 0,
+        "includeAll": false,
+        "label": "Avaya Node",
+        "multi": false,
+        "name": "device",
+        "options": [],
+        "query": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers|Telephony/.*",
+        "refresh": 1,
+        "regex": "",
+        "skipUrlSync": false,
+        "sort": 1,
+        "type": "query"
+      }
+    ]
+  },
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "timepicker": {
+    "refresh_intervals": [
+      "10s",
+      "30s",
+      "1m",
+      "5m"
+    ]
+  },
+  "timezone": "browser",
+  "title": "Avaya Servers | CPU, Memory & Uptime",
+  "uid": "nawari-avaya-resources",
+  "version": 1,
+  "description": "What it monitors: Per-node Avaya server CPU utilization, memory utilization, system uptime, ICMP availability, and multi-node CPU/RAM comparison.\nScope: Dynamic Zabbix $device query compatible with Hdq-AVSBC (10.2.156.131) and SIPAVSBCE2 (10.2.156.132)."
+}

@@ -1,0 +1,1725 @@
+{
+  "annotations": {
+    "list": []
+  },
+  "editable": true,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": true,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Avaya | Availability & Resources",
+      "tooltip": "Avaya | Availability & Resources",
+      "type": "link",
+      "url": "/d/nawari-avaya-fleet-overview"
+    },
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": true,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Avaya Servers | CPU & Memory",
+      "tooltip": "Avaya Servers | CPU, Memory & Uptime",
+      "type": "link",
+      "url": "/d/nawari-avaya-resources"
+    },
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": true,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Avaya CM & SM | HA & SIP",
+      "tooltip": "Avaya CM & SM | HA Roles, VIP & SIP Ports",
+      "type": "link",
+      "url": "/d/nawari-cm-ha-ops"
+    }
+  ],
+  "panels": [
+    {
+      "gridPos": {
+        "h": 2,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "id": 1,
+      "type": "text",
+      "title": "",
+      "options": {
+        "content": "### Avaya application management and middleware\n**Scope:** Hdq-AVSMGR (10.2.156.21), Hdq-AVAADS (10.2.156.33), Hdq-AVAWG (10.2.156.48), Hdq-AVBRZ (10.2.156.51)",
+        "mode": "markdown"
+      },
+      "description": "**What it shows:** Panel 1 within Avaya Apps | SMGR, AADS, AWG & Breeze.\n\n**Limitations:** Informational or narrative panel; if telemetry is missing data or uncollected, null state is preserved without fabricating values."
+    },
+    {
+      "gridPos": {
+        "x": 0,
+        "y": 2,
+        "w": 12,
+        "h": 4
+      },
+      "id": 2,
+      "title": "Hdq-AVSMGR (10.2.156.21) · ICMP",
+      "type": "stat",
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers/"
+          },
+          "host": {
+            "filter": "/Hdq-AVSMGR/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/ICMP ping/"
+          },
+          "options": {
+            "showDisabledItems": false
+          },
+          "mode": 0,
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "No ICMP reply",
+                  "color": "orange"
+                },
+                "1": {
+                  "text": "ICMP reply",
+                  "color": "green"
+                }
+              }
+            }
+          ],
+          "noValue": "No sample in range"
+        }
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "description": "**What it shows:**\nICMP reachability and network availability of Avaya System Manager (SMGR 10.2.156.21).\n\n**Data source:**\nZabbix `icmpping` on host Hdq-AVSMGR (10.2.156.21).\n\n**Why it matters:**\nSMGR is the central administration, security certificate authority, and user database for the Aura architecture.\n\n**Calculation:**\nBinary flag: 1 = UP, 0 = DOWN.\n\n**Interpretation:**\n1 indicates SMGR host is reachable. 0 indicates management plane failure.\n\n**Collection and freshness:**\nPolled every 30 seconds.\n\n**Troubleshooting:**\nCheck SMGR VM state on VMware ESXi and core routing to management VLAN.\n\n**Limitations:**\nNetwork ping; does not verify SMGR JBoss web application health."
+    },
+    {
+      "gridPos": {
+        "x": 12,
+        "y": 2,
+        "w": 12,
+        "h": 4
+      },
+      "id": 3,
+      "title": "Hdq-AVAADS (10.2.156.33) · ICMP",
+      "type": "stat",
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers/"
+          },
+          "host": {
+            "filter": "/Hdq-AVAADS/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/ICMP ping/"
+          },
+          "options": {
+            "showDisabledItems": false
+          },
+          "mode": 0,
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "No ICMP reply",
+                  "color": "orange"
+                },
+                "1": {
+                  "text": "ICMP reply",
+                  "color": "green"
+                }
+              }
+            }
+          ],
+          "noValue": "No sample in range"
+        }
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "description": "**What it shows:**\nICMP reachability and network availability of Avaya Aura Device Services (AADS 10.2.156.33).\n\n**Data source:**\nZabbix `icmpping` on host Hdq-AVAADS (10.2.156.33).\n\n**Why it matters:**\nAADS provides dynamic configuration, user authentication, and address book services for Avaya Workplace softphones.\n\n**Calculation:**\nBinary flag: 1 = UP, 0 = DOWN.\n\n**Interpretation:**\n1 indicates AADS is reachable. 0 prevents softphones from retrieving configuration profiles.\n\n**Collection and freshness:**\nPolled every 30 seconds.\n\n**Troubleshooting:**\nCheck AADS VM status in hypervisor and verify HTTPS certificate validity.\n\n**Limitations:**\nNetwork reachability; does not test OAuth user authentication."
+    },
+    {
+      "gridPos": {
+        "x": 0,
+        "y": 6,
+        "w": 12,
+        "h": 4
+      },
+      "id": 4,
+      "title": "Hdq-AVAWG (10.2.156.48) · ICMP",
+      "type": "stat",
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers/"
+          },
+          "host": {
+            "filter": "/Hdq-AVAWG/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/ICMP ping/"
+          },
+          "options": {
+            "showDisabledItems": false
+          },
+          "mode": 0,
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "No ICMP reply",
+                  "color": "orange"
+                },
+                "1": {
+                  "text": "ICMP reply",
+                  "color": "green"
+                }
+              }
+            }
+          ],
+          "noValue": "No sample in range"
+        }
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "description": "**What it shows:**\nICMP reachability and network availability of Avaya Aura Web Gateway (AAWG 10.2.156.48).\n\n**Data source:**\nZabbix `icmpping` on host Hdq-AVAWG (10.2.156.48).\n\n**Why it matters:**\nAAWG enables WebRTC browser calling, audio/video conferencing transcoding, and mobility client gateway services.\n\n**Calculation:**\nBinary flag: 1 = UP, 0 = DOWN.\n\n**Interpretation:**\n1 indicates AAWG host is reachable. 0 disrupts WebRTC calling and mobile softphone media.\n\n**Collection and freshness:**\nPolled every 30 seconds.\n\n**Troubleshooting:**\nCheck AAWG hypervisor host and WebRTC media ports on connected firewall.\n\n**Limitations:**\nNetwork ping; does not verify WebRTC media transcoding sessions."
+    },
+    {
+      "gridPos": {
+        "x": 12,
+        "y": 6,
+        "w": 12,
+        "h": 4
+      },
+      "id": 5,
+      "title": "Hdq-AVBRZ (10.2.156.51) · ICMP",
+      "type": "stat",
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers/"
+          },
+          "host": {
+            "filter": "/Hdq-AVBRZ/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/ICMP ping/"
+          },
+          "options": {
+            "showDisabledItems": false
+          },
+          "mode": 0,
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "No ICMP reply",
+                  "color": "orange"
+                },
+                "1": {
+                  "text": "ICMP reply",
+                  "color": "green"
+                }
+              }
+            }
+          ],
+          "noValue": "No sample in range"
+        }
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "description": "**What it shows:**\nICMP reachability and operational status of Avaya Breeze (10.2.156.51).\n\n**Data source:**\nZabbix `icmpping` on host Hdq-AVBRZ (10.2.156.51).\n\n**Why it matters:**\nAvaya Breeze hosts contextual collaboration snap-ins and automated customer engagement workflows.\n\n**Calculation:**\nBinary flag: 1 = UP, 0 = DOWN / OFFLINE.\n\n**Interpretation:**\nCurrent state is 0 (OFFLINE). Documented in Nawari registry as powered down by Avaya engineering.\n\n**Collection and freshness:**\nPolled every 30 seconds.\n\n**Troubleshooting:**\nNode is deliberately powered down in current infrastructure; power on VM if Breeze snap-ins are deployed.\n\n**Limitations:**\nNode is offline; telemetry reflects confirmed unreachability."
+    },
+    {
+      "id": 11,
+      "title": "Application host CPU",
+      "type": "bargauge",
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers/"
+          },
+          "host": {
+            "filter": "/Hdq-AVSMGR/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/Host CPU Utilization|cpu.util/"
+          },
+          "options": {
+            "showDisabledItems": false,
+            "disableDataAlignment": true,
+            "useTrends": "false",
+            "useZabbixValueMapping": false
+          },
+          "mode": 0,
+          "refId": "SMGR_CPU"
+        },
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers/"
+          },
+          "host": {
+            "filter": "/Hdq-AVAADS/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/Host CPU Utilization|cpu.util/"
+          },
+          "options": {
+            "showDisabledItems": false,
+            "disableDataAlignment": true,
+            "useTrends": "false",
+            "useZabbixValueMapping": false
+          },
+          "mode": 0,
+          "refId": "AADS_CPU"
+        },
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers/"
+          },
+          "host": {
+            "filter": "/Hdq-AVAWG/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/Host CPU Utilization|cpu.util/"
+          },
+          "options": {
+            "showDisabledItems": false,
+            "disableDataAlignment": true,
+            "useTrends": "false",
+            "useZabbixValueMapping": false
+          },
+          "mode": 0,
+          "refId": "AWG_CPU"
+        }
+      ],
+      "description": "Latest CPU utilization for SMGR, AADS and AWG. A relative range uses five minutes. Devices without a sample have no bar. Historical ranges retain the selected interval.",
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "namePlacement": "left",
+        "showUnfilled": true,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "No recent sample",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "unit": "percent",
+          "displayName": "${__field.labels.host}",
+          "min": 0,
+          "max": 100
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:Hdq\\-AVSMGR)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Hdq-AVSMGR (10.2.156.21)"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:Hdq\\-AVAADS)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Hdq-AVAADS (10.2.156.33)"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:Hdq\\-AVAWG)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Hdq-AVAWG (10.2.156.48)"
+              }
+            ]
+          }
+        ]
+      },
+      "timeFrom": "5m",
+      "gridPos": {
+        "x": 0,
+        "y": 10,
+        "w": 12,
+        "h": 6
+      }
+    },
+    {
+      "id": 12,
+      "title": "Application host active RAM",
+      "type": "bargauge",
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers/"
+          },
+          "host": {
+            "filter": "/Hdq-AVSMGR/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "Hdq-AVSMGR Active Memory Utilization"
+          },
+          "options": {
+            "showDisabledItems": false,
+            "disableDataAlignment": true,
+            "useTrends": "false",
+            "useZabbixValueMapping": false
+          },
+          "mode": 0,
+          "refId": "SMGR_RAM"
+        },
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers/"
+          },
+          "host": {
+            "filter": "/Hdq-AVAADS/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "Hdq-AVAADS Active Memory Utilization"
+          },
+          "options": {
+            "showDisabledItems": false,
+            "disableDataAlignment": true,
+            "useTrends": "false",
+            "useZabbixValueMapping": false
+          },
+          "mode": 0,
+          "refId": "AADS_RAM"
+        },
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers/"
+          },
+          "host": {
+            "filter": "/Hdq-AVAWG/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "Hdq-AVAWG Active Memory Utilization"
+          },
+          "options": {
+            "showDisabledItems": false,
+            "disableDataAlignment": true,
+            "useTrends": "false",
+            "useZabbixValueMapping": false
+          },
+          "mode": 0,
+          "refId": "AWG_RAM"
+        }
+      ],
+      "description": "Current cache-adjusted RAM utilization for SMGR, AADS and AWG. A relative range uses five minutes. Devices without a sample have no bar. Historical ranges retain the selected interval.",
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "namePlacement": "left",
+        "showUnfilled": true,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "No recent sample",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "unit": "percent",
+          "displayName": "${__field.labels.host}",
+          "min": 0,
+          "max": 100
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:Hdq\\-AVSMGR)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Hdq-AVSMGR (10.2.156.21)"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:Hdq\\-AVAADS)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Hdq-AVAADS (10.2.156.33)"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:Hdq\\-AVAWG)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Hdq-AVAWG (10.2.156.48)"
+              }
+            ]
+          }
+        ]
+      },
+      "timeFrom": "5m",
+      "gridPos": {
+        "x": 12,
+        "y": 10,
+        "w": 12,
+        "h": 6
+      }
+    },
+    {
+      "id": 13,
+      "title": "Application host ICMP checks",
+      "type": "table",
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers/"
+          },
+          "host": {
+            "filter": "/Hdq-AVSMGR/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/ICMP ping/"
+          },
+          "options": {
+            "showDisabledItems": false,
+            "disableDataAlignment": true,
+            "useTrends": "false",
+            "useZabbixValueMapping": false
+          },
+          "mode": 0,
+          "refId": "2"
+        },
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers/"
+          },
+          "host": {
+            "filter": "/Hdq-AVAADS/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/ICMP ping/"
+          },
+          "options": {
+            "showDisabledItems": false,
+            "disableDataAlignment": true,
+            "useTrends": "false",
+            "useZabbixValueMapping": false
+          },
+          "mode": 0,
+          "refId": "3"
+        },
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers/"
+          },
+          "host": {
+            "filter": "/Hdq-AVAWG/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/ICMP ping/"
+          },
+          "options": {
+            "showDisabledItems": false,
+            "disableDataAlignment": true,
+            "useTrends": "false",
+            "useZabbixValueMapping": false
+          },
+          "mode": 0,
+          "refId": "4"
+        },
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers/"
+          },
+          "host": {
+            "filter": "/Hdq-AVBRZ/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/ICMP ping/"
+          },
+          "options": {
+            "showDisabledItems": false,
+            "disableDataAlignment": true,
+            "useTrends": "false",
+            "useZabbixValueMapping": false
+          },
+          "mode": 0,
+          "refId": "5"
+        }
+      ],
+      "description": "Last observed ICMP probe per host in the dashboard range. A reply shows network reachability of the host.",
+      "options": {
+        "showHeader": true,
+        "sortBy": [
+          {
+            "displayName": "Device",
+            "desc": false
+          }
+        ]
+      },
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "No sample in range",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "ICMP result"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "0": {
+                        "text": "No ICMP reply"
+                      },
+                      "1": {
+                        "text": "ICMP reply"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Device"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "Hdq-AVSMGR": {
+                        "text": "Hdq-AVSMGR (10.2.156.21)"
+                      },
+                      "Hdq-AVAADS": {
+                        "text": "Hdq-AVAADS (10.2.156.33)"
+                      },
+                      "Hdq-AVAWG": {
+                        "text": "Hdq-AVAWG (10.2.156.48)"
+                      },
+                      "Hdq-AVBRZ": {
+                        "text": "Hdq-AVBRZ (10.2.156.51)"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "transformations": [
+        {
+          "id": "prepareTimeSeries",
+          "options": {
+            "format": "multi"
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "Time",
+                "desc": true
+              }
+            ]
+          }
+        },
+        {
+          "id": "limit",
+          "options": {
+            "limitField": 1
+          }
+        },
+        {
+          "id": "labelsToFields",
+          "options": {
+            "mode": "columns"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "^(?!(?:Time|host|item|item_key)$).+$",
+            "renamePattern": "Value"
+          }
+        },
+        {
+          "id": "filterFieldsByName",
+          "options": {
+            "include": {
+              "names": [
+                "host",
+                "item",
+                "Time",
+                "Value"
+              ]
+            }
+          }
+        },
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": {
+              "host": 0,
+              "item": 1,
+              "Time": 2,
+              "Value": 3
+            },
+            "renameByName": {
+              "host": "Device",
+              "item": "Measurement",
+              "Time": "Last observation",
+              "Value": "ICMP result"
+            }
+          }
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 24,
+        "h": 6
+      }
+    },
+    {
+      "gridPos": {
+        "h": 6,
+        "w": 12,
+        "x": 0,
+        "y": 22
+      },
+      "id": 6,
+      "title": "Application Servers CPU Utilization (%)",
+      "type": "timeseries",
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers/"
+          },
+          "host": {
+            "filter": "/Hdq-AVSMGR/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/Host CPU Utilization|cpu.util/"
+          },
+          "options": {
+            "showDisabledItems": false
+          },
+          "mode": 0,
+          "refId": "SMGR_CPU"
+        },
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers/"
+          },
+          "host": {
+            "filter": "/Hdq-AVAADS/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/Host CPU Utilization|cpu.util/"
+          },
+          "options": {
+            "showDisabledItems": false
+          },
+          "mode": 0,
+          "refId": "AADS_CPU"
+        },
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers/"
+          },
+          "host": {
+            "filter": "/Hdq-AVAWG/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/Host CPU Utilization|cpu.util/"
+          },
+          "options": {
+            "showDisabledItems": false
+          },
+          "mode": 0,
+          "refId": "AWG_CPU"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "max": 100,
+          "min": 0,
+          "custom": {
+            "drawStyle": "line"
+          },
+          "displayName": "${__field.labels.host} | ${__field.labels.item}",
+          "color": {
+            "mode": "palette-classic-by-name"
+          },
+          "noValue": "No sample in range"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:Hdq\\-AVSMGR)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Hdq-AVSMGR (10.2.156.21) | ${__field.labels.item}"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:Hdq\\-AVAADS)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Hdq-AVAADS (10.2.156.33) | ${__field.labels.item}"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:Hdq\\-AVAWG)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Hdq-AVAWG (10.2.156.48) | ${__field.labels.item}"
+              }
+            ]
+          }
+        ]
+      },
+      "description": "**What it shows:**\nCPU utilization history across Avaya application servers (SMGR, AADS, AWG).\n\n**Data source:**\nSNMPv3 `100 - ssCpuIdle` on application host definitions.\n\n**Why it matters:**\nMonitors server compute load to prevent application slow-downs or web portal unresponsiveness.\n\n**Calculation:**\nCPU percentage derived from SNMP idle counters. Unit: Percent (%).\n\n**Interpretation:**\nNormal: 2% to 20%. SMGR experiences brief spikes during scheduled user directory synchronizations.\n\n**Collection and freshness:**\nPolled every 60 seconds.\n\n**Troubleshooting:**\nIdentify runaway Java processes via host CLI if utilization remains sustained > 85%.\n\n**Limitations:**\nAggregate host CPU; does not isolate individual Java thread pools.",
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "gridPos": {
+        "h": 6,
+        "w": 12,
+        "x": 12,
+        "y": 22
+      },
+      "id": 7,
+      "title": "Application host active RAM history",
+      "type": "timeseries",
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers/"
+          },
+          "host": {
+            "filter": "/Hdq-AVSMGR/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "Hdq-AVSMGR Active Memory Utilization"
+          },
+          "options": {
+            "showDisabledItems": false
+          },
+          "mode": 0,
+          "refId": "SMGR_RAM"
+        },
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers/"
+          },
+          "host": {
+            "filter": "/Hdq-AVAADS/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "Hdq-AVAADS Active Memory Utilization"
+          },
+          "options": {
+            "showDisabledItems": false
+          },
+          "mode": 0,
+          "refId": "AADS_RAM"
+        },
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers/"
+          },
+          "host": {
+            "filter": "/Hdq-AVAWG/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "Hdq-AVAWG Active Memory Utilization"
+          },
+          "options": {
+            "showDisabledItems": false
+          },
+          "mode": 0,
+          "refId": "AWG_RAM"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "custom": {
+            "drawStyle": "line"
+          },
+          "displayName": "${__field.labels.host} | ${__field.labels.item}",
+          "color": {
+            "mode": "palette-classic-by-name"
+          },
+          "noValue": "No sample in range"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:Hdq\\-AVSMGR)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Hdq-AVSMGR (10.2.156.21) | ${__field.labels.item}"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:Hdq\\-AVAADS)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Hdq-AVAADS (10.2.156.33) | ${__field.labels.item}"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:Hdq\\-AVAWG)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Hdq-AVAWG (10.2.156.48) | ${__field.labels.item}"
+              }
+            ]
+          }
+        ]
+      },
+      "description": "Zabbix vm.memory.util percentage. The calculation subtracts free memory, cache and buffers from total memory.",
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "gridPos": {
+        "h": 6,
+        "w": 12,
+        "x": 0,
+        "y": 28
+      },
+      "id": 8,
+      "title": "Root Filesystem Storage Consumption",
+      "type": "timeseries",
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers/"
+          },
+          "host": {
+            "filter": "/Hdq-AVSMGR/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/Root Filesystem Used Space|vfs.fs.used/"
+          },
+          "options": {
+            "showDisabledItems": false
+          },
+          "mode": 0,
+          "refId": "SMGR_FS"
+        },
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers/"
+          },
+          "host": {
+            "filter": "/Hdq-AVAADS/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/Root Filesystem Used Space|vfs.fs.used/"
+          },
+          "options": {
+            "showDisabledItems": false
+          },
+          "mode": 0,
+          "refId": "AADS_FS"
+        },
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers/"
+          },
+          "host": {
+            "filter": "/Hdq-AVAWG/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/Root Filesystem Used Space|vfs.fs.used/"
+          },
+          "options": {
+            "showDisabledItems": false
+          },
+          "mode": 0,
+          "refId": "AWG_FS"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "custom": {
+            "drawStyle": "line"
+          },
+          "displayName": "${__field.labels.host} | ${__field.labels.item}",
+          "color": {
+            "mode": "palette-classic-by-name"
+          },
+          "noValue": "No sample in range"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:Hdq\\-AVSMGR)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Hdq-AVSMGR (10.2.156.21) | ${__field.labels.item}"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:Hdq\\-AVAADS)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Hdq-AVAADS (10.2.156.33) | ${__field.labels.item}"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:Hdq\\-AVAWG)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Hdq-AVAWG (10.2.156.48) | ${__field.labels.item}"
+              }
+            ]
+          }
+        ]
+      },
+      "description": "**What it shows:**\nRoot filesystem disk storage consumption across Avaya application servers.\n\n**Data source:**\nSNMPv3 `HOST-RESOURCES-MIB::hrStorageTable` for root partition (`/`).\n\n**Why it matters:**\nPrevents application crashes, database lockups, and log dropouts caused by full disk partitions.\n\n**Calculation:**\nDisk storage consumed in Gigabytes (GB). Unit: GB.\n\n**Interpretation:**\nNormal: 5% - 40% partition utilization. Rapid upward trends indicate runaway log file generation.\n\n**Collection and freshness:**\nPolled every 60 seconds.\n\n**Troubleshooting:**\nCheck `/var/log` on affected server and purge old diagnostic trace files or rotate audit logs.\n\n**Limitations:**\nMeasures root partition `/`; does not include auxiliary NFS or backup storage mounts.",
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "gridPos": {
+        "h": 6,
+        "w": 12,
+        "x": 12,
+        "y": 28
+      },
+      "id": 9,
+      "title": "Application Management Traffic (eth0)",
+      "type": "timeseries",
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers/"
+          },
+          "host": {
+            "filter": "/Hdq-AVSMGR/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/Interface eth0 Inbound Traffic/"
+          },
+          "options": {
+            "showDisabledItems": false
+          },
+          "mode": 0,
+          "refId": "SMGR_IN"
+        },
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers/"
+          },
+          "host": {
+            "filter": "/Hdq-AVSMGR/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/Interface eth0 Outbound Traffic/"
+          },
+          "options": {
+            "showDisabledItems": false
+          },
+          "mode": 0,
+          "refId": "SMGR_OUT"
+        },
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers/"
+          },
+          "host": {
+            "filter": "/Hdq-AVAADS/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/Interface eth0 Inbound Traffic/"
+          },
+          "options": {
+            "showDisabledItems": false
+          },
+          "mode": 0,
+          "refId": "AADS_IN"
+        },
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers/"
+          },
+          "host": {
+            "filter": "/Hdq-AVAADS/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/Interface eth0 Outbound Traffic/"
+          },
+          "options": {
+            "showDisabledItems": false
+          },
+          "mode": 0,
+          "refId": "AADS_OUT"
+        },
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers/"
+          },
+          "host": {
+            "filter": "/Hdq-AVAWG/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/Interface eth0 Inbound Traffic/"
+          },
+          "options": {
+            "showDisabledItems": false
+          },
+          "mode": 0,
+          "refId": "AWG_IN"
+        },
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers/"
+          },
+          "host": {
+            "filter": "/Hdq-AVAWG/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/Interface eth0 Outbound Traffic/"
+          },
+          "options": {
+            "showDisabledItems": false
+          },
+          "mode": 0,
+          "refId": "AWG_OUT"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps",
+          "custom": {
+            "drawStyle": "line"
+          },
+          "displayName": "${__field.labels.host} | ${__field.labels.item}",
+          "color": {
+            "mode": "palette-classic-by-name"
+          },
+          "noValue": "No sample in range"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:Hdq\\-AVSMGR)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Hdq-AVSMGR (10.2.156.21) | ${__field.labels.item}"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:Hdq\\-AVAADS)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Hdq-AVAADS (10.2.156.33) | ${__field.labels.item}"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:Hdq\\-AVAWG)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Hdq-AVAWG (10.2.156.48) | ${__field.labels.item}"
+              }
+            ]
+          }
+        ]
+      },
+      "description": "**What it shows:**\nManagement interface network traffic (eth0) on Avaya application servers.\n\n**Data source:**\nSNMPv3 `IF-MIB` octet counters on interface eth0.\n\n**Why it matters:**\nMonitors administrative, LDAP sync, and database backup bandwidth consumption.\n\n**Calculation:**\nBits per second (bps) derived from 64-bit interface counters. Unit: bps.\n\n**Interpretation:**\nNormal: 20 kbps - 200 kbps. Spikes correspond to scheduled database sync or backup pushes.\n\n**Collection and freshness:**\nPolled every 60 seconds.\n\n**Troubleshooting:**\nVerify backup transfer windows if management network bandwidth saturates.\n\n**Limitations:**\nManagement interface bandwidth; does not carry subscriber RTP voice streams.",
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "gridPos": {
+        "h": 6,
+        "w": 24,
+        "x": 0,
+        "y": 34
+      },
+      "id": 10,
+      "title": "Avaya system descriptions and Hdq-AVSMGR (10.2.156.21) alarms",
+      "type": "table",
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers/"
+          },
+          "host": {
+            "filter": "/Hdq-AVSMGR/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/Serviceability Alarm State|alarm_status/"
+          },
+          "options": {
+            "showDisabledItems": false
+          },
+          "mode": 0,
+          "refId": "SMGR_ALARM"
+        },
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers/"
+          },
+          "host": {
+            "filter": "/Hdq-AVSMGR/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/System description/"
+          },
+          "options": {
+            "showDisabledItems": false
+          },
+          "mode": 0,
+          "refId": "SMGR_DESCR"
+        },
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers/"
+          },
+          "host": {
+            "filter": "/Hdq-AVAADS/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/System description/"
+          },
+          "options": {
+            "showDisabledItems": false
+          },
+          "mode": 0,
+          "refId": "AADS_DESCR"
+        },
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers/"
+          },
+          "host": {
+            "filter": "/Hdq-AVAWG/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/System description/"
+          },
+          "options": {
+            "showDisabledItems": false
+          },
+          "mode": 0,
+          "refId": "AWG_DESCR"
+        }
+      ],
+      "options": {
+        "showHeader": true
+      },
+      "description": "System descriptions for Hdq-AVSMGR (10.2.156.21), Hdq-AVAADS (10.2.156.33), and Hdq-AVAWG (10.2.156.48). Serviceability alarms are from Hdq-AVSMGR (10.2.156.21).",
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "No sample in range"
+        },
+        "overrides": []
+      }
+    }
+  ],
+  "schemaVersion": 39,
+  "tags": [
+    "avaya",
+    "applications",
+    "smgr",
+    "aads",
+    "awg"
+  ],
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "timezone": "utc",
+  "title": "Avaya Apps | SMGR, AADS, AWG & Breeze",
+  "uid": "nawari-avaya-apps",
+  "version": 1,
+  "description": "What it monitors: ICMP reachability, CPU, RAM, root storage and eth0 traffic for Avaya application hosts. Resource coverage varies by device."
+}

@@ -1,0 +1,2320 @@
+{
+  "annotations": {
+    "list": []
+  },
+  "editable": true,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": true,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Avaya | Availability & Resources",
+      "tooltip": "Avaya | Availability & Resources",
+      "type": "link",
+      "url": "/d/nawari-avaya-fleet-overview"
+    },
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": true,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Avaya Servers | CPU & Memory",
+      "tooltip": "Avaya Servers | CPU, Memory & Uptime",
+      "type": "link",
+      "url": "/d/nawari-avaya-resources"
+    },
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": true,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Voice | Quality & SIP Traces",
+      "tooltip": "Voice | Synthetic MOS & HOMER SIP Traces",
+      "type": "link",
+      "url": "/d/nawari-voice-service-assurance"
+    }
+  ],
+  "panels": [
+    {
+      "id": 11,
+      "type": "stat",
+      "title": "Hdq-AVSBC (10.2.156.131) · ICMP",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 4
+      },
+      "description": "Hdq-AVSBC (10.2.156.131) — Latest appliance ICMP check from Zabbix. A timeout means this probe received no ICMP reply. The HTTPS management probe reports a separate path. Relative dashboard ranges show the latest sample within five minutes.",
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "Voice / Session Border Controllers"
+          },
+          "host": {
+            "filter": "Hdq-AVSBC-10.2.156.131-SBC"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "SBCE Appliance Reachability"
+          },
+          "options": {
+            "showDisabledItems": false,
+            "disableDataAlignment": true,
+            "useZabbixValueMapping": false,
+            "useTrends": "false"
+          },
+          "mode": 0,
+          "refId": "A"
+        }
+      ],
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "index": 0,
+                  "text": "No ICMP reply",
+                  "color": "orange"
+                },
+                "1": {
+                  "index": 1,
+                  "text": "ICMP reply",
+                  "color": "green"
+                }
+              }
+            }
+          ],
+          "noValue": "No recent sample"
+        },
+        "overrides": []
+      },
+      "timeFrom": "5m",
+      "hideTimeOverride": true
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "SIPAVSBCE2 (10.2.156.132) · ICMP",
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 4
+      },
+      "description": "SIPAVSBCE2 (10.2.156.132) — Latest appliance ICMP check from Zabbix. A timeout means this probe received no ICMP reply. The HTTPS management probe reports a separate path. Relative dashboard ranges show the latest sample within five minutes.",
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "Voice / Session Border Controllers"
+          },
+          "host": {
+            "filter": "SIPAVSBCE2-10.2.156.132-SBC"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "SBCE Appliance Reachability"
+          },
+          "options": {
+            "showDisabledItems": false,
+            "disableDataAlignment": true,
+            "useZabbixValueMapping": false,
+            "useTrends": "false"
+          },
+          "mode": 0,
+          "refId": "A"
+        }
+      ],
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "index": 0,
+                  "text": "No ICMP reply",
+                  "color": "orange"
+                },
+                "1": {
+                  "index": 1,
+                  "text": "ICMP reply",
+                  "color": "green"
+                }
+              }
+            }
+          ],
+          "noValue": "No recent sample"
+        },
+        "overrides": []
+      },
+      "timeFrom": "5m",
+      "hideTimeOverride": true
+    },
+    {
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 12,
+        "h": 4
+      },
+      "id": 4,
+      "title": "Hdq-AVSBC (10.2.156.131) · HTTPS",
+      "type": "stat",
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers/"
+          },
+          "host": {
+            "filter": "/Hdq-AVSBC/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/SBCE Management Interface Reachability/"
+          },
+          "options": {
+            "showDisabledItems": false,
+            "disableDataAlignment": true
+          },
+          "mode": 0,
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "options": {
+                "0": {
+                  "text": "HTTPS check failed",
+                  "color": "orange"
+                },
+                "1": {
+                  "text": "HTTPS responds",
+                  "color": "green"
+                }
+              },
+              "type": "value"
+            }
+          ],
+          "noValue": "No recent sample"
+        }
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "description": "Hdq-AVSBC (10.2.156.131) — Zabbix HTTPS probe to the secondary SBCE management interface on port 443. Relative dashboard ranges show the latest sample within five minutes.",
+      "timeFrom": "5m",
+      "hideTimeOverride": true
+    },
+    {
+      "gridPos": {
+        "x": 12,
+        "y": 4,
+        "w": 12,
+        "h": 4
+      },
+      "id": 20,
+      "title": "SIPAVSBCE2 (10.2.156.132) · HTTPS",
+      "type": "stat",
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers/"
+          },
+          "host": {
+            "filter": "SIPAVSBCE2-10.2.156.132-SBC"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/SBCE Management Interface Reachability/"
+          },
+          "options": {
+            "showDisabledItems": false,
+            "disableDataAlignment": true
+          },
+          "mode": 0,
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "options": {
+                "0": {
+                  "text": "HTTPS check failed",
+                  "color": "orange"
+                },
+                "1": {
+                  "text": "HTTPS responds",
+                  "color": "green"
+                }
+              },
+              "type": "value"
+            }
+          ],
+          "noValue": "No recent sample"
+        }
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "description": "SIPAVSBCE2 (10.2.156.132) — Zabbix HTTPS probe to the management interface on port 443. Relative dashboard ranges show the latest sample within five minutes.",
+      "timeFrom": "5m",
+      "hideTimeOverride": true
+    },
+    {
+      "id": 12,
+      "type": "gauge",
+      "title": "Hdq-AVSBC (10.2.156.131) · CPU",
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 5
+      },
+      "description": "Hdq-AVSBC (10.2.156.131) — CPU utilization percentage from the Zabbix SBCE item system.cpu.util. Use the trend tooltip for the observation time. The panel shows samples from the last five minutes with a relative dashboard range, or the selected interval with an absolute range.",
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "Voice / Session Border Controllers"
+          },
+          "host": {
+            "filter": "Hdq-AVSBC-10.2.156.131-SBC"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "Appliance CPU utilization"
+          },
+          "options": {
+            "showDisabledItems": false,
+            "disableDataAlignment": true,
+            "useZabbixValueMapping": false,
+            "useTrends": "false"
+          },
+          "mode": 0,
+          "refId": "A"
+        }
+      ],
+      "options": {
+        "orientation": "auto",
+        "showThresholdLabels": false,
+        "showThresholdMarkers": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "noValue": "No recent sample",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
+        },
+        "overrides": []
+      },
+      "timeFrom": "5m",
+      "hideTimeOverride": true
+    },
+    {
+      "id": 14,
+      "type": "gauge",
+      "title": "SIPAVSBCE2 (10.2.156.132) · CPU",
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 12,
+        "h": 5
+      },
+      "description": "SIPAVSBCE2 (10.2.156.132) — CPU utilization percentage from the Zabbix SBCE item system.cpu.util. Use the trend tooltip for the observation time. The panel shows samples from the last five minutes with a relative dashboard range, or the selected interval with an absolute range.",
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "Voice / Session Border Controllers"
+          },
+          "host": {
+            "filter": "SIPAVSBCE2-10.2.156.132-SBC"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "Appliance CPU utilization"
+          },
+          "options": {
+            "showDisabledItems": false,
+            "disableDataAlignment": true,
+            "useZabbixValueMapping": false,
+            "useTrends": "false"
+          },
+          "mode": 0,
+          "refId": "A"
+        }
+      ],
+      "options": {
+        "orientation": "auto",
+        "showThresholdLabels": false,
+        "showThresholdMarkers": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "noValue": "No recent sample",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
+        },
+        "overrides": []
+      },
+      "timeFrom": "5m",
+      "hideTimeOverride": true
+    },
+    {
+      "id": 13,
+      "type": "gauge",
+      "title": "Hdq-AVSBC (10.2.156.131) · RAM",
+      "gridPos": {
+        "x": 0,
+        "y": 13,
+        "w": 12,
+        "h": 5
+      },
+      "description": "Hdq-AVSBC (10.2.156.131) — Memory utilization percentage from Zabbix item vm.memory.util. The current SIPAVSBCE2 (10.2.156.132) calculation subtracts free memory, cache and buffers; historical accounting may differ. Use the trend tooltip for the observation time. The panel shows samples from the last five minutes with a relative dashboard range, or the selected interval with an absolute range.",
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "Voice / Session Border Controllers"
+          },
+          "host": {
+            "filter": "Hdq-AVSBC-10.2.156.131-SBC"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "Appliance memory utilization"
+          },
+          "options": {
+            "showDisabledItems": false,
+            "disableDataAlignment": true,
+            "useZabbixValueMapping": false,
+            "useTrends": "false"
+          },
+          "mode": 0,
+          "refId": "A"
+        }
+      ],
+      "options": {
+        "orientation": "auto",
+        "showThresholdLabels": false,
+        "showThresholdMarkers": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "noValue": "No recent sample",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
+        },
+        "overrides": []
+      },
+      "timeFrom": "5m",
+      "hideTimeOverride": true
+    },
+    {
+      "id": 15,
+      "type": "gauge",
+      "title": "SIPAVSBCE2 (10.2.156.132) · RAM",
+      "gridPos": {
+        "x": 12,
+        "y": 13,
+        "w": 12,
+        "h": 5
+      },
+      "description": "SIPAVSBCE2 (10.2.156.132) — Memory utilization percentage from Zabbix item vm.memory.util. The current SIPAVSBCE2 (10.2.156.132) calculation subtracts free memory, cache and buffers; historical accounting may differ. Use the trend tooltip for the observation time. The panel shows samples from the last five minutes with a relative dashboard range, or the selected interval with an absolute range.",
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "Voice / Session Border Controllers"
+          },
+          "host": {
+            "filter": "SIPAVSBCE2-10.2.156.132-SBC"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "Appliance memory utilization"
+          },
+          "options": {
+            "showDisabledItems": false,
+            "disableDataAlignment": true,
+            "useZabbixValueMapping": false,
+            "useTrends": "false"
+          },
+          "mode": 0,
+          "refId": "A"
+        }
+      ],
+      "options": {
+        "orientation": "auto",
+        "showThresholdLabels": false,
+        "showThresholdMarkers": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "noValue": "No recent sample",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
+        },
+        "overrides": []
+      },
+      "timeFrom": "5m",
+      "hideTimeOverride": true
+    },
+    {
+      "id": 18,
+      "title": "SBCE problems",
+      "type": "stat",
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "description": "Number of unresolved Zabbix problems for the two SBCEs. The table below uses the same query.",
+      "gridPos": {
+        "x": 0,
+        "y": 18,
+        "w": 24,
+        "h": 4
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Unavailable",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          }
+        }
+      },
+      "targets": [
+        {
+          "application": {
+            "filter": ""
+          },
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "Voice / Session Border Controllers"
+          },
+          "host": {
+            "filter": "/^(Hdq-AVSBC-10[.]2[.]156[.]131-SBC|SIPAVSBCE2-10[.]2[.]156[.]132-SBC)$/"
+          },
+          "item": {
+            "filter": "//"
+          },
+          "itemTag": {
+            "filter": ""
+          },
+          "options": {
+            "showDisabledItems": false,
+            "useTimeRange": false,
+            "acknowledged": 2
+          },
+          "refId": "A",
+          "resultFormat": "problems",
+          "tags": {
+            "filter": ""
+          },
+          "trigger": {
+            "filter": ""
+          },
+          "queryType": "5",
+          "showProblems": "problems",
+          "proxy": {
+            "filter": ""
+          }
+        }
+      ],
+      "transformations": [
+        {
+          "id": "reduce",
+          "options": {
+            "reducers": [
+              "count"
+            ],
+            "mode": "reduceFields"
+          }
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "type": "state-timeline",
+      "title": "SBCE ICMP history",
+      "gridPos": {
+        "h": 5,
+        "w": 24,
+        "x": 0,
+        "y": 22
+      },
+      "description": "One row per appliance for the selected dashboard interval. The two rows use the same Zabbix appliance reachability check. Gaps mark periods without observations.",
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "Voice / Session Border Controllers"
+          },
+          "host": {
+            "filter": "Hdq-AVSBC-10.2.156.131-SBC"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "SBCE Appliance Reachability"
+          },
+          "options": {
+            "showDisabledItems": false,
+            "disableDataAlignment": true,
+            "useZabbixValueMapping": false,
+            "useTrends": "false"
+          },
+          "mode": 0,
+          "refId": "ICMP_0"
+        },
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "Voice / Session Border Controllers"
+          },
+          "host": {
+            "filter": "SIPAVSBCE2-10.2.156.132-SBC"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "SBCE Appliance Reachability"
+          },
+          "options": {
+            "showDisabledItems": false,
+            "disableDataAlignment": true,
+            "useZabbixValueMapping": false,
+            "useTrends": "false"
+          },
+          "mode": 0,
+          "refId": "ICMP_1"
+        }
+      ],
+      "options": {
+        "mergeValues": true,
+        "showValue": "auto",
+        "legend": {
+          "showLegend": false
+        },
+        "tooltip": {
+          "mode": "single"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "displayName": "${__field.labels.host}",
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "index": 0,
+                  "text": "No ICMP reply",
+                  "color": "orange"
+                },
+                "1": {
+                  "index": 1,
+                  "text": "ICMP reply",
+                  "color": "green"
+                }
+              }
+            }
+          ],
+          "custom": {
+            "spanNulls": false,
+            "insertNulls": 180000
+          },
+          "noValue": "No sample in range"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:Hdq\\-AVSBC\\-10\\.2\\.156\\.131\\-SBC|Hdq\\-AVSBC)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Hdq-AVSBC (10.2.156.131)"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:SIPAVSBCE2\\-10\\.2\\.156\\.132\\-SBC|SIPAVSBCE2)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "SIPAVSBCE2 (10.2.156.132)"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 19,
+      "title": "Last SBCE observations in range",
+      "type": "table",
+      "gridPos": {
+        "x": 0,
+        "y": 27,
+        "w": 24,
+        "h": 8
+      },
+      "description": "Observation time of the latest stored sample for each listed device and measurement in the dashboard time range. An omitted measurement has no sample in this range. The uptime item is evidence of an SNMP observation. The HTTPS item measures only the management check.",
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "Voice / Session Border Controllers"
+          },
+          "host": {
+            "filter": "/^(Hdq-AVSBC-10[.]2[.]156[.]131-SBC|SIPAVSBCE2-10[.]2[.]156[.]132-SBC)$/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "SBCE Appliance Reachability"
+          },
+          "options": {
+            "showDisabledItems": false,
+            "disableDataAlignment": true,
+            "useZabbixValueMapping": false,
+            "useTrends": "false"
+          },
+          "mode": 0,
+          "refId": "OBS_0"
+        },
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "Voice / Session Border Controllers"
+          },
+          "host": {
+            "filter": "/^(Hdq-AVSBC-10[.]2[.]156[.]131-SBC|SIPAVSBCE2-10[.]2[.]156[.]132-SBC)$/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "SBCE Management Interface Reachability"
+          },
+          "options": {
+            "showDisabledItems": false,
+            "disableDataAlignment": true,
+            "useZabbixValueMapping": false,
+            "useTrends": "false"
+          },
+          "mode": 0,
+          "refId": "OBS_1"
+        },
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "Voice / Session Border Controllers"
+          },
+          "host": {
+            "filter": "/^(Hdq-AVSBC-10[.]2[.]156[.]131-SBC|SIPAVSBCE2-10[.]2[.]156[.]132-SBC)$/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "Appliance CPU utilization"
+          },
+          "options": {
+            "showDisabledItems": false,
+            "disableDataAlignment": true,
+            "useZabbixValueMapping": false,
+            "useTrends": "false"
+          },
+          "mode": 0,
+          "refId": "OBS_2"
+        },
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "Voice / Session Border Controllers"
+          },
+          "host": {
+            "filter": "/^(Hdq-AVSBC-10[.]2[.]156[.]131-SBC|SIPAVSBCE2-10[.]2[.]156[.]132-SBC)$/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "Appliance memory utilization"
+          },
+          "options": {
+            "showDisabledItems": false,
+            "disableDataAlignment": true,
+            "useZabbixValueMapping": false,
+            "useTrends": "false"
+          },
+          "mode": 0,
+          "refId": "OBS_3"
+        },
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "Voice / Session Border Controllers"
+          },
+          "host": {
+            "filter": "/^(Hdq-AVSBC-10[.]2[.]156[.]131-SBC|SIPAVSBCE2-10[.]2[.]156[.]132-SBC)$/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "System uptime"
+          },
+          "options": {
+            "showDisabledItems": false,
+            "disableDataAlignment": true,
+            "useZabbixValueMapping": false,
+            "useTrends": "false"
+          },
+          "mode": 0,
+          "refId": "OBS_4"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "prepareTimeSeries",
+          "options": {
+            "format": "multi"
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "Time",
+                "desc": true
+              }
+            ]
+          }
+        },
+        {
+          "id": "limit",
+          "options": {
+            "limitField": 1
+          }
+        },
+        {
+          "id": "labelsToFields",
+          "options": {
+            "mode": "columns"
+          }
+        },
+        {
+          "id": "filterFieldsByName",
+          "options": {
+            "include": {
+              "names": [
+                "Time",
+                "host",
+                "item"
+              ]
+            }
+          }
+        },
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": {
+              "host": 0,
+              "item": 1,
+              "Time": 2
+            },
+            "renameByName": {
+              "host": "Device",
+              "item": "Measurement",
+              "Time": "Last observation"
+            }
+          }
+        }
+      ],
+      "options": {
+        "showHeader": true,
+        "sortBy": [
+          {
+            "displayName": "Device",
+            "desc": false
+          }
+        ]
+      },
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "No sample"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Device"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "Hdq-AVSBC": {
+                        "text": "Hdq-AVSBC (10.2.156.131)"
+                      },
+                      "Hdq-AVSBC-10.2.156.131-SBC": {
+                        "text": "Hdq-AVSBC (10.2.156.131)"
+                      },
+                      "SIPAVSBCE2": {
+                        "text": "SIPAVSBCE2 (10.2.156.132)"
+                      },
+                      "SIPAVSBCE2-10.2.156.132-SBC": {
+                        "text": "SIPAVSBCE2 (10.2.156.132)"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 17,
+      "title": "Active SBCE problems",
+      "type": "alexanderzobnin-zabbix-triggers-panel",
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 35
+      },
+      "targets": [
+        {
+          "application": {
+            "filter": ""
+          },
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "Voice / Session Border Controllers"
+          },
+          "host": {
+            "filter": "/^(Hdq-AVSBC-10[.]2[.]156[.]131-SBC|SIPAVSBCE2-10[.]2[.]156[.]132-SBC)$/"
+          },
+          "item": {
+            "filter": "//"
+          },
+          "itemTag": {
+            "filter": ""
+          },
+          "options": {
+            "showDisabledItems": false,
+            "useTimeRange": false,
+            "acknowledged": 2
+          },
+          "refId": "A",
+          "resultFormat": "problems",
+          "tags": {
+            "filter": ""
+          },
+          "trigger": {
+            "filter": ""
+          },
+          "queryType": "5",
+          "showProblems": "problems",
+          "proxy": {
+            "filter": ""
+          }
+        }
+      ],
+      "description": "Unresolved Zabbix trigger problems for the two SBCE appliances. Each row identifies the host, severity, problem and time.",
+      "options": {
+        "customFields": [
+          {
+            "text": "Time",
+            "value": "time"
+          },
+          {
+            "text": "Recovery time",
+            "value": "r_time"
+          },
+          {
+            "text": "Severity",
+            "value": "severity"
+          },
+          {
+            "text": "Host",
+            "value": "host"
+          },
+          {
+            "text": "Problem",
+            "value": "problem"
+          },
+          {
+            "text": "Duration",
+            "value": "duration"
+          },
+          {
+            "text": "Ack",
+            "value": "ack"
+          }
+        ],
+        "fontSize": "100%",
+        "highlightBackground": true,
+        "highlightFullRow": false,
+        "limit": 50,
+        "problemFilter": "",
+        "showActions": false,
+        "showTags": false,
+        "sortProblems": "default",
+        "subTab": "problems",
+        "showProblems": "problems",
+        "severities": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "resizedColumns": [
+          {
+            "id": "host",
+            "value": 230
+          }
+        ]
+      }
+    },
+    {
+      "gridPos": {
+        "h": 2,
+        "w": 24,
+        "x": 0,
+        "y": 43
+      },
+      "id": 1,
+      "type": "text",
+      "title": "",
+      "options": {
+        "content": "### Diagnostics\nInspect historical resources, interface state and M1/A1 throughput.",
+        "mode": "markdown"
+      },
+      "description": "Historical diagnostics for the selected dashboard interval."
+    },
+    {
+      "gridPos": {
+        "h": 4,
+        "w": 12,
+        "x": 0,
+        "y": 45
+      },
+      "id": 2,
+      "title": "Hdq-AVEMS (10.2.156.38) · ICMP",
+      "type": "stat",
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers/"
+          },
+          "host": {
+            "filter": "/Avaya SBCE Element Management System|Hdq-AVEMS/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/ICMP ping/"
+          },
+          "options": {
+            "showDisabledItems": false
+          },
+          "mode": 0,
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "options": {
+                "0": {
+                  "text": "DOWN",
+                  "color": "red"
+                },
+                "1": {
+                  "text": "REACHABLE",
+                  "color": "green"
+                }
+              },
+              "type": "value"
+            }
+          ],
+          "noValue": "No sample in range"
+        }
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "description": "**What it shows:**\nNetwork ICMP reachability to the Avaya SBCE Element Management System (EMS 10.2.156.38).\n\n**Data source:**\nZabbix `icmpping` on host Hdq-AVEMS (10.2.156.38).\n\n**Why it matters:**\nEMS is the central administration, provisioning, and licensing management plane for SBCE appliances.\n\n**Calculation:**\nBinary flag: 1 = Reachable, 0 = Unreachable.\n\n**Interpretation:**\n1 indicates EMS is reachable. 0 indicates management plane failure (calls continue via SBC data plane).\n\n**Collection and freshness:**\nPolled every 30 seconds.\n\n**Troubleshooting:**\nCheck EMS server VM status in hypervisor and management VLAN routing.\n\n**Limitations:**\nManagement plane reachability; does not impact active audio calls flowing through SBCE."
+    },
+    {
+      "gridPos": {
+        "h": 4,
+        "w": 12,
+        "x": 12,
+        "y": 45
+      },
+      "id": 5,
+      "title": "SIPAVSBCE2 (10.2.156.132) · 1m CPU Load",
+      "type": "stat",
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers/"
+          },
+          "host": {
+            "filter": "/SIPAVSBCE2/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/Appliance 1-minute load average/"
+          },
+          "options": {
+            "showDisabledItems": false
+          },
+          "mode": 0,
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 2.0
+              },
+              {
+                "color": "red",
+                "value": 4.0
+              }
+            ]
+          },
+          "noValue": "No sample in range"
+        }
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "description": "**What it shows:**\nPrimary SBCE 1-minute CPU load average per processor core.\n\n**Data source:**\nSNMPv3 `UCD-SNMP-MIB::laLoad.1` on SIPAVSBCE2 (10.2.156.132).\n\n**Why it matters:**\nMeasures compute workload on the SBC signaling and security processing engine.\n\n**Calculation:**\n1-minute load average normalized across CPU cores. Unit: Load average.\n\n**Interpretation:**\nNormal: 0.2 to 0.8. Values > 2.0 indicate high load; > 4.0 indicates processing queue backlog.\n\n**Collection and freshness:**\nPolled every 60 seconds.\n\n**Troubleshooting:**\nCheck active concurrent call count, TLS renegotiation rate, and DoS mitigation filters in SBCE.\n\n**Limitations:**\nOperating system load average; does not isolate crypto acceleration chip load."
+    },
+    {
+      "gridPos": {
+        "h": 6,
+        "w": 12,
+        "x": 0,
+        "y": 49
+      },
+      "id": 6,
+      "title": "SBCE CPU utilization history",
+      "type": "timeseries",
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "Voice / Session Border Controllers"
+          },
+          "host": {
+            "filter": "Hdq-AVSBC-10.2.156.131-SBC"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "Appliance CPU utilization"
+          },
+          "options": {
+            "showDisabledItems": false,
+            "disableDataAlignment": true,
+            "useZabbixValueMapping": false,
+            "useTrends": "false"
+          },
+          "mode": 0,
+          "refId": "SBCE_131"
+        },
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "Voice / Session Border Controllers"
+          },
+          "host": {
+            "filter": "SIPAVSBCE2-10.2.156.132-SBC"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "Appliance CPU utilization"
+          },
+          "options": {
+            "showDisabledItems": false,
+            "disableDataAlignment": true,
+            "useZabbixValueMapping": false,
+            "useTrends": "false"
+          },
+          "mode": 0,
+          "refId": "SBCE_132"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "max": 100,
+          "min": 0,
+          "custom": {
+            "drawStyle": "line"
+          },
+          "displayName": "${__field.labels.host} | ${__field.labels.item}",
+          "color": {
+            "mode": "palette-classic-by-name"
+          },
+          "noValue": "No sample in range"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:Hdq\\-AVSBC\\-10\\.2\\.156\\.131\\-SBC|Hdq\\-AVSBC)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Hdq-AVSBC (10.2.156.131) | ${__field.labels.item}"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:SIPAVSBCE2\\-10\\.2\\.156\\.132\\-SBC|SIPAVSBCE2)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "SIPAVSBCE2 (10.2.156.132) | ${__field.labels.item}"
+              }
+            ]
+          }
+        ]
+      },
+      "description": "CPU utilization percentage from each appliance with a Zabbix sample in the selected interval.",
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "gridPos": {
+        "h": 6,
+        "w": 12,
+        "x": 12,
+        "y": 49
+      },
+      "id": 7,
+      "title": "SBCE memory utilization history",
+      "type": "timeseries",
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "Voice / Session Border Controllers"
+          },
+          "host": {
+            "filter": "Hdq-AVSBC-10.2.156.131-SBC"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "Appliance memory utilization"
+          },
+          "options": {
+            "showDisabledItems": false,
+            "disableDataAlignment": true,
+            "useZabbixValueMapping": false,
+            "useTrends": "false"
+          },
+          "mode": 0,
+          "refId": "SBCE_131"
+        },
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "Voice / Session Border Controllers"
+          },
+          "host": {
+            "filter": "SIPAVSBCE2-10.2.156.132-SBC"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "Appliance memory utilization"
+          },
+          "options": {
+            "showDisabledItems": false,
+            "disableDataAlignment": true,
+            "useZabbixValueMapping": false,
+            "useTrends": "false"
+          },
+          "mode": 0,
+          "refId": "SBCE_132"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "max": 100,
+          "min": 0,
+          "custom": {
+            "drawStyle": "line"
+          },
+          "displayName": "${__field.labels.host} | ${__field.labels.item}",
+          "color": {
+            "mode": "palette-classic-by-name"
+          },
+          "noValue": "No sample in range"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:Hdq\\-AVSBC\\-10\\.2\\.156\\.131\\-SBC|Hdq\\-AVSBC)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Hdq-AVSBC (10.2.156.131) | ${__field.labels.item}"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:SIPAVSBCE2\\-10\\.2\\.156\\.132\\-SBC|SIPAVSBCE2)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "SIPAVSBCE2 (10.2.156.132) | ${__field.labels.item}"
+              }
+            ]
+          }
+        ]
+      },
+      "description": "Memory utilization from each appliance. SIPAVSBCE2 (10.2.156.132) now excludes free memory, cache and buffers. Earlier history may use a different definition.",
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "gridPos": {
+        "h": 5,
+        "w": 24,
+        "x": 0,
+        "y": 55
+      },
+      "id": 8,
+      "title": "SBCE Physical Interface Architecture & Operational Status",
+      "type": "stat",
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers/"
+          },
+          "host": {
+            "filter": "/SIPAVSBCE2/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/Interface M1: Administrative status/"
+          },
+          "options": {
+            "showDisabledItems": false
+          },
+          "mode": 0,
+          "refId": "M1_ADMIN"
+        },
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers/"
+          },
+          "host": {
+            "filter": "/SIPAVSBCE2/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/Interface M1: Operational status/"
+          },
+          "options": {
+            "showDisabledItems": false
+          },
+          "mode": 0,
+          "refId": "M1_OPER"
+        },
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers/"
+          },
+          "host": {
+            "filter": "/SIPAVSBCE2/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/Interface M2: Administrative status/"
+          },
+          "options": {
+            "showDisabledItems": false
+          },
+          "mode": 0,
+          "refId": "M2_ADMIN"
+        },
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers/"
+          },
+          "host": {
+            "filter": "/SIPAVSBCE2/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/Interface A1: Administrative status/"
+          },
+          "options": {
+            "showDisabledItems": false
+          },
+          "mode": 0,
+          "refId": "A1_ADMIN"
+        },
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers/"
+          },
+          "host": {
+            "filter": "/SIPAVSBCE2/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/Interface A1: Operational status/"
+          },
+          "options": {
+            "showDisabledItems": false
+          },
+          "mode": 0,
+          "refId": "A1_OPER"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "options": {
+                "1": {
+                  "text": "UP / ACTIVE",
+                  "color": "green"
+                },
+                "2": {
+                  "text": "DOWN / STANDBY",
+                  "color": "orange"
+                }
+              },
+              "type": "value"
+            }
+          ],
+          "noValue": "No sample in range"
+        }
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "horizontal"
+      },
+      "description": "**What it shows:**\nOperational status of SBCE physical network interfaces (M1, M2, A1, B1).\n\n**Data source:**\nSNMPv3 `IF-MIB::ifOperStatus` on SIPAVSBCE2 (10.2.156.132).\n\n**Why it matters:**\nVerifies physical link state for management (M1), signaling/media internal (A1), and external trunks (B1).\n\n**Calculation:**\nInterface state: 1 = UP, 2 = DOWN.\n\n**Interpretation:**\nAll active operational interfaces must show UP (1). Any link down on A1/B1 drops call paths.\n\n**Collection and freshness:**\nPolled every 30 seconds.\n\n**Troubleshooting:**\nCheck physical cabling, SFP modules, and switchport status on connected core switches.\n\n**Limitations:**\nL2/L3 physical link state; does not verify SIP protocol handshakes across the link."
+    },
+    {
+      "gridPos": {
+        "h": 6,
+        "w": 12,
+        "x": 0,
+        "y": 60
+      },
+      "id": 9,
+      "title": "Management Interface (M1) Traffic",
+      "type": "timeseries",
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers/"
+          },
+          "host": {
+            "filter": "/^(SIPAVSBCE2-10[.]2[.]156[.]132-SBC|Hdq-AVSBC-10[.]2[.]156[.]131-SBC)$/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/Interface M1: Bits received/"
+          },
+          "options": {
+            "showDisabledItems": false
+          },
+          "mode": 0,
+          "refId": "M1_IN"
+        },
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers/"
+          },
+          "host": {
+            "filter": "/^(SIPAVSBCE2-10[.]2[.]156[.]132-SBC|Hdq-AVSBC-10[.]2[.]156[.]131-SBC)$/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/Interface M1: Bits sent/"
+          },
+          "options": {
+            "showDisabledItems": false
+          },
+          "mode": 0,
+          "refId": "M1_OUT"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bps",
+          "custom": {
+            "drawStyle": "line"
+          },
+          "displayName": "${__field.labels.host} | ${__field.labels.item}",
+          "color": {
+            "mode": "palette-classic-by-name"
+          },
+          "noValue": "No sample in range"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "M1_IN"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "solid"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "M1_OUT"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:Hdq\\-AVSBC\\-10\\.2\\.156\\.131\\-SBC|Hdq\\-AVSBC)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Hdq-AVSBC (10.2.156.131) | ${__field.labels.item}"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:SIPAVSBCE2\\-10\\.2\\.156\\.132\\-SBC|SIPAVSBCE2)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "SIPAVSBCE2 (10.2.156.132) | ${__field.labels.item}"
+              }
+            ]
+          }
+        ]
+      },
+      "description": "Interface bit rate per SBCE. Bits received is inbound and bits sent is outbound. Only devices with samples in the selected time range appear in the legend.",
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "gridPos": {
+        "h": 6,
+        "w": 12,
+        "x": 12,
+        "y": 60
+      },
+      "id": 10,
+      "title": "Signaling & Media Interface (A1) Traffic",
+      "type": "timeseries",
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers/"
+          },
+          "host": {
+            "filter": "/^(SIPAVSBCE2-10[.]2[.]156[.]132-SBC|Hdq-AVSBC-10[.]2[.]156[.]131-SBC)$/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/Interface A1: Bits received/"
+          },
+          "options": {
+            "showDisabledItems": false
+          },
+          "mode": 0,
+          "refId": "A1_IN"
+        },
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers/"
+          },
+          "host": {
+            "filter": "/^(SIPAVSBCE2-10[.]2[.]156[.]132-SBC|Hdq-AVSBC-10[.]2[.]156[.]131-SBC)$/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/Interface A1: Bits sent/"
+          },
+          "options": {
+            "showDisabledItems": false
+          },
+          "mode": 0,
+          "refId": "A1_OUT"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bps",
+          "custom": {
+            "drawStyle": "line"
+          },
+          "displayName": "${__field.labels.host} | ${__field.labels.item}",
+          "color": {
+            "mode": "palette-classic-by-name"
+          },
+          "noValue": "No sample in range"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "A1_IN"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "solid"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "A1_OUT"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:Hdq\\-AVSBC\\-10\\.2\\.156\\.131\\-SBC|Hdq\\-AVSBC)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Hdq-AVSBC (10.2.156.131) | ${__field.labels.item}"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:SIPAVSBCE2\\-10\\.2\\.156\\.132\\-SBC|SIPAVSBCE2)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "SIPAVSBCE2 (10.2.156.132) | ${__field.labels.item}"
+              }
+            ]
+          }
+        ]
+      },
+      "description": "Interface bit rate per SBCE. Bits received is inbound and bits sent is outbound. Only devices with samples in the selected time range appear in the legend.",
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "gridPos": {
+        "x": 0,
+        "y": 66,
+        "w": 24,
+        "h": 6
+      },
+      "id": 21,
+      "title": "M1 and A1 interface errors",
+      "type": "timeseries",
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "Voice / Session Border Controllers"
+          },
+          "host": {
+            "filter": "/^(Hdq-AVSBC-10[.]2[.]156[.]131-SBC|SIPAVSBCE2-10[.]2[.]156[.]132-SBC)$/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/^Interface (M1|A1): (Inbound|Outbound) errors$/"
+          },
+          "options": {
+            "showDisabledItems": false,
+            "disableDataAlignment": true,
+            "useZabbixValueMapping": false,
+            "useTrends": "false"
+          },
+          "mode": 0,
+          "refId": "ERRORS"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: errors/s",
+          "custom": {
+            "drawStyle": "line"
+          },
+          "displayName": "${__field.labels.host} | ${__field.labels.item}",
+          "color": {
+            "mode": "palette-classic-by-name"
+          },
+          "noValue": "No sample in range"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:Hdq\\-AVSBC\\-10\\.2\\.156\\.131\\-SBC|Hdq\\-AVSBC)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Hdq-AVSBC (10.2.156.131) | ${__field.labels.item}"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:SIPAVSBCE2\\-10\\.2\\.156\\.132\\-SBC|SIPAVSBCE2)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "SIPAVSBCE2 (10.2.156.132) | ${__field.labels.item}"
+              }
+            ]
+          }
+        ]
+      },
+      "description": "Zabbix IF-MIB error-counter rates in errors per second. The host and item identify the appliance, interface and direction.",
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 22,
+      "type": "table",
+      "title": "Stored SBCE enterprise traps",
+      "description": "Latest raw enterprise trap per device returned from Zabbix history for the selected interval. Receiver rejections require receiver diagnostics.",
+      "gridPos": {
+        "x": 0,
+        "y": 72,
+        "w": 24,
+        "h": 7
+      },
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "Voice / Session Border Controllers"
+          },
+          "host": {
+            "filter": "Hdq-AVSBC-10.2.156.131-SBC"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "Avaya SBCE Enterprise Alarms"
+          },
+          "options": {
+            "showDisabledItems": false,
+            "disableDataAlignment": true,
+            "useZabbixValueMapping": false,
+            "useTrends": "false"
+          },
+          "refId": "TRAP_0",
+          "queryType": "2",
+          "resultFormat": "table"
+        },
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "Voice / Session Border Controllers"
+          },
+          "host": {
+            "filter": "SIPAVSBCE2-10.2.156.132-SBC"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "Avaya SBCE Enterprise Alarms"
+          },
+          "options": {
+            "showDisabledItems": false,
+            "disableDataAlignment": true,
+            "useZabbixValueMapping": false,
+            "useTrends": "false"
+          },
+          "refId": "TRAP_1",
+          "queryType": "2",
+          "resultFormat": "table"
+        }
+      ],
+      "options": {
+        "showHeader": true,
+        "sortBy": [
+          {
+            "displayName": "Time",
+            "desc": true
+          }
+        ]
+      },
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "No sample in range"
+        },
+        "overrides": []
+      }
+    }
+  ],
+  "schemaVersion": 39,
+  "tags": [
+    "avaya",
+    "sbce",
+    "perimeter",
+    "security"
+  ],
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "timezone": "utc",
+  "title": "Avaya SBCE | Reachability, CPU, RAM & Traffic",
+  "uid": "nawari-sbce-health",
+  "version": 1,
+  "description": "What it monitors: Avaya EMS (10.2.156.38) ping, Primary SBCE (SIPAVSBCE2 (10.2.156.132)) SNMPv3 CPU/RAM/interfaces, and Secondary SBCE (Hdq-AVSBC (10.2.156.131)) HTTPS management reachability.\nInstrumentation Caveat: Does NOT display SIP concurrent session capacity (avaya.sbce.ems.* items currently uncollected)."
+}

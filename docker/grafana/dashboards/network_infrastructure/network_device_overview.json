@@ -1,0 +1,722 @@
+{
+  "title": "Network | Device Fleet & Alarms",
+  "uid": "nawari-net-overview",
+  "description": "What it monitors: Enterprise switch and router fleet reachability, ICMP latency, and active Zabbix alarms.\nScope: Monitored hosts in Zabbix group 'Network Devices' (replaces duplicate lab mock overwrite).\nMeasurements: Total enrolled devices, ICMP availability, round-trip latency (s), and Zabbix Problem events.\nData sources: Zabbix (alexanderzobnin-zabbix-datasource).",
+  "tags": [
+    "nawari",
+    "network",
+    "overview",
+    "zabbix"
+  ],
+  "schemaVersion": 39,
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "liveNow": false,
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "refresh": "30s",
+  "templating": {
+    "list": [
+      {
+        "current": {
+          "selected": true,
+          "text": "All",
+          "value": "$__all"
+        },
+        "datasource": {
+          "type": "alexanderzobnin-zabbix-datasource",
+          "uid": "PA67C5EADE9207728"
+        },
+        "definition": "Network Devices.*",
+        "hide": 0,
+        "includeAll": true,
+        "allValue": ".*",
+        "multi": true,
+        "name": "device",
+        "options": [],
+        "query": "Network Devices.*",
+        "refresh": 1,
+        "regex": "",
+        "sort": 1,
+        "type": "query",
+        "label": "Network Device"
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "row",
+      "title": "Fleet Health & Availability KPIs",
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": 2,
+      "title": "Total Devices Monitored",
+      "type": "stat",
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "description": "**What it shows:**\nTotal count of network devices actively enrolled in the Nawari monitoring inventory.\n\n**Data source:**\nZabbix API host count across network host groups.\n\n**Why it matters:**\nTracks total fleet size and ensures complete coverage of enterprise switches and routers.\n\n**Calculation:**\nCount of distinct active host objects.\n\n**Interpretation:**\nShould match approved enterprise network hardware inventory (34 active core/access switches).\n\n**Collection and freshness:**\nUpdated in real time upon host configuration changes.\n\n**Troubleshooting:**\nReconcile with CMDB or network inventory manifest if device count differs from expected.\n\n**Limitations:**\nCount of configured host objects; does not reflect reachability state.",
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 0,
+        "y": 1
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "count"
+          ],
+          "values": false
+        }
+      },
+      "transformations": [
+        {
+          "id": "reduce",
+          "options": {
+            "reducers": [
+              "count"
+            ]
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          },
+          "noValue": "No sample in range"
+        }
+      },
+      "targets": [
+        {
+          "group": {
+            "filter": "Network Devices"
+          },
+          "host": {
+            "filter": "/.*/"
+          },
+          "item": {
+            "filter": "ICMP ping"
+          },
+          "mode": 0,
+          "options": {
+            "showDisabledItems": false
+          },
+          "refId": "A",
+          "resultFormat": "time_series"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "ICMP Reachable Devices",
+      "type": "stat",
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "description": "**What it shows:**\nCount of enrolled network devices currently responding to ICMP echo polling.\n\n**Data source:**\nZabbix active host evaluation where `icmpping` equals 1.\n\n**Why it matters:**\nPrimary operational KPI for overall network infrastructure health and reachability.\n\n**Calculation:**\nCount of hosts with `icmpping == 1`.\n\n**Interpretation:**\nTarget: 100% of total devices. Any discrepancy indicates one or more offline switches.\n\n**Collection and freshness:**\nUpdated every 30 seconds.\n\n**Troubleshooting:**\nReview Device Status Table below to identify which specific devices are offline.\n\n**Limitations:**\nICMP ping reachability; does not evaluate individual downstream client ports.",
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 6,
+        "y": 1
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "count"
+          ],
+          "values": false
+        }
+      },
+      "transformations": [
+        {
+          "id": "reduce",
+          "options": {
+            "reducers": [
+              "count"
+            ]
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 30
+              },
+              {
+                "color": "green",
+                "value": 34
+              }
+            ]
+          },
+          "noValue": "No sample in range"
+        }
+      },
+      "targets": [
+        {
+          "group": {
+            "filter": "Network Devices"
+          },
+          "host": {
+            "filter": "/.*/"
+          },
+          "item": {
+            "filter": "ICMP ping"
+          },
+          "mode": 0,
+          "options": {
+            "showDisabledItems": false
+          },
+          "refId": "A",
+          "resultFormat": "time_series"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Average Fleet RTT Latency",
+      "type": "stat",
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "description": "**What it shows:**\nAverage network round-trip transit latency across all reachable network devices.\n\n**Data source:**\nZabbix `icmppingsec` averaged across all responding network devices.\n\n**Why it matters:**\nProvides a macro-level indicator of overall campus core network responsiveness.\n\n**Calculation:**\nMean of current ICMP RTT measurements across all reachable devices. Unit: Seconds (s).\n\n**Interpretation:**\nNormal: < 0.005s (< 5 ms). Values > 0.020s indicate general campus core congestion.\n\n**Collection and freshness:**\nUpdated every 30 seconds.\n\n**Troubleshooting:**\nIdentify outlier devices in the Live ICMP Latency Trend panel below.\n\n**Limitations:**\nFleet-wide mathematical average; can mask severe localized latency on a single switch.",
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 12,
+        "y": 1
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "mean"
+          ],
+          "values": false
+        }
+      },
+      "transformations": [
+        {
+          "id": "reduce",
+          "options": {
+            "reducers": [
+              "mean"
+            ]
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 0.05
+              },
+              {
+                "color": "red",
+                "value": 0.1
+              }
+            ]
+          },
+          "noValue": "No sample in range"
+        }
+      },
+      "targets": [
+        {
+          "group": {
+            "filter": "Network Devices"
+          },
+          "host": {
+            "filter": "/.*/"
+          },
+          "item": {
+            "filter": "ICMP response time"
+          },
+          "mode": 0,
+          "options": {
+            "showDisabledItems": false
+          },
+          "refId": "A",
+          "resultFormat": "time_series"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Active Zabbix Problems",
+      "type": "stat",
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "description": "Count returned by Zabbix for unresolved problems in the monitored Network Devices group.",
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 18,
+        "y": 1
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Unavailable",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          }
+        }
+      },
+      "targets": [
+        {
+          "application": {
+            "filter": ""
+          },
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "Network Devices"
+          },
+          "host": {
+            "filter": "/.*/"
+          },
+          "item": {
+            "filter": "//"
+          },
+          "itemTag": {
+            "filter": ""
+          },
+          "options": {
+            "showDisabledItems": false,
+            "useTimeRange": false,
+            "acknowledged": 2
+          },
+          "refId": "A",
+          "resultFormat": "problems",
+          "tags": {
+            "filter": ""
+          },
+          "trigger": {
+            "filter": ""
+          },
+          "queryType": "5",
+          "showProblems": "problems",
+          "proxy": {
+            "filter": ""
+          }
+        }
+      ],
+      "transformations": [
+        {
+          "id": "reduce",
+          "options": {
+            "reducers": [
+              "count"
+            ],
+            "mode": "reduceFields"
+          }
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "row",
+      "title": "Fleet Availability & Latency Matrix",
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 5
+      }
+    },
+    {
+      "id": 7,
+      "title": "Network Device ICMP Latency",
+      "type": "timeseries",
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "description": "**What it shows:**\nReal-time multi-series latency trend (ICMP RTT) across all monitored network devices.\n\n**Data source:**\nZabbix `icmppingsec` across all 34 network device host definitions.\n\n**Why it matters:**\nAllows instant visual identification of network latency outliers, distribution bottlenecks, or routing loops.\n\n**Calculation:**\nMulti-series line graph in seconds. Unit: Seconds (s).\n\n**Interpretation:**\nAll series should track tightly below 5 ms. Deviations highlight affected campus segments.\n\n**Collection and freshness:**\nPolled every 30 seconds.\n\n**Troubleshooting:**\nHover over outlier series to identify device IP and check uplink interface utilization.\n\n**Limitations:**\nNetwork ping latency from monitoring host.",
+      "gridPos": {
+        "h": 8,
+        "w": 16,
+        "x": 0,
+        "y": 6
+      },
+      "options": {
+        "legend": {
+          "calcs": [
+            "mean",
+            "max",
+            "lastNotNull"
+          ],
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 10
+          },
+          "color": {
+            "mode": "palette-classic-by-name"
+          },
+          "displayName": "${__field.labels.host} | ${__field.labels.item}",
+          "noValue": "No sample in range"
+        }
+      },
+      "targets": [
+        {
+          "group": {
+            "filter": "Network Devices"
+          },
+          "host": {
+            "filter": "/${device:regex}/"
+          },
+          "item": {
+            "filter": "ICMP response time"
+          },
+          "mode": 0,
+          "refId": "A",
+          "resultFormat": "time_series"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "title": "Device Status Table",
+      "type": "table",
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "description": "**What it shows:**\nTabular inventory of all monitored network devices showing IP, current availability, and RTT latency.\n\n**Data source:**\nZabbix host properties and current metric values.\n\n**Why it matters:**\nProvides a searchable, sortable list for operational status checks across network hardware.\n\n**Calculation:**\nTabular representation of Device Name, IP Address, Availability (1/0), and RTT (ms).\n\n**Interpretation:**\nSort by Availability to immediately bubble up offline devices.\n\n**Collection and freshness:**\nUpdated every 30 seconds.\n\n**Troubleshooting:**\nClick device name to drill down into dedicated device diagnostic views.\n\n**Limitations:**\nDisplays monitored host properties; does not show connected end-user MAC addresses.",
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 16,
+        "y": 6
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 1
+              }
+            ]
+          },
+          "noValue": "No sample in range"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Value"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "1": {
+                        "text": "UP",
+                        "color": "green"
+                      },
+                      "0": {
+                        "text": "DOWN",
+                        "color": "red"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "targets": [
+        {
+          "group": {
+            "filter": "Network Devices"
+          },
+          "host": {
+            "filter": "/${device:regex}/"
+          },
+          "item": {
+            "filter": "ICMP ping"
+          },
+          "mode": 0,
+          "refId": "A",
+          "resultFormat": "time_series"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "type": "row",
+      "title": "Active Problem Incidents Feed",
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 14
+      }
+    },
+    {
+      "id": 10,
+      "title": "Active Zabbix Problems · Network Devices",
+      "type": "alexanderzobnin-zabbix-triggers-panel",
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 24,
+        "x": 0,
+        "y": 15
+      },
+      "targets": [
+        {
+          "application": {
+            "filter": ""
+          },
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "Network Devices"
+          },
+          "host": {
+            "filter": "/.*/"
+          },
+          "item": {
+            "filter": "//"
+          },
+          "itemTag": {
+            "filter": ""
+          },
+          "options": {
+            "showDisabledItems": false,
+            "useTimeRange": false,
+            "acknowledged": 2
+          },
+          "refId": "A",
+          "resultFormat": "problems",
+          "tags": {
+            "filter": ""
+          },
+          "trigger": {
+            "filter": ""
+          },
+          "queryType": "5",
+          "showProblems": "problems",
+          "proxy": {
+            "filter": ""
+          }
+        }
+      ],
+      "description": "Unresolved Zabbix trigger problems for the Network Devices group across all monitored devices.",
+      "options": {
+        "customFields": [
+          {
+            "text": "Time",
+            "value": "time"
+          },
+          {
+            "text": "Recovery time",
+            "value": "r_time"
+          },
+          {
+            "text": "Severity",
+            "value": "severity"
+          },
+          {
+            "text": "Host",
+            "value": "host"
+          },
+          {
+            "text": "Problem",
+            "value": "problem"
+          },
+          {
+            "text": "Duration",
+            "value": "duration"
+          },
+          {
+            "text": "Ack",
+            "value": "ack"
+          }
+        ],
+        "fontSize": "100%",
+        "highlightBackground": true,
+        "highlightFullRow": false,
+        "limit": 50,
+        "problemFilter": "",
+        "showActions": true,
+        "showTags": true,
+        "sortProblems": "default",
+        "subTab": "problems",
+        "showProblems": "problems",
+        "severities": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      }
+    }
+  ],
+  "links": [
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": true,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Network | Uptime & Loss",
+      "tooltip": "Network | ICMP Uptime & Packet Loss",
+      "type": "link",
+      "url": "/d/nawari-net-avail"
+    },
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": true,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Network | SNMP Traffic",
+      "tooltip": "Network | SNMP Traffic & Errors",
+      "type": "link",
+      "url": "/d/nawari-net-perf"
+    },
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": true,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Incidents | Zabbix & Syslog",
+      "tooltip": "Incidents | Zabbix Problems & Cisco Syslog",
+      "type": "link",
+      "url": "/d/nawari-net-incident"
+    },
+    {
+      "asDropdown": true,
+      "icon": "external link",
+      "includeVars": false,
+      "keepTime": true,
+      "tags": [
+        "network"
+      ],
+      "targetBlank": false,
+      "title": "More Dashboards",
+      "type": "dashboards"
+    }
+  ],
+  "id": null
+}

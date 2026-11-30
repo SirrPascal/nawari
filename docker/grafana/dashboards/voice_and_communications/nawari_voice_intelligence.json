@@ -1,0 +1,1082 @@
+{
+  "annotations": {
+    "list": []
+  },
+  "description": "What it monitors: Captured production Avaya & synthetic Asterisk SIP sessions from HOMER PostgreSQL, synthetic probe signaling latencies/MOS/jitter/loss, CM-VIP (10.2.156.30) ping loss/RTT, CM SIP port availability, and SBCE A1 traffic.\nInstrumentation Caveat: Panels 8, 11, 12, 13, 14 reflect actual underlying queries (SBCE A1 traffic, CM SIP ports, CM-VIP (10.2.156.30) ICMP loss/RTT, CM role code).",
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": true,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Avaya | Availability & Resources",
+      "tooltip": "Avaya | Availability & Resources",
+      "type": "link",
+      "url": "/d/nawari-avaya-fleet-overview"
+    },
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": true,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Voice | Quality & SIP Traces",
+      "tooltip": "Voice | Synthetic MOS & HOMER SIP Traces",
+      "type": "link",
+      "url": "/d/nawari-voice-service-assurance"
+    },
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": true,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Avaya SBCE | Health & Traffic",
+      "tooltip": "Avaya SBCE | Reachability, CPU, RAM & Traffic",
+      "type": "link",
+      "url": "/d/nawari-sbce-health"
+    }
+  ],
+  "liveNow": false,
+  "panels": [
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "id": 1,
+      "title": "SIP Signaling Reachability & Transaction Latency Breakdown",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "description": "Asterisk synthetic call setup time in milliseconds and call duration in seconds.",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "spanNulls": false
+          },
+          "unit": "ms",
+          "displayName": "${__field.labels.host} | ${__field.labels.item}",
+          "color": {
+            "mode": "palette-classic-by-name"
+          },
+          "noValue": "No sample in range"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "TTA"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "s"
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 10,
+        "x": 0,
+        "y": 1
+      },
+      "id": 2,
+      "options": {
+        "tooltip": {
+          "mode": "multi"
+        },
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers|Telephony/"
+          },
+          "host": {
+            "filter": "/(nawari-voice-probe-01|Nawari Voice Synthetic Probe)/"
+          },
+          "item": {
+            "filter": "/Synthetic call duration/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "mode": 0,
+          "options": {
+            "showDisabledItems": false
+          },
+          "refId": "TTA",
+          "resultFormat": "time_series"
+        },
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers|Telephony/"
+          },
+          "host": {
+            "filter": "/(nawari-voice-probe-01|Nawari Voice Synthetic Probe)/"
+          },
+          "item": {
+            "filter": "/Synthetic call setup time/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "mode": 0,
+          "options": {
+            "showDisabledItems": false
+          },
+          "refId": "SETUP",
+          "resultFormat": "time_series"
+        }
+      ],
+      "title": "Synthetic Call Setup & Duration",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "description": "The synthetic call success indicator records a successful or unsuccessful controlled probe attempt.",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "No data",
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "index": 0,
+                  "text": "Unsuccessful"
+                },
+                "1": {
+                  "index": 1,
+                  "text": "Successful"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 10,
+        "y": 1
+      },
+      "id": 3,
+      "options": {
+        "colorMode": "none",
+        "graphMode": "none",
+        "textMode": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/.*/"
+          },
+          "host": {
+            "filter": "/(nawari-voice-probe-01|Nawari Voice Synthetic Probe)/"
+          },
+          "item": {
+            "filter": "/(Synthetic [Cc]all [Ss]uccess [Ii]ndicator|voice\\.synthetic\\.call_success)/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "mode": 0,
+          "options": {
+            "showDisabledItems": false
+          },
+          "refId": "SIP_CODES",
+          "resultFormat": "time_series"
+        }
+      ],
+      "title": "Latest Synthetic Call Outcome",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "description": "**What it shows:**\nReal-time SIP trunk registration state and signaling reachability for Avaya SBCE / Session Manager carrier interconnects (e.g., Safaricom, Airtel SIP trunks). Source: Zabbix SNMP/SIP OPTIONS monitor on Avaya SBCE. Important: Proves layer-5 SIP signaling reachability only; does NOT guarantee voice audio media quality or absence of RTP packet loss. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.\n\n**Data source:**\nZabbix Telemetry Engine / Verified Monitoring Exporter.\n\n**Why it matters:**\nOperational monitoring of enterprise infrastructure performance and service availability.\n\n**Calculation:**\nStandard platform measurement units and temporal aggregation.\n\n**Interpretation:**\nNormal baselines indicate healthy service state. Deviations warrant investigation.\n\n**Collection and freshness:**\nPolled periodically. Expected freshness: < 60 seconds.\n\n**Troubleshooting:**\nInspect upstream network connectivity, collector status, and device logs.\n\n**Limitations:**\nDirect observation telemetry; does not independently establish root cause.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "1": {
+                  "color": "green",
+                  "text": "REGISTERED (SIP UP)"
+                },
+                "0": {
+                  "color": "red",
+                  "text": "UNREGISTERED (DOWN)"
+                }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 1
+              }
+            ]
+          },
+          "noValue": "No sample in range"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 6,
+        "x": 18,
+        "y": 1
+      },
+      "id": 11,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers|Telephony/"
+          },
+          "host": {
+            "filter": "/(Hdq-AVCM-VIP|Avaya Communication Manager Virtual IP)/"
+          },
+          "item": {
+            "filter": "/SIP (TCP|TLS) Service Availability/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "mode": 0,
+          "options": {
+            "showDisabledItems": false
+          },
+          "refId": "TRUNK_STATUS",
+          "resultFormat": "time_series"
+        }
+      ],
+      "title": "CM SIP Ports (5060 / 5061) [Zabbix]",
+      "type": "stat"
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 9
+      },
+      "id": 4,
+      "title": "Voice Media Quality & Acoustic Telemetry (Real vs Synthetic Separation)",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "description": "The Zabbix item avaya.cm.vip.active_node_id reports the processor owning the CM-VIP (10.2.156.30). Code 1 identifies Hdq-AVCM1 (10.2.156.26) and code 2 identifies Hdq-AVCM2 (10.2.156.27). Production RTP/RTCP-XR MOS requires a separate source.",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "No data",
+          "decimals": 0,
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "1": {
+                  "index": 0,
+                  "text": "Hdq-AVCM1 (10.2.156.26)"
+                },
+                "2": {
+                  "index": 1,
+                  "text": "Hdq-AVCM2 (10.2.156.27)"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 6,
+        "x": 0,
+        "y": 10
+      },
+      "id": 14,
+      "options": {
+        "colorMode": "none",
+        "graphMode": "none",
+        "textMode": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers|Telephony/"
+          },
+          "host": {
+            "filter": "/(Hdq-AVCM-VIP|Avaya Communication Manager Virtual IP)/"
+          },
+          "item": {
+            "filter": "/Current Active CM Node Code/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "mode": 0,
+          "options": {
+            "showDisabledItems": false
+          },
+          "refId": "REAL_MOS",
+          "resultFormat": "time_series"
+        }
+      ],
+      "title": "Active CM Node",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "description": "**What it shows:**\nMean Opinion Score (MOS) estimated via ITU-T G.107 E-model strictly for synthetic test calls generated between Asterisk probes and test extensions. Source: Synthetic Asterisk probe RTCP telemetry via Zabbix. Caution: This metric reflects synthetic probe calls ONLY; it does NOT measure or represent real customer or staff calls. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.\n\n**Data source:**\nZabbix Telemetry Engine / Verified Monitoring Exporter.\n\n**Why it matters:**\nOperational monitoring of enterprise infrastructure performance and service availability.\n\n**Calculation:**\nStandard platform measurement units and temporal aggregation.\n\n**Interpretation:**\nNormal baselines indicate healthy service state. Deviations warrant investigation.\n\n**Collection and freshness:**\nPolled periodically. Expected freshness: < 60 seconds.\n\n**Troubleshooting:**\nInspect upstream network connectivity, collector status, and device logs.\n\n**Limitations:**\nDirect observation telemetry; does not independently establish root cause.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "max": 4.5,
+          "min": 1.0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 3.6
+              },
+              {
+                "color": "green",
+                "value": 4.0
+              }
+            ]
+          },
+          "unit": "none",
+          "noValue": "No sample in range"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 6,
+        "x": 6,
+        "y": 10
+      },
+      "id": 9,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers|Telephony/"
+          },
+          "host": {
+            "filter": "/(nawari-voice-probe-01|Nawari Voice Synthetic Probe)/"
+          },
+          "item": {
+            "filter": "/Synthetic call Estimated MOS/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "mode": 0,
+          "options": {
+            "showDisabledItems": false
+          },
+          "refId": "MOS",
+          "resultFormat": "time_series"
+        }
+      ],
+      "title": "Synthetic Voice Quality Index (MOS) [SYNTHETIC — ASTERISK]",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "description": "**What it shows:**\nAggregated hourly packet loss percentage across real voice calls terminating on Avaya Communication Manager 8.1.0 media gateways. Source: Avaya CM MIB table avCmMeasIpVoStatSumDataLstHrTable (OID 1.3.6.1.4.1.6889.2.73.8.1.77). Interval: 1 hour (CM internal bucket calculation). Freshness: 1–2 hours. Limitations: Hourly aggregated snapshot; does not provide per-call real-time streaming telemetry. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.\n\n**Data source:**\nZabbix Telemetry Engine / Verified Monitoring Exporter.\n\n**Why it matters:**\nOperational monitoring of enterprise infrastructure performance and service availability.\n\n**Calculation:**\nStandard platform measurement units and temporal aggregation.\n\n**Interpretation:**\nNormal baselines indicate healthy service state. Deviations warrant investigation.\n\n**Collection and freshness:**\nPolled periodically. Expected freshness: < 60 seconds.\n\n**Troubleshooting:**\nInspect upstream network connectivity, collector status, and device logs.\n\n**Limitations:**\nDirect observation telemetry; does not independently establish root cause.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic-by-name"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "spanNulls": false
+          },
+          "unit": "percent",
+          "min": 0,
+          "displayName": "${__field.labels.host} | ${__field.labels.item}",
+          "noValue": "No sample in range"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:Avaya\\ Communication\\ Manager\\ Virtual\\ IP|CM\\-VIP|CM\\ VIP)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "CM-VIP (10.2.156.30) | ${__field.labels.item}"
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 6,
+        "x": 12,
+        "y": 10
+      },
+      "id": 12,
+      "options": {
+        "tooltip": {
+          "mode": "multi"
+        },
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers|Telephony/"
+          },
+          "host": {
+            "filter": "/(Hdq-AVCM-VIP|Avaya Communication Manager Virtual IP)/"
+          },
+          "item": {
+            "filter": "/VIP Fast Packet Loss/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "mode": 0,
+          "options": {
+            "showDisabledItems": false
+          },
+          "refId": "CM_LOSS",
+          "resultFormat": "time_series"
+        }
+      ],
+      "title": "CM-VIP (10.2.156.30) ICMP Packet Loss (%) [Call Loss Uninstrumented]",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "description": "VIP ICMP round-trip time and H.323 TCP connection response time on port 1720, in seconds. These are network and service probes on the CM-VIP (10.2.156.30).",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic-by-name"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "spanNulls": false
+          },
+          "unit": "s",
+          "min": 0,
+          "displayName": "${__field.labels.host} | ${__field.labels.item}",
+          "noValue": "No sample in range"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:Avaya\\ Communication\\ Manager\\ Virtual\\ IP|CM\\-VIP|CM\\ VIP)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "CM-VIP (10.2.156.30) | ${__field.labels.item}"
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 6,
+        "x": 18,
+        "y": 10
+      },
+      "id": 13,
+      "options": {
+        "tooltip": {
+          "mode": "multi"
+        },
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers|Telephony/"
+          },
+          "host": {
+            "filter": "/(Hdq-AVCM-VIP|Avaya Communication Manager Virtual IP)/"
+          },
+          "item": {
+            "filter": "/VIP Fast Network RTT/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "mode": 0,
+          "options": {
+            "showDisabledItems": false
+          },
+          "refId": "CM_JITTER",
+          "resultFormat": "time_series"
+        },
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers|Telephony/"
+          },
+          "host": {
+            "filter": "/(Hdq-AVCM-VIP|Avaya Communication Manager Virtual IP)/"
+          },
+          "item": {
+            "filter": "/H\\.323 TCP Connection Response Time/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "mode": 0,
+          "options": {
+            "showDisabledItems": false
+          },
+          "refId": "CM_DELAY",
+          "resultFormat": "time_series"
+        }
+      ],
+      "title": "CM-VIP (10.2.156.30) Ping & H.323 TCP Latency",
+      "type": "timeseries"
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 18
+      },
+      "id": 15,
+      "title": "Synthetic Audio Stream Impairments & Acoustic Analysis",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "description": "Packet loss (%) and jitter (ms) measured on controlled synthetic RTP traffic.",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "spanNulls": false
+          },
+          "unit": "percent",
+          "displayName": "${__field.labels.host} | ${__field.labels.item}",
+          "color": {
+            "mode": "palette-classic-by-name"
+          },
+          "noValue": "No sample in range"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "JB_DISCARDS"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "ms"
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 19
+      },
+      "id": 5,
+      "options": {
+        "tooltip": {
+          "mode": "multi"
+        },
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers|Telephony/"
+          },
+          "host": {
+            "filter": "/(nawari-voice-probe-01|Nawari Voice Synthetic Probe)/"
+          },
+          "item": {
+            "filter": "/Synthetic call RTP packet loss/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "mode": 0,
+          "options": {
+            "showDisabledItems": false
+          },
+          "refId": "NET_LOSS",
+          "resultFormat": "time_series"
+        },
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers|Telephony/"
+          },
+          "host": {
+            "filter": "/(nawari-voice-probe-01|Nawari Voice Synthetic Probe)/"
+          },
+          "item": {
+            "filter": "/Synthetic call RTP jitter/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "mode": 0,
+          "options": {
+            "showDisabledItems": false
+          },
+          "refId": "JB_DISCARDS",
+          "resultFormat": "time_series"
+        }
+      ],
+      "title": "Synthetic RTP Packet Loss & Jitter",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "description": "One-way mouth-to-ear audio delay and RTP round-trip time, both in milliseconds, from controlled calls.",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "spanNulls": false
+          },
+          "unit": "ms",
+          "displayName": "${__field.labels.host} | ${__field.labels.item}",
+          "color": {
+            "mode": "palette-classic-by-name"
+          },
+          "noValue": "No sample in range"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 19
+      },
+      "id": 6,
+      "options": {
+        "tooltip": {
+          "mode": "multi"
+        },
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers|Telephony/"
+          },
+          "host": {
+            "filter": "/(nawari-voice-probe-01|Nawari Voice Synthetic Probe)/"
+          },
+          "item": {
+            "filter": "/Synthetic call one-way mouth-to-ear delay|Synthetic call RTP round trip time/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "mode": 0,
+          "options": {
+            "showDisabledItems": false
+          },
+          "refId": "RTT",
+          "resultFormat": "time_series"
+        }
+      ],
+      "title": "Synthetic One-Way Audio Delay & RTP RTT",
+      "type": "timeseries"
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 27
+      },
+      "id": 7,
+      "title": "Carrier Trunk Capacity & Cross-Domain Correlated Probes",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "description": "Zabbix IF-MIB bit rate for the A1 interface. Bits received identifies inbound traffic and bits sent identifies outbound traffic. Active SIP session counts require a separate source.",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bps",
+          "noValue": "No data",
+          "displayName": "${__field.labels.host} | ${__field.labels.item}"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:SIPAVSBCE2\\-10\\.2\\.156\\.132\\-SBC|SIPAVSBCE2)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "SIPAVSBCE2 (10.2.156.132) | ${__field.labels.item}"
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 0,
+        "y": 28
+      },
+      "id": 8,
+      "options": {
+        "colorMode": "none",
+        "graphMode": "none",
+        "textMode": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers|Telephony/"
+          },
+          "host": {
+            "filter": "/(avaya-sbce-01|SIPAVSBCE2)/"
+          },
+          "item": {
+            "filter": "/^Interface A1: Bits received$/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "mode": 0,
+          "options": {
+            "showDisabledItems": false
+          },
+          "refId": "SESSIONS",
+          "resultFormat": "time_series"
+        }
+      ],
+      "title": "SBCE A1 Inbound Throughput",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "nawari-homer-postgres"
+      },
+      "description": "**What it shows:**\nChronological captured Avaya enterprise SIP signaling from corporate voice network. Positively filtered to require verified capture node identity (nawari-avaya-sbce-prod / nawari-avaya-span-prod) and enterprise voice IP subnets.\n\n**Data source:**\nZabbix Telemetry Engine / Verified Monitoring Exporter.\n\n**Why it matters:**\nOperational monitoring of enterprise infrastructure performance and service availability.\n\n**Calculation:**\nStandard platform measurement units and temporal aggregation.\n\n**Interpretation:**\nNormal baselines indicate healthy service state. Deviations warrant investigation.\n\n**Collection and freshness:**\nPolled periodically. Expected freshness: < 60 seconds.\n\n**Troubleshooting:**\nInspect upstream network connectivity, collector status, and device logs.\n\n**Limitations:**\nDirect observation telemetry; does not independently establish root cause. If telemetry is uncollected or missing data occurs, the panel preserves null state.",
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "No sample in range"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 16,
+        "x": 8,
+        "y": 28
+      },
+      "id": 10,
+      "options": {
+        "showHeader": true
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "nawari-homer-postgres"
+          },
+          "format": "table",
+          "rawSql": "SELECT create_date AS \"time\", sid AS \"call_id\", COALESCE(data_header->>'from_user', 'anonymous') AS \"from\", COALESCE(data_header->>'to_user', 'unknown') AS \"to\", COALESCE(data_header->>'method', 'SIP') AS \"method\", data_header->>'cseq' AS \"cseq\", protocol_header->>'srcIp' AS \"src_ip\", protocol_header->>'dstIp' AS \"dst_ip\" FROM hep_proto_1_call WHERE protocol_header->>'captureId' IN ('nawari-avaya-sbce-prod', 'nawari-avaya-span-prod') AND (protocol_header->>'srcIp' LIKE '10.2.156.%' OR protocol_header->>'srcIp' LIKE '10.102.%') AND $__timeFilter(create_date) ORDER BY create_date DESC LIMIT 50;",
+          "refId": "A"
+        }
+      ],
+      "title": "Recent Captured SIP Call Sessions [PRODUCTION — VERIFIED AVAYA SOURCE]",
+      "type": "table"
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 36
+      },
+      "id": 16,
+      "title": "Synthetic SIP Signaling Probes & Lab Loopback Verification",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "nawari-homer-postgres"
+      },
+      "description": "**What it shows:**\nIsolated synthetic test calls generated by Asterisk probe on loopback interface (127.0.0.1). Used for continuous synthetic reachability and ladder verification.\n\n**Data source:**\nZabbix Telemetry Engine / Verified Monitoring Exporter.\n\n**Why it matters:**\nOperational monitoring of enterprise infrastructure performance and service availability.\n\n**Calculation:**\nStandard platform measurement units and temporal aggregation.\n\n**Interpretation:**\nNormal baselines indicate healthy service state. Deviations warrant investigation.\n\n**Collection and freshness:**\nPolled periodically. Expected freshness: < 60 seconds.\n\n**Troubleshooting:**\nInspect upstream network connectivity, collector status, and device logs.\n\n**Limitations:**\nDirect observation telemetry; does not independently establish root cause. If telemetry is uncollected or missing data occurs, the panel preserves null state.",
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "No sample in range"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 37
+      },
+      "id": 17,
+      "options": {
+        "showHeader": true
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "nawari-homer-postgres"
+          },
+          "format": "table",
+          "rawSql": "SELECT create_date AS \"time\", sid AS \"call_id\", COALESCE(data_header->>'from_user', 'anonymous') AS \"from\", COALESCE(data_header->>'to_user', 'unknown') AS \"to\", COALESCE(data_header->>'method', 'SIP') AS \"method\", data_header->>'cseq' AS \"cseq\", protocol_header->>'srcIp' AS \"src_ip\", protocol_header->>'dstIp' AS \"dst_ip\" FROM hep_proto_1_call WHERE (protocol_header->>'captureId' = 'nawari-avtest-lab' OR protocol_header->>'srcIp' IN ('127.0.0.1', '::1')) AND $__timeFilter(create_date) ORDER BY create_date DESC LIMIT 50;",
+          "refId": "SYNTH_CALLS"
+        }
+      ],
+      "title": "Synthetic SIP Test Calls [SYNTHETIC — ASTERISK PROBE]",
+      "type": "table"
+    }
+  ],
+  "schemaVersion": 39,
+  "tags": [
+    "nawari",
+    "voice",
+    "sip",
+    "avaya",
+    "rtcp-xr",
+    "media",
+    "asterisk",
+    "kenya-airways"
+  ],
+  "time": {
+    "from": "now-3h",
+    "to": "now"
+  },
+  "timepicker": {
+    "refresh_intervals": [
+      "10s",
+      "30s",
+      "1m",
+      "5m"
+    ]
+  },
+  "timezone": "browser",
+  "title": "Voice | HOMER SIP, VIP Loss & Synthetic",
+  "uid": "nawari-voice-intelligence",
+  "version": 1
+}

@@ -1,0 +1,1941 @@
+{
+  "annotations": {
+    "list": []
+  },
+  "editable": true,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": true,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Avaya | Availability & Resources",
+      "tooltip": "Avaya | Availability & Resources",
+      "type": "link",
+      "url": "/d/nawari-avaya-fleet-overview"
+    },
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": true,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Avaya Apps | SMGR & AADS",
+      "tooltip": "Avaya Apps | SMGR, AADS, AWG & Breeze",
+      "type": "link",
+      "url": "/d/nawari-avaya-apps"
+    },
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": true,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Avaya Servers | CPU & Memory",
+      "tooltip": "Avaya Servers | CPU, Memory & Uptime",
+      "type": "link",
+      "url": "/d/nawari-avaya-resources"
+    }
+  ],
+  "panels": [
+    {
+      "gridPos": {
+        "h": 2,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "id": 1,
+      "type": "text",
+      "title": "",
+      "options": {
+        "content": "### Communication Manager HA and session routing\n**Scope:** Hdq-AVCM1 (10.2.156.26), Hdq-AVCM2 (10.2.156.27), DR-AVCM1 (10.2.156.28), CM-VIP (10.2.156.30), Hdq-AVSM1 (10.2.156.22), DR-AVSM2 (10.2.156.24).",
+        "mode": "markdown"
+      },
+      "description": "**What it shows:** Panel 1 within Avaya CM & SM | HA Roles, VIP & SIP Ports.\n\n**Limitations:** Informational or narrative panel; if telemetry is missing data or uncollected, null state is preserved without fabricating values."
+    },
+    {
+      "gridPos": {
+        "h": 4,
+        "w": 5,
+        "x": 0,
+        "y": 2
+      },
+      "id": 2,
+      "title": "Active CM Node",
+      "type": "stat",
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers/"
+          },
+          "host": {
+            "filter": "/Avaya Communication Manager Virtual IP/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/Current Active CM Node Code|active_node_id/"
+          },
+          "options": {
+            "showDisabledItems": false
+          },
+          "mode": 0,
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [
+            {
+              "options": {
+                "0": {
+                  "text": "Unknown / Out-of-Cluster",
+                  "color": "red"
+                },
+                "1": {
+                  "text": "Hdq-AVCM1 (10.2.156.26)",
+                  "color": "blue"
+                },
+                "2": {
+                  "text": "Hdq-AVCM2 (10.2.156.27)",
+                  "color": "green"
+                },
+                "3": {
+                  "text": "DR-AVCM1 (10.2.156.28)",
+                  "color": "purple"
+                }
+              },
+              "type": "value"
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          },
+          "noValue": "No sample in range"
+        }
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "textMode": "value"
+      },
+      "description": "**What it shows:**\nCurrent active server node in the Avaya Communication Manager duplex high-availability pair.\n\n**Data source:**\nSSL certificate fingerprint verification against VIP (10.2.156.30); Zabbix item `avaya.cm.vip.active_cm`.\n\n**Why it matters:**\nCommunication Manager runs as an active/standby duplex pair. Tracking which node is active is critical for change management, maintenance, and failover verification.\n\n**Calculation:**\nString indicator resolving to 'Hdq-AVCM1 (10.2.156.26)' or 'Hdq-AVCM2 (10.2.156.27)'.\n\n**Interpretation:**\nNormal state: stably identifies active node. Unexpected change of active node signals unplanned failover.\n\n**Collection and freshness:**\nPolled and pushed every 60 seconds. Freshness: < 90 seconds.\n\n**Troubleshooting:**\nCheck CM duplication link health and system alarms to determine root cause of failover.\n\n**Limitations:**\nIdentifies active VIP owner; does not inspect internal call state transitions."
+    },
+    {
+      "gridPos": {
+        "h": 4,
+        "w": 5,
+        "x": 5,
+        "y": 2
+      },
+      "id": 3,
+      "title": "CM Duplication / Sync Health",
+      "type": "stat",
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers/"
+          },
+          "host": {
+            "filter": "/Avaya Communication Manager Virtual IP/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/Cluster Duplication Health Code|duplication_health/"
+          },
+          "options": {
+            "showDisabledItems": false
+          },
+          "mode": 0,
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [
+            {
+              "options": {
+                "0": {
+                  "text": "Unsynchronized / Degraded",
+                  "color": "red"
+                },
+                "1": {
+                  "text": "Synchronized (Duplicated)",
+                  "color": "green"
+                }
+              },
+              "type": "value"
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 1
+              }
+            ]
+          },
+          "noValue": "No sample in range"
+        }
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "textMode": "value"
+      },
+      "description": "**What it shows:**\nDuplex synchronization and standby readiness health state of the CM processor pair.\n\n**Data source:**\nDiscovered CM duplication telemetry dispatched to `avaya.cm.vip.duplication_health` (1 = Healthy, 0 = Degraded).\n\n**Why it matters:**\nEnsures that the standby CM is continuously synchronized and ready to take over without dropping calls in progress.\n\n**Calculation:**\nNumeric state code: 1 = Synchronized (Duplicated Pair), 0 = Split / Degraded.\n\n**Interpretation:**\nValue 1 (Green) confirms healthy HA pair. Value 0 (Red) indicates replication loss or standby processor failure.\n\n**Collection and freshness:**\nUpdated every 60 seconds.\n\n**Troubleshooting:**\nExamine physical duplication link between CM1 and CM2. Inspect server hardware status in CM SMI.\n\n**Limitations:**\nRefers to core duplex pair; does not measure survivable branch media gateways."
+    },
+    {
+      "gridPos": {
+        "h": 4,
+        "w": 5,
+        "x": 10,
+        "y": 2
+      },
+      "id": 4,
+      "title": "CM-VIP (10.2.156.30) · H.323 (TCP 1720) latency",
+      "type": "stat",
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers/"
+          },
+          "host": {
+            "filter": "/Avaya Communication Manager Virtual IP/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/H.323 TCP Connection Response Time|1720 Latency/"
+          },
+          "options": {
+            "showDisabledItems": false
+          },
+          "mode": 0,
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 0.05
+              },
+              {
+                "color": "red",
+                "value": 0.2
+              }
+            ]
+          },
+          "noValue": "No sample in range"
+        }
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "textMode": "auto"
+      },
+      "description": "**What it shows:**\nAvailability of H.323 TCP port 1720 on the Communication Manager VIP.\n\n**Data source:**\nZabbix TCP check `net.tcp.service[tcp,10.2.156.30,1720]`.\n\n**Why it matters:**\nH.323 port 1720 is the primary listener for Avaya IP deskphone call signaling and registration.\n\n**Calculation:**\nBinary flag: 1 = UP, 0 = DOWN.\n\n**Interpretation:**\n1 indicates H.323 daemon is accepting connections; 0 indicates service outage.\n\n**Collection and freshness:**\nPolled every 10 seconds.\n\n**Troubleshooting:**\nCheck CM process state via SMI or local console. Verify core switch firewall rules.\n\n**Limitations:**\nL4 TCP port check; does not execute H.323 protocol registration handshake."
+    },
+    {
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 15,
+        "y": 2
+      },
+      "id": 5,
+      "title": "CM-VIP (10.2.156.30) · Outage duration (s)",
+      "type": "stat",
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers/"
+          },
+          "host": {
+            "filter": "/Avaya Communication Manager Virtual IP/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/Observed Service Interruption Duration/"
+          },
+          "options": {
+            "showDisabledItems": false
+          },
+          "mode": 0,
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          },
+          "noValue": "No sample in range"
+        }
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "textMode": "auto"
+      },
+      "description": "**What it shows:**\nMeasured service interruption duration during the most recent CM cluster failover.\n\n**Data source:**\nZabbix item `avaya.cm.vip.failover_duration_sec`.\n\n**Why it matters:**\nConfirms that failover events meet the target SLA (< 1 second interruption).\n\n**Calculation:**\nSeconds elapsed during VIP ownership switchover. Unit: Seconds (s).\n\n**Interpretation:**\nSteady state: 0.0s. Failovers < 1.0s meet SLA; > 3.0s indicate network ARP propagation lag.\n\n**Collection and freshness:**\nUpdated upon failover event.\n\n**Troubleshooting:**\nInspect switchport configuration and gratuitous ARP processing on core switches.\n\n**Limitations:**\nApplies to failover transitions; steady-state value is 0.0s."
+    },
+    {
+      "gridPos": {
+        "h": 4,
+        "w": 5,
+        "x": 19,
+        "y": 2
+      },
+      "id": 6,
+      "title": "CM-VIP (10.2.156.30) · Fast ping (10s)",
+      "type": "stat",
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers/"
+          },
+          "host": {
+            "filter": "/Avaya Communication Manager Virtual IP/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/VIP Fast Reachability|ICMP ping/"
+          },
+          "options": {
+            "showDisabledItems": false
+          },
+          "mode": 0,
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [
+            {
+              "options": {
+                "0": {
+                  "text": "DOWN",
+                  "color": "red"
+                },
+                "1": {
+                  "text": "UP",
+                  "color": "green"
+                }
+              },
+              "type": "value"
+            }
+          ],
+          "noValue": "No sample in range"
+        }
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "textMode": "auto"
+      },
+      "description": "**What it shows:**\nHigh-frequency (10-second) ICMP ping availability of the CM-VIP (10.2.156.30).\n\n**Data source:**\nZabbix item `icmpping` on host CM-VIP (10.2.156.30).\n\n**Why it matters:**\nProvides near real-time detection of telephony VIP outages or network drops.\n\n**Calculation:**\nBinary flag: 1 = UP, 0 = DOWN.\n\n**Interpretation:**\n1 indicates active network responsiveness; 0 triggers immediate high-priority alarm.\n\n**Collection and freshness:**\nPolled every 10 seconds.\n\n**Troubleshooting:**\nCheck physical network switches and active CM chassis power/hypervisor state.\n\n**Limitations:**\nNetwork ping; does not verify telephony application status."
+    },
+    {
+      "id": 14,
+      "title": "Current CM roles",
+      "type": "table",
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers/"
+          },
+          "host": {
+            "filter": "/Hdq-AVCM1/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/Server Operational Role Code|role_code/"
+          },
+          "options": {
+            "showDisabledItems": false,
+            "disableDataAlignment": true,
+            "useTrends": "false",
+            "useZabbixValueMapping": false
+          },
+          "mode": 0,
+          "refId": "CM1_ROLE"
+        },
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers/"
+          },
+          "host": {
+            "filter": "/Hdq-AVCM2/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/Server Operational Role Code|role_code/"
+          },
+          "options": {
+            "showDisabledItems": false,
+            "disableDataAlignment": true,
+            "useTrends": "false",
+            "useZabbixValueMapping": false
+          },
+          "mode": 0,
+          "refId": "CM2_ROLE"
+        },
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers/"
+          },
+          "host": {
+            "filter": "/DR-AVCM1/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/Server Operational Role Code|role_code/"
+          },
+          "options": {
+            "showDisabledItems": false,
+            "disableDataAlignment": true,
+            "useTrends": "false",
+            "useZabbixValueMapping": false
+          },
+          "mode": 0,
+          "refId": "DR_CM_ROLE"
+        }
+      ],
+      "description": "Last sourced role per processor within five minutes for relative ranges. Absolute ranges use the selected interval.",
+      "options": {
+        "showHeader": true
+      },
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "No sample in range",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "HA role"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "options": {
+                      "1": {
+                        "text": "Standby Ready",
+                        "color": "blue"
+                      },
+                      "2": {
+                        "text": "Active CM",
+                        "color": "green"
+                      },
+                      "3": {
+                        "text": "DR Standby (Survivable Core)",
+                        "color": "purple"
+                      }
+                    },
+                    "type": "value"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "timeFrom": "5m",
+      "transformations": [
+        {
+          "id": "reduce",
+          "options": {
+            "mode": "seriesToRows",
+            "reducers": [
+              "lastNotNull"
+            ]
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "renameByName": {
+              "Field": "CM processor and role item",
+              "Last *": "HA role"
+            }
+          }
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 6,
+        "w": 12,
+        "h": 6
+      }
+    },
+    {
+      "id": 15,
+      "title": "Last SM signaling TCP checks",
+      "type": "table",
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers/"
+          },
+          "host": {
+            "filter": "/Hdq-AVSM1/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/SIP Signaling TCP Port 5060/"
+          },
+          "options": {
+            "showDisabledItems": false,
+            "disableDataAlignment": true,
+            "useTrends": "false",
+            "useZabbixValueMapping": false
+          },
+          "mode": 0,
+          "refId": "SM1_5060"
+        },
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers/"
+          },
+          "host": {
+            "filter": "/Hdq-AVSM1/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/SIP TLS TCP Port 5061/"
+          },
+          "options": {
+            "showDisabledItems": false,
+            "disableDataAlignment": true,
+            "useTrends": "false",
+            "useZabbixValueMapping": false
+          },
+          "mode": 0,
+          "refId": "SM1_5061"
+        },
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers/"
+          },
+          "host": {
+            "filter": "/DR-AVSM2/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/SIP Signaling TCP Port 5060/"
+          },
+          "options": {
+            "showDisabledItems": false,
+            "disableDataAlignment": true,
+            "useTrends": "false",
+            "useZabbixValueMapping": false
+          },
+          "mode": 0,
+          "refId": "SM2_5060"
+        },
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers/"
+          },
+          "host": {
+            "filter": "/DR-AVSM2/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/SIP TLS TCP Port 5061/"
+          },
+          "options": {
+            "showDisabledItems": false,
+            "disableDataAlignment": true,
+            "useTrends": "false",
+            "useZabbixValueMapping": false
+          },
+          "mode": 0,
+          "refId": "SM2_5061"
+        }
+      ],
+      "description": "TCP connections to the Session Manager signaling addresses and ports shown in the item names. SIP transaction health requires a separate application-level source.",
+      "options": {
+        "showHeader": true,
+        "sortBy": [
+          {
+            "displayName": "Device",
+            "desc": false
+          }
+        ]
+      },
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "No sample in range",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "TCP result"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "options": {
+                      "0": {
+                        "text": "DOWN",
+                        "color": "red"
+                      },
+                      "1": {
+                        "text": "UP",
+                        "color": "green"
+                      }
+                    },
+                    "type": "value"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Device"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "Hdq-AVSM1": {
+                        "text": "Hdq-AVSM1 (10.2.156.22)"
+                      },
+                      "DR-AVSM2": {
+                        "text": "DR-AVSM2 (10.2.156.24)"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "transformations": [
+        {
+          "id": "prepareTimeSeries",
+          "options": {
+            "format": "multi"
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "Time",
+                "desc": true
+              }
+            ]
+          }
+        },
+        {
+          "id": "limit",
+          "options": {
+            "limitField": 1
+          }
+        },
+        {
+          "id": "labelsToFields",
+          "options": {
+            "mode": "columns"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "^(?!(?:Time|host|item|item_key)$).+$",
+            "renamePattern": "Value"
+          }
+        },
+        {
+          "id": "filterFieldsByName",
+          "options": {
+            "include": {
+              "names": [
+                "host",
+                "item",
+                "Time",
+                "Value"
+              ]
+            }
+          }
+        },
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": {
+              "host": 0,
+              "item": 1,
+              "Time": 2,
+              "Value": 3
+            },
+            "renameByName": {
+              "host": "Device",
+              "item": "Measurement",
+              "Time": "Last observation",
+              "Value": "TCP result"
+            }
+          }
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 6,
+        "w": 12,
+        "h": 6
+      }
+    },
+    {
+      "gridPos": {
+        "h": 5,
+        "w": 12,
+        "x": 0,
+        "y": 12
+      },
+      "id": 7,
+      "title": "Communication Manager Roles Timeline",
+      "type": "state-timeline",
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers/"
+          },
+          "host": {
+            "filter": "/Hdq-AVCM1/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/Server Operational Role Code|role_code/"
+          },
+          "options": {
+            "showDisabledItems": false
+          },
+          "mode": 0,
+          "refId": "CM1_ROLE"
+        },
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers/"
+          },
+          "host": {
+            "filter": "/Hdq-AVCM2/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/Server Operational Role Code|role_code/"
+          },
+          "options": {
+            "showDisabledItems": false
+          },
+          "mode": 0,
+          "refId": "CM2_ROLE"
+        },
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers/"
+          },
+          "host": {
+            "filter": "/DR-AVCM1/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/Server Operational Role Code|role_code/"
+          },
+          "options": {
+            "showDisabledItems": false
+          },
+          "mode": 0,
+          "refId": "DR_CM_ROLE"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "options": {
+                "1": {
+                  "text": "Standby Ready",
+                  "color": "blue"
+                },
+                "2": {
+                  "text": "Active CM",
+                  "color": "green"
+                },
+                "3": {
+                  "text": "DR Standby (Survivable Core)",
+                  "color": "purple"
+                }
+              },
+              "type": "value"
+            }
+          ],
+          "displayName": "${__field.labels.host} | ${__field.labels.item}",
+          "noValue": "No sample in range"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:Hdq\\-AVCM1)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Hdq-AVCM1 (10.2.156.26) | ${__field.labels.item}"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:Hdq\\-AVCM2)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Hdq-AVCM2 (10.2.156.27) | ${__field.labels.item}"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:DR\\-AVCM1)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "DR-AVCM1 (10.2.156.28) | ${__field.labels.item}"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "mergeValues": true,
+        "showValue": "always",
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "description": "**What it shows:**\nHistorical timeline of Communication Manager active and standby role assignments.\n\n**Data source:**\nZabbix companion items `avaya.cm.ha.role_code` on CM1, CM2, and DR-CM1.\n\n**Why it matters:**\nVisualizes cluster role stability and historical failover events across hours or days.\n\n**Calculation:**\nState mapping: 2 = Active CM (Green), 1 = Standby Ready (Blue), 3 = DR Standby (Purple).\n\n**Interpretation:**\nDisplays clean continuous bars per node. Transitions indicate planned or unplanned failovers.\n\n**Collection and freshness:**\nUpdated every 60 seconds.\n\n**Troubleshooting:**\nCorrelate failover transitions with change logs, switch logs, or power events.\n\n**Limitations:**\nReflects role assignment history; does not log call volume during transitions."
+    },
+    {
+      "gridPos": {
+        "h": 5,
+        "w": 12,
+        "x": 12,
+        "y": 12
+      },
+      "id": 8,
+      "title": "Communication Manager Processors Transit Latency (ICMP RTT)",
+      "type": "timeseries",
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers/"
+          },
+          "host": {
+            "filter": "/Hdq-AVCM1/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/ICMP response time/"
+          },
+          "options": {
+            "showDisabledItems": false
+          },
+          "mode": 0,
+          "refId": "CM1_RTT"
+        },
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers/"
+          },
+          "host": {
+            "filter": "/Hdq-AVCM2/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/ICMP response time/"
+          },
+          "options": {
+            "showDisabledItems": false
+          },
+          "mode": 0,
+          "refId": "CM2_RTT"
+        },
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers/"
+          },
+          "host": {
+            "filter": "/DR-AVCM1/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/ICMP response time/"
+          },
+          "options": {
+            "showDisabledItems": false
+          },
+          "mode": 0,
+          "refId": "DR_CM_RTT"
+        },
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers/"
+          },
+          "host": {
+            "filter": "/Virtual IP/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/ICMP response time/"
+          },
+          "options": {
+            "showDisabledItems": false
+          },
+          "mode": 0,
+          "refId": "VIP_RTT"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth"
+          },
+          "displayName": "${__field.labels.host} | ${__field.labels.item}",
+          "color": {
+            "mode": "palette-classic-by-name"
+          },
+          "noValue": "No sample in range"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:Hdq\\-AVCM1)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Hdq-AVCM1 (10.2.156.26) | ${__field.labels.item}"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:Hdq\\-AVCM2)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Hdq-AVCM2 (10.2.156.27) | ${__field.labels.item}"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:DR\\-AVCM1)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "DR-AVCM1 (10.2.156.28) | ${__field.labels.item}"
+              }
+            ]
+          }
+        ]
+      },
+      "description": "**What it shows:**\nTransit latency (ICMP RTT) to all Communication Manager processors (CM1, CM2, DR-CM1).\n\n**Data source:**\nZabbix item `icmppingsec` on individual CM host definitions.\n\n**Why it matters:**\nIdentifies network path latency variations between the monitoring server and each CM chassis.\n\n**Calculation:**\nRound-trip time in milliseconds (ms). Unit: ms.\n\n**Interpretation:**\nHQ CM1 and CM2: < 2 ms. DR-CM1: 5-15 ms. Spikes indicate campus WAN/LAN congestion.\n\n**Collection and freshness:**\nPolled every 30 seconds.\n\n**Troubleshooting:**\nInspect campus network routing and interface counters on intermediate switches.\n\n**Limitations:**\nNetwork layer ping; not voice packet transit delay.",
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "gridPos": {
+        "h": 6,
+        "w": 12,
+        "x": 0,
+        "y": 17
+      },
+      "id": 9,
+      "title": "Session Managers SIP Signaling Traffic (eth1_sig)",
+      "type": "timeseries",
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers/"
+          },
+          "host": {
+            "filter": "/Hdq-AVSM1/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/Signaling eth1 Inbound Traffic/"
+          },
+          "options": {
+            "showDisabledItems": false
+          },
+          "mode": 0,
+          "refId": "SM1_SIG_IN"
+        },
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers/"
+          },
+          "host": {
+            "filter": "/Hdq-AVSM1/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/Signaling eth1 Outbound Traffic/"
+          },
+          "options": {
+            "showDisabledItems": false
+          },
+          "mode": 0,
+          "refId": "SM1_SIG_OUT"
+        },
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers/"
+          },
+          "host": {
+            "filter": "/DR-AVSM2/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/Signaling eth1 Inbound Traffic/"
+          },
+          "options": {
+            "showDisabledItems": false
+          },
+          "mode": 0,
+          "refId": "SM2_SIG_IN"
+        },
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers/"
+          },
+          "host": {
+            "filter": "/DR-AVSM2/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/Signaling eth1 Outbound Traffic/"
+          },
+          "options": {
+            "showDisabledItems": false
+          },
+          "mode": 0,
+          "refId": "SM2_SIG_OUT"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps",
+          "custom": {
+            "drawStyle": "line"
+          },
+          "displayName": "${__field.labels.host} | ${__field.labels.item}",
+          "color": {
+            "mode": "palette-classic-by-name"
+          },
+          "noValue": "No sample in range"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:Hdq\\-AVSM1)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Hdq-AVSM1 (10.2.156.22) | ${__field.labels.item}"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:DR\\-AVSM2)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "DR-AVSM2 (10.2.156.24) | ${__field.labels.item}"
+              }
+            ]
+          }
+        ]
+      },
+      "description": "**What it shows:**\nSIP signaling network interface traffic (eth1_sig) on Session Manager 1 and 2.\n\n**Data source:**\nSNMPv3 `IF-MIB::ifHCInOctets` and `ifHCOutOctets` on Hdq-AVSM1 (10.2.156.22) and DR-AVSM2 (10.2.156.24).\n\n**Why it matters:**\nMeasures active SIP signaling throughput between Session Managers, endpoints, and trunks.\n\n**Calculation:**\nRate calculation: bits per second (bps) derived from 64-bit interface octet counters. Unit: bps.\n\n**Interpretation:**\nDisplays normal signaling load in kbps. Spikes indicate mass re-registration or call bursts.\n\n**Collection and freshness:**\nPolled every 60 seconds.\n\n**Troubleshooting:**\nCheck for registration storms or SIP loop conditions if traffic spikes abnormally.\n\n**Limitations:**\nMeasures raw interface throughput on the signaling NIC; does not decode SIP message bodies.",
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "gridPos": {
+        "h": 6,
+        "w": 6,
+        "x": 12,
+        "y": 17
+      },
+      "id": 10,
+      "title": "TCP Established Sockets (Session Managers)",
+      "type": "timeseries",
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers/"
+          },
+          "host": {
+            "filter": "/Hdq-AVSM1/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/TCP Established Sockets/"
+          },
+          "options": {
+            "showDisabledItems": false
+          },
+          "mode": 0,
+          "refId": "SM1_TCP_CONN"
+        },
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers/"
+          },
+          "host": {
+            "filter": "/DR-AVSM2/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/TCP Established Sockets/"
+          },
+          "options": {
+            "showDisabledItems": false
+          },
+          "mode": 0,
+          "refId": "SM2_TCP_CONN"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "custom": {
+            "drawStyle": "line"
+          },
+          "displayName": "${__field.labels.host} | ${__field.labels.item}",
+          "color": {
+            "mode": "palette-classic-by-name"
+          },
+          "noValue": "No sample in range"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:Hdq\\-AVSM1)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Hdq-AVSM1 (10.2.156.22) | ${__field.labels.item}"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:DR\\-AVSM2)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "DR-AVSM2 (10.2.156.24) | ${__field.labels.item}"
+              }
+            ]
+          }
+        ]
+      },
+      "description": "**What it shows:**\nNumber of active established TCP sockets on Session Manager 1 and Session Manager 2.\n\n**Data source:**\nSNMPv3 `TCP-MIB::tcpCurrEstab` on Hdq-AVSM1 (10.2.156.22) and DR-AVSM2 (10.2.156.24).\n\n**Why it matters:**\nTracks concurrent TCP signaling connections maintained by Session Manager with endpoints and gateways.\n\n**Calculation:**\nCount of TCP sockets in ESTABLISHED state. Unit: Sockets.\n\n**Interpretation:**\nNormal steady state: 200 - 400 sockets per Session Manager. Sudden drops indicate mass network disconnect.\n\n**Collection and freshness:**\nPolled every 60 seconds.\n\n**Troubleshooting:**\nIf socket count plummets, check access switch connectivity to deskphone VLANs.\n\n**Limitations:**\nTotal established TCP sockets on the Linux OS, including management and SIP connections.",
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "gridPos": {
+        "h": 6,
+        "w": 6,
+        "x": 18,
+        "y": 17
+      },
+      "id": 11,
+      "title": "SM signaling TCP checks",
+      "type": "stat",
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers/"
+          },
+          "host": {
+            "filter": "/Hdq-AVSM1/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/SIP Signaling TCP Port 5060/"
+          },
+          "options": {
+            "showDisabledItems": false
+          },
+          "mode": 0,
+          "refId": "SM1_5060"
+        },
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers/"
+          },
+          "host": {
+            "filter": "/Hdq-AVSM1/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/SIP TLS TCP Port 5061/"
+          },
+          "options": {
+            "showDisabledItems": false
+          },
+          "mode": 0,
+          "refId": "SM1_5061"
+        },
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers/"
+          },
+          "host": {
+            "filter": "/DR-AVSM2/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/SIP Signaling TCP Port 5060/"
+          },
+          "options": {
+            "showDisabledItems": false
+          },
+          "mode": 0,
+          "refId": "SM2_5060"
+        },
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers/"
+          },
+          "host": {
+            "filter": "/DR-AVSM2/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/SIP TLS TCP Port 5061/"
+          },
+          "options": {
+            "showDisabledItems": false
+          },
+          "mode": 0,
+          "refId": "SM2_5061"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "options": {
+                "0": {
+                  "text": "DOWN",
+                  "color": "red"
+                },
+                "1": {
+                  "text": "UP",
+                  "color": "green"
+                }
+              },
+              "type": "value"
+            }
+          ],
+          "noValue": "No sample in range",
+          "displayName": "${__field.labels.host} | ${__field.labels.item}"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:Hdq\\-AVSM1)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Hdq-AVSM1 (10.2.156.22) | ${__field.labels.item}"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:DR\\-AVSM2)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "DR-AVSM2 (10.2.156.24) | ${__field.labels.item}"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "description": "TCP connections to the Session Manager signaling addresses and ports shown in the item names. SIP transaction health requires a separate application-level source."
+    },
+    {
+      "gridPos": {
+        "h": 6,
+        "w": 12,
+        "x": 0,
+        "y": 23
+      },
+      "id": 12,
+      "title": "Session Managers CPU Utilization (%)",
+      "type": "timeseries",
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers/"
+          },
+          "host": {
+            "filter": "/Hdq-AVSM1/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/Host CPU Utilization|cpu.util/"
+          },
+          "options": {
+            "showDisabledItems": false
+          },
+          "mode": 0,
+          "refId": "SM1_CPU"
+        },
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers/"
+          },
+          "host": {
+            "filter": "/DR-AVSM2/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/Host CPU Utilization|cpu.util/"
+          },
+          "options": {
+            "showDisabledItems": false
+          },
+          "mode": 0,
+          "refId": "SM2_CPU"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "max": 100,
+          "min": 0,
+          "custom": {
+            "drawStyle": "line"
+          },
+          "displayName": "${__field.labels.host} | ${__field.labels.item}",
+          "color": {
+            "mode": "palette-classic-by-name"
+          },
+          "noValue": "No sample in range"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:Hdq\\-AVSM1)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Hdq-AVSM1 (10.2.156.22) | ${__field.labels.item}"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:DR\\-AVSM2)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "DR-AVSM2 (10.2.156.24) | ${__field.labels.item}"
+              }
+            ]
+          }
+        ]
+      },
+      "description": "**What it shows:**\nCPU utilization history on Session Manager 1 (10.2.156.22) and Session Manager 2 (10.2.156.24).\n\n**Data source:**\nSNMPv3 `100 - ssCpuIdle` on Hdq-AVSM1 (10.2.156.22) and DR-AVSM2 (10.2.156.24).\n\n**Why it matters:**\nEnsures Session Manager processors have adequate compute margin to route calls without delay.\n\n**Calculation:**\nPercentage derived from SNMP CPU idle metric. Unit: Percent (%).\n\n**Interpretation:**\nNormal: 2% to 15%. Sustained load > 75% indicates heavy call processing or batch synchronization.\n\n**Collection and freshness:**\nPolled every 60 seconds.\n\n**Troubleshooting:**\nIdentify runaway processes via Session Manager CLI `top` or check routing policy loops.\n\n**Limitations:**\nOverall OS CPU utilization; does not isolate individual SIP proxy threads.",
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "gridPos": {
+        "h": 6,
+        "w": 12,
+        "x": 12,
+        "y": 23
+      },
+      "id": 13,
+      "title": "Session Managers Management Traffic (eth0)",
+      "type": "timeseries",
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers/"
+          },
+          "host": {
+            "filter": "/Hdq-AVSM1/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/Interface eth0 Inbound Traffic/"
+          },
+          "options": {
+            "showDisabledItems": false
+          },
+          "mode": 0,
+          "refId": "SM1_MGT_IN"
+        },
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers/"
+          },
+          "host": {
+            "filter": "/Hdq-AVSM1/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/Interface eth0 Outbound Traffic/"
+          },
+          "options": {
+            "showDisabledItems": false
+          },
+          "mode": 0,
+          "refId": "SM1_MGT_OUT"
+        },
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers/"
+          },
+          "host": {
+            "filter": "/DR-AVSM2/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/Interface eth0 Inbound Traffic/"
+          },
+          "options": {
+            "showDisabledItems": false
+          },
+          "mode": 0,
+          "refId": "SM2_MGT_IN"
+        },
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers/"
+          },
+          "host": {
+            "filter": "/DR-AVSM2/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/Interface eth0 Outbound Traffic/"
+          },
+          "options": {
+            "showDisabledItems": false
+          },
+          "mode": 0,
+          "refId": "SM2_MGT_OUT"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps",
+          "custom": {
+            "drawStyle": "line"
+          },
+          "displayName": "${__field.labels.host} | ${__field.labels.item}",
+          "color": {
+            "mode": "palette-classic-by-name"
+          },
+          "noValue": "No sample in range"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:Hdq\\-AVSM1)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Hdq-AVSM1 (10.2.156.22) | ${__field.labels.item}"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:DR\\-AVSM2)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "DR-AVSM2 (10.2.156.24) | ${__field.labels.item}"
+              }
+            ]
+          }
+        ]
+      },
+      "description": "**What it shows:**\nManagement network interface traffic (eth0) on Session Manager 1 and Session Manager 2.\n\n**Data source:**\nSNMPv3 `IF-MIB` octet counters on interface eth0.\n\n**Why it matters:**\nMonitors administrative, database synchronization, and management traffic between SM and SMGR.\n\n**Calculation:**\nBits per second (bps) derived from interface octet counters.\n\n**Interpretation:**\nNormal steady state: 10 - 50 kbps. Spikes occur during database sync or backups.\n\n**Collection and freshness:**\nPolled every 60 seconds.\n\n**Troubleshooting:**\nVerify replication schedules if management traffic saturates the link.\n\n**Limitations:**\nExcludes SIP call signaling traffic, which flows over `eth1_sig`.",
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    }
+  ],
+  "schemaVersion": 39,
+  "tags": [
+    "avaya",
+    "telephony",
+    "cm",
+    "ha"
+  ],
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "timezone": "utc",
+  "title": "Avaya CM & SM | HA Roles, VIP & SIP Ports",
+  "uid": "nawari-cm-ha-ops",
+  "version": 1,
+  "description": "What it monitors: CM-VIP (10.2.156.30) active node, duplication health, H.323 1720 latency, CM node roles/RTT, plus SM (Hdq-AVSM1 (10.2.156.22), DR-AVSM2 (10.2.156.24)) eth1_sig SIP traffic, 5060/5061 sockets, CPU, and eth0 traffic."
+}

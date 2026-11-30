@@ -1,0 +1,86 @@
+apiVersion: 1
+
+providers:
+  - name: 'Nawari - Network Infrastructure'
+    orgId: 1
+    folder: 'Network Infrastructure'
+    folderUid: 'nawari-folder-net-infra'
+    type: file
+    disableDeletion: false
+    editable: true
+    updateIntervalSeconds: 30
+    allowUiUpdates: true
+    options:
+      path: /var/lib/grafana/dashboards/network_infrastructure
+
+  - name: 'Nawari - Wireless and End-User Experience'
+    orgId: 1
+    folder: 'Wireless & End-User Experience'
+    folderUid: 'nawari-folder-wireless-eux'
+    type: file
+    disableDeletion: false
+    editable: true
+    updateIntervalSeconds: 30
+    allowUiUpdates: true
+    options:
+      path: /var/lib/grafana/dashboards/wireless_and_end_user
+
+  - name: 'Nawari - WAN and Internet Connectivity'
+    orgId: 1
+    folder: 'WAN & Internet Connectivity'
+    folderUid: 'nawari-folder-wan-connectivity'
+    type: file
+    disableDeletion: false
+    editable: true
+    updateIntervalSeconds: 30
+    allowUiUpdates: true
+    options:
+      path: /var/lib/grafana/dashboards/wan_and_internet
+
+  - name: 'Nawari - Voice and Communications'
+    orgId: 1
+    folder: 'Voice & Communications'
+    folderUid: 'nawari-folder-voice-comms'
+    type: file
+    disableDeletion: false
+    editable: true
+    updateIntervalSeconds: 30
+    allowUiUpdates: true
+    options:
+      path: /var/lib/grafana/dashboards/voice_and_communications
+
+  - name: 'Nawari - Servers and Applications'
+    orgId: 1
+    folder: 'Servers & Applications'
+    folderUid: 'nawari-folder-servers-apps'
+    type: file
+    disableDeletion: false
+    editable: true
+    updateIntervalSeconds: 30
+    allowUiUpdates: true
+    options:
+      path: /var/lib/grafana/dashboards/servers_and_applications
+
+  - name: 'Nawari - Service Assurance and Incidents'
+    orgId: 1
+    folder: 'Service Assurance & Incidents'
+    folderUid: 'nawari-folder-assurance-incidents'
+    type: file
+    disableDeletion: false
+    editable: true
+    updateIntervalSeconds: 30
+    allowUiUpdates: true
+    options:
+      path: /var/lib/grafana/dashboards/service_assurance_and_incidents
+
+  - name: 'Nawari - Observability Platform Health'
+    orgId: 1
+    folder: 'Observability Platform Health'
+    folderUid: 'nawari-folder-platform-health'
+    type: file
+    disableDeletion: false
+    editable: true
+    updateIntervalSeconds: 30
+    allowUiUpdates: true
+    options:
+      path: /var/lib/grafana/dashboards/observability_platform_health

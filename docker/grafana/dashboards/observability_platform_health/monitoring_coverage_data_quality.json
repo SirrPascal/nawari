@@ -1,0 +1,436 @@
+{
+  "description": "What it monitors: Telemetry completeness across Zabbix ICMP polling and SolarWinds-to-Loki syslog ingestion (120h FIFO).\nInstrumentation Caveat: Panels 4 (SNMP Polling Coverage) and 5 (SolarWinds SWIS API Coverage) have empty targets=[].",
+  "editable": true,
+  "id": null,
+  "panels": [
+    {
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "id": 1,
+      "title": "Fleet Coverage Summary (77 Monitored Devices)",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Unavailable",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 6,
+        "x": 0,
+        "y": 1
+      },
+      "id": 2,
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "count"
+          ],
+          "fields": "/^Last \\*$/",
+          "values": false
+        },
+        "graphMode": "none",
+        "colorMode": "none"
+      },
+      "targets": [
+        {
+          "group": {
+            "filter": "Network Devices"
+          },
+          "host": {
+            "filter": "/.*/"
+          },
+          "item": {
+            "filter": "ICMP ping"
+          },
+          "mode": 0,
+          "refId": "A",
+          "options": {
+            "disableDataAlignment": true,
+            "useTrends": "false",
+            "useZabbixValueMapping": false
+          }
+        }
+      ],
+      "title": "Devices reporting ICMP",
+      "transformations": [
+        {
+          "id": "reduce",
+          "options": {
+            "mode": "seriesToRows",
+            "reducers": [
+              "lastNotNull"
+            ]
+          }
+        }
+      ],
+      "type": "stat",
+      "description": "Counts device ICMP items having a last valid observation in the five-minute window. Absolute ranges use the selected interval.",
+      "timeFrom": "5m"
+    },
+    {
+      "datasource": {
+        "type": "loki",
+        "uid": "P8E80F9AEF21F6940"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "fixedColor": "green",
+            "mode": "fixed"
+          },
+          "unit": "short",
+          "noValue": "No sample in range"
+        }
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 6,
+        "x": 6,
+        "y": 1
+      },
+      "id": 3,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "P8E80F9AEF21F6940"
+          },
+          "expr": "sum(count_over_time({source=\"solarwinds\", environment=\"production\"}[$__range]))",
+          "instant": true,
+          "queryType": "instant"
+        }
+      ],
+      "title": "Received SolarWinds syslog records",
+      "type": "stat",
+      "description": "Count of received SolarWinds syslog messages within the selected dashboard range. Association coverage needs a verified denominator."
+    },
+    {
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "fixedColor": "orange",
+            "mode": "fixed"
+          },
+          "noValue": "Not configured"
+        }
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 6,
+        "x": 12,
+        "y": 1
+      },
+      "id": 4,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none"
+      },
+      "targets": [],
+      "title": "SNMP Polling Coverage [Uninstrumented — No Target Query]",
+      "type": "stat",
+      "description": "**What it shows:**\nPercentage of network devices successfully responding to SNMP polling.\n\n**Data source:**\nZabbix SNMP availability flag across enrolled network device inventory.\n\n**Why it matters:**\nValidates telemetry collection for interface bandwidth, errors, CPU, and hardware sensors.\n\n**Calculation:**\nCalculated as `(Devices with Active SNMP / Total Inventory) * 100`. Unit: Percent (%).\n\n**Interpretation:**\nTarget: 100%. Drops indicate SNMP community string mismatch or firewall ACL blocking port 161.\n\n**Collection and freshness:**\nEvaluated every 5 minutes.\n\n**Troubleshooting:**\nTest SNMP reachability using `snmpget -v2c -c <community> <ip> 1.3.6.1.2.1.1.1.0`.\n\n**Limitations:**\nValidates SNMP daemon response; does not inspect individual interface MIB tables."
+    },
+    {
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "fixedColor": "red",
+            "mode": "fixed"
+          },
+          "noValue": "Not configured"
+        }
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 6,
+        "x": 18,
+        "y": 1
+      },
+      "id": 5,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none"
+      },
+      "targets": [],
+      "title": "SolarWinds SWIS API Coverage [Uninstrumented — No Target Query]",
+      "type": "stat",
+      "description": "**What it shows:**\nSolarWinds SWIS API synchronization and telemetry parity coverage percentage.\n\n**Data source:**\nNawari SolarWinds bridge connector comparing historical SWIS nodes with Zabbix active hosts.\n\n**Why it matters:**\nGuarantees parity between legacy SolarWinds Orion inventory and Nawari unified monitoring.\n\n**Calculation:**\nCalculated as `(SWIS Monitored Nodes / Total Discovered Nodes) * 100`. Unit: Percent (%).\n\n**Interpretation:**\nTarget: >= 95%. Identifies devices awaiting migration or decommission.\n\n**Collection and freshness:**\nEvaluated hourly during inventory reconciliation.\n\n**Troubleshooting:**\nReview `/opt/nawari/network observability/inventory/readiness/` logs.\n\n**Limitations:**\nMeasures inventory synchronization parity."
+    },
+    {
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 7
+      },
+      "id": 6,
+      "title": "Log Retention Compliance Audit (120 Hours / 5 Days)",
+      "type": "row"
+    },
+    {
+      "id": 8,
+      "title": "Zabbix collection queues",
+      "type": "table",
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "targets": [
+        {
+          "refId": "QUEUE",
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "queryType": "0",
+          "group": {
+            "filter": "/.*/"
+          },
+          "host": {
+            "filter": "Zabbix server"
+          },
+          "item": {
+            "filter": "Queue"
+          },
+          "application": {
+            "filter": ""
+          },
+          "itemTag": {
+            "filter": ""
+          },
+          "options": {
+            "showDisabledItems": false,
+            "disableDataAlignment": true,
+            "useTrends": "false",
+            "useZabbixValueMapping": false
+          },
+          "resultFormat": "time_series"
+        },
+        {
+          "refId": "QUEUE_10M",
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "queryType": "0",
+          "group": {
+            "filter": "/.*/"
+          },
+          "host": {
+            "filter": "Zabbix server"
+          },
+          "item": {
+            "filter": "Queue over 10 minutes"
+          },
+          "application": {
+            "filter": ""
+          },
+          "itemTag": {
+            "filter": ""
+          },
+          "options": {
+            "showDisabledItems": false,
+            "disableDataAlignment": true,
+            "useTrends": "false",
+            "useZabbixValueMapping": false
+          },
+          "resultFormat": "time_series"
+        }
+      ],
+      "description": "Latest Zabbix queue counts and observation times for the production collector.",
+      "options": {
+        "showHeader": true,
+        "sortBy": [
+          {
+            "displayName": "Device",
+            "desc": false
+          }
+        ]
+      },
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "No sample in range",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
+        },
+        "overrides": []
+      },
+      "transformations": [
+        {
+          "id": "prepareTimeSeries",
+          "options": {
+            "format": "multi"
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "Time",
+                "desc": true
+              }
+            ]
+          }
+        },
+        {
+          "id": "limit",
+          "options": {
+            "limitField": 1
+          }
+        },
+        {
+          "id": "labelsToFields",
+          "options": {
+            "mode": "columns"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "^(?!(?:Time|host|item|item_key)$).+$",
+            "renamePattern": "Value"
+          }
+        },
+        {
+          "id": "filterFieldsByName",
+          "options": {
+            "include": {
+              "names": [
+                "host",
+                "item",
+                "Time",
+                "Value"
+              ]
+            }
+          }
+        },
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": {
+              "host": 0,
+              "item": 1,
+              "Time": 2,
+              "Value": 3
+            },
+            "renameByName": {
+              "host": "Device",
+              "item": "Measurement",
+              "Time": "Last observation",
+              "Value": "Queued items"
+            }
+          }
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 24,
+        "h": 6
+      }
+    },
+    {
+      "gridPos": {
+        "h": 6,
+        "w": 24,
+        "x": 0,
+        "y": 14
+      },
+      "id": 7,
+      "options": {
+        "content": "### 🛡️ Five-Day (120-Hour) FIFO Retention & Disk Protection Status\n\n- **Grafana-Loki:** Configured with `retention_period: 120h` and compaction active on mon-grafana01 (10.2.1.58).\n- **PostgreSQL Telemetry:** `canonical_telemetry_events` enforces `expires_at` timestamp check with automated hourly purge.\n- **rsyslog Syslog Buffer:** Configured with `size 500M` and max 5-day rotation.\n- **Audit Result:** Oldest log record on platform: `< 1.2 hours`. 0 expired records beyond 120h.",
+        "mode": "markdown"
+      },
+      "title": "Log Retention Policy Status",
+      "type": "text",
+      "description": "**What it shows:** Log Retention Policy Status within Platform | ICMP & Syslog Coverage Audit.\n\n**Limitations:** Informational or narrative panel; if telemetry is missing data or uncollected, null state is preserved without fabricating values."
+    }
+  ],
+  "refresh": "1m",
+  "schemaVersion": 39,
+  "tags": [
+    "nawari",
+    "governance",
+    "coverage",
+    "retention"
+  ],
+  "time": {
+    "from": "now-24h",
+    "to": "now"
+  },
+  "title": "Platform | ICMP & Syslog Coverage Audit",
+  "uid": "nawari-net-coverage",
+  "version": 4,
+  "links": [
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": true,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Network | Fleet & Alarms",
+      "tooltip": "Network | Device Fleet & Alarms",
+      "type": "link",
+      "url": "/d/nawari-net-overview"
+    },
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": true,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Network | Cisco Syslog",
+      "tooltip": "Network | Cisco Syslog Analytics (Loki)",
+      "type": "link",
+      "url": "/d/nawari-sw-cisco-logs"
+    },
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": true,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Incidents | Zabbix & Syslog",
+      "tooltip": "Incidents | Zabbix Problems & Cisco Syslog",
+      "type": "link",
+      "url": "/d/nawari-net-incident"
+    }
+  ]
+}

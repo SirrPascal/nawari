@@ -1,0 +1,447 @@
+{
+  "description": "What it monitors: Per-device ICMP ping uptime timeline, round-trip latency (s), and packet loss (%).\nScope: Dynamic $device selector populated from Zabbix group 'Network Devices'.\nData sources: Zabbix (alexanderzobnin-zabbix-datasource).",
+  "editable": true,
+  "id": null,
+  "panels": [
+    {
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "id": 1,
+      "title": "Uptime & Packet Loss Dynamics",
+      "type": "row"
+    },
+    {
+      "id": 6,
+      "title": "Latest ICMP loss",
+      "type": "stat",
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "targets": [
+        {
+          "group": {
+            "filter": "Network Devices"
+          },
+          "host": {
+            "filter": "/${device:regex}/"
+          },
+          "item": {
+            "filter": "ICMP loss"
+          },
+          "mode": 0,
+          "refId": "A",
+          "resultFormat": "time_series",
+          "options": {
+            "disableDataAlignment": true,
+            "useTrends": "false",
+            "useZabbixValueMapping": false
+          }
+        }
+      ],
+      "description": "ICMP loss for selected Zabbix devices. Latest observation in five minutes with relative time ranges. Absolute ranges use the selected interval.",
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "No recent sample",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "unit": "percent",
+          "displayName": "${__field.labels.host} | ${__field.labels.item}"
+        },
+        "overrides": []
+      },
+      "timeFrom": "5m",
+      "gridPos": {
+        "x": 0,
+        "y": 1,
+        "w": 12,
+        "h": 4
+      }
+    },
+    {
+      "id": 7,
+      "title": "Latest ICMP RTT",
+      "type": "stat",
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "targets": [
+        {
+          "group": {
+            "filter": "Network Devices"
+          },
+          "host": {
+            "filter": "/${device:regex}/"
+          },
+          "item": {
+            "filter": "ICMP response time"
+          },
+          "mode": 0,
+          "refId": "A",
+          "resultFormat": "time_series",
+          "options": {
+            "disableDataAlignment": true,
+            "useTrends": "false",
+            "useZabbixValueMapping": false
+          }
+        }
+      ],
+      "description": "ICMP round-trip time for selected Zabbix devices. Latest observation in five minutes with relative time ranges. Absolute ranges use the selected interval.",
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "No recent sample",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "unit": "s",
+          "displayName": "${__field.labels.host} | ${__field.labels.item}"
+        },
+        "overrides": []
+      },
+      "timeFrom": "5m",
+      "gridPos": {
+        "x": 12,
+        "y": 1,
+        "w": 12,
+        "h": 4
+      }
+    },
+    {
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "description": "**What it shows:**\nPercentage of dropped ICMP echo packets sent to monitored network devices over time.\n\n**Data source:**\nZabbix item `icmppingloss` across network switch and router host definitions.\n\n**Why it matters:**\nPacket loss causes TCP throughput collapse, retransmissions, and degradation of real-time voice/video.\n\n**Calculation:**\nPercentage calculated as `(Dropped Packets / Sent Packets) * 100`. Unit: Percent (%).\n\n**Interpretation:**\nNormal: 0.0%. Warning: > 1.0%, Critical: > 5.0%. Sustained loss indicates network path congestion or link fault.\n\n**Collection and freshness:**\nPolled every 30 seconds via fping.\n\n**Troubleshooting:**\nInspect intermediate switch interfaces for CRC errors, duplex mismatches, and buffer overruns.\n\n**Limitations:**\nICMP ping packet loss; priority-queued traffic may experience different loss characteristics under QoS.",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "fillOpacity": 15,
+            "lineWidth": 2
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 1
+              },
+              {
+                "color": "red",
+                "value": 5
+              }
+            ]
+          },
+          "unit": "percent",
+          "displayName": "${__field.labels.host} | ${__field.labels.item}",
+          "color": {
+            "mode": "palette-classic-by-name"
+          },
+          "noValue": "No sample in range"
+        }
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 5
+      },
+      "id": 2,
+      "targets": [
+        {
+          "group": {
+            "filter": "Network Devices"
+          },
+          "host": {
+            "filter": "/${device:regex}/"
+          },
+          "item": {
+            "filter": "ICMP loss"
+          },
+          "mode": 0,
+          "refId": "A",
+          "resultFormat": "time_series"
+        }
+      ],
+      "title": "ICMP Packet Loss Percentage (%)",
+      "type": "timeseries",
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "description": "**What it shows:**\nNetwork round-trip response time (ICMP RTT) in seconds to monitored network devices.\n\n**Data source:**\nZabbix item `icmppingsec` across network device host definitions.\n\n**Why it matters:**\nMonitors network transit delay and access-layer link responsiveness across campus switches.\n\n**Calculation:**\nRound-trip time in seconds. Unit: Seconds (s).\n\n**Interpretation:**\nNormal: < 0.005s (< 5 ms). Values > 0.050s (> 50 ms) indicate severe access or distribution layer congestion.\n\n**Collection and freshness:**\nPolled every 30 seconds.\n\n**Troubleshooting:**\nCheck switch CPU utilization and interface bandwidth utilization on uplink ports.\n\n**Limitations:**\nMeasures network layer ping response time from monitoring server.",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "fillOpacity": 15,
+            "lineWidth": 2
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 0.05
+              },
+              {
+                "color": "red",
+                "value": 0.1
+              }
+            ]
+          },
+          "unit": "s",
+          "displayName": "${__field.labels.host} | ${__field.labels.item}",
+          "color": {
+            "mode": "palette-classic-by-name"
+          },
+          "noValue": "No sample in range"
+        }
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 5
+      },
+      "id": 3,
+      "targets": [
+        {
+          "group": {
+            "filter": "Network Devices"
+          },
+          "host": {
+            "filter": "/${device:regex}/"
+          },
+          "item": {
+            "filter": "ICMP response time"
+          },
+          "mode": 0,
+          "refId": "A",
+          "resultFormat": "time_series"
+        }
+      ],
+      "title": "ICMP RTT Response Time (s)",
+      "type": "timeseries",
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 13
+      },
+      "id": 4,
+      "title": "Device Availability Heatmap & Outage Records",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "No ICMP reply",
+                  "color": "orange"
+                },
+                "1": {
+                  "text": "ICMP reply",
+                  "color": "green"
+                }
+              }
+            }
+          ],
+          "displayName": "${__field.labels.host} | ${__field.labels.item}",
+          "noValue": "No sample in range",
+          "custom": {
+            "spanNulls": false
+          }
+        }
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 14
+      },
+      "id": 5,
+      "targets": [
+        {
+          "group": {
+            "filter": "Network Devices"
+          },
+          "host": {
+            "filter": "/${device:regex}/"
+          },
+          "item": {
+            "filter": "ICMP ping"
+          },
+          "mode": 0,
+          "refId": "A",
+          "resultFormat": "time_series"
+        }
+      ],
+      "title": "ICMP reply history",
+      "type": "state-timeline",
+      "description": "Observed ICMP echo results for the selected devices. Gaps indicate periods without an observation.",
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    }
+  ],
+  "refresh": "1m",
+  "schemaVersion": 39,
+  "tags": [
+    "nawari",
+    "network",
+    "availability",
+    "icmp"
+  ],
+  "templating": {
+    "list": [
+      {
+        "allValue": ".*",
+        "current": {
+          "selected": true,
+          "text": "All",
+          "value": "$__all"
+        },
+        "datasource": {
+          "type": "alexanderzobnin-zabbix-datasource",
+          "uid": "PA67C5EADE9207728"
+        },
+        "definition": "Network Devices.*",
+        "hide": 0,
+        "includeAll": true,
+        "label": "Network Device",
+        "multi": true,
+        "name": "device",
+        "options": [],
+        "query": "Network Devices.*",
+        "refresh": 1,
+        "regex": "",
+        "sort": 1,
+        "type": "query"
+      }
+    ]
+  },
+  "time": {
+    "from": "now-24h",
+    "to": "now"
+  },
+  "title": "Network | ICMP Uptime & Packet Loss",
+  "uid": "nawari-net-avail",
+  "version": 2,
+  "links": [
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": true,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Network | Fleet & Alarms",
+      "tooltip": "Network | Device Fleet & Alarms",
+      "type": "link",
+      "url": "/d/nawari-net-overview"
+    },
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": true,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Network | SNMP Traffic",
+      "tooltip": "Network | SNMP Traffic & Errors",
+      "type": "link",
+      "url": "/d/nawari-net-perf"
+    },
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": true,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Incidents | Zabbix & Syslog",
+      "tooltip": "Incidents | Zabbix Problems & Cisco Syslog",
+      "type": "link",
+      "url": "/d/nawari-net-incident"
+    }
+  ]
+}

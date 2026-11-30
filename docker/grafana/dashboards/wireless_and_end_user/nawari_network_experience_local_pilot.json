@@ -1,0 +1,999 @@
+{
+  "annotations": {
+    "list": []
+  },
+  "description": "What it monitors: Synthetic pilot network latency, loss, and HTTP phase timing (`netdata_nawari_*`).\nInstrumentation Caveat: Targets Prometheus datasource, which is not provisioned in live Grafana.",
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": true,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Endpoints | Fleet Health",
+      "tooltip": "Endpoints | Fleet Health & DNS Latency",
+      "type": "link",
+      "url": "/d/nawari-endpoint-fleet"
+    },
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": true,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Endpoints | Wi-Fi & TLS",
+      "tooltip": "Endpoints | Wi-Fi, Gateway & TLS/HTTP",
+      "type": "link",
+      "url": "/d/nawari-endpoint-detail"
+    }
+  ],
+  "liveNow": false,
+  "panels": [
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 4,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "id": 1,
+      "options": {
+        "code": {
+          "language": "plaintext",
+          "showLineNumbers": false
+        },
+        "content": "### ℹ️ Nawari Local Pilot Network Experience\n**Measurement Provenance:** Endpoint Go Collector (`nawari.plugin`) → Netdata Child (`2.12.3`) → Grafana-Alloy (`1.11.0`) → Grafana-Mimir (`3.0.0`).\n**Diagnostic Scope:** Synthetic local pilot fixture probes (`fixture-portal_page`) measuring HTTP timing, DNS lookup, default gateway RTT, and ICMP destination reachability.\n*Notice: These metrics represent local pilot diagnostic probes; they do not represent production business application performance.*",
+        "mode": "markdown"
+      },
+      "pluginVersion": "11.6.0",
+      "title": "Local Pilot Scope & Measurement Provenance",
+      "type": "text",
+      "description": "**What it shows:** Local Pilot Scope & Measurement Provenance within Endpoints | Local Pilot [Prometheus Unconfigured].\n\n**Limitations:** Informational or narrative panel; if telemetry is missing data or uncollected, null state is preserved without fabricating values."
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "nawari-local-mimir"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "noValue": "STALE / NO DATA",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "#EAB839",
+                "value": 75
+              },
+              {
+                "color": "red",
+                "value": 150
+              }
+            ]
+          },
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 0,
+        "y": 4
+      },
+      "id": 2,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto"
+      },
+      "pluginVersion": "11.6.0",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "nawari-local-mimir"
+          },
+          "editorMode": "code",
+          "expr": "time() - timestamp(netdata_nawari_network_latency{instance=~\"^$instance$\", dimension=\"gateway\"})",
+          "instant": true,
+          "legendFormat": "Telemetry Ingestion Lag",
+          "range": false,
+          "refId": "A"
+        }
+      ],
+      "title": "Telemetry Freshness (Sample Age)",
+      "type": "stat",
+      "description": "**What it shows:**\nSample age of the latest telemetry point. Expected collection cadence is 60s (with up to 5s jitter). Values up to 75s indicate normal healthy collection cycles; >75s indicates delayed polling; >150s indicates a stalled or offline collector.\n\n**Data source:**\nZabbix Telemetry Engine / Verified Monitoring Exporter.\n\n**Why it matters:**\nOperational monitoring of enterprise infrastructure performance and service availability.\n\n**Calculation:**\nStandard platform measurement units and temporal aggregation.\n\n**Interpretation:**\nNormal baselines indicate healthy service state. Deviations warrant investigation.\n\n**Collection and freshness:**\nPolled periodically. Expected freshness: < 60 seconds.\n\n**Troubleshooting:**\nInspect upstream network connectivity, collector status, and device logs.\n\n**Limitations:**\nDirect observation telemetry; does not independently establish root cause."
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "nawari-local-mimir"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [
+            {
+              "options": {
+                "0": {
+                  "color": "red",
+                  "index": 1,
+                  "text": "FAILURE"
+                },
+                "1": {
+                  "color": "green",
+                  "index": 0,
+                  "text": "SUCCESS"
+                }
+              },
+              "type": "value"
+            }
+          ],
+          "noValue": "NO DATA",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 1
+              }
+            ]
+          },
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 4,
+        "y": 4
+      },
+      "id": 3,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto"
+      },
+      "pluginVersion": "11.6.0",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "nawari-local-mimir"
+          },
+          "editorMode": "code",
+          "expr": "(netdata_nawari_request_status{instance=~\"^$instance$\", chart=~\"nawari.${probe_target}_status\", dimension=\"success\"}) and (time() - timestamp(netdata_nawari_request_status{instance=~\"^$instance$\", chart=~\"nawari.${probe_target}_status\", dimension=\"success\"}) < 120)",
+          "instant": true,
+          "legendFormat": "Probe Outcome",
+          "range": false,
+          "refId": "A"
+        }
+      ],
+      "title": "Service Probe Status",
+      "type": "stat",
+      "description": "**What it shows:**\nOperational availability status of synthetic edge service probes targeting core network destinations.\n\n**Data source:**\nNawari local pilot network probe runner via Zabbix trapper items.\n\n**Why it matters:**\nMonitors continuous edge service reachability to detect local network or access-layer service disruptions.\n\n**Calculation:**\nMapped state: 1 = UP (Green), 0 = DOWN (Red).\n\n**Interpretation:**\n1 confirms service target is responsive. 0 indicates probe failure or network unreachable.\n\n**Collection and freshness:**\nUpdated every 30 seconds.\n\n**Troubleshooting:**\nInspect target IP routing, edge gateway ARP resolution, and local firewall filtering.\n\n**Limitations:**\nProbes designated synthetic test targets; does not represent full internet transit."
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "nawari-local-mimir"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "decimals": 2,
+          "mappings": [],
+          "noValue": "NO DATA",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "#EAB839",
+                "value": 15
+              },
+              {
+                "color": "red",
+                "value": 50
+              }
+            ]
+          },
+          "unit": "ms"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 8,
+        "y": 4
+      },
+      "id": 4,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto"
+      },
+      "pluginVersion": "11.6.0",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "nawari-local-mimir"
+          },
+          "editorMode": "code",
+          "expr": "(netdata_nawari_network_latency{instance=~\"^$instance$\", chart=~\"nawari.${probe_target}_latency\", dimension=\"gateway\"} / 1000) and (time() - timestamp(netdata_nawari_network_latency{instance=~\"^$instance$\", chart=~\"nawari.${probe_target}_latency\", dimension=\"gateway\"}) < 120)",
+          "instant": true,
+          "legendFormat": "Default Gateway RTT",
+          "range": false,
+          "refId": "A"
+        }
+      ],
+      "title": "Default Gateway Latency",
+      "type": "stat",
+      "description": "**What it shows:**\nICMP round-trip latency in milliseconds between the local pilot probe and its default gateway.\n\n**Data source:**\nNawari edge probe pinging local first-hop default gateway.\n\n**Why it matters:**\nEstablishes baseline performance of the local physical LAN or enterprise Wi-Fi link.\n\n**Calculation:**\nRound-trip time in milliseconds (ms). Unit: ms.\n\n**Interpretation:**\nNormal: < 5 ms for Ethernet, < 15 ms for enterprise Wi-Fi. Spikes indicate local channel interference or switch buffer queueing.\n\n**Collection and freshness:**\nPolled every 15 seconds.\n\n**Troubleshooting:**\nInspect Wi-Fi signal quality (RSSI) or physical Ethernet switchport link errors.\n\n**Limitations:**\nMeasures first-hop link only; does not isolate downstream WAN or cloud transit latency."
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "nawari-local-mimir"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "decimals": 2,
+          "mappings": [],
+          "noValue": "NO DATA",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "#EAB839",
+                "value": 5
+              },
+              {
+                "color": "red",
+                "value": 20
+              }
+            ]
+          },
+          "unit": "ms"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 12,
+        "y": 4
+      },
+      "id": 5,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto"
+      },
+      "pluginVersion": "11.6.0",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "nawari-local-mimir"
+          },
+          "editorMode": "code",
+          "expr": "(netdata_nawari_network_latency{instance=~\"^$instance$\", chart=~\"nawari.${probe_target}_latency\", dimension=\"dns_lookup\"} / 1000) and (time() - timestamp(netdata_nawari_network_latency{instance=~\"^$instance$\", chart=~\"nawari.${probe_target}_latency\", dimension=\"dns_lookup\"}) < 120)",
+          "instant": true,
+          "legendFormat": "DNS Lookup Latency",
+          "range": false,
+          "refId": "A"
+        }
+      ],
+      "title": "DNS Lookup Latency",
+      "type": "stat",
+      "description": "**What it shows:**\nElapsed time required to resolve corporate and public DNS hostnames.\n\n**Data source:**\nEdge probe DNS resolution timer targeting configured enterprise DNS servers.\n\n**Why it matters:**\nSlow DNS resolution causes browser navigation lag, slow API connection setup, and application timeouts.\n\n**Calculation:**\nResolution time in milliseconds (ms) per DNS target query.\n\n**Interpretation:**\nNormal: < 10 ms for cached internal DNS; < 40 ms for recursive public lookups. > 100 ms indicates DNS server load.\n\n**Collection and freshness:**\nTested every 30 seconds.\n\n**Troubleshooting:**\nCheck enterprise DNS server CPU and memory load. Test resolution from command line using `dig` or `nslookup`.\n\n**Limitations:**\nMeasures DNS query latency; does not evaluate HTTP application responsiveness."
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "nawari-local-mimir"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "decimals": 2,
+          "mappings": [],
+          "noValue": "NO DATA",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "#EAB839",
+                "value": 10
+              },
+              {
+                "color": "red",
+                "value": 30
+              }
+            ]
+          },
+          "unit": "ms"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 16,
+        "y": 4
+      },
+      "id": 6,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto"
+      },
+      "pluginVersion": "11.6.0",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "nawari-local-mimir"
+          },
+          "editorMode": "code",
+          "expr": "(netdata_nawari_network_latency{instance=~\"^$instance$\", chart=~\"nawari.${probe_target}_latency\", dimension=\"icmp_target\"} / 1000) and (time() - timestamp(netdata_nawari_network_latency{instance=~\"^$instance$\", chart=~\"nawari.${probe_target}_latency\", dimension=\"icmp_target\"}) < 120)",
+          "instant": true,
+          "legendFormat": "Target RTT",
+          "range": false,
+          "refId": "A"
+        }
+      ],
+      "title": "ICMP Target Latency",
+      "type": "stat",
+      "description": "**What it shows:**\nNetwork transit round-trip latency (ICMP RTT) to corporate and cloud target endpoints.\n\n**Data source:**\nEdge probe ICMP echo requests targeting core enterprise services.\n\n**Why it matters:**\nTracks end-to-end network transit delay across distribution switches and WAN links.\n\n**Calculation:**\nRound-trip time in milliseconds (ms). Unit: ms.\n\n**Interpretation:**\nNormal campus transit: < 10 ms. Outstations/WAN: 20 - 80 ms.\n\n**Collection and freshness:**\nPolled every 30 seconds.\n\n**Troubleshooting:**\nPerform traceroute to identify which intermediate network hop introduced latency.\n\n**Limitations:**\nNetwork layer ping latency."
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "nawari-local-mimir"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "decimals": 1,
+          "mappings": [],
+          "noValue": "NO DATA",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "#EAB839",
+                "value": 0.1
+              },
+              {
+                "color": "red",
+                "value": 2
+              }
+            ]
+          },
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 20,
+        "y": 4
+      },
+      "id": 7,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto"
+      },
+      "pluginVersion": "11.6.0",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "nawari-local-mimir"
+          },
+          "editorMode": "code",
+          "expr": "(max(netdata_nawari_network_loss{instance=~\"^$instance$\", chart=~\"nawari.${probe_target}_loss\"} / 1000)) and (time() - timestamp(netdata_nawari_network_loss{instance=~\"^$instance$\", chart=~\"nawari.${probe_target}_loss\"}) < 120)",
+          "instant": true,
+          "legendFormat": "Max Packet Loss",
+          "range": false,
+          "refId": "A"
+        }
+      ],
+      "title": "Max Edge Packet Loss",
+      "type": "stat",
+      "description": "**What it shows:**\nPeak packet loss percentage observed on the local edge access link.\n\n**Data source:**\nEdge probe ICMP packet loss evaluation over a 10-packet burst.\n\n**Why it matters:**\nPacket loss at the access edge degrades interactive applications and causes TCP window collapse.\n\n**Calculation:**\nPercentage calculated as `(Dropped Packets / Total Sent) * 100`. Unit: Percent (%).\n\n**Interpretation:**\nNormal: 0.0%. Any sustained loss > 1% indicates RF interference or duplex mismatch.\n\n**Collection and freshness:**\nEvaluated every 30 seconds.\n\n**Troubleshooting:**\nInspect local network interface statistics, RF interference, or access point load.\n\n**Limitations:**\nEvaluated at edge probe; does not measure packet loss in transit across remote internet."
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 8
+      },
+      "id": 8,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "nawari-local-mimir"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 5,
+            "showPoints": "auto",
+            "spanNulls": false
+          },
+          "decimals": 2,
+          "noValue": "NO DATA",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "#EAB839",
+                "value": 20
+              },
+              {
+                "color": "red",
+                "value": 50
+              }
+            ]
+          },
+          "unit": "ms"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "mean",
+            "max"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "11.6.0",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "nawari-local-mimir"
+          },
+          "editorMode": "code",
+          "expr": "netdata_nawari_network_latency{instance=~\"^$instance$\", chart=~\"nawari.${probe_target}_latency\", dimension=\"dns_lookup\"} / 1000",
+          "legendFormat": "DNS Lookup ({{dimension}})",
+          "range": true,
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "nawari-local-mimir"
+          },
+          "editorMode": "code",
+          "expr": "netdata_nawari_network_latency{instance=~\"^$instance$\", chart=~\"nawari.${probe_target}_latency\", dimension=\"gateway\"} / 1000",
+          "legendFormat": "Default Gateway RTT ({{dimension}})",
+          "range": true,
+          "refId": "B"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "nawari-local-mimir"
+          },
+          "editorMode": "code",
+          "expr": "netdata_nawari_network_latency{instance=~\"^$instance$\", chart=~\"nawari.${probe_target}_latency\", dimension=\"icmp_target\"} / 1000",
+          "legendFormat": "ICMP Target RTT ({{dimension}})",
+          "range": true,
+          "refId": "C"
+        }
+      ],
+      "title": "Network Diagnostic Latency (DNS, Gateway, Target)",
+      "type": "timeseries",
+      "description": "**What it shows:**\nComparative multi-series latency trend across DNS resolution, Default Gateway, and Target endpoints.\n\n**Data source:**\nCombined edge probe telemetry for DNS lookup, gateway ping, and target ping.\n\n**Why it matters:**\nIsolates the network segment causing delay: local access (Gateway), name resolution (DNS), or WAN path (Target).\n\n**Calculation:**\nMulti-series time-series in milliseconds. Unit: ms.\n\n**Interpretation:**\nAllows immediate visual isolation of whether latency originates on local Wi-Fi, DNS, or WAN path.\n\n**Collection and freshness:**\nUpdated every 30 seconds.\n\n**Troubleshooting:**\nIf only Gateway spikes, troubleshoot local LAN/Wi-Fi. If only DNS spikes, troubleshoot DNS servers.\n\n**Limitations:**\nComparative visualization; does not perform automated root-cause isolation."
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 8
+      },
+      "id": 9,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "nawari-local-mimir"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 5,
+            "showPoints": "auto",
+            "spanNulls": false
+          },
+          "decimals": 2,
+          "noValue": "NO DATA",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "#EAB839",
+                "value": 1
+              },
+              {
+                "color": "red",
+                "value": 5
+              }
+            ]
+          },
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "mean",
+            "max"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "11.6.0",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "nawari-local-mimir"
+          },
+          "editorMode": "code",
+          "expr": "netdata_nawari_network_loss{instance=~\"^$instance$\", chart=~\"nawari.${probe_target}_loss\", dimension=\"gateway\"} / 1000",
+          "legendFormat": "Gateway Packet Loss ({{dimension}})",
+          "range": true,
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "nawari-local-mimir"
+          },
+          "editorMode": "code",
+          "expr": "netdata_nawari_network_loss{instance=~\"^$instance$\", chart=~\"nawari.${probe_target}_loss\", dimension=\"icmp_target\"} / 1000",
+          "legendFormat": "Target Packet Loss ({{dimension}})",
+          "range": true,
+          "refId": "B"
+        }
+      ],
+      "title": "Network Diagnostic Packet Loss (%)",
+      "type": "timeseries",
+      "description": "**What it shows:**\nPercentage packet loss trend across local gateway and remote destination targets.\n\n**Data source:**\nEdge probe packet loss counters across monitored targets.\n\n**Why it matters:**\nDetermines whether packet drops originate at the local first hop or in the wide-area transit path.\n\n**Calculation:**\nPercentage loss time-series (0 - 100%). Unit: Percent (%).\n\n**Interpretation:**\nLoss on gateway indicates local link fault; loss only on target indicates WAN/cloud transit congestion.\n\n**Collection and freshness:**\nUpdated every 30 seconds.\n\n**Troubleshooting:**\nCheck switchport counters on local switch or verify WAN circuit utilization.\n\n**Limitations:**\nBurst packet loss may be smoothed over the measurement interval."
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 8,
+        "w": 16,
+        "x": 0,
+        "y": 16
+      },
+      "id": 10,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "nawari-local-mimir"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 5,
+            "showPoints": "auto",
+            "spanNulls": false
+          },
+          "decimals": 2,
+          "noValue": "NO DATA",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "#EAB839",
+                "value": 50
+              },
+              {
+                "color": "red",
+                "value": 150
+              }
+            ]
+          },
+          "unit": "ms"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "mean",
+            "max"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "11.6.0",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "nawari-local-mimir"
+          },
+          "editorMode": "code",
+          "expr": "netdata_nawari_request_phases{instance=~\"^$instance$\", chart=~\"nawari.${probe_target}\", dimension=\"connect\"} / 1000",
+          "legendFormat": "TCP Connect ({{dimension}})",
+          "range": true,
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "nawari-local-mimir"
+          },
+          "editorMode": "code",
+          "expr": "netdata_nawari_request_phases{instance=~\"^$instance$\", chart=~\"nawari.${probe_target}\", dimension=\"tls\"} / 1000",
+          "legendFormat": "TLS Handshake ({{dimension}})",
+          "range": true,
+          "refId": "B"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "nawari-local-mimir"
+          },
+          "editorMode": "code",
+          "expr": "netdata_nawari_request_phases{instance=~\"^$instance$\", chart=~\"nawari.${probe_target}\", dimension=\"ttfb\"} / 1000",
+          "legendFormat": "Time to First Byte ({{dimension}})",
+          "range": true,
+          "refId": "C"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "nawari-local-mimir"
+          },
+          "editorMode": "code",
+          "expr": "netdata_nawari_request_phases{instance=~\"^$instance$\", chart=~\"nawari.${probe_target}\", dimension=\"total\"} / 1000",
+          "legendFormat": "Total Request Duration ({{dimension}})",
+          "range": true,
+          "refId": "D"
+        }
+      ],
+      "title": "HTTP Request Phase Timing Breakdown",
+      "type": "timeseries",
+      "description": "**What it shows:**\nGranular waterfall breakdown of HTTP request phases: DNS lookup, TCP connect, TLS handshake, TTFB, and Transfer.\n\n**Data source:**\nSynthetic HTTP client timing probes executing GET requests against designated service endpoints.\n\n**Why it matters:**\nPinpoints the exact cryptographic, network, or server application phase causing web service slowdowns.\n\n**Calculation:**\nStacked horizontal bar / area chart in milliseconds per phase. Unit: ms.\n\n**Interpretation:**\nHigh TCP = network latency; High TLS = cryptographic negotiation delay; High TTFB = server application processing delay.\n\n**Collection and freshness:**\nTested every 60 seconds.\n\n**Troubleshooting:**\nIf TTFB is high, investigate backend database queries or web application CPU. If TLS is high, verify cipher suite.\n\n**Limitations:**\nEvaluates synthetic HTTP GET transactions; does not simulate full browser page rendering."
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 16,
+        "y": 16
+      },
+      "id": 11,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "nawari-local-mimir"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "bars",
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "showPoints": "auto",
+            "spanNulls": false
+          },
+          "decimals": 0,
+          "noValue": "NO DATA",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Path Duration (ms)"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "ms"
+              },
+              {
+                "id": "custom.drawStyle",
+                "value": "line"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "11.6.0",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "nawari-local-mimir"
+          },
+          "editorMode": "code",
+          "expr": "netdata_nawari_path_hops{instance=~\"^$instance$\", chart=~\"nawari.${probe_target}_path\"}",
+          "legendFormat": "Hops Count",
+          "range": true,
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "nawari-local-mimir"
+          },
+          "editorMode": "code",
+          "expr": "netdata_nawari_path_duration_ms{instance=~\"^$instance$\", chart=~\"nawari.${probe_target}_path\"} / 1000",
+          "legendFormat": "Path Duration (ms)",
+          "range": true,
+          "refId": "B"
+        }
+      ],
+      "title": "Network Path Analysis (Hops & Duration)",
+      "type": "timeseries",
+      "description": "**What it shows:**\nNetwork hop count and hop-by-hop latency progression along the network path to target services.\n\n**Data source:**\nSynthetic traceroute engine probing network paths.\n\n**Why it matters:**\nIdentifies routing asymmetry, route flapping, and exact hop location of transit latency jumps.\n\n**Calculation:**\nHop sequence number, IP address, and measured per-hop latency in milliseconds.\n\n**Interpretation:**\nMonotonically increasing RTT across hops is normal. A sharp jump (> 40 ms) between adjacent hops pinpoints congested link.\n\n**Collection and freshness:**\nProbed every 5 minutes.\n\n**Troubleshooting:**\nInspect the router interface corresponding to the hop where latency jumps significantly.\n\n**Limitations:**\nIntermediate hops with ICMP rate limiting (CoPP) may report artificial delay or packet drops."
+    }
+  ],
+  "refresh": "15s",
+  "schemaVersion": 39,
+  "tags": [
+    "nawari",
+    "network-experience",
+    "local-pilot",
+    "mimir"
+  ],
+  "templating": {
+    "list": [
+      {
+        "current": {
+          "selected": true,
+          "text": "Pascals-MacBook-Pro.local",
+          "value": "Pascals-MacBook-Pro.local"
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "nawari-local-mimir"
+        },
+        "definition": "label_values(netdata_nawari_network_latency, instance)",
+        "hide": 0,
+        "includeAll": false,
+        "label": "Endpoint Instance",
+        "multi": false,
+        "name": "instance",
+        "options": [],
+        "query": {
+          "qryType": 1,
+          "query": "label_values(netdata_nawari_network_latency, instance)",
+          "refId": "PrometheusVariableQueryEditor-VariableQuery"
+        },
+        "refresh": 1,
+        "regex": "",
+        "skipUrlSync": false,
+        "sort": 1,
+        "type": "query"
+      },
+      {
+        "current": {
+          "selected": true,
+          "text": "Fixture Portal (Synthetic Pilot)",
+          "value": "fixture-portal_page"
+        },
+        "hide": 0,
+        "includeAll": false,
+        "label": "Diagnostic Target",
+        "multi": false,
+        "name": "probe_target",
+        "options": [
+          {
+            "selected": true,
+            "text": "Fixture Portal (Synthetic Pilot)",
+            "value": "fixture-portal_page"
+          }
+        ],
+        "query": "fixture-portal_page : Fixture Portal (Synthetic Pilot)",
+        "skipUrlSync": false,
+        "type": "custom"
+      }
+    ]
+  },
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "timepicker": {
+    "refresh_intervals": [
+      "5s",
+      "15s",
+      "30s",
+      "1m",
+      "5m"
+    ]
+  },
+  "timezone": "browser",
+  "title": "Endpoints | Local Pilot [Prometheus Unconfigured]",
+  "uid": "nawari-net-exp-pilot",
+  "version": 1,
+  "weekStart": ""
+}

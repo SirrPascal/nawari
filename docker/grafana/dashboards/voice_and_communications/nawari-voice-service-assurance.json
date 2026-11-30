@@ -1,0 +1,1486 @@
+{
+  "annotations": {
+    "list": []
+  },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": true,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Avaya | Availability & Resources",
+      "tooltip": "Avaya | Availability & Resources",
+      "type": "link",
+      "url": "/d/nawari-avaya-fleet-overview"
+    },
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": true,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Voice | HOMER & VIP Loss",
+      "tooltip": "Voice | HOMER SIP, VIP Loss & Synthetic",
+      "type": "link",
+      "url": "/d/nawari-voice-intelligence"
+    },
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": true,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Avaya SBCE | Health & Traffic",
+      "tooltip": "Avaya SBCE | Reachability, CPU, RAM & Traffic",
+      "type": "link",
+      "url": "/d/nawari-sbce-health"
+    }
+  ],
+  "liveNow": false,
+  "panels": [
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "id": 1,
+      "title": "Voice Service Assurance — Real-Time Health & Operational Status",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "noValue": "STALE / NO DATA",
+          "mappings": [
+            {
+              "options": {
+                "ANSWERED": {
+                  "color": "green",
+                  "text": "ANSWERED (HEALTHY)"
+                },
+                "BUSY": {
+                  "color": "yellow",
+                  "text": "BUSY (USER REJECT)"
+                },
+                "CONGESTION": {
+                  "color": "red",
+                  "text": "CONGESTION (SIP 503)"
+                },
+                "TIMEOUT": {
+                  "color": "red",
+                  "text": "TIMEOUT (SIP 408)"
+                },
+                "FAILED": {
+                  "color": "red",
+                  "text": "FAILED"
+                },
+                "DRY_RUN": {
+                  "color": "blue",
+                  "text": "DRY RUN"
+                },
+                "SAFETY_BLOCKED": {
+                  "color": "orange",
+                  "text": "SAFETY BLOCKED"
+                }
+              },
+              "type": "value"
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          },
+          "custom": {
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 0,
+        "y": 1
+      },
+      "id": 2,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto"
+      },
+      "pluginVersion": "11.6.0",
+      "targets": [
+        {
+          "application": {
+            "filter": ""
+          },
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Telephony|Voice Infrastructure/"
+          },
+          "host": {
+            "filter": "Nawari Voice Synthetic Probe"
+          },
+          "item": {
+            "filter": "Synthetic Call Success Indicator"
+          },
+          "itemTag": {
+            "filter": ""
+          },
+          "mode": 0,
+          "options": {
+            "showDisabledItems": false
+          },
+          "refId": "A",
+          "resultFormat": "time_series",
+          "tags": {
+            "filter": ""
+          },
+          "trigger": {
+            "filter": ""
+          }
+        }
+      ],
+      "title": "Call Transaction Outcome",
+      "type": "stat",
+      "description": "**What it shows:**\nSignaling outcome of the most recent synthetic voice test call.\n\n**Data source:**\nAsterisk AVTEST synthetic call runner via Zabbix item `voice.synthetic.call_success`.\n\n**Why it matters:**\nProvides the primary operational indicator of whether the voice routing and call processing path is healthy.\n\n**Calculation:**\nMapped state: 1 = ANSWERED (HEALTHY, Green), 0 = FAILED / CONGESTION (Red).\n\n**Interpretation:**\nGreen confirms complete call completion. Red indicates signaling failure, user busy, or call timeout.\n\n**Collection and freshness:**\nUpdated every 60 seconds via crontab automation.\n\n**Troubleshooting:**\nInspect SIP Response Code History below to identify the exact SIP rejection code (e.g. 408, 503).\n\n**Limitations:**\nControlled test calls between diagnostic extensions; does not evaluate live agent conversations."
+    },
+    {
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "noValue": "UNKNOWN / NO DATA",
+          "mappings": [],
+          "max": 4.5,
+          "min": 1.0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 3.1
+              },
+              {
+                "color": "yellow",
+                "value": 3.6
+              },
+              {
+                "color": "green",
+                "value": 4.0
+              }
+            ]
+          },
+          "unit": "none",
+          "custom": {
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 4,
+        "y": 1
+      },
+      "id": 3,
+      "options": {
+        "minVizHeight": 75,
+        "minVizWidth": 75,
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showThresholdLabels": true,
+        "showThresholdMarkers": true
+      },
+      "pluginVersion": "11.6.0",
+      "targets": [
+        {
+          "application": {
+            "filter": ""
+          },
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Telephony|Voice Infrastructure/"
+          },
+          "host": {
+            "filter": "Nawari Voice Synthetic Probe"
+          },
+          "item": {
+            "filter": "Synthetic call Estimated MOS"
+          },
+          "itemTag": {
+            "filter": ""
+          },
+          "mode": 0,
+          "options": {
+            "showDisabledItems": false
+          },
+          "refId": "A",
+          "resultFormat": "time_series",
+          "tags": {
+            "filter": ""
+          },
+          "trigger": {
+            "filter": ""
+          }
+        }
+      ],
+      "title": "Estimated MOS (ITU-T G.107) [SYNTHETIC — ASTERISK]",
+      "type": "gauge",
+      "description": "**What it shows:**\nEstimated Mean Opinion Score (MOS) calculated for synthetic test calls via ITU-T G.107 E-model.\n\n**Data source:**\nNawari voice telemetry engine based on measured packet loss, jitter, and delay; Zabbix item `voice.synthetic.mos`.\n\n**Why it matters:**\nStandardized metric reflecting user-perceived conversational voice quality.\n\n**Calculation:**\nITU-T G.107 algorithm output scale: 1.0 (unusable) to 4.5 (toll quality). Warning: < 3.6, Critical: < 3.1.\n\n**Interpretation:**\nValues >= 4.0 confirm high-definition toll quality audio. Values < 3.6 indicate audible audio distortion.\n\n**Collection and freshness:**\nUpdated every 60 seconds upon call completion.\n\n**Troubleshooting:**\nInspect RTP Jitter and Packet Loss panels below to determine which acoustic impairment caused degradation.\n\n**Limitations:**\nCalculated for synthetic test calls; production subscriber calls are monitored via HOMER."
+    },
+    {
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "noValue": "UNKNOWN / NO DATA",
+          "mappings": [
+            {
+              "options": {
+                "1": {
+                  "color": "green",
+                  "text": "BIDIRECTIONAL CONFIRMED (OK)"
+                },
+                "0": {
+                  "color": "red",
+                  "text": "NO MEDIA / UNIDIRECTIONAL"
+                }
+              },
+              "type": "value"
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "gray",
+                "value": null
+              }
+            ]
+          },
+          "custom": {
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 8,
+        "y": 1
+      },
+      "id": 4,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto"
+      },
+      "pluginVersion": "11.6.0",
+      "targets": [
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Telephony/"
+          },
+          "host": {
+            "filter": "/Nawari Voice Synthetic Probe/"
+          },
+          "item": {
+            "filter": "/Synthetic call bidirectional media confirmed/"
+          },
+          "options": {
+            "showDisabledItems": false
+          },
+          "mode": 0,
+          "refId": "A"
+        }
+      ],
+      "title": "Media Path Directionality",
+      "type": "stat",
+      "description": "**What it shows:**\nVerification status of bidirectional media flow during the synthetic voice test call.\n\n**Data source:**\nZabbix item `voice.synthetic.media_status` reported by Asterisk audio analyzer.\n\n**Why it matters:**\nGuarantees that two-way audio was established and verified, preventing one-way audio failures caused by firewall NAT traversal.\n\n**Calculation:**\nString state indicator: 'BIDIRECTIONAL_CONFIRMED', 'ONE_WAY_AUDIO', or 'NO_MEDIA'.\n\n**Interpretation:**\n'BIDIRECTIONAL_CONFIRMED' confirms audio packets were both sent and received. 'ONE_WAY_AUDIO' indicates firewall UDP blocking.\n\n**Collection and freshness:**\nUpdated every 60 seconds.\n\n**Troubleshooting:**\nCheck firewall NAT rules and UDP port range (10000-20000) between subnets.\n\n**Limitations:**\nVerified on diagnostic loopback extensions; does not test carrier PSTN audio codec negotiation."
+    },
+    {
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "noValue": "NO DATA",
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 1500
+              },
+              {
+                "color": "red",
+                "value": 5000
+              }
+            ]
+          },
+          "unit": "ms",
+          "custom": {
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 12,
+        "y": 1
+      },
+      "id": 5,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto"
+      },
+      "pluginVersion": "11.6.0",
+      "targets": [
+        {
+          "application": {
+            "filter": ""
+          },
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Telephony|Voice Infrastructure/"
+          },
+          "host": {
+            "filter": "Nawari Voice Synthetic Probe"
+          },
+          "item": {
+            "filter": "Synthetic call setup time"
+          },
+          "itemTag": {
+            "filter": ""
+          },
+          "mode": 0,
+          "options": {
+            "showDisabledItems": false
+          },
+          "refId": "A",
+          "resultFormat": "time_series",
+          "tags": {
+            "filter": ""
+          },
+          "trigger": {
+            "filter": ""
+          }
+        }
+      ],
+      "title": "Call Setup Latency",
+      "type": "stat",
+      "description": "**What it shows:**\nElapsed call setup latency in milliseconds for the most recent synthetic test call.\n\n**Data source:**\nZabbix item `voice.synthetic.setup_time` measured by Asterisk AMI call originator.\n\n**Why it matters:**\nDetects signaling path delays and Session Manager routing latency before it affects enterprise users.\n\n**Calculation:**\nMilliseconds elapsed between outbound INVITE and first provisional response (180/183) or 200 OK. Unit: ms.\n\n**Interpretation:**\nNormal: 10 - 50 ms. Values > 200 ms indicate routing queue delay; > 500 ms indicates SIP proxy congestion.\n\n**Collection and freshness:**\nUpdated every 60 seconds.\n\n**Troubleshooting:**\nInspect Session Manager routing policies and core switch network latency.\n\n**Limitations:**\nMeasures signaling setup phase; does not represent voice packet transmission delay."
+    },
+    {
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "noValue": "NO DATA",
+          "mappings": [],
+          "max": 100,
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 60
+              },
+              {
+                "color": "yellow",
+                "value": 75
+              },
+              {
+                "color": "green",
+                "value": 85
+              }
+            ]
+          },
+          "unit": "none",
+          "custom": {
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 16,
+        "y": 1
+      },
+      "id": 6,
+      "options": {
+        "minVizHeight": 75,
+        "minVizWidth": 75,
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true
+      },
+      "pluginVersion": "11.6.0",
+      "targets": [
+        {
+          "application": {
+            "filter": ""
+          },
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Telephony|Voice Infrastructure/"
+          },
+          "host": {
+            "filter": "Nawari Voice Synthetic Probe"
+          },
+          "item": {
+            "filter": "Synthetic call R-factor"
+          },
+          "itemTag": {
+            "filter": ""
+          },
+          "mode": 0,
+          "options": {
+            "showDisabledItems": false
+          },
+          "refId": "A",
+          "resultFormat": "time_series",
+          "tags": {
+            "filter": ""
+          },
+          "trigger": {
+            "filter": ""
+          }
+        }
+      ],
+      "title": "R-Factor (Transmission Quality) [SYNTHETIC — ASTERISK]",
+      "type": "gauge",
+      "description": "**What it shows:**\nR-Factor transmission quality score calculated according to ITU-T G.107.\n\n**Data source:**\nZabbix item `voice.synthetic.r_factor` derived from acoustic impairment telemetry.\n\n**Why it matters:**\nProvides a linear 0 - 100 quality scale used in telecommunications service level agreements.\n\n**Calculation:**\nITU-T G.107 E-model transmission rating scale: 0 to 100. Target: >= 80 (Good), >= 90 (Excellent).\n\n**Interpretation:**\nScores >= 80 meet commercial toll quality standards. Scores < 70 indicate severe speech degradation.\n\n**Collection and freshness:**\nUpdated every 60 seconds.\n\n**Troubleshooting:**\nReview packet loss and network jitter buffer discards.\n\n**Limitations:**\nSynthetic test metric; does not account for acoustic background noise in customer environments."
+    },
+    {
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "noValue": "SIMULATED / MOCK",
+          "mappings": [
+            {
+              "options": {
+                "1": {
+                  "color": "purple",
+                  "text": "PRODUCTION ACTIVE PROBE"
+                },
+                "0": {
+                  "color": "blue",
+                  "text": "LAB / SIMULATED"
+                }
+              },
+              "type": "value"
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          },
+          "custom": {
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 20,
+        "y": 1
+      },
+      "id": 16,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto"
+      },
+      "pluginVersion": "11.6.0",
+      "targets": [
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Telephony/"
+          },
+          "host": {
+            "filter": "/Nawari Voice Synthetic Probe/"
+          },
+          "item": {
+            "filter": "/Synthetic probe provenance status code/"
+          },
+          "options": {
+            "showDisabledItems": false
+          },
+          "mode": 0,
+          "refId": "A"
+        }
+      ],
+      "title": "Telemetry Provenance Mode",
+      "type": "stat",
+      "description": "**What it shows:**\nOperational provenance and execution mode of the active synthetic voice probe.\n\n**Data source:**\nZabbix item `voice.synthetic.environment`.\n\n**Why it matters:**\nGuarantees telemetry provenance transparency, distinguishing live production probes from lab mocks.\n\n**Calculation:**\nString provenance identifier: 'PRODUCTION_ACTIVE_PROBE' or 'MOCK_SIMULATED'.\n\n**Interpretation:**\n'PRODUCTION_ACTIVE_PROBE' confirms tests are executing against live enterprise infrastructure.\n\n**Collection and freshness:**\nUpdated with every test execution.\n\n**Troubleshooting:**\nVerify runner configuration in `/opt/nawari/scripts/run_synthetic_voice_probe.py` if mode is unexpected.\n\n**Limitations:**\nIdentifies execution environment trust tier."
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 5
+      },
+      "id": 7,
+      "title": "Signaling Performance & Teardown Dynamics",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "pointSize": 5,
+            "showPoints": "auto",
+            "spanNulls": false
+          },
+          "unit": "ms",
+          "displayName": "${__field.labels.host} | ${__field.labels.item}",
+          "color": {
+            "mode": "palette-classic-by-name"
+          },
+          "noValue": "No sample in range"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 0,
+        "y": 6
+      },
+      "id": 8,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "pluginVersion": "11.6.0",
+      "targets": [
+        {
+          "application": {
+            "filter": ""
+          },
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Telephony|Voice Infrastructure/"
+          },
+          "host": {
+            "filter": "Nawari Voice Synthetic Probe"
+          },
+          "item": {
+            "filter": "Synthetic call setup time"
+          },
+          "itemTag": {
+            "filter": ""
+          },
+          "mode": 0,
+          "options": {
+            "showDisabledItems": false
+          },
+          "refId": "A",
+          "resultFormat": "time_series",
+          "tags": {
+            "filter": ""
+          },
+          "trigger": {
+            "filter": ""
+          }
+        }
+      ],
+      "title": "Call Setup Latency History",
+      "type": "timeseries",
+      "description": "**What it shows:**\nHistorical trend of synthetic call setup latency over time.\n\n**Data source:**\nZabbix historical telemetry for item `voice.synthetic.setup_time`.\n\n**Why it matters:**\nVisualizes call setup stability, highlighting intermittent latency spikes or gradual degradation.\n\n**Calculation:**\nTime-series line graph in milliseconds with mean, max, and current values.\n\n**Interpretation:**\nFlat baseline (< 30 ms) indicates stable signaling. Spikes indicate transient SIP proxy queueing.\n\n**Collection and freshness:**\nUpdated every 60 seconds. History preserved for 7 days.\n\n**Troubleshooting:**\nCorrelate spikes with concurrent SIP registration traffic or network switch load.\n\n**Limitations:**\nMeasures synthetic call setup; does not include PSTN carrier post-dial delay."
+    },
+    {
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "points",
+            "pointSize": 7,
+            "showPoints": "always",
+            "spanNulls": false
+          },
+          "unit": "none",
+          "displayName": "${__field.labels.host} | ${__field.labels.item}",
+          "color": {
+            "mode": "palette-classic-by-name"
+          },
+          "noValue": "No sample in range"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 12,
+        "y": 6
+      },
+      "id": 9,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "pluginVersion": "11.6.0",
+      "targets": [
+        {
+          "application": {
+            "filter": ""
+          },
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Telephony|Voice Infrastructure/"
+          },
+          "host": {
+            "filter": "Nawari Voice Synthetic Probe"
+          },
+          "item": {
+            "filter": "Synthetic call SIP status"
+          },
+          "itemTag": {
+            "filter": ""
+          },
+          "mode": 0,
+          "options": {
+            "showDisabledItems": false
+          },
+          "refId": "A",
+          "resultFormat": "time_series",
+          "tags": {
+            "filter": ""
+          },
+          "trigger": {
+            "filter": ""
+          }
+        }
+      ],
+      "title": "SIP Response Code History",
+      "type": "timeseries",
+      "description": "**What it shows:**\nHistorical trend of SIP response status codes returned during synthetic test calls.\n\n**Data source:**\nZabbix item `voice.synthetic.sip_status`.\n\n**Why it matters:**\nTracks SIP protocol error codes (e.g. 486 Busy, 408 Request Timeout, 503 Service Unavailable).\n\n**Calculation:**\nNumeric time series recording SIP status codes (e.g. 200, 486, 503).\n\n**Interpretation:**\nContinuous 200 values confirm healthy SIP response. Non-200 codes isolate signaling rejection causes.\n\n**Collection and freshness:**\nUpdated every 60 seconds.\n\n**Troubleshooting:**\nLook up SIP error code: 408 = network timeout, 503 = proxy congestion, 486 = destination busy.\n\n**Limitations:**\nRecorded for synthetic test destinations."
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 13
+      },
+      "id": 10,
+      "title": "RTP Media Quality & Acoustic Impairment Analysis",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 5,
+            "showPoints": "auto",
+            "spanNulls": false,
+            "thresholdsStyle": {
+              "mode": "line"
+            }
+          },
+          "max": 4.5,
+          "min": 1.0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 3.5
+              },
+              {
+                "color": "green",
+                "value": 3.8
+              }
+            ]
+          },
+          "unit": "none",
+          "displayName": "${__field.labels.host} | ${__field.labels.item}",
+          "color": {
+            "mode": "palette-classic-by-name"
+          },
+          "noValue": "No sample in range"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 14
+      },
+      "id": 11,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "pluginVersion": "11.6.0",
+      "targets": [
+        {
+          "application": {
+            "filter": ""
+          },
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Telephony|Voice Infrastructure/"
+          },
+          "host": {
+            "filter": "Nawari Voice Synthetic Probe"
+          },
+          "item": {
+            "filter": "Synthetic call Estimated MOS"
+          },
+          "itemTag": {
+            "filter": ""
+          },
+          "mode": 0,
+          "options": {
+            "showDisabledItems": false
+          },
+          "refId": "A",
+          "resultFormat": "time_series",
+          "tags": {
+            "filter": ""
+          },
+          "trigger": {
+            "filter": ""
+          }
+        }
+      ],
+      "title": "Estimated MOS Trend & SLA Thresholds [SYNTHETIC — ASTERISK]",
+      "type": "timeseries",
+      "description": "**What it shows:**\nHistorical trend of Estimated MOS quality scores plotted against SLA threshold lines.\n\n**Data source:**\nZabbix item `voice.synthetic.mos`.\n\n**Why it matters:**\nValidates compliance with voice quality SLAs and identifies sustained periods of degraded speech quality.\n\n**Calculation:**\nTime series on 1.0 - 4.5 scale with threshold lines at 4.0 (Target) and 3.6 (Warning).\n\n**Interpretation:**\nScores consistently above 4.0 confirm SLA attainment. Dips below 3.6 represent SLA violations.\n\n**Collection and freshness:**\nUpdated every 60 seconds.\n\n**Troubleshooting:**\nCheck concurrent network packet loss and jitter during score dips.\n\n**Limitations:**\nSynthetic call E-model estimation."
+    },
+    {
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "showPoints": "auto",
+            "spanNulls": false
+          },
+          "displayName": "${__field.labels.host} | ${__field.labels.item}",
+          "color": {
+            "mode": "palette-classic-by-name"
+          },
+          "noValue": "No sample in range"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Synthetic call RTP packet loss"
+            },
+            "properties": [
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              },
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "red",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Synthetic call RTP jitter"
+            },
+            "properties": [
+              {
+                "id": "custom.axisPlacement",
+                "value": "left"
+              },
+              {
+                "id": "unit",
+                "value": "ms"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "orange",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 14
+      },
+      "id": 12,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "pluginVersion": "11.6.0",
+      "targets": [
+        {
+          "application": {
+            "filter": ""
+          },
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Telephony|Voice Infrastructure/"
+          },
+          "host": {
+            "filter": "Nawari Voice Synthetic Probe"
+          },
+          "item": {
+            "filter": "Synthetic call RTP jitter"
+          },
+          "itemTag": {
+            "filter": ""
+          },
+          "mode": 0,
+          "options": {
+            "showDisabledItems": false
+          },
+          "refId": "A",
+          "resultFormat": "time_series",
+          "tags": {
+            "filter": ""
+          },
+          "trigger": {
+            "filter": ""
+          }
+        },
+        {
+          "application": {
+            "filter": ""
+          },
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Telephony|Voice Infrastructure/"
+          },
+          "host": {
+            "filter": "Nawari Voice Synthetic Probe"
+          },
+          "item": {
+            "filter": "Synthetic call RTP packet loss"
+          },
+          "itemTag": {
+            "filter": ""
+          },
+          "mode": 0,
+          "options": {
+            "showDisabledItems": false
+          },
+          "refId": "B",
+          "resultFormat": "time_series",
+          "tags": {
+            "filter": ""
+          },
+          "trigger": {
+            "filter": ""
+          }
+        }
+      ],
+      "title": "RTP Jitter & Packet Loss Impairments [SYNTHETIC — ASTERISK]",
+      "type": "timeseries",
+      "description": "**What it shows:**\nDual-axis time-series tracking RTP packet jitter (ms) and packet loss percentage (%).\n\n**Data source:**\nZabbix items `voice.synthetic.jitter` and `voice.synthetic.packet_loss`.\n\n**Why it matters:**\nIdentifies the specific acoustic impairment causing voice quality degradation.\n\n**Calculation:**\nDual-axis line graph: Left axis = RTP Jitter (ms); Right axis = Packet Loss (%).\n\n**Interpretation:**\nJitter should remain < 2 ms; Packet loss must remain 0.0%. Any sustained loss > 1% degrades intelligibility.\n\n**Collection and freshness:**\nUpdated every 60 seconds.\n\n**Troubleshooting:**\nInspect switch QoS queues, duplex mismatches, or congested WAN links.\n\n**Limitations:**\nMeasured across synthetic RTP audio loopback; does not capture customer room acoustics."
+    },
+    {
+      "id": 19,
+      "title": "Synthetic MOS distribution",
+      "type": "histogram",
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "targets": [
+        {
+          "application": {
+            "filter": ""
+          },
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Telephony|Voice Infrastructure/"
+          },
+          "host": {
+            "filter": "Nawari Voice Synthetic Probe"
+          },
+          "item": {
+            "filter": "Synthetic call Estimated MOS"
+          },
+          "itemTag": {
+            "filter": ""
+          },
+          "mode": 0,
+          "options": {
+            "showDisabledItems": false,
+            "disableDataAlignment": true,
+            "useTrends": "false",
+            "useZabbixValueMapping": false
+          },
+          "refId": "A",
+          "resultFormat": "time_series",
+          "tags": {
+            "filter": ""
+          },
+          "trigger": {
+            "filter": ""
+          }
+        }
+      ],
+      "description": "Counts of stored synthetic probe MOS observations in the selected interval. Source is the Asterisk synthetic probe.",
+      "options": {
+        "bucketSize": 0.25,
+        "combine": false,
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "single"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "No sample in range",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "unit": "none",
+          "displayName": "${__field.labels.host} | ${__field.labels.item}"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 22,
+        "w": 24,
+        "h": 6
+      }
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 28
+      },
+      "id": 13,
+      "title": "Cross-Domain Infrastructure & SBC Operational Correlation",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "showPoints": "auto",
+            "spanNulls": false
+          },
+          "unit": "bps",
+          "displayName": "${__field.labels.host} | ${__field.labels.item}",
+          "color": {
+            "mode": "palette-classic-by-name"
+          },
+          "noValue": "No sample in range"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:SIPAVSBCE2\\-10\\.2\\.156\\.132\\-SBC|SIPAVSBCE2)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "SIPAVSBCE2 (10.2.156.132) | ${__field.labels.item}"
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 29
+      },
+      "id": 14,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "pluginVersion": "11.6.0",
+      "targets": [
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure/"
+          },
+          "host": {
+            "filter": "/SIPAVSBCE2/"
+          },
+          "item": {
+            "filter": "/Interface A1: Bits received/"
+          },
+          "options": {
+            "showDisabledItems": false
+          },
+          "mode": 0,
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure/"
+          },
+          "host": {
+            "filter": "/SIPAVSBCE2/"
+          },
+          "item": {
+            "filter": "/Interface A1: Bits sent/"
+          },
+          "options": {
+            "showDisabledItems": false
+          },
+          "mode": 0,
+          "refId": "B"
+        }
+      ],
+      "title": "SIPAVSBCE2 (10.2.156.132) · A1 traffic",
+      "type": "timeseries",
+      "description": "**What it shows:**\nNetwork throughput (ingress/egress) on SBCE interface A1 during voice testing periods.\n\n**Data source:**\nSNMPv3 octet counters on SIPAVSBCE2 (10.2.156.132) interface A1.\n\n**Why it matters:**\nCorrelates voice testing activity with perimeter Session Border Controller interface traffic.\n\n**Calculation:**\nBits per second (bps) derived from 64-bit interface counters.\n\n**Interpretation:**\nConfirms interface traffic activity during test call execution.\n\n**Collection and freshness:**\nPolled every 60 seconds.\n\n**Troubleshooting:**\nInspect interface counters for errors or discards if throughput is unexpectedly constrained.\n\n**Limitations:**\nMeasures raw interface bytes across all traffic transiting interface A1."
+    },
+    {
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "showPoints": "auto",
+            "spanNulls": false
+          },
+          "max": 100,
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 75
+              },
+              {
+                "color": "red",
+                "value": 90
+              }
+            ]
+          },
+          "unit": "percent",
+          "displayName": "${__field.labels.host} | ${__field.labels.item}",
+          "color": {
+            "mode": "palette-classic-by-name"
+          },
+          "noValue": "No sample in range"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:SIPAVSBCE2\\-10\\.2\\.156\\.132\\-SBC|SIPAVSBCE2)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "SIPAVSBCE2 (10.2.156.132) | ${__field.labels.item}"
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 29
+      },
+      "id": 15,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "pluginVersion": "11.6.0",
+      "targets": [
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure/"
+          },
+          "host": {
+            "filter": "/SIPAVSBCE2/"
+          },
+          "item": {
+            "filter": "/Appliance CPU utilization/"
+          },
+          "options": {
+            "showDisabledItems": false
+          },
+          "mode": 0,
+          "refId": "A"
+        }
+      ],
+      "title": "SIPAVSBCE2 (10.2.156.132) · CPU utilization",
+      "type": "timeseries",
+      "description": "**What it shows:**\nProcessor CPU utilization percentage on Primary SBCE appliance.\n\n**Data source:**\nSNMPv3 processor load on SIPAVSBCE2 (10.2.156.132).\n\n**Why it matters:**\nEnsures the perimeter security appliance has compute headroom during active call processing.\n\n**Calculation:**\nCPU percentage. Unit: Percent (%).\n\n**Interpretation:**\nNormal: 5% to 20%. Sustained load > 80% warrants capacity review.\n\n**Collection and freshness:**\nPolled every 60 seconds.\n\n**Troubleshooting:**\nReview active TLS sessions and firewall DoS inspection filters in SBCE.\n\n**Limitations:**\nHost OS CPU load; does not break down individual media worker threads."
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 37
+      },
+      "id": 17,
+      "title": "Synthetic AVTEST Call Execution Stream & Forensic Evidence",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "nawari-homer-postgres"
+      },
+      "description": "**What it shows:**\nForensic table of recent captured synthetic and production SIP call sessions in the central HOMER database.\n\n**Data source:**\nHomer PostgreSQL database (`hep_proto_1_call`) populated by Heplify HEPv3 capture daemon.\n\n**Why it matters:**\nProvides immutable signaling evidence for forensic investigation of call setup, teardown, and error responses.\n\n**Calculation:**\nTabular chronological list showing Timestamp, Call-ID, Source IP, Destination IP, and SIP Method.\n\n**Interpretation:**\nLists recent SIP sessions. Use Call-ID to reconstruct complete SIP message ladder diagrams in Homer.\n\n**Collection and freshness:**\nStreamed in real time via HEPv3 on port 9060/udp.\n\n**Troubleshooting:**\nFilter by specific Call-ID to inspect SIP INVITE, 100 Trying, 180 Ringing, and BYE message bodies.\n\n**Limitations:**\nSignaling capture; does not store recorded audio payload.",
+      "fieldConfig": {
+        "defaults": {
+          "links": [
+            {
+              "title": "Open Synthetic Call Ladder in Nawari Voice Assurance",
+              "url": "https://10.2.1.58:18443/api/v1/assurance/homer/ladder?call_id=${__data.fields.call_id}",
+              "targetBlank": true
+            }
+          ],
+          "noValue": "No sample in range"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 38
+      },
+      "id": 18,
+      "options": {
+        "footer": {
+          "enablePagination": true,
+          "show": true
+        },
+        "showHeader": true
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "nawari-homer-postgres"
+          },
+          "format": "table",
+          "rawSql": "SELECT create_date AS \"time\", sid AS \"call_id\", protocol_header->>'srcIp' AS \"source\", protocol_header->>'dstIp' AS \"destination\", data_header->>'method' AS \"method\" FROM hep_proto_1_call ORDER BY create_date DESC LIMIT 25;",
+          "refId": "AVTEST_TRACE"
+        }
+      ],
+      "title": "Recent Synthetic Call Traces [AVTEST / HOMER 7]",
+      "type": "table"
+    }
+  ],
+  "refresh": "10s",
+  "schemaVersion": 39,
+  "tags": [
+    "nawari",
+    "voice",
+    "assurance",
+    "telemetry",
+    "sbce",
+    "avaya"
+  ],
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "timepicker": {
+    "refresh_intervals": [
+      "5s",
+      "10s",
+      "30s",
+      "1m",
+      "5m"
+    ]
+  },
+  "timezone": "browser",
+  "title": "Voice | Synthetic MOS & HOMER SIP Traces",
+  "uid": "nawari-voice-service-assurance",
+  "description": "What it monitors: Asterisk synthetic test calling outcome, ITU-T G.107 MOS/R-factor, setup latency, SIP response codes, RTP jitter/loss, SBCE A1 traffic/CPU during tests, and HOMER HEPv3 call traces."
+}

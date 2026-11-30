@@ -1,0 +1,441 @@
+{
+  "description": "What it monitors: Forwarded Cisco syslog events from SolarWinds (10.2.131.75) stored in Grafana Loki (120h FIFO retention).\nData sources: Loki (loki).",
+  "editable": true,
+  "id": null,
+  "panels": [
+    {
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "id": 1,
+      "title": "Event Volumes & Facility Breakdown",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "loki",
+        "uid": "P8E80F9AEF21F6940"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 1000
+              },
+              {
+                "color": "red",
+                "value": 10000
+              }
+            ]
+          },
+          "unit": "short",
+          "noValue": "No sample in range"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 0,
+        "y": 1
+      },
+      "id": 6,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "P8E80F9AEF21F6940"
+          },
+          "editorMode": "code",
+          "expr": "sum(count_over_time({source=\"solarwinds\", environment=\"production\"}[1h]))",
+          "instant": true,
+          "queryType": "instant",
+          "refId": "A"
+        }
+      ],
+      "title": "Syslog Volume (Rolling 1h)",
+      "type": "stat",
+      "description": "**What it shows:**\nTotal volume of Cisco syslog messages received over the rolling 1-hour time window.\n\n**Data source:**\nLoki log volume counter filtering on `job='syslog'` and Cisco switch log streams.\n\n**Why it matters:**\nMonitors syslog ingestion rate to detect logging storms or collector pipeline stalls.\n\n**Calculation:**\nCount of ingested syslog lines in the past 1 hour.\n\n**Interpretation:**\nNormal: 5,000 - 50,000 logs/hour. Spikes indicate network broadcast storms or rapid link flapping.\n\n**Collection and freshness:**\nStreamed in real time.\n\n**Troubleshooting:**\nCheck Top Facilities panel below to identify which switch or protocol is generating excessive logs.\n\n**Limitations:**\nTotal log line count; does not reflect severity distribution."
+    },
+    {
+      "datasource": {
+        "type": "loki",
+        "uid": "P8E80F9AEF21F6940"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 10000
+              },
+              {
+                "color": "red",
+                "value": 100000
+              }
+            ]
+          },
+          "unit": "short",
+          "noValue": "No sample in range"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 6,
+        "y": 1
+      },
+      "id": 7,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "P8E80F9AEF21F6940"
+          },
+          "editorMode": "code",
+          "expr": "sum(count_over_time({source=\"solarwinds\", environment=\"production\"}[24h]))",
+          "instant": true,
+          "queryType": "instant",
+          "refId": "A"
+        }
+      ],
+      "title": "Syslog Volume (Rolling 24h)",
+      "type": "stat",
+      "description": "**What it shows:**\nTotal volume of Cisco syslog messages received over the rolling 24-hour time window.\n\n**Data source:**\nLoki log volume counter over 24 hours.\n\n**Why it matters:**\nEstablishes diurnal baseline log volume for capacity planning and storage sizing.\n\n**Calculation:**\nCount of ingested syslog lines over 24 hours.\n\n**Interpretation:**\nNormal steady state baseline. Deviations highlight enterprise-wide network events.\n\n**Collection and freshness:**\nUpdated in real time.\n\n**Troubleshooting:**\nCompare against historical 24-hour averages.\n\n**Limitations:**\nTotal volume metric."
+    },
+    {
+      "datasource": {
+        "type": "loki",
+        "uid": "P8E80F9AEF21F6940"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 12,
+        "x": 12,
+        "y": 1
+      },
+      "id": 3,
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "P8E80F9AEF21F6940"
+          },
+          "expr": "sum by (cisco_severity) (count_over_time({source=\"solarwinds\", environment=\"production\"}[$__range]))",
+          "instant": true,
+          "queryType": "instant",
+          "refId": "A"
+        }
+      ],
+      "title": "Events by Severity Level (Selected Time Range)",
+      "type": "piechart",
+      "description": "**What it shows:**\nDistribution of received syslog events categorized by standard Cisco severity levels (0-Emergency to 7-Debug).\n\n**Data source:**\nLoki log stream parsed for Cisco severity codes (e.g. %SYS-5, %LINK-3).\n\n**Why it matters:**\nAllows immediate identification of critical and emergency network events amidst routine informational logging.\n\n**Calculation:**\nPie chart / bar distribution showing counts per severity code.\n\n**Interpretation:**\nEmergencies (0-2) require immediate action. Errors (3-4) warrant investigation. Notice/Info (5-6) are routine.\n\n**Collection and freshness:**\nStreamed in real time.\n\n**Troubleshooting:**\nFilter the Raw Logs table below for severity codes <= 3 to triage critical errors.\n\n**Limitations:**\nClassified according to Cisco IOS syslog severity standards.",
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "No sample in range"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "datasource": {
+        "type": "loki",
+        "uid": "P8E80F9AEF21F6940"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 40,
+            "stacking": {
+              "mode": "normal"
+            }
+          },
+          "unit": "short",
+          "noValue": "No sample in range"
+        }
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 24,
+        "x": 0,
+        "y": 5
+      },
+      "id": 2,
+      "interval": "1m",
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "P8E80F9AEF21F6940"
+          },
+          "expr": "sum by (cisco_facility) (rate({source=\"solarwinds\", environment=\"production\"}[$__interval]))",
+          "queryType": "range",
+          "refId": "A"
+        }
+      ],
+      "title": "Cisco Log Rate by Facility (logs/sec)",
+      "type": "timeseries",
+      "description": "**What it shows:**\nCisco syslog message arrival rate categorized by operating system facility (e.g. LINK, OSPF, SYS, SEC).\n\n**Data source:**\nLoki log stream parsed for Cisco facility tags.\n\n**Why it matters:**\nIdentifies which functional subsystem (interface, routing, security) is generating operational events.\n\n**Calculation:**\nRate calculation in logs per second per facility.\n\n**Interpretation:**\nSpikes in LINK indicate port flapping; spikes in OSPF indicate routing instability; spikes in SEC indicate security violations.\n\n**Collection and freshness:**\nUpdated every 30 seconds.\n\n**Troubleshooting:**\nDrill down into the dominant facility using the Raw Logs panel below.\n\n**Limitations:**\nRequires standard Cisco facility format `%FACILITY-SEV-MNEMONIC`.",
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 12
+      },
+      "id": 4,
+      "title": "Live Log Stream & Forensic Filter",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "loki",
+        "uid": "P8E80F9AEF21F6940"
+      },
+      "gridPos": {
+        "h": 12,
+        "w": 24,
+        "x": 0,
+        "y": 13
+      },
+      "id": 5,
+      "options": {
+        "enableLogDetails": true,
+        "showLabels": true,
+        "sortOrder": "Descending",
+        "wrapLogMessage": true
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "P8E80F9AEF21F6940"
+          },
+          "expr": "{source=\"solarwinds\", environment=\"production\"}",
+          "queryType": "range",
+          "refId": "A"
+        }
+      ],
+      "title": "Raw Cisco Syslog Records (Loki Stream)",
+      "type": "logs",
+      "description": "**What it shows:**\nRaw chronological stream of received Cisco switch and router syslog records.\n\n**Data source:**\nLoki central log store (`{job='syslog'}`) ingested via port 514/udp/tcp.\n\n**Why it matters:**\nProvides immutable textual forensic records for investigating network outages, configuration changes, and security events.\n\n**Calculation:**\nRaw log line display with timestamp, host IP, facility, severity, and message body.\n\n**Interpretation:**\nSearchable and filterable by keyword, host IP, or severity code.\n\n**Collection and freshness:**\nStreamed in real time with sub-second latency.\n\n**Troubleshooting:**\nUse LogQL queries to filter for specific error mnemonics or switch hostnames.\n\n**Limitations:**\nPreserves received logs; messages dropped upstream due to UDP transport loss cannot be recovered."
+    },
+    {
+      "id": 8,
+      "title": "Classified Cisco syslog events by severity",
+      "type": "barchart",
+      "datasource": {
+        "type": "loki",
+        "uid": "P8E80F9AEF21F6940"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "P8E80F9AEF21F6940"
+          },
+          "expr": "sum by (cisco_severity) (count_over_time({source=\"solarwinds\", environment=\"production\", cisco_severity=~\".+\"}[$__range]))",
+          "instant": true,
+          "queryType": "instant",
+          "refId": "A"
+        }
+      ],
+      "description": "Received SolarWinds syslog records with a Cisco severity label in the selected interval. The related log volume includes records without a severity label.",
+      "options": {
+        "xField": "Severity",
+        "orientation": "horizontal",
+        "showValue": "always",
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "single"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "No sample in range",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "transformations": [
+        {
+          "id": "labelsToFields",
+          "options": {
+            "mode": "columns"
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "^Value.*$",
+            "renamePattern": "Events"
+          }
+        },
+        {
+          "id": "filterFieldsByName",
+          "options": {
+            "include": {
+              "names": [
+                "cisco_severity",
+                "Events"
+              ]
+            }
+          }
+        },
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "renameByName": {
+              "cisco_severity": "Severity"
+            }
+          }
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 25,
+        "w": 24,
+        "h": 7
+      }
+    }
+  ],
+  "refresh": "10s",
+  "schemaVersion": 39,
+  "tags": [
+    "nawari",
+    "logs",
+    "loki",
+    "cisco",
+    "solarwinds",
+    "network"
+  ],
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "title": "Network | Cisco Syslog Analytics (Loki)",
+  "uid": "nawari-sw-cisco-logs",
+  "version": 2,
+  "links": [
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": true,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Incidents | Zabbix & Syslog",
+      "tooltip": "Incidents | Zabbix Problems & Cisco Syslog",
+      "type": "link",
+      "url": "/d/nawari-net-incident"
+    },
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": true,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Network | Fleet & Alarms",
+      "tooltip": "Network | Device Fleet & Alarms",
+      "type": "link",
+      "url": "/d/nawari-net-overview"
+    },
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": true,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Platform | Coverage Audit",
+      "tooltip": "Platform | ICMP & Syslog Coverage Audit",
+      "type": "link",
+      "url": "/d/nawari-net-coverage"
+    }
+  ]
+}

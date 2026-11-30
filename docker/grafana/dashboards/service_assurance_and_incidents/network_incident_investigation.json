@@ -1,0 +1,347 @@
+{
+  "title": "Incidents | Zabbix Problems & Cisco Syslog",
+  "uid": "nawari-net-incident",
+  "description": "What it monitors: Active Zabbix availability problems aligned with SolarWinds Cisco syslog events in Loki.\nData sources: Zabbix & Loki.",
+  "tags": [
+    "nawari",
+    "incident",
+    "investigation",
+    "correlation"
+  ],
+  "schemaVersion": 39,
+  "editable": true,
+  "time": {
+    "from": "now-3h",
+    "to": "now"
+  },
+  "refresh": "30s",
+  "templating": {
+    "list": [
+      {
+        "current": {
+          "selected": true,
+          "text": "All",
+          "value": "$__all"
+        },
+        "datasource": {
+          "type": "alexanderzobnin-zabbix-datasource",
+          "uid": "PA67C5EADE9207728"
+        },
+        "definition": "Network Devices.*",
+        "hide": 0,
+        "includeAll": true,
+        "allValue": ".*",
+        "multi": true,
+        "name": "device",
+        "options": [],
+        "query": "Network Devices.*",
+        "refresh": 1,
+        "regex": "",
+        "sort": 1,
+        "type": "query",
+        "label": "Network Device"
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "row",
+      "title": "Correlated Problems & Anomaly Detection",
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": 5,
+      "title": "Active network problems",
+      "type": "stat",
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "description": "Number of unresolved Zabbix problems in the same scope as the table.",
+      "gridPos": {
+        "x": 0,
+        "y": 1,
+        "w": 24,
+        "h": 4
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Unavailable",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          }
+        }
+      },
+      "targets": [
+        {
+          "application": {
+            "filter": ""
+          },
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "Network Devices"
+          },
+          "host": {
+            "filter": "/.*/"
+          },
+          "item": {
+            "filter": "//"
+          },
+          "itemTag": {
+            "filter": ""
+          },
+          "options": {
+            "showDisabledItems": false,
+            "useTimeRange": false,
+            "acknowledged": 2
+          },
+          "refId": "A",
+          "resultFormat": "problems",
+          "tags": {
+            "filter": ""
+          },
+          "trigger": {
+            "filter": ""
+          },
+          "queryType": "5",
+          "showProblems": "problems",
+          "proxy": {
+            "filter": ""
+          }
+        }
+      ],
+      "transformations": [
+        {
+          "id": "reduce",
+          "options": {
+            "reducers": [
+              "count"
+            ],
+            "mode": "reduceFields"
+          }
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Active Zabbix Problems · Network Devices",
+      "type": "alexanderzobnin-zabbix-triggers-panel",
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 24,
+        "x": 0,
+        "y": 5
+      },
+      "targets": [
+        {
+          "application": {
+            "filter": ""
+          },
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "Network Devices"
+          },
+          "host": {
+            "filter": "/.*/"
+          },
+          "item": {
+            "filter": "//"
+          },
+          "itemTag": {
+            "filter": ""
+          },
+          "options": {
+            "showDisabledItems": false,
+            "useTimeRange": false,
+            "acknowledged": 2
+          },
+          "refId": "A",
+          "resultFormat": "problems",
+          "tags": {
+            "filter": ""
+          },
+          "trigger": {
+            "filter": ""
+          },
+          "queryType": "5",
+          "showProblems": "problems",
+          "proxy": {
+            "filter": ""
+          }
+        }
+      ],
+      "description": "Unresolved Zabbix trigger problems for the Network Devices group across all monitored devices.",
+      "options": {
+        "customFields": [
+          {
+            "text": "Time",
+            "value": "time"
+          },
+          {
+            "text": "Recovery time",
+            "value": "r_time"
+          },
+          {
+            "text": "Severity",
+            "value": "severity"
+          },
+          {
+            "text": "Host",
+            "value": "host"
+          },
+          {
+            "text": "Problem",
+            "value": "problem"
+          },
+          {
+            "text": "Duration",
+            "value": "duration"
+          },
+          {
+            "text": "Ack",
+            "value": "ack"
+          }
+        ],
+        "fontSize": "100%",
+        "highlightBackground": true,
+        "highlightFullRow": false,
+        "limit": 50,
+        "problemFilter": "",
+        "showActions": true,
+        "showTags": true,
+        "sortProblems": "default",
+        "subTab": "problems",
+        "showProblems": "problems",
+        "severities": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "type": "row",
+      "title": "Correlated Cisco Log Events (Matching Window)",
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 11
+      }
+    },
+    {
+      "id": 4,
+      "title": "Interface Flaps & Authentication Failures (%LINK / %AUTHMGR / %OSPF)",
+      "type": "logs",
+      "datasource": {
+        "type": "loki",
+        "uid": "P8E80F9AEF21F6940"
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 24,
+        "x": 0,
+        "y": 12
+      },
+      "options": {
+        "showLabels": true,
+        "wrapLogMessage": true,
+        "enableLogDetails": true
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "P8E80F9AEF21F6940"
+          },
+          "expr": "{source=\"solarwinds\"} |~ \"(%LINK|%AUTHMGR|%DOT1X|%MAB|%OSPF|%ILPOWER)\"",
+          "refId": "A"
+        }
+      ],
+      "description": "**What it shows:**\nLog stream tracking switch interface flaps (%LINK), 802.1X authentication failures (%AUTHMGR), and routing flaps (%OSPF).\n\n**Data source:**\nLoki syslog stream parsed for Cisco IOS facility event patterns.\n\n**Why it matters:**\nInterface flapping and routing instability cause transient service drops and packet loss bursts.\n\n**Calculation:**\nFiltered syslog message stream matching flap and authentication regex patterns.\n\n**Interpretation:**\nHigh frequency of %LINK-3-UPDOWN messages indicates faulty cabling, SFP failure, or port security trips.\n\n**Collection and freshness:**\nStreamed in real time via Syslog collector (port 514).\n\n**Troubleshooting:**\nInspect physical cable and SFP on reported switch interface. Review port security logs.\n\n**Limitations:**\nDependent on switches configured to forward syslog to `10.2.1.58:514`."
+    }
+  ],
+  "links": [
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": true,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Network | Fleet & Alarms",
+      "tooltip": "Network | Device Fleet & Alarms",
+      "type": "link",
+      "url": "/d/nawari-net-overview"
+    },
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": true,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Network | Cisco Syslog",
+      "tooltip": "Network | Cisco Syslog Analytics (Loki)",
+      "type": "link",
+      "url": "/d/nawari-sw-cisco-logs"
+    },
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": true,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Platform | Coverage Audit",
+      "tooltip": "Platform | ICMP & Syslog Coverage Audit",
+      "type": "link",
+      "url": "/d/nawari-net-coverage"
+    }
+  ],
+  "id": null
+}
