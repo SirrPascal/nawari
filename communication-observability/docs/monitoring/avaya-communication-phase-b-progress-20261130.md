@@ -53,12 +53,35 @@ require either implementation or release-environment acceptance, followed by Pha
 ## Validation
 
 - `pytest -q tests/test_sbce_device_views.py tests/test_dashboard_operational_accuracy.py tests/test_avaya_dev_provider.py`: **20 passed**.
+- The same 20 tests passed in a clean detached checkout at `3ab27a5`.
+- All **30** release dashboard JSON files parsed successfully in that clean checkout.
+- The merged development Compose model validated with required secrets supplied as test
+  values; its canonical per-file mounts and disabled optional plugin were present.
 - Playwright staging run: **88 captures, 0 browser errors**, covering 11 dashboards,
   light/dark themes, and widths 1280, 1440, 1920 and 2560.
 - Representative screenshots include `nawari-sbce-health-light-1280.png`,
   `nawari-sbce-10864-light-1280.png`, and `nawari-sbce-11037-light-1280.png`.
 - The isolated preview intentionally had no Zabbix API token. It proves rendering and layout,
   not live metric accuracy or operational acceptance.
+
+The broader root test collection is not clean-checkout green. Two tracked test modules fail
+collection because `nawari.synthetic_measurement` and `nawari.cisco_source_resolver` are not
+tracked at this revision, although copies exist as unrelated untracked workspace files. Of
+the remaining tests, 25 passed and four environment-dependent telemetry tests failed because
+the isolated Grafana datasource returned no live frames. These failures are retained as
+release blockers rather than attributed to the dashboard slice.
+
+## Review
+
+The delegated Standards and Spec review agents could not run because the reviewer service
+reported a usage limit. A manual two-axis review found no additional defect in the focused
+slice after correcting the relative SBCE URLs:
+
+- **Standards:** focused behavior tests pass; Compose resolves; JSON parses; queries are
+  bounded; missing data is not coerced to zero; only scoped files were committed.
+- **Spec:** the first `.131`/`.132` capability and navigation slice is implemented, but
+  general-overview selection, fleet-wide capability coverage, the remaining sizing matrix,
+  interactions, live telemetry and production acceptance remain explicitly incomplete.
 
 ## Architecture decisions
 
