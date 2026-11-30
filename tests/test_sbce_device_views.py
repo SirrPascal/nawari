@@ -32,4 +32,5 @@ def test_device_details_match_selected_identity_and_capabilities():
         assert panels
         for panel in panels:
             url = panel["fieldConfig"]["defaults"]["links"][0]["url"]
-            assert "/d/" + detail["uid"] + "/" in url and "${__from}" in url and "${__to}" in url
+            assert url.startswith(f"/d/{detail['uid']}/")
+            assert "${__from}" in url and "${__to}" in url
