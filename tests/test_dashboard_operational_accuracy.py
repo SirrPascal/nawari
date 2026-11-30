@@ -15,6 +15,18 @@ def load(uid):
     raise AssertionError(f"Missing release dashboard {uid}")
 
 
+def test_homer_synthetic_panel_returns_only_selected_period_and_capture():
+    import sqlite3
+
+    db = sqlite3.connect(":memory:")
+    db.execute("CREATE TABLE hep_proto_1_call(create_date INTEGER, sid TEXT, protocol_header TEXT, data_header TEXT)")
+    for stamp, sid, capture in [(1, "old", "nawari-avtest-lab"), (12, "live", "nawari-avaya-span-prod"), (13, "probe", "nawari-avtest-lab")]:
+        db.execute("INSERT INTO hep_proto_1_call VALUES (?, ?, ?, '{}')", (stamp, sid, json.dumps({"captureId": capture})))
+    query = load("nawari-voice-service-assurance")[18]["targets"][0]["rawSql"]
+    rows = db.execute(query.replace("$__timeFilter(create_date)", "create_date BETWEEN 10 AND 20"))
+    assert [row[1] for row in rows] == ["probe"]
+
+
 def test_cm_active_node_identifies_the_two_processors_without_percent_units():
     for uid, panel_id in (("nawari-voice-correlation", 7), ("nawari-voice-intelligence", 14)):
         fields = load(uid)[panel_id]["fieldConfig"]["defaults"]

@@ -1448,7 +1448,7 @@
             "uid": "nawari-homer-postgres"
           },
           "format": "table",
-          "rawSql": "SELECT create_date AS \"time\", sid AS \"call_id\", protocol_header->>'srcIp' AS \"source\", protocol_header->>'dstIp' AS \"destination\", data_header->>'method' AS \"method\" FROM hep_proto_1_call ORDER BY create_date DESC LIMIT 25;",
+          "rawSql": "SELECT create_date AS \"time\", sid AS \"call_id\", protocol_header->>'srcIp' AS \"source\", protocol_header->>'dstIp' AS \"destination\", data_header->>'method' AS \"method\" FROM hep_proto_1_call WHERE $__timeFilter(create_date) AND protocol_header->>'captureId' = 'nawari-avtest-lab' ORDER BY create_date DESC LIMIT 25;",
           "refId": "AVTEST_TRACE"
         }
       ],
