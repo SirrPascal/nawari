@@ -1,0 +1,649 @@
+[
+  {
+    "path": "docker/grafana/dashboards/voice_and_communications/nawari_communication_overview.json",
+    "uid": "nawari-comm-overview",
+    "title": "Avaya | Platform Status, MOS & Alarms",
+    "tags": [
+      "nawari",
+      "communication-observability",
+      "service-assurance",
+      "executive",
+      "avaya"
+    ],
+    "panelCount": 16,
+    "visualizationTypes": {
+      "row": 4,
+      "stat": 9,
+      "timeseries": 1,
+      "gauge": 1,
+      "alexanderzobnin-zabbix-triggers-panel": 1
+    },
+    "refresh": "30s",
+    "time": {
+      "from": "now-6h",
+      "to": "now"
+    },
+    "timezone": "browser",
+    "variables": [],
+    "dashboardLinks": [
+      {
+        "asDropdown": false,
+        "icon": "dashboard",
+        "includeVars": false,
+        "keepTime": true,
+        "tags": [],
+        "targetBlank": false,
+        "title": "Avaya | Availability & Resources",
+        "tooltip": "Avaya | Availability & Resources",
+        "type": "link",
+        "url": "/d/nawari-avaya-fleet-overview"
+      },
+      {
+        "asDropdown": false,
+        "icon": "dashboard",
+        "includeVars": false,
+        "keepTime": true,
+        "tags": [],
+        "targetBlank": false,
+        "title": "Avaya SBCE | Health & Traffic",
+        "tooltip": "Avaya SBCE | Reachability, CPU, RAM & Traffic",
+        "type": "link",
+        "url": "/d/nawari-sbce-health"
+      },
+      {
+        "asDropdown": false,
+        "icon": "dashboard",
+        "includeVars": false,
+        "keepTime": true,
+        "tags": [],
+        "targetBlank": false,
+        "title": "Voice | Quality & SIP Traces",
+        "tooltip": "Voice | Synthetic MOS & HOMER SIP Traces",
+        "type": "link",
+        "url": "/d/nawari-voice-service-assurance"
+      }
+    ],
+    "schemaVersion": 39
+  },
+  {
+    "path": "docker/grafana/dashboards/voice_and_communications/avaya_sbce_operational_health.json",
+    "uid": "nawari-sbce-health",
+    "title": "Avaya SBCE | Reachability, CPU, RAM & Traffic",
+    "tags": [
+      "avaya",
+      "sbce",
+      "perimeter",
+      "security"
+    ],
+    "panelCount": 22,
+    "visualizationTypes": {
+      "stat": 8,
+      "gauge": 4,
+      "state-timeline": 1,
+      "table": 2,
+      "alexanderzobnin-zabbix-triggers-panel": 1,
+      "text": 1,
+      "timeseries": 5
+    },
+    "refresh": null,
+    "time": {
+      "from": "now-6h",
+      "to": "now"
+    },
+    "timezone": "utc",
+    "variables": [],
+    "dashboardLinks": [
+      {
+        "asDropdown": false,
+        "icon": "dashboard",
+        "includeVars": false,
+        "keepTime": true,
+        "tags": [],
+        "targetBlank": false,
+        "title": "Avaya | Availability & Resources",
+        "tooltip": "Avaya | Availability & Resources",
+        "type": "link",
+        "url": "/d/nawari-avaya-fleet-overview"
+      },
+      {
+        "asDropdown": false,
+        "icon": "dashboard",
+        "includeVars": false,
+        "keepTime": true,
+        "tags": [],
+        "targetBlank": false,
+        "title": "Avaya Servers | CPU & Memory",
+        "tooltip": "Avaya Servers | CPU, Memory & Uptime",
+        "type": "link",
+        "url": "/d/nawari-avaya-resources"
+      },
+      {
+        "asDropdown": false,
+        "icon": "dashboard",
+        "includeVars": false,
+        "keepTime": true,
+        "tags": [],
+        "targetBlank": false,
+        "title": "Voice | Quality & SIP Traces",
+        "tooltip": "Voice | Synthetic MOS & HOMER SIP Traces",
+        "type": "link",
+        "url": "/d/nawari-voice-service-assurance"
+      }
+    ],
+    "schemaVersion": 39
+  },
+  {
+    "path": "docker/grafana/dashboards/voice_and_communications/endpoint_voice_correlation.json",
+    "uid": "nawari-voice-correlation",
+    "title": "Voice & Endpoints | Latency, Loss & SBCE",
+    "tags": [
+      "nawari",
+      "voice",
+      "endpoint",
+      "correlation",
+      "mos",
+      "rtcp",
+      "phase7",
+      "avaya"
+    ],
+    "panelCount": 14,
+    "visualizationTypes": {
+      "row": 5,
+      "text": 1,
+      "stat": 4,
+      "timeseries": 4
+    },
+    "refresh": "10s",
+    "time": {
+      "from": "now-1h",
+      "to": "now"
+    },
+    "timezone": "browser",
+    "variables": [
+      {
+        "name": "group",
+        "type": "query",
+        "query": "*",
+        "current": {
+          "selected": true,
+          "text": "Endpoints",
+          "value": "Endpoints"
+        },
+        "hide": 0
+      },
+      {
+        "name": "endpoint",
+        "type": "query",
+        "query": "$group.*",
+        "current": {
+          "selected": true,
+          "text": "endpoint-probe-01",
+          "value": "endpoint-probe-01"
+        },
+        "hide": 0
+      }
+    ],
+    "dashboardLinks": [
+      {
+        "asDropdown": false,
+        "icon": "dashboard",
+        "includeVars": false,
+        "keepTime": true,
+        "tags": [],
+        "targetBlank": false,
+        "title": "Avaya | Availability & Resources",
+        "tooltip": "Avaya | Availability & Resources",
+        "type": "link",
+        "url": "/d/nawari-avaya-fleet-overview"
+      },
+      {
+        "asDropdown": false,
+        "icon": "dashboard",
+        "includeVars": false,
+        "keepTime": true,
+        "tags": [],
+        "targetBlank": false,
+        "title": "Endpoints | Fleet Health",
+        "tooltip": "Endpoints | Fleet Health & DNS Latency",
+        "type": "link",
+        "url": "/d/nawari-endpoint-fleet"
+      },
+      {
+        "asDropdown": false,
+        "icon": "dashboard",
+        "includeVars": false,
+        "keepTime": true,
+        "tags": [],
+        "targetBlank": false,
+        "title": "Voice | Quality & SIP Traces",
+        "tooltip": "Voice | Synthetic MOS & HOMER SIP Traces",
+        "type": "link",
+        "url": "/d/nawari-voice-service-assurance"
+      }
+    ],
+    "schemaVersion": 39
+  },
+  {
+    "path": "docker/grafana/dashboards/voice_and_communications/nawari-voice-service-assurance.json",
+    "uid": "nawari-voice-service-assurance",
+    "title": "Voice | Synthetic MOS & HOMER SIP Traces",
+    "tags": [
+      "nawari",
+      "voice",
+      "assurance",
+      "telemetry",
+      "sbce",
+      "avaya"
+    ],
+    "panelCount": 19,
+    "visualizationTypes": {
+      "row": 5,
+      "stat": 4,
+      "gauge": 2,
+      "timeseries": 6,
+      "histogram": 1,
+      "table": 1
+    },
+    "refresh": "10s",
+    "time": {
+      "from": "now-1h",
+      "to": "now"
+    },
+    "timezone": "browser",
+    "variables": [],
+    "dashboardLinks": [
+      {
+        "asDropdown": false,
+        "icon": "dashboard",
+        "includeVars": false,
+        "keepTime": true,
+        "tags": [],
+        "targetBlank": false,
+        "title": "Avaya | Availability & Resources",
+        "tooltip": "Avaya | Availability & Resources",
+        "type": "link",
+        "url": "/d/nawari-avaya-fleet-overview"
+      },
+      {
+        "asDropdown": false,
+        "icon": "dashboard",
+        "includeVars": false,
+        "keepTime": true,
+        "tags": [],
+        "targetBlank": false,
+        "title": "Voice | HOMER & VIP Loss",
+        "tooltip": "Voice | HOMER SIP, VIP Loss & Synthetic",
+        "type": "link",
+        "url": "/d/nawari-voice-intelligence"
+      },
+      {
+        "asDropdown": false,
+        "icon": "dashboard",
+        "includeVars": false,
+        "keepTime": true,
+        "tags": [],
+        "targetBlank": false,
+        "title": "Avaya SBCE | Health & Traffic",
+        "tooltip": "Avaya SBCE | Reachability, CPU, RAM & Traffic",
+        "type": "link",
+        "url": "/d/nawari-sbce-health"
+      }
+    ],
+    "schemaVersion": 39
+  },
+  {
+    "path": "docker/grafana/dashboards/voice_and_communications/nawari_voice_intelligence.json",
+    "uid": "nawari-voice-intelligence",
+    "title": "Voice | HOMER SIP, VIP Loss & Synthetic",
+    "tags": [
+      "nawari",
+      "voice",
+      "sip",
+      "avaya",
+      "rtcp-xr",
+      "media",
+      "asterisk",
+      "kenya-airways"
+    ],
+    "panelCount": 17,
+    "visualizationTypes": {
+      "row": 5,
+      "timeseries": 5,
+      "stat": 5,
+      "table": 2
+    },
+    "refresh": null,
+    "time": {
+      "from": "now-3h",
+      "to": "now"
+    },
+    "timezone": "browser",
+    "variables": [],
+    "dashboardLinks": [
+      {
+        "asDropdown": false,
+        "icon": "dashboard",
+        "includeVars": false,
+        "keepTime": true,
+        "tags": [],
+        "targetBlank": false,
+        "title": "Avaya | Availability & Resources",
+        "tooltip": "Avaya | Availability & Resources",
+        "type": "link",
+        "url": "/d/nawari-avaya-fleet-overview"
+      },
+      {
+        "asDropdown": false,
+        "icon": "dashboard",
+        "includeVars": false,
+        "keepTime": true,
+        "tags": [],
+        "targetBlank": false,
+        "title": "Voice | Quality & SIP Traces",
+        "tooltip": "Voice | Synthetic MOS & HOMER SIP Traces",
+        "type": "link",
+        "url": "/d/nawari-voice-service-assurance"
+      },
+      {
+        "asDropdown": false,
+        "icon": "dashboard",
+        "includeVars": false,
+        "keepTime": true,
+        "tags": [],
+        "targetBlank": false,
+        "title": "Avaya SBCE | Health & Traffic",
+        "tooltip": "Avaya SBCE | Reachability, CPU, RAM & Traffic",
+        "type": "link",
+        "url": "/d/nawari-sbce-health"
+      }
+    ],
+    "schemaVersion": 39
+  },
+  {
+    "path": "docker/grafana/dashboards/voice_and_communications/avaya_application_services.json",
+    "uid": "nawari-avaya-apps",
+    "title": "Avaya Apps | SMGR, AADS, AWG & Breeze",
+    "tags": [
+      "avaya",
+      "applications",
+      "smgr",
+      "aads",
+      "awg"
+    ],
+    "panelCount": 13,
+    "visualizationTypes": {
+      "text": 1,
+      "stat": 4,
+      "bargauge": 2,
+      "table": 2,
+      "timeseries": 4
+    },
+    "refresh": null,
+    "time": {
+      "from": "now-6h",
+      "to": "now"
+    },
+    "timezone": "utc",
+    "variables": [],
+    "dashboardLinks": [
+      {
+        "asDropdown": false,
+        "icon": "dashboard",
+        "includeVars": false,
+        "keepTime": true,
+        "tags": [],
+        "targetBlank": false,
+        "title": "Avaya | Availability & Resources",
+        "tooltip": "Avaya | Availability & Resources",
+        "type": "link",
+        "url": "/d/nawari-avaya-fleet-overview"
+      },
+      {
+        "asDropdown": false,
+        "icon": "dashboard",
+        "includeVars": false,
+        "keepTime": true,
+        "tags": [],
+        "targetBlank": false,
+        "title": "Avaya Servers | CPU & Memory",
+        "tooltip": "Avaya Servers | CPU, Memory & Uptime",
+        "type": "link",
+        "url": "/d/nawari-avaya-resources"
+      },
+      {
+        "asDropdown": false,
+        "icon": "dashboard",
+        "includeVars": false,
+        "keepTime": true,
+        "tags": [],
+        "targetBlank": false,
+        "title": "Avaya CM & SM | HA & SIP",
+        "tooltip": "Avaya CM & SM | HA Roles, VIP & SIP Ports",
+        "type": "link",
+        "url": "/d/nawari-cm-ha-ops"
+      }
+    ],
+    "schemaVersion": 39
+  },
+  {
+    "path": "docker/grafana/dashboards/voice_and_communications/avaya_cm_cluster_operations.json",
+    "uid": "nawari-cm-ha-ops",
+    "title": "Avaya CM & SM | HA Roles, VIP & SIP Ports",
+    "tags": [
+      "avaya",
+      "telephony",
+      "cm",
+      "ha"
+    ],
+    "panelCount": 15,
+    "visualizationTypes": {
+      "text": 1,
+      "stat": 6,
+      "table": 2,
+      "state-timeline": 1,
+      "timeseries": 5
+    },
+    "refresh": null,
+    "time": {
+      "from": "now-6h",
+      "to": "now"
+    },
+    "timezone": "utc",
+    "variables": [],
+    "dashboardLinks": [
+      {
+        "asDropdown": false,
+        "icon": "dashboard",
+        "includeVars": false,
+        "keepTime": true,
+        "tags": [],
+        "targetBlank": false,
+        "title": "Avaya | Availability & Resources",
+        "tooltip": "Avaya | Availability & Resources",
+        "type": "link",
+        "url": "/d/nawari-avaya-fleet-overview"
+      },
+      {
+        "asDropdown": false,
+        "icon": "dashboard",
+        "includeVars": false,
+        "keepTime": true,
+        "tags": [],
+        "targetBlank": false,
+        "title": "Avaya Apps | SMGR & AADS",
+        "tooltip": "Avaya Apps | SMGR, AADS, AWG & Breeze",
+        "type": "link",
+        "url": "/d/nawari-avaya-apps"
+      },
+      {
+        "asDropdown": false,
+        "icon": "dashboard",
+        "includeVars": false,
+        "keepTime": true,
+        "tags": [],
+        "targetBlank": false,
+        "title": "Avaya Servers | CPU & Memory",
+        "tooltip": "Avaya Servers | CPU, Memory & Uptime",
+        "type": "link",
+        "url": "/d/nawari-avaya-resources"
+      }
+    ],
+    "schemaVersion": 39
+  },
+  {
+    "path": "docker/grafana/dashboards/voice_and_communications/avaya_consolidated_infrastructure_overview.json",
+    "uid": "nawari-avaya-fleet-overview",
+    "title": "Avaya | Availability & Resources",
+    "tags": [
+      "avaya",
+      "telephony",
+      "nawari",
+      "overview"
+    ],
+    "panelCount": 13,
+    "visualizationTypes": {
+      "text": 1,
+      "stat": 5,
+      "state-timeline": 1,
+      "table": 2,
+      "timeseries": 4
+    },
+    "refresh": null,
+    "time": {
+      "from": "now-6h",
+      "to": "now"
+    },
+    "timezone": "utc",
+    "variables": [],
+    "dashboardLinks": [
+      {
+        "asDropdown": false,
+        "icon": "dashboard",
+        "includeVars": false,
+        "keepTime": true,
+        "tags": [],
+        "targetBlank": false,
+        "title": "Avaya SBCE | Health & Traffic",
+        "tooltip": "Avaya SBCE | Reachability, CPU, RAM & Traffic",
+        "type": "link",
+        "url": "/d/nawari-sbce-health"
+      },
+      {
+        "asDropdown": false,
+        "icon": "dashboard",
+        "includeVars": false,
+        "keepTime": true,
+        "tags": [],
+        "targetBlank": false,
+        "title": "Avaya CM & SM | HA & SIP",
+        "tooltip": "Avaya CM & SM | HA Roles, VIP & SIP Ports",
+        "type": "link",
+        "url": "/d/nawari-cm-ha-ops"
+      },
+      {
+        "asDropdown": false,
+        "icon": "dashboard",
+        "includeVars": false,
+        "keepTime": true,
+        "tags": [],
+        "targetBlank": false,
+        "title": "Voice | Quality & SIP Traces",
+        "tooltip": "Voice | Synthetic MOS & HOMER SIP Traces",
+        "type": "link",
+        "url": "/d/nawari-voice-service-assurance"
+      },
+      {
+        "asDropdown": true,
+        "icon": "external link",
+        "includeVars": false,
+        "keepTime": true,
+        "tags": [
+          "avaya"
+        ],
+        "targetBlank": false,
+        "title": "More Dashboards",
+        "type": "dashboards"
+      }
+    ],
+    "schemaVersion": 39
+  },
+  {
+    "path": "docker/grafana/dashboards/servers_and_applications/avaya_server_hardware_resources.json",
+    "uid": "nawari-avaya-resources",
+    "title": "Avaya Servers | CPU, Memory & Uptime",
+    "tags": [
+      "nawari",
+      "avaya",
+      "resources",
+      "capacity",
+      "production"
+    ],
+    "panelCount": 14,
+    "visualizationTypes": {
+      "row": 3,
+      "gauge": 2,
+      "stat": 2,
+      "timeseries": 4,
+      "bargauge": 2,
+      "text": 1
+    },
+    "refresh": "1m",
+    "time": {
+      "from": "now-1h",
+      "to": "now"
+    },
+    "timezone": "browser",
+    "variables": [
+      {
+        "name": "device",
+        "type": "query",
+        "query": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers|Telephony/.*",
+        "current": {
+          "selected": false,
+          "text": "SIPAVSBCE2-10.2.156.132-SBC",
+          "value": "SIPAVSBCE2-10.2.156.132-SBC"
+        },
+        "hide": 0
+      }
+    ],
+    "dashboardLinks": [
+      {
+        "asDropdown": false,
+        "icon": "dashboard",
+        "includeVars": false,
+        "keepTime": true,
+        "tags": [],
+        "targetBlank": false,
+        "title": "Avaya | Availability & Resources",
+        "tooltip": "Avaya | Availability & Resources",
+        "type": "link",
+        "url": "/d/nawari-avaya-fleet-overview"
+      },
+      {
+        "asDropdown": false,
+        "icon": "dashboard",
+        "includeVars": false,
+        "keepTime": true,
+        "tags": [],
+        "targetBlank": false,
+        "title": "Avaya SBCE | Health & Traffic",
+        "tooltip": "Avaya SBCE | Reachability, CPU, RAM & Traffic",
+        "type": "link",
+        "url": "/d/nawari-sbce-health"
+      },
+      {
+        "asDropdown": false,
+        "icon": "dashboard",
+        "includeVars": false,
+        "keepTime": true,
+        "tags": [],
+        "targetBlank": false,
+        "title": "Avaya Apps | SMGR & AADS",
+        "tooltip": "Avaya Apps | SMGR, AADS, AWG & Breeze",
+        "type": "link",
+        "url": "/d/nawari-avaya-apps"
+      }
+    ],
+    "schemaVersion": 39
+  }
+]
