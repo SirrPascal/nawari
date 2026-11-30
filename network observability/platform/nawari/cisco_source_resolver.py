@@ -26,7 +26,7 @@ import re
 import time
 from typing import Any, Dict, List, Optional, Tuple
 
-from .cisco_discovery import CiscoInterfaceNormalizer
+from .cisco_interfaces import CiscoInterfaceNormalizer
 
 logger = logging.getLogger("nawari.cisco.source_resolver")
 
@@ -245,36 +245,12 @@ class CiscoSourceResolver:
 
         Guarantees:
         - If IP matches authoritative inventory (SNMP/CMDB): returns 'verified' with canonical_id and zabbix_hostid.
-        - If IP is inferred from firmware (AuditSessionID, OSPF) without SNMP: returns 'candidate'.
-        - If conflicting IPs are present in payload: returns 'ambiguous'.
+        - If IP is inferred from firmware AuditSessionID without SNMP: returns 'candidate'.
+        - Peer and neighbor IPs remain context and never establish the emitting source.
         - If no IP exists (only generic interface): returns 'unresolved' with 'unresolved_cisco_switch'.
         - NEVER attributes SolarWinds as the switch or assigns an arbitrary switch.
         """
-        # 1. Ambiguity detection: conflicting candidate IP signatures in payload
-        if (
-            record.decoded_switch_ip
-            and record.explicit_ip
-            and record.decoded_switch_ip != record.explicit_ip
-        ):
-            evidence = (
-                f"Conflicting device IP candidates: AuditSessionID indicates {record.decoded_switch_ip}, "
-                f"but message routing context specifies {record.explicit_ip}; preserved without speculative attribution"
-            )
-            return SourceResolutionResult(
-                attribution_status=AttributionStatus.AMBIGUOUS.value,
-                originating_device=f"ambiguous-cisco-{record.decoded_switch_ip.replace('.', '-')}-{record.explicit_ip.replace('.', '-')}",
-                device_name=f"Ambiguous Cisco Device ({record.decoded_switch_ip} vs {record.explicit_ip})",
-                management_ip=None,
-                zabbix_hostid=None,
-                solarwinds_nodeid=None,
-                resolved_interface=record.cisco_interface_long or record.cisco_interface_short,
-                evidence_trail=evidence,
-                forwarder_ip=record.forwarder_ip,
-                forwarder_system=record.forwarder_system,
-                record=record,
-            )
-
-        candidate_ip = record.decoded_switch_ip or record.explicit_ip
+        candidate_ip = record.decoded_switch_ip
         devices = canonical_devices or []
         zhosts = zabbix_hosts or []
         swnodes = solarwinds_nodes or []
@@ -346,8 +322,6 @@ class CiscoSourceResolver:
                 evidence_parts = [f"Originating switch IP {candidate_ip} verified via {auth_source}"]
                 if record.audit_session_id:
                     evidence_parts.append(f"AuditSessionID {record.audit_session_id}")
-                elif record.explicit_ip:
-                    evidence_parts.append(f"routing context {record.explicit_ip}")
                 if zh_id:
                     evidence_parts.append(f"correlated to Zabbix HostID {zh_id}")
                 if sw_id:
@@ -374,8 +348,6 @@ class CiscoSourceResolver:
                 evidence_parts = [f"Candidate switch IP {candidate_ip}"]
                 if record.audit_session_id:
                     evidence_parts.append(f"inferred from Cisco AuditSessionID {record.audit_session_id}")
-                elif record.explicit_ip:
-                    evidence_parts.append(f"inferred from routing context ({record.explicit_ip})")
                 evidence_parts.append("independent SNMP/CMDB corroboration pending")
                 if zh_id:
                     evidence_parts.append(f"linked to Zabbix HostID {zh_id} (unverified SNMP)")
@@ -399,6 +371,8 @@ class CiscoSourceResolver:
 
         # Unresolved (no switch IP signature in payload)
         reason = "Payload contains interface identifier without switch IP or firmware AuditSessionID signature"
+        if record.explicit_ip:
+            reason = f"Payload contains referenced peer {record.explicit_ip} without an originating-device signature"
         if not record.cisco_interface_short:
             reason = "No device IP or interface identifier found in syslog message body"
 
