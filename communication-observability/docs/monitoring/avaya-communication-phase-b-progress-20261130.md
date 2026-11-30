@@ -25,9 +25,9 @@ plugin, and the replacement Playwright check waits for a visible panel title.
 | Package | Status | Implemented evidence | Remaining work |
 | --- | --- | --- | --- |
 | B.1 rendering | Partial | 88 successful staging captures; zero browser errors; optional Explore app disabled in development | Repair or safely disable the plugin in the release environment and validate authenticated production rendering |
-| B.2 source ownership | Partial | Root dashboard tree designated as release source; six development-provider paths are read-only bindings to it | Update legacy generators/writers, reconcile or archive preserved divergent files, verify clean checkout |
+| B.2 source ownership | Implemented, awaiting server verification | Development and production Compose mount the canonical root tree; rollout rejects duplicate UIDs and any noncanonical active mount | Reconcile legacy writers and verify the mount on the target server |
 | B.3 historical accuracy | Complete in source | HOMER query is bounded by `$__timeFilter(create_date)` and `captureId = 'nawari-avtest-lab'`; behavior test excludes old and foreign rows | Validate against production HOMER after deployment |
-| B.4 device capability | Partial | `.131` and `.132` model different verified resource capability | Extend the capability inventory to the remaining Avaya fleet and validate live freshness |
+| B.4 device capability | Partial | All 14 known device targets and three service entities are now tracked; `.131` and `.132` model different verified resource capability | Revalidate live freshness for the 12 non-SBCE targets and resolve the Breeze source ID |
 | B.5 navigation | Partial | Communication Overview and SBCE status surfaces link to exact `.131` or `.132` modules and preserve the selected time range | Extend tested selection to the remaining device categories and interfaces where supported |
 | B.6 device modules | Partial | `.132` has CPU/RAM gauges and matching histories; `.131` honestly reports resource collection coverage without fabricated gauges | Validate `.132` values/units/freshness on the server and implement other devices only where retained samples exist |
 | B.7 visualization | Partial | Compact current-state rows and neutral missing-sample text implemented on the first dashboard group | Complete all 31 oversized-panel remediations and full typography/contrast review |
@@ -49,6 +49,9 @@ require either implementation or release-environment acceptance, followed by Pha
 | `49b6c39` | Added `.131` and `.132` SBCE detail modules and scoped navigation |
 | `bea10c5` | Compacted Avaya status rows and made missing SBCE samples neutral |
 | `186e8bd` | Made SBCE drill-down URLs route-independent and retained the selected range |
+| `b4e18fb` | Tracked the two provenance modules required by clean checkouts |
+| `6f3b558` | Corrected live Zabbix query identities and made live acceptance explicitly configured |
+| `79994f0` | Enforced the canonical dashboard tree in the production Compose and rollout path |
 
 ## Validation
 
@@ -64,12 +67,12 @@ require either implementation or release-environment acceptance, followed by Pha
 - The isolated preview intentionally had no Zabbix API token. It proves rendering and layout,
   not live metric accuracy or operational acceptance.
 
-The broader root test collection is not clean-checkout green. Two tracked test modules fail
-collection because `nawari.synthetic_measurement` and `nawari.cisco_source_resolver` are not
-tracked at this revision, although copies exist as unrelated untracked workspace files. Of
-the remaining tests, 25 passed and four environment-dependent telemetry tests failed because
-the isolated Grafana datasource returned no live frames. These failures are retained as
-release blockers rather than attributed to the dashboard slice.
+The previous clean-checkout blockers are resolved. A detached checkout at `b4e18fb` passed
+all 39 deterministic root tests when the explicitly live Grafana acceptance file was
+excluded. The six live checks then passed against the read-only production endpoints after
+their four stale host/item filters were corrected. The default suite now reports 39 passed
+and six skipped; live checks require explicit endpoint and authentication environment
+variables and no longer embed a production address or credential.
 
 ## Review
 
@@ -95,8 +98,8 @@ slice after correcting the relative SBCE URLs:
 
 ## Release blockers
 
-- Verify the immutable release from a clean checkout and complete two-axis review.
 - Reconcile all writers that can recreate the six divergent UID definitions.
+- Complete individual navigation and isolated monitoring for the 12 non-SBCE device targets.
 - Complete the remaining audited panel remediations.
 - Back up active dashboards and record the running Grafana image, plugins, mounts and dirty state.
 - Validate Zabbix → Grafana values, units, timestamps, freshness and missing-data behavior on
