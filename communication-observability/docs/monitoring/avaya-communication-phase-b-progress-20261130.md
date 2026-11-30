@@ -71,7 +71,8 @@ require either implementation or release-environment acceptance, followed by Pha
 
 The original two missing modules were tracked and a detached checkout at `b4e18fb` passed
 39 deterministic tests. A newly refreshed checkout at `831677f`, however, exposed the next
-layer of the pre-existing dependency defect: tracked `store.py` eagerly imports 35 additional
+layer of the pre-existing dependency defect: tracked `store.py` and the root-test import
+closure reach 37 additional
 modules that exist only as untracked workspace files, and the first resolver version depended
 on untracked `cisco_discovery.py`. The resolver dependency is now replaced by the focused,
 tracked `cisco_interfaces.py`; the much larger Store dependency closure remains blocked
@@ -108,7 +109,7 @@ The two-axis review completed against `33045f3`.
 ## Release blockers
 
 - Reconcile all writers that can recreate the six divergent UID definitions.
-- Resolve or remove the 35 untracked Store dependency modules after individual review.
+- Resolve or remove the 37 untracked platform dependency modules after individual review.
 - Reconcile the three untracked production SNMP-trap files; the current base configuration
   includes hard-coded community strings and must not be committed unchanged.
 - Complete individual navigation and isolated monitoring for the 12 non-SBCE device targets.
