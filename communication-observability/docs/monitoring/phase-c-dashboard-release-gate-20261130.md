@@ -1,32 +1,33 @@
 # Phase C dashboard release gate
 
-**Assessment time:** 30 November 2026, 11:43 EAT
+**Assessment time:** 30 November 2026, 17:09 EAT
 
-**Candidate revision:** `8eedf66`
+**Accepted revision:** `5678b47`
 
-**Production mutation:** none
+**Production mutation:** bounded Grafana dashboard rollout
 
 ## Decision
 
-The dashboard source slice is functionally complete, but production deployment is **NO-GO**.
-The target `/opt/nawari` checkout has 14 tracked modifications and nine untracked entries. The
-documented production gate names uncommitted server changes as an abort condition. The candidate
-was therefore not copied into the active Grafana mount and the running 28-dashboard set remains
-unchanged.
+Phase C dashboard rollout is **operationally accepted**. The user explicitly authorized a bounded
+override of the dirty-checkout abort condition. The rollout changed only the canonical Grafana
+dashboard tree and dashboard provider configuration; the pre-existing 14 tracked modifications
+and nine untracked server entries were left untouched.
 
-Grafana was healthy and capacity was adequate at the gate check. The blocker is change ownership
-and release-state integrity, not compute or storage capacity.
+The active tree contains 29 valid dashboards with 29 unique UIDs. Grafana 11.6 loaded all of them,
+the reusable device dashboard exposes 14 standardized device selections, and the two deprecated
+copied SBCE UIDs are absent.
 
 ## Candidate evidence
 
-- Clean checkout: `/tmp/nawari-clean-verify` at `8eedf66`.
+- Clean checkout: `/tmp/nawari-clean-verify` at `5678b47`.
 - Safe communications unit suite: all selected CI tests passed.
 - Dashboard checks: 24 passed; six explicitly configured live-only tests skipped.
 - JSON validation: 29 files, 29 unique UIDs.
 - CI now executes the reusable-device, UID, provider, query-isolation, missing-data, and navigation
   contracts.
-- Release artifact: `grafana-dashboards-8eedf66.tar.gz`.
-- SHA-256: `08ff258989fbba1aadb40c7c1998ae5d93eeea46172abbea91b17ffa36b63d95`.
+- Clean release artifact: `grafana-dashboards-8eedf66.tar.gz`.
+- Release SHA-256: `99a11a9adf3043a11d2716340655f1908f68cea1db69a9e72c0f33ef97e0dfe6`.
+- Final reusable-dashboard SHA-256: `6db53a4446a3cc6f63bf2ec92ce872cf305cb3c5a90961ab91942c577bc1a8ab`.
 
 ## Read-only production baseline
 
@@ -38,7 +39,7 @@ and release-state integrity, not compute or storage capacity.
 | Active mount | `/opt/nawari/docker/grafana/dashboards` read-only in the container |
 | Free disk | Approximately 99 GiB |
 | Available memory | Approximately 5.4 GiB |
-| Existing backup | `grafana-release-predeploy-20261130T090326` |
+| Deployment backup | `phase-c-dashboard-predeploy-20261130T164912` |
 | Server Git state | 14 tracked modifications; nine untracked entries |
 
 ## Live metric contract verification
@@ -63,16 +64,20 @@ value, unit, observation timestamp, and age. Representative current evidence was
 `Hdq-AVBRZ (10.2.156.51)` was not present as a production Zabbix host. Its candidate selection
 uses an unconfigured sentinel and cannot match another host accidentally.
 
-## Unblocking requirements
+## Production acceptance
 
-1. Reconcile or formally preserve every server-side tracked and untracked change so
-   `/opt/nawari` no longer violates the deployment abort condition.
-2. Create a fresh predeployment dashboard-tree and Grafana-database backup after reconciliation.
-3. Verify the release artifact checksum on the server before touching the active mount.
-4. Deploy the canonical 29-dashboard tree, let the file provider rescan it, and verify 29 unique
-   UIDs through the Grafana API and authenticated browser rendering.
-5. Re-run the Zabbix-to-Grafana value, unit, timestamp, freshness, and missing-state checks.
-6. Roll back immediately if Grafana health, ingestion, UID uniqueness, links, permissions, or
-   telemetry rendering regress.
+- Grafana, Zabbix server, Zabbix web, and Loki remained running and healthy.
+- Grafana API returned 29 dashboards and 29 unique UIDs.
+- Authenticated browser checks passed for `.132`, `.131`, and the capability-specific resource
+  gauge dashboard without rendered panel errors.
+- `.132` returned CPU 9% and RAM 23.156% with current timestamps at final acceptance.
+- `.131` returned reachability `0`, management HTTPS `1`, and no CPU samples. Missing CPU, RAM,
+  uptime, storage, interface, and optional service telemetry rendered as an explicit missing state,
+  not zero or a panel error.
+- CPU/RAM gauges remain available on `nawari-avaya-resources` for resource-capable devices; the
+  universal detail view links to them while preserving device and time context.
+- Final acceptance evidence and before/after checksums are retained in the deployment backup.
 
-Phase C production acceptance cannot be recorded until these steps pass on the deployed revision.
+Rollback restores `active-grafana-files.tar.gz` and `grafana.db.before` from the deployment backup,
+then waits for the existing file provider to rescan. No persistent Docker volume was removed or
+recreated during deployment.
