@@ -1,5 +1,7 @@
 """Service-aware classification checks for native Zabbix trigger exports."""
 
+import ast
+
 from pathlib import Path
 
 import yaml
@@ -7,6 +9,9 @@ import yaml
 
 TEMPLATES = Path(__file__).resolve().parents[2] / "provisioning" / "zabbix" / "templates"
 ACTIONS = Path(__file__).resolve().parents[2] / "provisioning" / "zabbix" / "actions"
+THRESHOLD_IMPLEMENTER = (
+    Path(__file__).resolve().parents[2] / "scripts" / "implement_phase13_8b_thresholds.py"
+)
 
 
 def _triggers(template_name: str) -> dict[str, dict]:
@@ -54,3 +59,28 @@ def test_notification_action_stays_disabled_until_delivery_is_commissioned():
 
     assert action["status"] == "DISABLED"
     assert action["recovery_operations"]
+
+
+def test_threshold_reconciler_matches_icmp_reachability_policy():
+    tree = ast.parse(THRESHOLD_IMPLEMENTER.read_text())
+    definitions = next(
+        node.value
+        for node in tree.body
+        if isinstance(node, ast.Assign)
+        and any(
+            isinstance(target, ast.Name) and target.id == "BATCH_DEFINITIONS"
+            for target in node.targets
+        )
+    )
+    batches = ast.literal_eval(definitions)
+    triggers = {
+        trigger["triggerid"]: trigger
+        for batch in batches
+        for trigger in batch.get("triggers", [])
+    }
+
+    for trigger_id in ("32708", "32753"):
+        trigger = triggers[trigger_id]
+        assert trigger["description"].endswith("ICMP Reachability Failed")
+        assert trigger["priority"] == 2
+        assert {tag["tag"]: tag["value"] for tag in trigger["tags"]}["notification_class"] == "degradation"

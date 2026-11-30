@@ -11,7 +11,7 @@ This catalogue documents all **45 communication monitoring triggers** provisione
 
 | # | Trigger Name | Severity | Expression | Description & Recovery | Tags |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | `SBCE: Appliance Unreachable (ICMP Ping Down)` | DISASTER | `max(/Avaya SBCE by SNMP/icmpping,#3)=0` | SBCE appliance failed 3 consecutive ICMP probes. Recovery: ping returns 1. | `component: sbce-core`, `scope: availability` |
+| 1 | `SBCE: ICMP Reachability Failed` | WARNING | `max(/Avaya SBCE by SNMP/icmpping,#3)=0` | The collector received no reply from three ICMP probes. This does not establish appliance or SIP-service availability. Recovery: two successful probes. | `component: sbce-core`, `scope: availability`, `notification_class: degradation` |
 | 2 | `SBCE: Management Interface Unreachable` | HIGH | `last(/Avaya SBCE by SNMP/net.tcp.service[https,,443])=0` | SBCE EMS management web interface is unreachable on port 443. | `component: sbce-mgmt`, `scope: availability` |
 | 3 | `SBCE: Sustained High SIP Failure Rate (>5%)` | HIGH | `min(/Avaya SBCE by SNMP/sbce.sip.failure_rate,5m)>5` | SIP client/server error responses (4xx/5xx) exceed 5% over 5 minutes. | `component: sbce-sip`, `scope: performance` |
 | 4 | `SBCE: Active Session Capacity Warning (>=80%)` | WARNING | `min(/Avaya SBCE by SNMP/sbce.calls.active_pct,5m)>=80` | Concurrent call sessions exceed 80% of configured system capacity. | `component: sbce-capacity`, `scope: performance` |
@@ -72,7 +72,7 @@ This catalogue documents all **45 communication monitoring triggers** provisione
 
 | # | Trigger Name | Severity | Expression | Description & Recovery | Tags |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| 30 | `SIP Trunk: Endpoint Unreachable (ICMP Down)` | DISASTER | `max(/SIP Trunk Carrier Monitoring/icmpping,#3)=0` | Primary carrier SBC IP address is completely unreachable. | `component: sip-trunk`, `scope: availability` |
+| 30 | `SIP Trunk: ICMP Reachability Failed` | WARNING | `max(/SIP Trunk Carrier Monitoring/icmpping,#3)=0` | The collector received no reply from the carrier address. This does not establish SIP signaling or call-service availability. Recovery: two successful probes. | `component: sip-trunk`, `scope: availability`, `notification_class: degradation` |
 | 31 | `SIP Trunk: Consecutive OPTIONS Probe Failures` | HIGH | `max(/SIP Trunk Carrier Monitoring/sip.trunk.options.status,#3)=0` | Carrier fails 3 consecutive SIP OPTIONS heartbeat transactions. | `component: sip-trunk`, `scope: availability` |
 | 32 | `SIP Trunk: High Error Response Rate (>10% 5xx in 5m)` | HIGH | `min(/SIP Trunk Carrier Monitoring/sip.trunk.error_rate_5xx,5m)>10` | Carrier returning 500/503 Service Unavailable on > 10% of attempts. | `component: sip-trunk`, `scope: performance` |
 | 33 | `SIP Trunk: DNS SRV/A Resolution Failure for Carrier FQDN` | HIGH | `last(/SIP Trunk Carrier Monitoring/net.dns[,,SRV])=0` | DNS resolution failure for carrier SIP proxy domain name. | `component: sip-trunk-dns`, `scope: availability` |

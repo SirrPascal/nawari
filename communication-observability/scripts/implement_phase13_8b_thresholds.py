@@ -299,15 +299,15 @@ BATCH_DEFINITIONS = [
             },
             {
                 "triggerid": "32708",
-                "description": "Avaya SBCE: Appliance Unreachable",
-                "priority": 5,
+                "description": "Avaya SBCE: ICMP Reachability Failed",
+                "priority": 2,
                 "recovery_mode": 1,
                 "expression": "max(/Nawari Avaya SBCE by SNMP/icmpping[10.2.156.131],#3)=0",
                 "recovery_expression": "min(/Nawari Avaya SBCE by SNMP/icmpping[10.2.156.131],#2)=1",
                 "tags": [
                     {"tag": "component", "value": "sbce-core"},
                     {"tag": "scope", "value": "availability"},
-                    {"tag": "notification_class", "value": "total_outage"},
+                    {"tag": "notification_class", "value": "degradation"},
                 ],
             },
         ],
@@ -804,15 +804,15 @@ BATCH_DEFINITIONS = [
         "triggers": [
             {
                 "triggerid": "32753",
-                "description": "SIP Trunk: Endpoint Unreachable",
-                "priority": 5,
+                "description": "SIP Trunk: ICMP Reachability Failed",
+                "priority": 2,
                 "recovery_mode": 1,
                 "expression": "max(/Nawari SIP Trunk by Trapper/icmpping[10.2.156.100],#3)=0",
                 "recovery_expression": "min(/Nawari SIP Trunk by Trapper/icmpping[10.2.156.100],#2)=1",
                 "tags": [
                     {"tag": "component", "value": "sip-trunk"},
                     {"tag": "scope", "value": "availability"},
-                    {"tag": "notification_class", "value": "total_outage"},
+                    {"tag": "notification_class", "value": "degradation"},
                 ],
             },
             {

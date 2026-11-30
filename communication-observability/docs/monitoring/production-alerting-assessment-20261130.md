@@ -1,7 +1,10 @@
 # Production alerting assessment
 
 Assessment time was 30 November 2026 at 08:13 EAT. It used read-only queries of
-the Zabbix database on `mon-grafana01 (10.2.1.58)`. Observations below describe
+the Zabbix database on `mon-grafana01 (10.2.1.58)`, against active Zabbix
+problem events and their referenced item history. Timestamps below are the most
+recent queried item values in EAT. A missing sample means no retained value was
+found at assessment time, rather than a numeric zero. Observations describe
 monitoring evidence, not an independent test of device or service operation.
 
 ## Alerting architecture
@@ -18,21 +21,21 @@ been observed at that mailbox.
 
 ## Open problems
 
-| Severity | Device or service | Observation | Assessment |
-| --- | --- | --- | --- |
-| Disaster | Safaricom SIP Carrier Interconnect (Primary) | ICMP to `10.2.156.100` has been 0 on a one-minute poll. SIP OPTIONS, DNS, error-rate, RTT and certificate telemetry have no samples. | SIP service state is unknown. Reclassify the ICMP rule as a warning. Keep OPTIONS failure as the service-outage signal once it is reporting. |
-| Disaster | Hdq-AVSBC (10.2.156.131) | ICMP has been 0. HTTPS on port 443 was 1 twenty seconds later. | Management service is reachable. Reclassify the ICMP rule as a warning. |
-| High | Pascal's MacBook Pro (Local) | DNS result was 0 while the gateway result was 1. | Current DNS-resolution fault. Verify the selected corporate resolver and endpoint DNS configuration. |
-| High | SIPAVSBCE2 (10.2.156.132) | Interfaces M2 and A2 each report operational state 2, down. | Current interface state. Confirm whether the interfaces are expected to be administratively unused before suppressing. |
-| High | Hdq-AVBRZ (10.2.156.51) | SNMP availability is 0 and ICMP loss is 100%. | Device or monitoring-path failure. Treat as unknown device state until an independent service check exists. |
-| High | KQCARGO_ENTRANCE_C_SW1 | ICMP is 0 on a one-minute poll. | Current reachability failure. Verify a management or service probe before declaring device outage. |
-| Average | Nawari Voice Synthetic Probe | Connected duration is 3.05 seconds, below the five-second criterion. | Current synthetic-call quality or call-flow failure. Inspect the latest synthetic run and its SIP/AMI evidence. |
-| Average | Zabbix server | Configuration cache is 82.36%, above the configured 75% threshold. | Current capacity issue. Increase cache only after checking server memory headroom. |
-| Warning | DESKTOP-2O6LHQ6 | `agent.ping` has no retained sample and the trigger uses a 15-minute `nodata` window. | Endpoint telemetry absent. Device state is unknown. |
-| Warning | Zabbix server | Disk write wait is 59.71ms, while read wait is 5.67ms. The trigger persists for 15 minutes. | Current write-latency degradation. Check the storage path and database I/O. |
-| Warning | SIPAVSBCE2 (10.2.156.132) and Hdq-AVSBC (10.2.156.131) | `avaya.sbce.ems.active_calls` has no samples. | Telemetry collection failure. It must not imply service outage. |
-| Warning | Avaya CMS and WFO Recording (HQ-APP) | `avaya.cms.sla_pct` has no samples. | Contact-centre feed state is unknown. |
-| Warning | Avaya Communication Manager VIP | `avaya.cm.call_rate.completed` has no samples. | Performance feed state is unknown. |
+| Event | Severity | Device or service | Source and latest observation | Assessment |
+| --- | --- | --- | --- | --- |
+| 3825 | Disaster | Safaricom SIP Carrier Interconnect (Primary) | `icmpping[10.2.156.100]=0`, 08:13, 60-second poll. `sip.trunk.options_status`, DNS, error-rate, RTT and certificate items had no retained samples. | SIP service state is unknown. Reclassify the ICMP rule as a warning. Keep OPTIONS failure as the service-outage signal once it is reporting. |
+| 5367 | Disaster | Hdq-AVSBC (10.2.156.131) | `icmpping=0` at 08:13:38, 60-second poll. `net.tcp.service[https,{HOST.CONN},443]=1` at 08:13:57. | Management service is reachable. Reclassify the ICMP rule as a warning. |
+| 536 | High | Pascal's MacBook Pro (Local) | `endpoint.nem.dns.success=0` at 08:13:12 and `endpoint.nem.gateway.reachable=1` at 08:13:07. | Current DNS-resolution fault. Verify the selected corporate resolver and endpoint DNS configuration. |
+| 5364, 5365 | High | SIPAVSBCE2 (10.2.156.132) | `ifOperStatus.3=2` and `ifOperStatus.5=2`, both at 08:13:45, 60-second poll. | Current interface state. Confirm whether the interfaces are expected to be administratively unused before suppressing. |
+| 5494, 5497 | High | Hdq-AVBRZ (10.2.156.51) | `icmppingloss=100` and SNMP availability `=0`, both at 08:13, 60-second poll. | Device or monitoring-path failure. Treat as unknown device state until an independent service check exists. |
+| 6810 | High | KQCARGO_ENTRANCE_C_SW1 | `icmpping=0` at 08:13, 60-second poll. | Current reachability failure. Verify a management or service probe before declaring device outage. |
+| 3829 | Average | Nawari Voice Synthetic Probe | connected-duration item `=3.05s` at 08:13, below trigger threshold `5s`. | Current synthetic-call quality or call-flow failure. Inspect the latest synthetic run and its SIP/AMI evidence. |
+| 5011 | Average | Zabbix server | configuration-cache item `=82.3636%` at 08:12, above threshold `75%` over 10 minutes. | Current capacity issue. Increase cache only after checking server memory headroom. |
+| 943 | Warning | DESKTOP-2O6LHQ6 | `agent.ping` had no retained sample at 08:13. The trigger has a 15-minute `nodata` window. | Endpoint telemetry absent. Device state is unknown. |
+| 3497 | Warning | Zabbix server | disk read wait `=5.6667ms`, write wait `=59.7083ms` at 08:13. Trigger persists for 15 minutes. | Current write-latency degradation. Check the storage path and database I/O. |
+| 3834, 5392 | Warning | SIPAVSBCE2 (10.2.156.132) and Hdq-AVSBC (10.2.156.131) | `avaya.sbce.ems.active_calls` had no retained sample at 08:13 for each device. | Telemetry collection failure. It must not imply service outage. |
+| 3861 | Warning | Avaya CMS and WFO Recording (HQ-APP) | `avaya.cms.sla_pct` had no retained sample at 08:13. | Contact-centre feed state is unknown. |
+| 4376 | Warning | Avaya Communication Manager VIP | `avaya.cm.call_rate.completed` had no retained sample at 08:13. | Performance feed state is unknown. |
 
 ## Trigger changes
 

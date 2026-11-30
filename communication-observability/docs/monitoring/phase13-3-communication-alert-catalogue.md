@@ -51,7 +51,7 @@ Nawari Communication Alerting operates under an explicit finite-state machine de
 
 | Alert ID | Name | Severity | Metric Key & Trigger Condition | Pending | Evidence Class | Runbook Action |
 | :--- | :--- | :--- | :--- | :---: | :--- | :--- |
-| `ALERT-SBCE-001` | Avaya SBCE Appliance Unreachable | `DISASTER` | `avaya.sbce.reachability == 0` | 60s | `VERIFIED_INTEGRATION` | Check SBCE physical power, hypervisor VM status, and edge firewall rules. |
+| `ALERT-SBCE-001` | Avaya SBCE ICMP Reachability Failed | `WARNING` | `avaya.sbce.reachability == 0` | 60s | `CONFIGURED_UNVERIFIED` | Check collector reachability and ICMP controls. Do not declare appliance or SIP-service outage without service evidence. |
 | `ALERT-SBCE-002` | Avaya SBCE Management Interface Unreachable | `HIGH` | `avaya.sbce.mgmt_reachability == 0` | 120s | `CONFIGURED_UNVERIFIED` | Verify EMS service status and management port 443 connectivity. |
 | `ALERT-SBCE-003` | Avaya SBCE Sustained High SIP Failure Rate | `HIGH` | `avaya.sbce.sip_failure_rate_pct > 5.0` | 300s | `VERIFIED_INTEGRATION` | Inspect SIP signaling logs for carrier 503 Service Unavailable or TLS rejections. |
 | `ALERT-SBCE-004` | Avaya SBCE Active Session Capacity Warning | `WARNING` | `avaya.sbce.license_utilization_pct >= 80.0` | 180s | `CONFIGURED_UNVERIFIED` | Prepare dynamic license expansion or balance SIP routes across alternate SBC. |
@@ -108,7 +108,7 @@ Nawari Communication Alerting operates under an explicit finite-state machine de
 
 | Alert ID | Name | Severity | Metric Key & Trigger Condition | Pending | Evidence Class | Runbook Action |
 | :--- | :--- | :--- | :--- | :---: | :--- | :--- |
-| `ALERT-SIP-001` | SIP Trunk Endpoint Unreachable | `DISASTER` | `sip.trunk.reachability == 0` | 60s | `VERIFIED_INTEGRATION` | Contact Telco SIP provider (e.g. Safaricom/Airtel); check WAN termination. |
+| `ALERT-SIP-001` | SIP Trunk ICMP Reachability Failed | `WARNING` | `sip.trunk.reachability == 0` | 60s | `CONFIGURED_UNVERIFIED` | Check collector reachability and ICMP controls. Do not declare carrier SIP outage without OPTIONS or call-path evidence. |
 | `ALERT-SIP-002` | SIP Trunk Consecutive OPTIONS Probe Failures | `HIGH` | `sip.trunk.options_failure_count >= 3` | 60s | `VERIFIED_INTEGRATION` | Verify SIP proxy signaling, carrier firewall ACLs, and NAT traversal on SBCE. |
 | `ALERT-SIP-003` | SIP Trunk High Error Response Rate (5xx/4xx) | `HIGH` | `sip.trunk.error_rate_pct > 10.0` | 180s | `VERIFIED_INTEGRATION` | Carrier returning error responses; review SIP response codes (e.g. 503/486). |
 | `ALERT-SIP-004` | SIP Trunk DNS SRV/A Resolution Failure | `HIGH` | `sip.trunk.dns_resolved == 0` | 60s | `VERIFIED_INTEGRATION` | Check DNS server health, domain registrar forwarding, and SRV lookups. |
