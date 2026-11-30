@@ -19,7 +19,6 @@ import uuid
 
 from .synthetic_measurement import result_fields
 from . import (
-    agent_buffer,
     assurance,
     cisco_access_audit,
     cisco_compliance,

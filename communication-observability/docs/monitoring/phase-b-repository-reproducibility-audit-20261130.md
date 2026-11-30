@@ -23,8 +23,9 @@ git worktree add --detach <empty-temporary-directory> HEAD
 pytest -q tests
 ```
 
-Observed collection errors include an unavailable `nawari.agent_buffer` imported by
-`store.py`. No import cache, main-worktree file, or generated artifact may be used as release
+The original unavailable `nawari.agent_buffer` import had no runtime references and was
+removed as obsolete. Clean discovery now stops at the required `nawari.assurance` feature
+boundary. No import cache, main-worktree file, or generated artifact may be used as release
 evidence.
 
 ## Untracked Python dependency closure

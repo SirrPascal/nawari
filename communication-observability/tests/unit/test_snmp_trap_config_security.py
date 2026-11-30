@@ -36,6 +36,7 @@ def test_entrypoint_rejects_missing_secret_files(tmp_path: Path) -> None:
         {
             "SNMPTRAPD_BASE_CONF": str(BASE_CONFIG),
             "SNMPTRAPD_TARGET_CONF": str(tmp_path / "runtime.conf"),
+            "SNMPTRAP_HANDLER": str(TRAP_DIR / "zabbix_trap_handler.sh"),
         }
     )
 
@@ -69,6 +70,7 @@ def test_entrypoint_renders_authpriv_users_from_secret_files(tmp_path: Path) -> 
         {
             "SNMPTRAPD_BASE_CONF": str(BASE_CONFIG),
             "SNMPTRAPD_TARGET_CONF": str(target),
+            "SNMPTRAP_HANDLER": str(TRAP_DIR / "zabbix_trap_handler.sh"),
         }
     )
     result = subprocess.run(
@@ -108,6 +110,7 @@ def test_entrypoint_rejects_malformed_engine_id_without_exposing_secrets(
         {
             "SNMPTRAPD_BASE_CONF": str(BASE_CONFIG),
             "SNMPTRAPD_TARGET_CONF": str(tmp_path / "runtime.conf"),
+            "SNMPTRAP_HANDLER": str(TRAP_DIR / "zabbix_trap_handler.sh"),
             "AVAYA_SBCE_ENGINE_ID_131": "0x12;injected",
         }
     )
@@ -142,6 +145,9 @@ def test_production_compose_uses_secret_files_not_passphrase_environment() -> No
         )
     )
     assert set(service["secrets"]) <= set(compose["secrets"])
+    for mount in service["volumes"]:
+        source = mount.split(":", 1)[0]
+        assert (PROD_COMPOSE.parent / source).is_file(), source
 
 
 def test_untrusted_sender_cannot_claim_known_device_through_varbinds(
@@ -167,3 +173,104 @@ def test_untrusted_sender_cannot_claim_known_device_through_varbinds(
     written = (tmp_path / "snmptraps/snmptraps.log").read_text()
     assert "ZBXTRAP 192.0.2.44" in written
     assert "ZBXTRAP 10.2.156.132" not in written
+    assert written.splitlines()[1].startswith("UDP: [192.0.2.44]")
+
+
+def test_trusted_proxy_does_not_choose_between_ambiguous_device_claims(
+    tmp_path: Path,
+) -> None:
+    env = os.environ.copy()
+    env["ZABBIX_USER_HOME_DIR"] = str(tmp_path)
+    payload = (
+        "proxy.example\n"
+        "UDP: [10.2.156.45]:40000->[10.2.1.58]:162\n"
+        '1.3.6.1.4.1.99999.1 "SIPAVSBCE2 10.2.156.132"\n'
+        '1.3.6.1.4.1.99999.2 "Hdq-AVSBC 10.2.156.131"\n'
+    )
+
+    subprocess.run(
+        ["/bin/bash", str(TRAP_DIR / "zabbix_trap_handler.sh")],
+        input=payload,
+        text=True,
+        capture_output=True,
+        env=env,
+        check=True,
+    )
+
+    written = (tmp_path / "snmptraps/snmptraps.log").read_text()
+    assert "ZBXTRAP 10.2.156.45" in written
+    assert "ZBXTRAP 10.2.156.131" not in written
+    assert "ZBXTRAP 10.2.156.132" not in written
+
+
+def test_secret_file_rejects_multiple_records_and_preserves_trailing_space(
+    tmp_path: Path,
+) -> None:
+    env = os.environ.copy()
+    variables = (
+        "AVAYA_SBCE_SNMP_AUTH_PASS_FILE",
+        "AVAYA_SBCE_SNMP_PRIV_PASS_FILE",
+        "AVAYA_SMGR_SNMP_AUTH_PASS_FILE",
+        "AVAYA_SMGR_SNMP_PRIV_PASS_FILE",
+    )
+    for variable in variables:
+        path = tmp_path / variable.lower()
+        _write_secret(path, "value-with-space ")
+        env[variable] = str(path)
+    target = tmp_path / "runtime.conf"
+    env.update(
+        {
+            "SNMPTRAPD_BASE_CONF": str(BASE_CONFIG),
+            "SNMPTRAPD_TARGET_CONF": str(target),
+            "SNMPTRAP_HANDLER": str(TRAP_DIR / "zabbix_trap_handler.sh"),
+        }
+    )
+
+    subprocess.run(
+        ["/bin/sh", str(ENTRYPOINT), "--validate-config"],
+        text=True,
+        capture_output=True,
+        env=env,
+        check=True,
+    )
+    assert '"value-with-space "' in target.read_text()
+
+    Path(env[variables[0]]).write_text("first\nsecond")
+    result = subprocess.run(
+        ["/bin/sh", str(ENTRYPOINT), "--validate-config"],
+        text=True,
+        capture_output=True,
+        env=env,
+    )
+    assert result.returncode != 0
+    assert "exactly one line" in result.stderr
+
+
+def test_entrypoint_rejects_missing_trap_handler(tmp_path: Path) -> None:
+    env = os.environ.copy()
+    for variable in (
+        "AVAYA_SBCE_SNMP_AUTH_PASS_FILE",
+        "AVAYA_SBCE_SNMP_PRIV_PASS_FILE",
+        "AVAYA_SMGR_SNMP_AUTH_PASS_FILE",
+        "AVAYA_SMGR_SNMP_PRIV_PASS_FILE",
+    ):
+        path = tmp_path / variable.lower()
+        _write_secret(path, "test-secret-value")
+        env[variable] = str(path)
+    env.update(
+        {
+            "SNMPTRAPD_BASE_CONF": str(BASE_CONFIG),
+            "SNMPTRAPD_TARGET_CONF": str(tmp_path / "runtime.conf"),
+            "SNMPTRAP_HANDLER": str(tmp_path / "missing-handler"),
+        }
+    )
+
+    result = subprocess.run(
+        ["/bin/sh", str(ENTRYPOINT), "--validate-config"],
+        text=True,
+        capture_output=True,
+        env=env,
+    )
+
+    assert result.returncode != 0
+    assert "SNMPTRAP_HANDLER must name an executable file" in result.stderr

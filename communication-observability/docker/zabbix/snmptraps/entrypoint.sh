@@ -21,12 +21,13 @@ read_secret() {
     eval "secret_path=\${${variable_name}:-}"
     [ -n "${secret_path}" ] || fail "${variable_name} must name a readable secret file"
     [ -r "${secret_path}" ] || fail "${variable_name} must name a readable secret file: ${secret_path}"
-    line_count=$(wc -l < "${secret_path}" | tr -d ' ')
-    [ "${line_count}" -le 1 ] || fail "${variable_name} secret file must contain one line"
+    record_count=$(awk 'END { print NR }' "${secret_path}")
+    [ "${record_count}" -eq 1 ] || fail "${variable_name} secret file must contain exactly one line"
     if LC_ALL=C grep -q "$(printf '\r')" "${secret_path}"; then
         fail "${variable_name} secret file must not contain carriage returns"
     fi
-    secret_value=$(sed -e 's/[[:space:]]*$//' "${secret_path}")
+    secret_value=""
+    IFS= read -r secret_value < "${secret_path}" || [ -n "${secret_value}" ]
     [ -n "${secret_value}" ] || fail "${variable_name} secret file is empty"
     printf '%s' "${secret_value}"
 }
@@ -62,6 +63,19 @@ validate_security_name() {
     esac
 }
 
+validate_handler() {
+    handler_path="$1"
+    case "${handler_path}" in
+        /*) ;;
+        *) fail "SNMPTRAP_HANDLER must be an absolute path" ;;
+    esac
+    case "${handler_path}" in
+        *[!A-Za-z0-9_./-]*) fail "SNMPTRAP_HANDLER contains unsupported characters" ;;
+    esac
+    [ -f "${handler_path}" ] && [ -x "${handler_path}" ] || \
+        fail "SNMPTRAP_HANDLER must name an executable file: ${handler_path}"
+}
+
 escape_token() {
     printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g'
 }
@@ -95,6 +109,7 @@ SBCE_PRIV_PROTOCOL="${AVAYA_SBCE_SNMP_PRIV_PROTO:-AES}"
 SMGR_USER="${AVAYA_SMGR_SNMP_SEC_NAME:-Observability}"
 SMGR_AUTH_PROTOCOL="${AVAYA_SMGR_SNMP_AUTH_PROTO:-SHA}"
 SMGR_PRIV_PROTOCOL="${AVAYA_SMGR_SNMP_PRIV_PROTO:-AES}"
+TRAP_HANDLER="${SNMPTRAP_HANDLER:-/usr/sbin/zabbix_trap_handler.sh}"
 
 validate_security_name "${SBCE_USER}" AVAYA_SBCE_SNMP_SEC_NAME
 validate_security_name "${SMGR_USER}" AVAYA_SMGR_SNMP_SEC_NAME
@@ -102,8 +117,12 @@ validate_protocol "${SBCE_AUTH_PROTOCOL}" auth
 validate_protocol "${SBCE_PRIV_PROTOCOL}" priv
 validate_protocol "${SMGR_AUTH_PROTOCOL}" auth
 validate_protocol "${SMGR_PRIV_PROTOCOL}" priv
+validate_handler "${TRAP_HANDLER}"
 
-cp "${BASE_CONF}" "${TARGET_CONF}"
+escaped_handler=$(printf '%s' "${TRAP_HANDLER}" | sed 's/[&|]/\\&/g')
+sed "s|@TRAP_HANDLER@|${escaped_handler}|g" "${BASE_CONF}" > "${TARGET_CONF}"
+[ "$(grep -c '^traphandle default /bin/bash /' "${TARGET_CONF}")" -eq 1 ] || \
+    fail "rendered configuration must contain exactly one absolute trap handler"
 chmod 600 "${TARGET_CONF}"
 
 printf '\nauthUser log,execute,net -s usm %s priv\n' "${SBCE_USER}" >> "${TARGET_CONF}"

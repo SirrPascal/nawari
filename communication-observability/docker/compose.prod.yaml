@@ -42,6 +42,11 @@ services:
       - avaya_sbce_snmp_priv_pass
       - avaya_smgr_snmp_auth_pass
       - avaya_smgr_snmp_priv_pass
+    volumes:
+      - ./zabbix/snmptraps/entrypoint.sh:/entrypoint.sh:ro
+      - ./zabbix/snmptraps/snmptrapd.conf:/etc/snmp/snmptrapd.conf.base:ro
+      - ./zabbix/snmptraps/zabbix_trap_handler.sh:/usr/sbin/zabbix_trap_handler.sh:ro
+    entrypoint: ["/bin/sh", "/entrypoint.sh"]
     deploy:
       resources:
         limits:

@@ -14,7 +14,7 @@ module is promoted as production source.
 
 | Module | Tracked runtime importer | Internal dependency | Current classification | Security review focus |
 | --- | --- | --- | --- | --- |
-| `agent_buffer` | — | — | Unknown; test-referenced | process execution |
+| `agent_buffer` | — | — | Obsolete Store import removed; test-only intent pending | process execution |
 | `ai_grounding` | `store.py` | — | Required runtime candidate | prompt/SNMP handling |
 | `alert_escalation` | `store.py` | — | Required runtime candidate | outbound execution |
 | `alert_ownership` | `store.py` | — | Required runtime candidate | auth/SNMP |
@@ -30,7 +30,7 @@ module is promoted as production source.
 | `enterprise_email` | `store.py` | — | Required runtime candidate | credentials/outbound mail |
 | `event_time` | — | — | Optional utility candidate | — |
 | `evidence_topology` | `store.py` | — | Required runtime candidate | evidence integrity |
-| `external_execution` | `server.py` | `zabbix_connector` | Required runtime candidate | delegated execution/tokens |
+| `external_execution` | `server.py` | `zabbix_connector`, `synthetic_service` | Required runtime candidate | delegated execution/tokens |
 | `fault_localization` | — | — | Unknown; test-referenced | SNMP evidence |
 | `fqdn_probe` | — | — | Unknown; transitive/test | target validation |
 | `hardened_agent_buffer` | `store.py` | — | Required runtime candidate | persistent data |
@@ -50,7 +50,24 @@ module is promoted as production source.
 | `telemetry_normalizer` | `store.py` | — | Required runtime candidate | SNMP normalization |
 | `zabbix_connector` | — | — | Transitive runtime candidate | API token/credentials |
 | `zabbix_sync` | — | `zabbix_connector` | Unknown; test-referenced | Zabbix writes/SNMP |
-| `zabbix_synthetics` | `store.py` | `external_execution` | Required runtime candidate | delegated execution |
+| `zabbix_synthetics` | `store.py` | `external_execution` → `synthetic_service`, `zabbix_connector` | Required runtime candidate | delegated execution |
+
+## Test and remediation evidence
+
+- Store feature modules are exercised by the stage 2–5 platform suites,
+  `test_enterprise_specification_apis.py`, and the asset, alerting, telemetry,
+  topology, security, and Zabbix synthetic suites named by each feature.
+- Server/CLI integrations are exercised by
+  `test_service_collaboration_assurance.py`,
+  `test_synthetic_execution_engine.py`, `test_teams_assurance_official.py`,
+  and `test_netdata_live_bridge.py`.
+- Cisco modules are exercised by `test_nautomation_intelligence.py` and
+  `test_telemetry_accuracy.py`; Zabbix connector/sync modules by the Zabbix and
+  LLDP integration suites; endpoint/macOS modules by their endpoint suites.
+- `agent_buffer` is the only obsolete tracked import established so far. The
+  remaining runtime candidates require feature-by-feature source, security,
+  dependency, and test review before promotion. Test references alone do not
+  establish production ownership.
 
 ## Remediation decision
 
@@ -62,10 +79,12 @@ a complete feature closure with its tests, or introduce an explicit optional
 feature boundary that preserves behavior when enabled. Bulk-adding the
 worktree is prohibited.
 
-The current deterministic clean-checkout failure remains:
+The first obsolete dependency was removed from tracked `store.py` because the
+name had no runtime use. Dependency discovery then advanced to the next genuine
+feature boundary:
 
 ```text
-ImportError: cannot import name 'agent_buffer' from 'nawari'
+ImportError: cannot import name 'assurance' from 'nawari'
 ```
 
 No module in this matrix is approved for production merely because it is

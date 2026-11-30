@@ -33,7 +33,8 @@ is verified. Known engine IDs are device identifiers, not credentials.
 3. Run merged Compose validation. A missing variable must stop interpolation
    with a message naming the missing `*_SECRET_FILE` variable.
 4. Run the entrypoint with `--validate-config` in an isolated container and
-   confirm that it reports success without printing passphrases.
+   confirm that it verifies the executable trap handler, renders exactly one
+   handler directive, and reports success without printing passphrases.
 5. Verify valid SNMPv3 `authPriv` traps and rejection of unauthenticated or
    incorrectly authenticated traffic using a temporary spool.
 6. Verify source identity, reception time, payload preservation, and Zabbix
