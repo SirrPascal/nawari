@@ -21,6 +21,15 @@ services:
       - "${ZBX_WEB_BIND_IP:-127.0.0.1}:${ZBX_WEB_PORT:-8088}:8080"
 
   grafana:
+    environment:
+      GF_PLUGINS_DISABLE_PLUGINS: grafana-lokiexplore-app
+    volumes:
+      - "../../docker/grafana/dashboards/voice_and_communications/nawari_communication_overview.json:/var/lib/grafana/dashboards/communication_observability/nawari_communication_overview.json:ro"
+      - "../../docker/grafana/dashboards/voice_and_communications/avaya_sbce_operational_health.json:/var/lib/grafana/dashboards/communication_observability/avaya_sbce_operational_health.json:ro"
+      - "../../docker/grafana/dashboards/servers_and_applications/avaya_server_hardware_resources.json:/var/lib/grafana/dashboards/communication_observability/avaya_server_hardware_resources.json:ro"
+      - "../../docker/grafana/dashboards/voice_and_communications/endpoint_voice_correlation.json:/var/lib/grafana/dashboards/communication_observability/endpoint_voice_correlation.json:ro"
+      - "../../docker/grafana/dashboards/voice_and_communications/nawari_voice_intelligence.json:/var/lib/grafana/dashboards/communication_observability/nawari_voice_intelligence.json:ro"
+      - "../../docker/grafana/dashboards/voice_and_communications/nawari-voice-service-assurance.json:/var/lib/grafana/dashboards/communication_observability/nawari-voice-service-assurance.json:ro"
     ports:
       - "${GRAFANA_BIND_IP:-127.0.0.1}:${GRAFANA_PORT:-3001}:3000"
 
