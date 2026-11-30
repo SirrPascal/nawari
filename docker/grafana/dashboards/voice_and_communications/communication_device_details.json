@@ -236,14 +236,14 @@
     {
       "id": 4,
       "title": "${device:text} · Uptime",
-      "type": "stat",
+      "type": "timeseries",
       "gridPos": {
         "x": 12,
         "y": 3,
         "w": 6,
         "h": 4
       },
-      "description": "Latest device uptime observation where the selected device exposes a supported uptime item.",
+      "description": "Timestamped device uptime observations where the selected device exposes a supported uptime item.",
       "datasource": {
         "type": "alexanderzobnin-zabbix-datasource",
         "uid": "PA67C5EADE9207728"
@@ -280,29 +280,28 @@
       "fieldConfig": {
         "defaults": {
           "unit": "s",
-          "noValue": "No recent sample",
+          "noValue": "No sample in range",
           "color": {
             "mode": "palette-classic-by-name"
           },
-          "custom": {},
-          "links": []
+          "custom": {
+            "spanNulls": false
+          },
+          "links": [],
+          "displayName": "${__field.labels.host} | ${__field.labels.item}"
         },
         "overrides": []
       },
       "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
         },
-        "colorMode": "value",
-        "graphMode": "none",
-        "textMode": "auto"
-      },
-      "timeFrom": "5m",
-      "hideTimeOverride": true
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
     },
     {
       "id": 5,
@@ -363,16 +362,16 @@
         "overrides": []
       },
       "options": {
+        "orientation": "auto",
+        "showThresholdLabels": false,
+        "showThresholdMarkers": false,
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
           ],
           "fields": "",
           "values": false
-        },
-        "colorMode": "value",
-        "graphMode": "none",
-        "textMode": "auto"
+        }
       },
       "timeFrom": "5m",
       "hideTimeOverride": true
@@ -436,16 +435,16 @@
         "overrides": []
       },
       "options": {
+        "orientation": "auto",
+        "showThresholdLabels": false,
+        "showThresholdMarkers": false,
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
           ],
           "fields": "",
           "values": false
-        },
-        "colorMode": "value",
-        "graphMode": "none",
-        "textMode": "auto"
+        }
       },
       "timeFrom": "5m",
       "hideTimeOverride": true
@@ -943,14 +942,14 @@
     {
       "id": 16,
       "title": "${device:text} · Telecommunications state",
-      "type": "stat",
+      "type": "timeseries",
       "gridPos": {
         "x": 0,
         "y": 40,
         "w": 8,
         "h": 4
       },
-      "description": "Verified SIP, H.323, registration, or entity state where the selected profile exposes it. Missing evidence remains missing.",
+      "description": "Timestamped SIP, H.323, registration, or entity state where the selected profile exposes it. Missing evidence remains missing.",
       "datasource": {
         "type": "alexanderzobnin-zabbix-datasource",
         "uid": "PA67C5EADE9207728"
@@ -987,41 +986,40 @@
       "fieldConfig": {
         "defaults": {
           "unit": "none",
-          "noValue": "No recent sample",
+          "noValue": "No sample in range",
           "color": {
             "mode": "palette-classic-by-name"
           },
-          "custom": {},
-          "links": []
+          "custom": {
+            "spanNulls": false
+          },
+          "links": [],
+          "displayName": "${__field.labels.host} | ${__field.labels.item}"
         },
         "overrides": []
       },
       "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
         },
-        "colorMode": "value",
-        "graphMode": "none",
-        "textMode": "auto"
-      },
-      "timeFrom": "5m",
-      "hideTimeOverride": true
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
     },
     {
       "id": 17,
       "title": "${device:text} · HA role",
-      "type": "stat",
+      "type": "timeseries",
       "gridPos": {
         "x": 8,
         "y": 40,
         "w": 8,
         "h": 4
       },
-      "description": "Verified Communication Manager operational role. This is not inferred from reachability.",
+      "description": "Timestamped Communication Manager operational role. This is not inferred from reachability.",
       "datasource": {
         "type": "alexanderzobnin-zabbix-datasource",
         "uid": "PA67C5EADE9207728"
@@ -1058,29 +1056,28 @@
       "fieldConfig": {
         "defaults": {
           "unit": "none",
-          "noValue": "No recent sample",
+          "noValue": "No sample in range",
           "color": {
             "mode": "palette-classic-by-name"
           },
-          "custom": {},
-          "links": []
+          "custom": {
+            "spanNulls": false
+          },
+          "links": [],
+          "displayName": "${__field.labels.host} | ${__field.labels.item}"
         },
         "overrides": []
       },
       "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
         },
-        "colorMode": "value",
-        "graphMode": "none",
-        "textMode": "auto"
-      },
-      "timeFrom": "5m",
-      "hideTimeOverride": true
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
     },
     {
       "id": 18,
@@ -1139,16 +1136,16 @@
         "overrides": []
       },
       "options": {
+        "orientation": "auto",
+        "showThresholdLabels": false,
+        "showThresholdMarkers": false,
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
           ],
           "fields": "",
           "values": false
-        },
-        "colorMode": "value",
-        "graphMode": "none",
-        "textMode": "auto"
+        }
       },
       "timeFrom": "5m",
       "hideTimeOverride": true

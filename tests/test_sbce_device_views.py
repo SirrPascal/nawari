@@ -83,6 +83,8 @@ def test_device_details_queries_only_the_selected_device_and_preserves_missing_d
         )
         assert defaults["noValue"] == "No recent sample"
         assert gauge["timeFrom"] == "5m"
+        assert gauge["options"]["orientation"] == "auto"
+        assert "colorMode" not in gauge["options"]
         assert any(
             panel["type"] == "timeseries" and panel["targets"] == gauge["targets"]
             for panel in dashboard["panels"]
@@ -106,6 +108,9 @@ def test_device_details_queries_only_the_selected_device_and_preserves_missing_d
 
     interface_traffic, = [panel for panel in dashboard["panels"] if panel["id"] == 9]
     assert "Interface .*: Bits" in interface_traffic["targets"][0]["item"]["filter"]
+    for panel_id in (4, 16, 17):
+        panel, = [item for item in dashboard["panels"] if item["id"] == panel_id]
+        assert panel["type"] == "timeseries"
 
 
 def test_all_14_device_links_open_the_reusable_context_with_time_and_variables() -> None:
