@@ -131,7 +131,8 @@
             "useTrends": "default"
           },
           "mode": 0,
-          "refId": "A"
+          "refId": "A",
+          "resultFormat": "time_series"
         }
       ],
       "fieldConfig": {
@@ -201,7 +202,8 @@
             "useTrends": "default"
           },
           "mode": 0,
-          "refId": "A"
+          "refId": "A",
+          "resultFormat": "time_series"
         }
       ],
       "fieldConfig": {
@@ -271,7 +273,8 @@
             "useTrends": "default"
           },
           "mode": 0,
-          "refId": "A"
+          "refId": "A",
+          "resultFormat": "time_series"
         }
       ],
       "fieldConfig": {
@@ -341,7 +344,8 @@
             "useTrends": "default"
           },
           "mode": 0,
-          "refId": "A"
+          "refId": "A",
+          "resultFormat": "time_series"
         }
       ],
       "fieldConfig": {
@@ -413,7 +417,8 @@
             "useTrends": "default"
           },
           "mode": 0,
-          "refId": "A"
+          "refId": "A",
+          "resultFormat": "time_series"
         }
       ],
       "fieldConfig": {
@@ -485,7 +490,8 @@
             "useTrends": "default"
           },
           "mode": 0,
-          "refId": "A"
+          "refId": "A",
+          "resultFormat": "time_series"
         }
       ],
       "fieldConfig": {
@@ -554,7 +560,8 @@
             "useTrends": "default"
           },
           "mode": 0,
-          "refId": "A"
+          "refId": "A",
+          "resultFormat": "time_series"
         }
       ],
       "fieldConfig": {
@@ -623,7 +630,8 @@
             "useTrends": "default"
           },
           "mode": 0,
-          "refId": "A"
+          "refId": "A",
+          "resultFormat": "time_series"
         }
       ],
       "fieldConfig": {
@@ -692,7 +700,8 @@
             "useTrends": "default"
           },
           "mode": 0,
-          "refId": "A"
+          "refId": "A",
+          "resultFormat": "time_series"
         }
       ],
       "fieldConfig": {
@@ -761,7 +770,8 @@
             "useTrends": "default"
           },
           "mode": 0,
-          "refId": "A"
+          "refId": "A",
+          "resultFormat": "time_series"
         }
       ],
       "fieldConfig": {
@@ -830,7 +840,8 @@
             "useTrends": "default"
           },
           "mode": 0,
-          "refId": "A"
+          "refId": "A",
+          "resultFormat": "time_series"
         }
       ],
       "fieldConfig": {
@@ -899,7 +910,8 @@
             "useTrends": "default"
           },
           "mode": 0,
-          "refId": "A"
+          "refId": "A",
+          "resultFormat": "time_series"
         }
       ],
       "fieldConfig": {
@@ -968,7 +980,8 @@
             "useTrends": "default"
           },
           "mode": 0,
-          "refId": "A"
+          "refId": "A",
+          "resultFormat": "time_series"
         }
       ],
       "fieldConfig": {
@@ -1038,7 +1051,8 @@
             "useTrends": "default"
           },
           "mode": 0,
-          "refId": "A"
+          "refId": "A",
+          "resultFormat": "time_series"
         }
       ],
       "fieldConfig": {
@@ -1108,7 +1122,8 @@
             "useTrends": "default"
           },
           "mode": 0,
-          "refId": "A"
+          "refId": "A",
+          "resultFormat": "time_series"
         }
       ],
       "fieldConfig": {
@@ -1178,7 +1193,8 @@
             "useTrends": "default"
           },
           "mode": 0,
-          "refId": "A"
+          "refId": "A",
+          "resultFormat": "time_series"
         }
       ],
       "fieldConfig": {

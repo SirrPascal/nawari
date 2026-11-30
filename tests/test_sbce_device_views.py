@@ -56,6 +56,11 @@ def test_device_details_queries_only_the_selected_device_and_preserves_missing_d
     assert {target["host"]["filter"] for target in targets} == {
         "/^${device:regex}$/"
     }
+    assert all(
+        target.get("resultFormat") == "time_series"
+        for target in targets
+        if target.get("queryType") != "5"
+    )
 
     gauges = [panel for panel in dashboard["panels"] if panel["type"] == "gauge"]
     assert {panel["title"] for panel in gauges} == {

@@ -55,6 +55,7 @@ def target(item_filter: str) -> dict:
         },
         "mode": 0,
         "refId": "A",
+        "resultFormat": "time_series",
     }
 
 
