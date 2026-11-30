@@ -34,3 +34,13 @@ def test_device_details_match_selected_identity_and_capabilities():
             url = panel["fieldConfig"]["defaults"]["links"][0]["url"]
             assert url.startswith(f"/d/{detail['uid']}/")
             assert "${__from}" in url and "${__to}" in url
+
+
+def test_communication_overview_offers_exact_sbce_device_selection():
+    overview = json.loads((ROOT / "nawari_communication_overview.json").read_text())
+    links = {link["url"]: link for link in overview["links"]}
+    for hostid, label in ((11037, "Hdq-AVSBC (10.2.156.131)"),
+                          (10864, "SIPAVSBCE2 (10.2.156.132)")):
+        link = links[f"/d/nawari-sbce-{hostid}/details"]
+        assert link["title"] == label
+        assert link["keepTime"] is True

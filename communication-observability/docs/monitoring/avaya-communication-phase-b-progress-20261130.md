@@ -28,7 +28,7 @@ plugin, and the replacement Playwright check waits for a visible panel title.
 | B.2 source ownership | Partial | Root dashboard tree designated as release source; six development-provider paths are read-only bindings to it | Update legacy generators/writers, reconcile or archive preserved divergent files, verify clean checkout |
 | B.3 historical accuracy | Complete in source | HOMER query is bounded by `$__timeFilter(create_date)` and `captureId = 'nawari-avtest-lab'`; behavior test excludes old and foreign rows | Validate against production HOMER after deployment |
 | B.4 device capability | Partial | `.131` and `.132` model different verified resource capability | Extend the capability inventory to the remaining Avaya fleet and validate live freshness |
-| B.5 navigation | Partial | SBCE status surfaces link to exact `.131` or `.132` module and preserve `${__from}`/`${__to}` | Add tested selection paths from the broader communication overview and cover interfaces where supported |
+| B.5 navigation | Partial | Communication Overview and SBCE status surfaces link to exact `.131` or `.132` modules and preserve the selected time range | Extend tested selection to the remaining device categories and interfaces where supported |
 | B.6 device modules | Partial | `.132` has CPU/RAM gauges and matching histories; `.131` honestly reports resource collection coverage without fabricated gauges | Validate `.132` values/units/freshness on the server and implement other devices only where retained samples exist |
 | B.7 visualization | Partial | Compact current-state rows and neutral missing-sample text implemented on the first dashboard group | Complete all 31 oversized-panel remediations and full typography/contrast review |
 | B.8 telecom diagnostics | Pending | Existing scoped diagnostics preserved | Complete verified SIP, call, carrier and HOMER interaction improvements |
@@ -52,8 +52,8 @@ require either implementation or release-environment acceptance, followed by Pha
 
 ## Validation
 
-- `pytest -q tests/test_sbce_device_views.py tests/test_dashboard_operational_accuracy.py tests/test_avaya_dev_provider.py`: **20 passed**.
-- The same 20 tests passed in a clean detached checkout at `3ab27a5`.
+- `pytest -q tests/test_sbce_device_views.py tests/test_dashboard_operational_accuracy.py tests/test_avaya_dev_provider.py`: **21 passed** after adding general-overview device selection.
+- The preceding 20-test slice also passed in a clean detached checkout at `3ab27a5`.
 - All **30** release dashboard JSON files parsed successfully in that clean checkout.
 - The merged development Compose model validated with required secrets supplied as test
   values; its canonical per-file mounts and disabled optional plugin were present.
