@@ -29,6 +29,11 @@ services:
     ports:
       # Accept traps from enterprise subnets (10.2.156.0/24) on UDP 162
       - "0.0.0.0:162:1162/udp"
+    volumes:
+      - ./zabbix/snmptraps/entrypoint.sh:/entrypoint.sh:ro
+      - ./zabbix/snmptraps/snmptrapd.conf:/etc/snmp/snmptrapd.conf.base:ro
+      - ./zabbix/snmptraps/zabbix_trap_handler.sh:/usr/sbin/zabbix_trap_handler.sh:ro
+    entrypoint: ["/bin/sh", "/entrypoint.sh"]
     deploy:
       resources:
         limits:
@@ -71,6 +76,9 @@ services:
     image: grafana/grafana:11.6.0
     security_opt:
       - no-new-privileges:true
+    volumes:
+      - ../../docker/grafana/provisioning/dashboards:/etc/grafana/provisioning/dashboards:ro
+      - ../../docker/grafana/dashboards:/var/lib/grafana/dashboards:ro
     ports:
       # Bound strictly to loopback; exposed via reverse proxy or SSH tunnel
       - "127.0.0.1:3000:3000"
@@ -92,6 +100,7 @@ services:
     cap_add:
       - NET_BIND_SERVICE
     ports:
+      # Bound strictly to loopback; internal API connects via Docker network
       - "127.0.0.1:5038:5038"
       - "10.2.1.58:5060:5060/udp"
       - "10.2.1.58:5061:5061"
@@ -102,3 +111,20 @@ services:
           cpus: '0.30'
         reservations:
           memory: 128M
+
+  heplify:
+    image: sipcapture/heplify-server@sha256:ab0cfcc929d0844a889ed1c16662e0a3fe120aaa974909970acd54da5a76e043
+    security_opt:
+      - no-new-privileges:true
+    ports:
+      # Ingress for HEPv3 packets from SBC / Asterisk on host IP
+      - "${HOMER_HEP_BIND_IP:-10.2.1.58}:9060:9060/udp"
+      # Prometheus metrics bound strictly to loopback
+      - "${HOMER_PROM_BIND_IP:-127.0.0.1}:9096:9096"
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+          cpus: '0.25'
+        reservations:
+          memory: 64M

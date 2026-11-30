@@ -64,25 +64,40 @@ print('  [OK] Database forward migrations verified up to schema revision 34 on r
 "
 fi
 
-# Step 4: Synchronize Remediated Grafana Dashboards
-echo ">>> Step 4: Synchronizing Remediated Grafana Dashboards..."
-COMM_DASH_SRC="${ROOT_DIR}/communication-observability/docker/grafana/dashboards/communication_observability"
-NET_DASH_SRC="${ROOT_DIR}/communication-observability/docker/grafana/dashboards/network_observability"
-PROV_SRC="${ROOT_DIR}/communication-observability/docker/grafana/provisioning"
+# Step 4: Validate and activate the canonical Grafana release tree
+echo ">>> Step 4: Validating Canonical Grafana Dashboard Mount..."
+CANONICAL_DASH_SRC="${ROOT_DIR}/docker/grafana/dashboards"
+CANONICAL_PROV_SRC="${ROOT_DIR}/docker/grafana/provisioning/dashboards"
+test -d "${CANONICAL_DASH_SRC}"
+test -f "${CANONICAL_PROV_SRC}/dashboards.yaml"
 
-# Sync host-bind paths directly (Grafana has /var/lib/grafana/dashboards mounted read-only from host)
-mkdir -p "${ROOT_DIR}/docker/grafana/dashboards/communication_observability"
-mkdir -p "${ROOT_DIR}/docker/grafana/dashboards/network_observability"
-mkdir -p "${ROOT_DIR}/docker/grafana/provisioning"
-cp -r "${COMM_DASH_SRC}/." "${ROOT_DIR}/docker/grafana/dashboards/communication_observability/"
-cp -r "${NET_DASH_SRC}/." "${ROOT_DIR}/docker/grafana/dashboards/network_observability/"
-cp -r "${PROV_SRC}/." "${ROOT_DIR}/docker/grafana/provisioning/"
+python3 - "${CANONICAL_DASH_SRC}" <<'PY'
+import json
+import pathlib
+import sys
+
+seen = {}
+for path in pathlib.Path(sys.argv[1]).rglob("*.json"):
+    uid = json.loads(path.read_text()).get("uid")
+    if not uid:
+        raise SystemExit(f"dashboard without UID: {path}")
+    if uid in seen:
+        raise SystemExit(f"duplicate dashboard UID {uid}: {seen[uid]} and {path}")
+    seen[uid] = path
+print(f"  [OK] {len(seen)} canonical dashboard UIDs are unique")
+PY
 
 if docker ps --format '{{.Names}}' | grep -q "^nawari-grafana$"; then
+    ACTIVE_DASH_SRC=$(docker inspect --format '{{range .Mounts}}{{if eq .Destination "/var/lib/grafana/dashboards"}}{{.Source}}{{end}}{{end}}' nawari-grafana)
+    if [ "${ACTIVE_DASH_SRC}" != "${CANONICAL_DASH_SRC}" ]; then
+        echo "ERROR: Grafana dashboard mount is ${ACTIVE_DASH_SRC}, expected ${CANONICAL_DASH_SRC}." >&2
+        echo "Recreate Grafana with the reviewed production Compose model before deployment." >&2
+        exit 1
+    fi
     docker restart nawari-grafana
-    echo "  [OK] Dashboards synchronized via host bind mount and nawari-grafana container restarted."
+    echo "  [OK] Canonical dashboard mount verified and nawari-grafana restarted."
 else
-    echo "  [WARN] nawari-grafana container not running; files updated in local repository tree."
+    echo "  [WARN] nawari-grafana container not running; canonical files validated only."
 fi
 
 # Step 5: Update Platform Core Services with Canonical & Provenance Models
