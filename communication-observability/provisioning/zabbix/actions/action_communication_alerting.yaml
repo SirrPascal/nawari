@@ -3,7 +3,7 @@ zabbix_export:
   actions:
     - name: 'Nawari Avaya & Communication Alerting'
       events_source: TRIGGERS
-      status: ENABLED
+      status: DISABLED
       esc_period: 30m
       pause_suppressed: 'YES'
       filter:

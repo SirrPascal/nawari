@@ -34,14 +34,14 @@ zabbix_export:
               expression: 'max(/Nawari SIP Trunk by Trapper/icmpping[10.2.156.100],#3)=0'
               recovery_mode: RECOVERY_EXPRESSION
               recovery_expression: 'min(/Nawari SIP Trunk by Trapper/icmpping[10.2.156.100],#2)=1'
-              name: 'SIP Trunk: Endpoint Unreachable'
-              priority: DISASTER
-              description: 'Carrier SIP trunk endpoint IP is unresponsive to network ICMP ping.'
+              name: 'SIP Trunk: ICMP Reachability Failed'
+              priority: WARNING
+              description: 'The collector received no ICMP response from the carrier endpoint. This does not establish SIP signaling or call-service availability.'
               tags:
                 - tag: component
                   value: sip-trunk
                 - tag: notification_class
-                  value: total_outage
+                  value: degradation
                 - tag: scope
                   value: availability
         - uuid: f4a5b6c7d8e9470dafc431b51c179506

@@ -236,14 +236,14 @@ zabbix_export:
               expression: 'max(/Nawari Avaya SBCE by SNMP/icmpping[10.2.156.131],#3)=0'
               recovery_mode: RECOVERY_EXPRESSION
               recovery_expression: 'min(/Nawari Avaya SBCE by SNMP/icmpping[10.2.156.131],#2)=1'
-              name: 'Avaya SBCE: Appliance Unreachable'
-              priority: DISASTER
-              description: 'Avaya SBCE signaling or management IP is unresponsive to ICMP ping.'
+              name: 'Avaya SBCE: ICMP Reachability Failed'
+              priority: WARNING
+              description: 'The collector received no ICMP response from the monitored SBCE interface. This does not establish appliance or SIP-service availability.'
               tags:
                 - tag: component
                   value: sbce-core
                 - tag: notification_class
-                  value: total_outage
+                  value: degradation
                 - tag: scope
                   value: availability
         - uuid: 4070a70cb0ff470dafc431b51c179256

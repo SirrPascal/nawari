@@ -46,10 +46,10 @@ COMMUNICATION_ALERT_RULES: List[AlertRule] = [
     # =========================================================================
     AlertRule(
         alert_id="ALERT-SBCE-001",
-        name="Avaya SBCE Appliance Unreachable",
+        name="Avaya SBCE ICMP Reachability Failed",
         component="SBCE",
-        description="Avaya SBCE signaling or management IP is unresponsive to ICMP/SNMP polling.",
-        severity=AlertSeverity.DISASTER,
+        description="The collector received no ICMP response from the SBCE interface. This does not establish appliance or SIP-service availability.",
+        severity=AlertSeverity.WARNING,
         metric_key="avaya.sbce.reachability",
         evaluator=lambda val, ctx: val == 0 or val is False,
         trigger_expression="avaya.sbce.reachability == 0",
@@ -499,10 +499,10 @@ COMMUNICATION_ALERT_RULES: List[AlertRule] = [
     # =========================================================================
     AlertRule(
         alert_id="ALERT-SIP-001",
-        name="SIP Trunk Endpoint Unreachable",
+        name="SIP Trunk ICMP Reachability Failed",
         component="SIP_TRUNKS",
-        description="SIP trunk provider signaling endpoint is completely unreachable via network transport.",
-        severity=AlertSeverity.DISASTER,
+        description="The collector received no ICMP response from the carrier endpoint. This does not establish SIP signaling or call-service availability.",
+        severity=AlertSeverity.WARNING,
         metric_key="sip.trunk.reachability",
         evaluator=lambda val, ctx: val == 0 or val is False,
         trigger_expression="sip.trunk.reachability == 0",

@@ -86,7 +86,7 @@ def test_01_zabbix_template_trigger_conformance_across_all_subsystems():
     trigger_names = [t.get("name", "") for t in all_triggers]
 
     # SBCE triggers
-    assert any("SBCE: Appliance Unreachable" in n for n in trigger_names)
+    assert any("SBCE: ICMP Reachability Failed" in n for n in trigger_names)
     assert any("SBCE: Management Interface Unreachable" in n for n in trigger_names)
     assert any("SBCE: Sustained High SIP Failure Rate" in n for n in trigger_names)
     assert any("SBCE: Active Session Capacity Warning" in n for n in trigger_names)
@@ -114,7 +114,7 @@ def test_01_zabbix_template_trigger_conformance_across_all_subsystems():
     assert any("G450: E1/ISDN Primary Trunk Port Down" in n for n in trigger_names)
 
     # SIP Trunk triggers
-    assert any("SIP Trunk: Endpoint Unreachable" in n for n in trigger_names)
+    assert any("SIP Trunk: ICMP Reachability Failed" in n for n in trigger_names)
     assert any("SIP Trunk: Consecutive OPTIONS Probe Failures" in n for n in trigger_names)
     assert any("SIP Trunk: High Error Response Rate" in n for n in trigger_names)
     assert any("SIP Trunk: DNS SRV/A Resolution Failure" in n for n in trigger_names)
@@ -178,7 +178,7 @@ def test_02_zabbix_media_type_and_action_provisioning_validity():
     assert len(actions) > 0
     act = actions[0]
     assert act.get("events_source") == "TRIGGERS"
-    assert act.get("status") == "ENABLED"
+    assert act.get("status") == "DISABLED"  # Requires commissioned media and approved recipients.
     assert act.get("pause_suppressed") in (True, "YES")
     assert len(act.get("operations", [])) >= 2
     assert len(act.get("recovery_operations", [])) >= 1
@@ -403,7 +403,7 @@ def test_09_declarative_action_targets_designated_admin_group():
     act = actions[0]
 
     assert act.get("name") == "Nawari Avaya & Communication Alerting"
-    assert act.get("status") in ("ENABLED", 0)
+    assert act.get("status") == "DISABLED"
     assert act.get("pause_suppressed") in ("YES", 1, True)
 
     # Verify operations target group
