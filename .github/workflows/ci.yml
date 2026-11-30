@@ -82,7 +82,6 @@ jobs:
 
   test-suite:
     name: "Automated Unit & Safe Integration Tests"
-    needs: lint-and-validate
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -105,7 +104,11 @@ jobs:
 
       - name: "Verify production Grafana dashboard models offline"
         working-directory: .
-        run: python -m pytest -q tests/test_dashboard_operational_accuracy.py
+        run: |
+          python -m pytest -q \
+            tests/test_dashboard_operational_accuracy.py \
+            tests/test_sbce_device_views.py \
+            tests/test_avaya_dev_provider.py
 
       - name: "Execute verified offline unit test suite (409 tests)"
         run: |
@@ -189,3 +192,76 @@ jobs:
             exit 1
           fi
           echo "Secret scan check passed."
+
+  network-observability-tests:
+    name: "Nawari Platform & Topology Engine Tests"
+    runs-on: ubuntu-latest
+    steps:
+      - name: "Checkout repository"
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: "Set up Python 3.12"
+        uses: actions/setup-python@0b93645e9dc71a7c6b84264b9d9183da55f6e8b4 # v5.3.0
+        with:
+          python-version: "3.12"
+
+      - name: "Install Platform Dependencies"
+        working-directory: "network observability"
+        run: python -m pip install -r platform/requirements.txt pytest pyyaml
+
+      - name: "Run offline network platform regressions"
+        working-directory: "network observability"
+        run: |
+          pytest platform/tests tests/test_stage*.py tests/test_dependability_regressions.py \
+            tests/test_service_collaboration_assurance.py tests/test_teams_assurance_official.py tests/test_synthetic_service_workspace.py \
+            tests/test_server.py tests/test_topology.py tests/test_endpoint_identity.py \
+            tests/test_incident_engine.py tests/test_enterprise_architecture.py \
+            tests/test_enterprise_specification_apis.py tests/test_community_zabbix_templates.py \
+            tests/test_network_experience_dashboard.py tests/test_parent_streaming_config.py
+
+  network-observability-collector:
+    name: "Nawari Go Collector Cross-Platform Build & Tests"
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: "network observability/collectors/nawari"
+    steps:
+      - name: "Checkout repository"
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: "Set up Go"
+        uses: actions/setup-go@3041bf56c941b39c61721a86cd11f3ac63c76091 # v5.2.0
+        with:
+          go-version-file: "network observability/collectors/nawari/go.mod"
+
+      - name: "Run Collector Unit Tests"
+        run: go test -v -count=1 ./...
+
+      - name: "Verify Cross-Compilation (Windows AMD64 PE32+)"
+        run: GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-s -w" -o /tmp/nawari.plugin.exe .
+
+      - name: "Verify Cross-Compilation (macOS ARM64 & AMD64)"
+        run: |
+          GOOS=darwin GOARCH=arm64 go build -trimpath -ldflags "-s -w" -o /tmp/nawari.plugin.darwin-arm64 .
+          GOOS=darwin GOARCH=amd64 go build -trimpath -ldflags "-s -w" -o /tmp/nawari.plugin.darwin-amd64 .
+
+  network-observability-web:
+    name: "Nawari Investigation Portal Frontend Build"
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: "network observability/platform/web"
+    steps:
+      - name: "Checkout repository"
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: "Set up Node.js"
+        uses: actions/setup-node@39370e3970a6d050c480ffad4ff0ed4d3fdee5af # v4.1.0
+        with:
+          node-version: 20
+
+      - name: "Install NPM Dependencies"
+        run: npm ci
+
+      - name: "Build Frontend (TypeScript & Vite Production Bundle)"
+        run: npm run build

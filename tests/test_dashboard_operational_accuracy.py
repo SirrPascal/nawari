@@ -88,10 +88,10 @@ def test_sbce_interface_rate_has_no_session_capacity_thresholds():
     assert "thresholds" not in defaults
 
 
-def test_release_keeps_original_dashboards_and_adds_two_sbce_details():
+def test_release_uses_one_reusable_device_details_dashboard():
     files = list(ROOT.rglob("*.json"))
     dashboards = [json.loads(path.read_text()) for path in files]
-    assert len(files) == len({dashboard["uid"] for dashboard in dashboards}) == 30
+    assert len(files) == len({dashboard["uid"] for dashboard in dashboards}) == 29
     assert len({path.parent for path in files}) == 7
 
     def panel_ids(container):

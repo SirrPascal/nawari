@@ -1,46 +1,156 @@
 import json
 from pathlib import Path
+from urllib.parse import unquote
 
 
-ROOT = Path(__file__).resolve().parents[1] / "docker/grafana/dashboards/voice_and_communications"
+ROOT = Path(__file__).resolve().parents[1]
+DASHBOARD_ROOT = ROOT / "docker/grafana/dashboards"
+VOICE_ROOT = DASHBOARD_ROOT / "voice_and_communications"
+PROFILE_PATH = ROOT / "communication-observability/config/communication-device-profiles.json"
 
 
-def test_sbce_current_checks_share_compact_rows_with_neutral_missing_state():
-    model = json.loads((ROOT / "avaya_sbce_operational_health.json").read_text())
-    panels = {p["id"]: p for p in model["panels"]}
-    for ids in ((11, 3, 4, 20), (12, 14, 13, 15)):
-        cells = [panels[i]["gridPos"] for i in ids]
-        assert {g["w"] for g in cells} == {6}
-        assert len({g["y"] for g in cells}) == 1
-    assert panels[11]["options"]["colorMode"] == "none"
+def load_dashboard(uid: str) -> dict:
+    for path in DASHBOARD_ROOT.rglob("*.json"):
+        dashboard = json.loads(path.read_text())
+        if dashboard.get("uid") == uid:
+            return dashboard
+    raise AssertionError(f"dashboard {uid} not found")
 
 
-def test_device_details_match_selected_identity_and_capabilities():
-    source = json.loads((ROOT / "avaya_sbce_operational_health.json").read_text())
-    for hostid, host, resources in [(11037, "Hdq-AVSBC-10.2.156.131-SBC", False),
-                                    (10864, "SIPAVSBCE2-10.2.156.132-SBC", True)]:
-        detail = json.loads((ROOT / f"sbce-{hostid}.json").read_text())
-        targets = [t for p in detail["panels"] for t in p.get("targets", [])]
-        assert targets and {t["host"]["filter"] for t in targets} == {host}
-        gauges = [p for p in detail["panels"] if p["type"] == "gauge"]
-        assert len(gauges) == (2 if resources else 0)
-        for gauge in gauges:
-            assert any(p["type"] == "timeseries" and p["targets"] == gauge["targets"]
-                       for p in detail["panels"])
-        panels = [p for p in source["panels"] if p["type"] == "stat"
-                  and p["targets"][0]["host"]["filter"] == host]
-        assert panels
-        for panel in panels:
-            url = panel["fieldConfig"]["defaults"]["links"][0]["url"]
-            assert url.startswith(f"/d/{detail['uid']}/")
-            assert "${__from}" in url and "${__to}" in url
+def test_reusable_device_details_covers_all_14_canonical_devices() -> None:
+    profiles = json.loads(PROFILE_PATH.read_text())
+    devices = profiles["devices"]
+    assert len(devices) == 14
+    assert len({device["display_name"] for device in devices}) == 14
+    assert len({device["ip"] for device in devices}) == 14
+    assert all(device["ip"] in device["display_name"] for device in devices)
+    assert all("coverage" not in device for device in devices)
+    assert {device["monitoring_configuration"] for device in devices} <= {
+        "configured",
+        "partial",
+        "not_configured",
+    }
+
+    dashboard = load_dashboard("nawari-communication-device-details")
+    variable, = [
+        item for item in dashboard["templating"]["list"] if item["name"] == "device"
+    ]
+    assert variable["type"] == "custom"
+    assert len(variable["options"]) == 14
+    assert {option["text"] for option in variable["options"]} == {
+        device["display_name"] for device in devices
+    }
+    assert {option["value"] for option in variable["options"]} == {
+        device["zabbix_host"] for device in devices
+    }
+    coverage_panel, = [panel for panel in dashboard["panels"] if panel["id"] == 11]
+    content = coverage_panel["options"]["content"]
+    assert "configuration, not current health or freshness" in content
+    assert "| Device | Type | Configured capabilities | Configuration |" in content
 
 
-def test_communication_overview_offers_exact_sbce_device_selection():
-    overview = json.loads((ROOT / "nawari_communication_overview.json").read_text())
-    links = {link["url"]: link for link in overview["links"]}
-    for hostid, label in ((11037, "Hdq-AVSBC (10.2.156.131)"),
-                          (10864, "SIPAVSBCE2 (10.2.156.132)")):
-        link = links[f"/d/nawari-sbce-{hostid}/details"]
-        assert link["title"] == label
+def test_device_details_queries_only_the_selected_device_and_preserves_missing_data() -> None:
+    dashboard = load_dashboard("nawari-communication-device-details")
+    targets = [target for panel in dashboard["panels"] for target in panel.get("targets", [])]
+    assert targets
+    assert {target["host"]["filter"] for target in targets} == {
+        "/^${device:regex}$/"
+    }
+
+    gauges = [panel for panel in dashboard["panels"] if panel["type"] == "gauge"]
+    assert {panel["title"] for panel in gauges} == {
+        "${device:text} · CPU",
+        "${device:text} · RAM",
+        "${device:text} · Root filesystem",
+    }
+    resource_gauges = [
+        panel for panel in gauges if panel["title"] in {
+            "${device:text} · CPU",
+            "${device:text} · RAM",
+        }
+    ]
+    for gauge in resource_gauges:
+        defaults = gauge["fieldConfig"]["defaults"]
+        assert (defaults["unit"], defaults["min"], defaults["max"]) == (
+            "percent",
+            0,
+            100,
+        )
+        assert defaults["noValue"] == "No recent sample"
+        assert gauge["timeFrom"] == "5m"
+        assert any(
+            panel["type"] == "timeseries" and panel["targets"] == gauge["targets"]
+            for panel in dashboard["panels"]
+        )
+
+    reachability, = [panel for panel in dashboard["panels"] if panel["id"] == 2]
+    assert "VIP Fast Reachability.*" in reachability["targets"][0]["item"]["filter"]
+
+    titles = {panel["title"] for panel in dashboard["panels"]}
+    for suffix in (
+        "Availability history",
+        "Packet loss",
+        "Interface errors",
+        "Interface discards",
+        "Telecommunications state",
+        "HA role",
+        "Root filesystem",
+        "Root filesystem used",
+    ):
+        assert f"${{device:text}} · {suffix}" in titles
+
+    interface_traffic, = [panel for panel in dashboard["panels"] if panel["id"] == 9]
+    assert "Interface .*: Bits" in interface_traffic["targets"][0]["item"]["filter"]
+
+
+def test_all_14_device_links_open_the_reusable_context_with_time_and_variables() -> None:
+    profiles = json.loads(PROFILE_PATH.read_text())["devices"]
+    overview = load_dashboard("nawari-comm-overview")
+    links = {link["title"]: link for link in overview["links"]}
+
+    for device in profiles:
+        link = links[device["display_name"]]
+        assert link["url"].startswith(
+            "/d/nawari-communication-device-details/details?var-device="
+        )
+        assert device["zabbix_host"] in unquote(link["url"])
         assert link["keepTime"] is True
+        assert link["includeVars"] is True
+
+
+def test_deprecated_per_sbce_dashboard_copies_are_removed() -> None:
+    assert not (VOICE_ROOT / "sbce-10864.json").exists()
+    assert not (VOICE_ROOT / "sbce-11037.json").exists()
+
+
+def test_investigation_dashboards_share_context_preserving_navigation() -> None:
+    required = {
+        "Overview",
+        "Topology",
+        "Incidents",
+        "Devices",
+        "Telecommunications",
+        "Troubleshooting",
+    }
+    for uid in (
+        "nawari-comm-overview",
+        "nawari-network-topology",
+        "nawari-net-incident",
+        "nawari-avaya-fleet-overview",
+        "nawari-communication-device-details",
+        "nawari-interface-health",
+        "nawari-cm-ha-ops",
+        "nawari-voice-service-assurance",
+        "nawari-voice-intelligence",
+        "nawari-sw-cisco-logs",
+        "nawari-net-coverage",
+    ):
+        dashboard = load_dashboard(uid)
+        navigation = {
+            link["title"]: link
+            for link in dashboard.get("links", [])
+            if link.get("title") in required
+        }
+        assert set(navigation) == required, uid
+        assert all(link["keepTime"] for link in navigation.values()), uid
+        assert all(link["includeVars"] for link in navigation.values()), uid

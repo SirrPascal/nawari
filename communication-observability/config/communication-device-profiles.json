@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "devices": [
+    {"source_id": "11037", "display_name": "Hdq-AVSBC (10.2.156.131)", "ip": "10.2.156.131", "zabbix_host": "Hdq-AVSBC-10.2.156.131-SBC", "device_type": "SBCE", "capabilities": ["management", "traps"], "monitoring_configuration": "partial"},
+    {"source_id": "10864", "display_name": "SIPAVSBCE2 (10.2.156.132)", "ip": "10.2.156.132", "zabbix_host": "SIPAVSBCE2-10.2.156.132-SBC", "device_type": "SBCE", "capabilities": ["availability", "resources", "interfaces", "management", "traps"], "monitoring_configuration": "configured"},
+    {"source_id": "11239", "display_name": "Hdq-AVSMGR (10.2.156.21)", "ip": "10.2.156.21", "zabbix_host": "Hdq-AVSMGR", "device_type": "System Manager", "capabilities": ["availability", "resources", "storage", "interfaces"], "monitoring_configuration": "configured"},
+    {"source_id": "10865", "display_name": "Hdq-AVSM1 (10.2.156.22)", "ip": "10.2.156.22", "zabbix_host": "Hdq-AVSM1", "device_type": "Session Manager", "capabilities": ["availability", "resources", "storage", "interfaces", "sip"], "monitoring_configuration": "configured"},
+    {"source_id": "11240", "display_name": "DR-AVSM2 (10.2.156.24)", "ip": "10.2.156.24", "zabbix_host": "DR-AVSM2", "device_type": "Session Manager", "capabilities": ["availability", "resources", "storage", "interfaces", "sip"], "monitoring_configuration": "configured"},
+    {"source_id": "11241", "display_name": "Hdq-AVAADS (10.2.156.33)", "ip": "10.2.156.33", "zabbix_host": "Hdq-AVAADS", "device_type": "Application server", "capabilities": ["availability", "resources", "storage", "interfaces"], "monitoring_configuration": "configured"},
+    {"source_id": "11242", "display_name": "Hdq-AVAWG (10.2.156.48)", "ip": "10.2.156.48", "zabbix_host": "Hdq-AVAWG", "device_type": "Application server", "capabilities": ["availability", "resources", "storage", "interfaces"], "monitoring_configuration": "configured"},
+    {"source_id": null, "display_name": "Hdq-AVBRZ (10.2.156.51)", "ip": "10.2.156.51", "zabbix_host": "__unconfigured_Hdq-AVBRZ_10.2.156.51__", "device_type": "Application server", "capabilities": [], "monitoring_configuration": "not_configured"},
+    {"source_id": "11246", "display_name": "Hdq-AVEMS (10.2.156.38)", "ip": "10.2.156.38", "zabbix_host": "Avaya SBCE Element Management System (EMS)", "device_type": "SBCE manager", "capabilities": ["availability", "management"], "monitoring_configuration": "configured"},
+    {"source_id": "10867", "display_name": "DRv-AVG450-002 (10.2.156.50)", "ip": "10.2.156.50", "zabbix_host": "DRv-AVG450-002", "device_type": "Media gateway", "capabilities": ["availability", "interfaces"], "monitoring_configuration": "partial"},
+    {"source_id": "11244", "display_name": "Hdq-AVCM1 (10.2.156.26)", "ip": "10.2.156.26", "zabbix_host": "Hdq-AVCM1", "device_type": "Communication Manager", "capabilities": ["availability", "ha_role"], "monitoring_configuration": "configured"},
+    {"source_id": "11245", "display_name": "Hdq-AVCM2 (10.2.156.27)", "ip": "10.2.156.27", "zabbix_host": "Hdq-AVCM2", "device_type": "Communication Manager", "capabilities": ["availability", "ha_role"], "monitoring_configuration": "configured"},
+    {"source_id": "11039", "display_name": "DR-AVCM1 (10.2.156.28)", "ip": "10.2.156.28", "zabbix_host": "DR-AVCM1", "device_type": "Communication Manager", "capabilities": ["availability", "ha_role"], "monitoring_configuration": "configured"},
+    {"source_id": "10866", "display_name": "CM-VIP (10.2.156.30)", "ip": "10.2.156.30", "zabbix_host": "Avaya Communication Manager Virtual IP", "device_type": "Virtual service", "capabilities": ["availability", "management", "sip", "h323"], "monitoring_configuration": "configured"}
+  ],
+  "services": [
+    {"source_id": "10868", "display_name": "Safaricom SIP Carrier Interconnect", "zabbix_host": "Safaricom SIP Carrier Interconnect (Primary)", "monitoring_configuration": "configured"},
+    {"source_id": "10869", "display_name": "CMS/WFO", "zabbix_host": "Avaya CMS and WFO Recording (HQ-APP)", "monitoring_configuration": "not_configured"},
+    {"source_id": "10870", "display_name": "Nawari Voice Synthetic Probe", "zabbix_host": "Nawari Voice Synthetic Probe", "monitoring_configuration": "configured"}
+  ]
+}
