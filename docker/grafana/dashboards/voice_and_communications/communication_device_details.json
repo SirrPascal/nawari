@@ -306,14 +306,14 @@
     {
       "id": 5,
       "title": "${device:text} · CPU",
-      "type": "gauge",
+      "type": "timeseries",
       "gridPos": {
         "x": 0,
         "y": 7,
         "w": 6,
         "h": 5
       },
-      "description": "Latest verified CPU utilization percentage. Unsupported or stale telemetry remains No recent sample.",
+      "description": "Recent verified CPU utilization. Unsupported or stale telemetry remains No recent sample. Open the resource dashboard for the capability-specific gauge.",
       "datasource": {
         "type": "alexanderzobnin-zabbix-datasource",
         "uid": "PA67C5EADE9207728"
@@ -354,23 +354,28 @@
           "color": {
             "mode": "palette-classic-by-name"
           },
-          "custom": {},
-          "links": [],
-          "min": 0,
-          "max": 100
+          "custom": {
+            "spanNulls": false
+          },
+          "links": [
+            {
+              "title": "Open CPU and RAM gauges",
+              "url": "/d/nawari-avaya-resources/view?${__url_time_range}&var-device=${device}",
+              "targetBlank": false
+            }
+          ],
+          "displayName": "${__field.labels.host} | ${__field.labels.item}"
         },
         "overrides": []
       },
       "options": {
-        "orientation": "auto",
-        "showThresholdLabels": false,
-        "showThresholdMarkers": false,
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi"
         }
       },
       "timeFrom": "5m",
@@ -379,14 +384,14 @@
     {
       "id": 6,
       "title": "${device:text} · RAM",
-      "type": "gauge",
+      "type": "timeseries",
       "gridPos": {
         "x": 6,
         "y": 7,
         "w": 6,
         "h": 5
       },
-      "description": "Latest verified active-memory utilization percentage. Unsupported or stale telemetry remains No recent sample.",
+      "description": "Recent verified active-memory utilization. Unsupported or stale telemetry remains No recent sample. Open the resource dashboard for the capability-specific gauge.",
       "datasource": {
         "type": "alexanderzobnin-zabbix-datasource",
         "uid": "PA67C5EADE9207728"
@@ -427,23 +432,28 @@
           "color": {
             "mode": "palette-classic-by-name"
           },
-          "custom": {},
-          "links": [],
-          "min": 0,
-          "max": 100
+          "custom": {
+            "spanNulls": false
+          },
+          "links": [
+            {
+              "title": "Open CPU and RAM gauges",
+              "url": "/d/nawari-avaya-resources/view?${__url_time_range}&var-device=${device}",
+              "targetBlank": false
+            }
+          ],
+          "displayName": "${__field.labels.host} | ${__field.labels.item}"
         },
         "overrides": []
       },
       "options": {
-        "orientation": "auto",
-        "showThresholdLabels": false,
-        "showThresholdMarkers": false,
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi"
         }
       },
       "timeFrom": "5m",
@@ -503,7 +513,13 @@
           "custom": {
             "spanNulls": false
           },
-          "links": [],
+          "links": [
+            {
+              "title": "Open CPU and RAM gauges",
+              "url": "/d/nawari-avaya-resources/view?${__url_time_range}&var-device=${device}",
+              "targetBlank": false
+            }
+          ],
           "displayName": "${__field.labels.host} | ${__field.labels.item}"
         },
         "overrides": []
@@ -573,7 +589,13 @@
           "custom": {
             "spanNulls": false
           },
-          "links": [],
+          "links": [
+            {
+              "title": "Open CPU and RAM gauges",
+              "url": "/d/nawari-avaya-resources/view?${__url_time_range}&var-device=${device}",
+              "targetBlank": false
+            }
+          ],
           "displayName": "${__field.labels.host} | ${__field.labels.item}"
         },
         "overrides": []
@@ -1082,14 +1104,14 @@
     {
       "id": 18,
       "title": "${device:text} · Root filesystem",
-      "type": "gauge",
+      "type": "timeseries",
       "gridPos": {
         "x": 16,
         "y": 40,
         "w": 8,
         "h": 4
       },
-      "description": "Verified appliance root-filesystem utilization percentage where available.",
+      "description": "Recent appliance root-filesystem utilization percentage where available. Missing telemetry remains No recent sample.",
       "datasource": {
         "type": "alexanderzobnin-zabbix-datasource",
         "uid": "PA67C5EADE9207728"
@@ -1130,21 +1152,22 @@
           "color": {
             "mode": "palette-classic-by-name"
           },
-          "custom": {},
-          "links": []
+          "custom": {
+            "spanNulls": false
+          },
+          "links": [],
+          "displayName": "${__field.labels.host} | ${__field.labels.item}"
         },
         "overrides": []
       },
       "options": {
-        "orientation": "auto",
-        "showThresholdLabels": false,
-        "showThresholdMarkers": false,
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi"
         }
       },
       "timeFrom": "5m",

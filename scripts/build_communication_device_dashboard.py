@@ -94,7 +94,19 @@ def panel(
     if current:
         model["timeFrom"] = "5m"
         model["hideTimeOverride"] = True
-        if panel_type == "gauge":
+        if panel_type == "timeseries":
+            model["options"] = {
+                "legend": {
+                    "displayMode": "list",
+                    "placement": "bottom",
+                    "showLegend": True,
+                },
+                "tooltip": {"mode": "multi"},
+            }
+            model["fieldConfig"]["defaults"]["displayName"] = (
+                "${__field.labels.host} | ${__field.labels.item}"
+            )
+        elif panel_type == "gauge":
             model["options"] = {
                 "orientation": "auto",
                 "showThresholdLabels": False,
@@ -209,8 +221,8 @@ def build_dashboard(profiles: dict) -> dict:
         panel(2, "${device:text} · ICMP reachability", "stat", (0, 3, 6, 4), availability, current=True, description="Latest ICMP observation from Zabbix. ICMP is distinct from management, SNMP, SIP, and functional service health."),
         panel(3, "${device:text} · Management HTTPS", "stat", (6, 3, 6, 4), management, current=True, description="Latest verified HTTPS management observation. No sample does not mean the device is down."),
         panel(4, "${device:text} · Uptime", "timeseries", (12, 3, 6, 4), uptime, unit="s", description="Timestamped device uptime observations where the selected device exposes a supported uptime item."),
-        panel(5, "${device:text} · CPU", "gauge", (0, 7, 6, 5), cpu, unit="percent", current=True, description="Latest verified CPU utilization percentage. Unsupported or stale telemetry remains No recent sample."),
-        panel(6, "${device:text} · RAM", "gauge", (6, 7, 6, 5), memory, unit="percent", current=True, description="Latest verified active-memory utilization percentage. Unsupported or stale telemetry remains No recent sample."),
+        panel(5, "${device:text} · CPU", "timeseries", (0, 7, 6, 5), cpu, unit="percent", current=True, description="Recent verified CPU utilization. Unsupported or stale telemetry remains No recent sample. Open the resource dashboard for the capability-specific gauge."),
+        panel(6, "${device:text} · RAM", "timeseries", (6, 7, 6, 5), memory, unit="percent", current=True, description="Recent verified active-memory utilization. Unsupported or stale telemetry remains No recent sample. Open the resource dashboard for the capability-specific gauge."),
         panel(7, "${device:text} · CPU history", "timeseries", (0, 12, 12, 8), cpu, unit="percent", description="Historical CPU utilization for only the selected device and dashboard time range."),
         panel(8, "${device:text} · RAM history", "timeseries", (12, 12, 12, 8), memory, unit="percent", description="Historical memory utilization for only the selected device and dashboard time range."),
         panel(9, "${device:text} · Interface traffic", "timeseries", (0, 20, 24, 8), interfaces, unit="bps", description="Verified inbound and outbound interface rates for only the selected device. Missing interface telemetry remains an explicit gap."),
@@ -220,7 +232,7 @@ def build_dashboard(profiles: dict) -> dict:
         panel(15, "${device:text} · Interface discards", "timeseries", (12, 34, 12, 6), interface_discards, unit="pps", description="Verified inbound and outbound interface discard rates for the selected device."),
         panel(16, "${device:text} · Telecommunications state", "timeseries", (0, 40, 8, 4), telecom_state, description="Timestamped SIP, H.323, registration, or entity state where the selected profile exposes it. Missing evidence remains missing."),
         panel(17, "${device:text} · HA role", "timeseries", (8, 40, 8, 4), ha_role, description="Timestamped Communication Manager operational role. This is not inferred from reachability."),
-        panel(18, "${device:text} · Root filesystem", "gauge", (16, 40, 8, 4), filesystem_percent, unit="percent", current=True, description="Verified appliance root-filesystem utilization percentage where available."),
+        panel(18, "${device:text} · Root filesystem", "timeseries", (16, 40, 8, 4), filesystem_percent, unit="percent", current=True, description="Recent appliance root-filesystem utilization percentage where available. Missing telemetry remains No recent sample."),
         panel(19, "${device:text} · Root filesystem used", "timeseries", (0, 44, 24, 6), filesystem_used, unit="bytes", description="Timestamped root-filesystem used bytes for supported application hosts."),
         {
             "id": 10,
@@ -252,8 +264,17 @@ def build_dashboard(profiles: dict) -> dict:
             "options": {"mode": "markdown", "content": coverage},
         },
     ]
-    for gauge in (panels[4], panels[5]):
-        gauge["fieldConfig"]["defaults"].update({"min": 0, "max": 100})
+    resource_url = (
+        "/d/nawari-avaya-resources/view?${__url_time_range}&var-device=${device}"
+    )
+    for resource_panel in (panels[4], panels[5], panels[6], panels[7]):
+        resource_panel["fieldConfig"]["defaults"]["links"] = [
+            {
+                "title": "Open CPU and RAM gauges",
+                "url": resource_url,
+                "targetBlank": False,
+            }
+        ]
 
     return {
         "annotations": {"list": []},
