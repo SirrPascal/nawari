@@ -29,11 +29,19 @@ services:
     ports:
       # Accept traps from enterprise subnets (10.2.156.0/24) on UDP 162
       - "0.0.0.0:162:1162/udp"
-    volumes:
-      - ./zabbix/snmptraps/entrypoint.sh:/entrypoint.sh:ro
-      - ./zabbix/snmptraps/snmptrapd.conf:/etc/snmp/snmptrapd.conf.base:ro
-      - ./zabbix/snmptraps/zabbix_trap_handler.sh:/usr/sbin/zabbix_trap_handler.sh:ro
-    entrypoint: ["/bin/sh", "/entrypoint.sh"]
+    environment:
+      - AVAYA_SBCE_SNMP_AUTH_PASS_FILE=/run/secrets/avaya_sbce_snmp_auth_pass
+      - AVAYA_SBCE_SNMP_PRIV_PASS_FILE=/run/secrets/avaya_sbce_snmp_priv_pass
+      - AVAYA_SMGR_SNMP_AUTH_PASS_FILE=/run/secrets/avaya_smgr_snmp_auth_pass
+      - AVAYA_SMGR_SNMP_PRIV_PASS_FILE=/run/secrets/avaya_smgr_snmp_priv_pass
+      - AVAYA_SBCE_SNMP_SEC_NAME=${AVAYA_SBCE_SNMP_SEC_NAME:-Observability}
+      - AVAYA_SMGR_SNMP_SEC_NAME=${AVAYA_SMGR_SNMP_SEC_NAME:-Observability}
+      - AVAYA_SBCE_ENGINE_ID_131=${AVAYA_SBCE_ENGINE_ID_131:-}
+    secrets:
+      - avaya_sbce_snmp_auth_pass
+      - avaya_sbce_snmp_priv_pass
+      - avaya_smgr_snmp_auth_pass
+      - avaya_smgr_snmp_priv_pass
     deploy:
       resources:
         limits:
@@ -128,3 +136,13 @@ services:
           cpus: '0.25'
         reservations:
           memory: 64M
+
+secrets:
+  avaya_sbce_snmp_auth_pass:
+    file: ${AVAYA_SBCE_SNMP_AUTH_SECRET_FILE:?AVAYA_SBCE_SNMP_AUTH_SECRET_FILE must name a readable secret file}
+  avaya_sbce_snmp_priv_pass:
+    file: ${AVAYA_SBCE_SNMP_PRIV_SECRET_FILE:?AVAYA_SBCE_SNMP_PRIV_SECRET_FILE must name a readable secret file}
+  avaya_smgr_snmp_auth_pass:
+    file: ${AVAYA_SMGR_SNMP_AUTH_SECRET_FILE:?AVAYA_SMGR_SNMP_AUTH_SECRET_FILE must name a readable secret file}
+  avaya_smgr_snmp_priv_pass:
+    file: ${AVAYA_SMGR_SNMP_PRIV_SECRET_FILE:?AVAYA_SMGR_SNMP_PRIV_SECRET_FILE must name a readable secret file}

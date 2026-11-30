@@ -56,10 +56,14 @@ services:
     image: zabbix/zabbix-snmptraps:${ZABBIX_IMAGE_TAG:-alpine-7.4.0}
     container_name: nawari-snmptraps
     restart: unless-stopped
+    entrypoint: ["/bin/sh", "/entrypoint.sh"]
     environment:
       - ZBX_SNMPTRAPPERDIR=/var/lib/zabbix/snmptraps
     volumes:
       - snmptrap-spool:/var/lib/zabbix/snmptraps
+      - ./zabbix/snmptraps/entrypoint.sh:/entrypoint.sh:ro
+      - ./zabbix/snmptraps/snmptrapd.conf:/etc/snmp/snmptrapd.conf.base:ro
+      - ./zabbix/snmptraps/zabbix_trap_handler.sh:/usr/sbin/zabbix_trap_handler.sh:ro
       - zabbix-mibs:/usr/share/snmp/mibs:ro
     networks:
       - nawari-internal

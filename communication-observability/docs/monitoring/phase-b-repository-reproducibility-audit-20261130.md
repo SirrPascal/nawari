@@ -80,16 +80,21 @@ Avaya dashboard slice and remains a release blocker.
 
 ## Production configuration closure
 
-The production Compose overlay references three additional untracked files:
+The production Compose overlay originally referenced three untracked files:
 
 - `communication-observability/docker/zabbix/snmptraps/entrypoint.sh`
 - `communication-observability/docker/zabbix/snmptraps/snmptrapd.conf`
 - `communication-observability/docker/zabbix/snmptraps/zabbix_trap_handler.sh`
 
-The current untracked `snmptrapd.conf` contains literal SNMPv2 community values. It must not
-be committed unchanged. The release must either ship a reviewed secret-injected receiver
-configuration or remove the custom bind/entrypoint contract without silently disabling a
-required trap path.
+This closure is remediated in the current Phase B slice. All three files are reviewed release
+assets; the base policy contains no community or passphrase values; Compose mounts passphrases
+as read-only secret files; and the entrypoint fails clearly when a required file is absent.
+Merged Compose validation and isolated render tests pass. Production remains unchanged, and
+live SNMPv3 acceptance plus credential rotation remain release-gate requirements.
+
+The Python dependency closure remains open. See
+`phase-b-dependency-closure-matrix-20261130.md` for per-module classification and the next
+architectural decision.
 
 ## Resolved live acceptance failure
 
@@ -99,5 +104,5 @@ labels as Zabbix query identities. Verified source identities returned one frame
 one-minute observations for CM, SBCE, SM and G450. Commit `6f3b558` corrects the filters and
 requires explicit live endpoint/authentication environment variables.
 
-Production readiness remains **NO-GO** until the Python and production-configuration source
-closures are resolved in a clean checkout.
+Production readiness remains **NO-GO** until the Python source closure, live SNMPv3 receiver
+acceptance, and the remaining Phase B gates are resolved from a clean checkout.
