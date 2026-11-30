@@ -2,7 +2,7 @@
 
 **Assessment time:** 30 November 2026, 11:43 EAT
 
-**Candidate revision:** `7de00f2`
+**Candidate revision:** `8eedf66`
 
 **Production mutation:** none
 
@@ -19,13 +19,14 @@ and release-state integrity, not compute or storage capacity.
 
 ## Candidate evidence
 
-- Clean checkout: `/tmp/nawari-clean-verify` at `7de00f2`.
+- Clean checkout: `/tmp/nawari-clean-verify` at `8eedf66`.
+- Safe communications unit suite: all selected CI tests passed.
 - Dashboard checks: 24 passed; six explicitly configured live-only tests skipped.
 - JSON validation: 29 files, 29 unique UIDs.
 - CI now executes the reusable-device, UID, provider, query-isolation, missing-data, and navigation
   contracts.
-- Release artifact: `grafana-dashboards-7de00f2.tar.gz`.
-- SHA-256: `27ca0e3b2c967e941f1adc4e731cc08c73cabb18aef06ffa26a7b854583c92d4`.
+- Release artifact: `grafana-dashboards-8eedf66.tar.gz`.
+- SHA-256: `08ff258989fbba1aadb40c7c1998ae5d93eeea46172abbea91b17ffa36b63d95`.
 
 ## Read-only production baseline
 
