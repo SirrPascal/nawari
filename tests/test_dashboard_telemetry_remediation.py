@@ -12,8 +12,8 @@ import ssl
 import base64
 import time
 
-GF_URL = "https://10.2.1.58:18443/grafana/api"
-AUTH = "admin:admin"
+GF_URL = os.environ.get("NAWARI_LIVE_GRAFANA_API_URL")
+AUTH = os.environ.get("NAWARI_LIVE_GRAFANA_BASIC_AUTH")
 ctx = ssl._create_unverified_context()
 
 def gf_post(path, data):
@@ -31,6 +31,10 @@ def gf_get(path):
     with urllib.request.urlopen(req, context=ctx, timeout=20) as resp:
         return resp.status, json.loads(resp.read().decode())
 
+@unittest.skipUnless(
+    GF_URL and AUTH,
+    "set NAWARI_LIVE_GRAFANA_API_URL and NAWARI_LIVE_GRAFANA_BASIC_AUTH for live acceptance",
+)
 class TestDashboardRemediation(unittest.TestCase):
     
     @classmethod
@@ -49,7 +53,7 @@ class TestDashboardRemediation(unittest.TestCase):
                     "refId": "A",
                     "datasource": {"uid": "PA67C5EADE9207728", "type": "alexanderzobnin-zabbix-datasource"},
                     "group": {"filter": "/.*/"},
-                    "host": {"filter": "Avaya Communication Manager Duplex (HQ-CORE)"},
+                    "host": {"filter": "Hdq-AVCM1"},
                     "item": {"filter": "ICMP ping"},
                     "mode": 0
                 }
@@ -73,8 +77,8 @@ class TestDashboardRemediation(unittest.TestCase):
                     "refId": "A",
                     "datasource": {"uid": "PA67C5EADE9207728", "type": "alexanderzobnin-zabbix-datasource"},
                     "group": {"filter": "/.*/"},
-                    "host": {"filter": "Avaya SBCE Primary (HQ-DMZ)"},
-                    "item": {"filter": "ICMP ping"},
+                    "host": {"filter": "SIPAVSBCE2-10.2.156.132-SBC"},
+                    "item": {"filter": "SBCE Appliance Reachability"},
                     "mode": 0
                 }
             ]
@@ -94,7 +98,7 @@ class TestDashboardRemediation(unittest.TestCase):
                     "refId": "A",
                     "datasource": {"uid": "PA67C5EADE9207728", "type": "alexanderzobnin-zabbix-datasource"},
                     "group": {"filter": "/.*/"},
-                    "host": {"filter": "Avaya Session Manager Primary (HQ-CORE)"},
+                    "host": {"filter": "Hdq-AVSM1"},
                     "item": {"filter": "ICMP ping"},
                     "mode": 0
                 }
@@ -115,7 +119,7 @@ class TestDashboardRemediation(unittest.TestCase):
                     "refId": "A",
                     "datasource": {"uid": "PA67C5EADE9207728", "type": "alexanderzobnin-zabbix-datasource"},
                     "group": {"filter": "/.*/"},
-                    "host": {"filter": "Avaya G450 Media Gateway (HQ-GATEWAY)"},
+                    "host": {"filter": "DRv-AVG450-002"},
                     "item": {"filter": "ICMP ping"},
                     "mode": 0
                 }
