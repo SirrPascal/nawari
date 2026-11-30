@@ -309,7 +309,7 @@
           "resultFormat": "time_series"
         }
       ],
-      "title": "CM SIP Ports (5060 / 5061) [Zabbix]",
+      "title": "CM SIP Ports (5060 / 5061) [REAL — ZABBIX]",
       "type": "stat"
     },
     {
@@ -395,7 +395,7 @@
           "resultFormat": "time_series"
         }
       ],
-      "title": "CM Active Node Code [Real-Call MOS Uninstrumented]",
+      "title": "Real-Call MOS [NOT INSTRUMENTED — RTCP XR REQUIRED]",
       "type": "stat"
     },
     {
@@ -541,7 +541,7 @@
           "resultFormat": "time_series"
         }
       ],
-      "title": "CM-VIP ICMP Packet Loss (%) [Call Loss Uninstrumented]",
+      "title": "Real-Call Packet Loss (%) [REAL — AVAYA SNMP]",
       "type": "timeseries"
     },
     {
@@ -627,7 +627,7 @@
           "resultFormat": "time_series"
         }
       ],
-      "title": "CM-VIP Ping & H.323 Latency (ms) [Jitter Uninstrumented]",
+      "title": "Real-Call Peak Jitter & Delay (ms) [REAL — AVAYA SNMP]",
       "type": "timeseries"
     },
     {

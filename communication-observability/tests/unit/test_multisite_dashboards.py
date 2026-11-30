@@ -17,7 +17,7 @@ def test_global_outstations_dashboard_structure():
         data = json.load(f)
 
     assert data["uid"] == "nawari-global-outstations"
-    assert "Nawari — Global Outstation Network" in data["title"]
+    assert data["title"] == "WAN | Outstations & Spool [Uninstrumented]"
     assert "multisite" in data["tags"]
     assert "outstations" in data["tags"]
 
@@ -35,7 +35,7 @@ def test_service_catalog_sla_dashboard_structure():
         data = json.load(f)
 
     assert data["uid"] == "nawari-service-catalog-sla"
-    assert "Aviation Business Service Catalogue" in data["title"]
+    assert data["title"] == "Assurance | Service SLIs & Burn Rate [Uninstrumented]"
     assert "services" in data["tags"]
     assert "sla" in data["tags"]
 
@@ -53,7 +53,7 @@ def test_enterprise_overview_dashboard_structure():
         data = json.load(f)
 
     assert data["uid"] == "nawari-enterprise-overview"
-    assert "Enterprise Executive Overview" in data["title"]
+    assert data["title"] == "Assurance | Station Health & P1/P2 [Uninstrumented]"
     assert "enterprise" in data["tags"]
 
     panel_titles = [p.get("title", "") for p in data["panels"]]
@@ -70,7 +70,7 @@ def test_incident_operations_dashboard_structure():
         data = json.load(f)
 
     assert data["uid"] == "nawari-incident-operations"
-    assert "Incident Operations" in data["title"]
+    assert data["title"] == "Assurance | Incident Lifecycle & SLA [Uninstrumented]"
     assert "incidents" in data["tags"]
 
     panel_titles = [p.get("title", "") for p in data["panels"]]
@@ -87,7 +87,7 @@ def test_edge_fleet_dashboard_structure():
         data = json.load(f)
 
     assert data["uid"] == "nawari-edge-fleet"
-    assert "Distributed Edge Collector Fleet" in data["title"]
+    assert data["title"] == "Platform | Edge Spool & Drift [Uninstrumented]"
     assert "edge" in data["tags"]
 
     panel_titles = [p.get("title", "") for p in data["panels"]]
