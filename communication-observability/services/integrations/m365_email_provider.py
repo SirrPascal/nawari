@@ -69,18 +69,23 @@ class M365Config:
 
     @classmethod
     def from_env(cls) -> M365Config:
+        enabled_raw = os.getenv("NAWARI_EMAIL_ENABLED")
+        if enabled_raw is None:
+            enabled_raw = os.getenv("SMTP_DELIVERY_ENABLED", "false")
+        sender = (os.getenv("NAWARI_EMAIL_FROM") or os.getenv("SMTP_FROM") or "network.alerts@kenya-airways.com").strip()
+        auth_mode_raw = (os.getenv("SMTP_AUTH_MODE") or ("OAUTH2" if os.getenv("NAWARI_EMAIL_PROVIDER") == "m365_smtp_oauth2" else "")).upper()
         return cls(
-            smtp_host=os.getenv("SMTP_HOST", "smtp.office365.com"),
-            smtp_port=int(os.getenv("SMTP_PORT", "587")),
+            smtp_host=os.getenv("NAWARI_SMTP_RELAY_HOST") or os.getenv("SMTP_HOST", "smtp.office365.com"),
+            smtp_port=int(os.getenv("NAWARI_SMTP_RELAY_PORT") or os.getenv("SMTP_PORT", "587")),
             smtp_secure=os.getenv("SMTP_SECURE", "false").lower() == "true",
             smtp_user=os.getenv("SMTP_USER", ""),
             smtp_pass=os.getenv("SMTP_PASS", ""),
-            smtp_from=os.getenv("SMTP_FROM", ""),
-            auth_mode=M365AuthMode.OAUTH2 if os.getenv("SMTP_AUTH_MODE", "").upper() == "OAUTH2" else M365AuthMode.BASIC,
-            client_id=os.getenv("AZURE_CLIENT_ID"),
-            client_secret=os.getenv("AZURE_CLIENT_SECRET"),
-            tenant_id=os.getenv("AZURE_TENANT_ID"),
-            delivery_enabled=os.getenv("SMTP_DELIVERY_ENABLED", "false").lower() == "true",
+            smtp_from=sender,
+            auth_mode=M365AuthMode.OAUTH2 if auth_mode_raw == "OAUTH2" else M365AuthMode.BASIC,
+            client_id=os.getenv("NAWARI_EMAIL_CLIENT_ID") or os.getenv("AZURE_CLIENT_ID"),
+            client_secret=os.getenv("NAWARI_EMAIL_CLIENT_SECRET") or os.getenv("AZURE_CLIENT_SECRET"),
+            tenant_id=os.getenv("NAWARI_EMAIL_TENANT_ID") or os.getenv("AZURE_TENANT_ID"),
+            delivery_enabled=enabled_raw.lower() == "true",
         )
 
 def mask_secret(secret: str, unmasked_prefix: int = 2, unmasked_suffix: int = 2) -> str:
@@ -287,7 +292,7 @@ class M365EmailProvider:
         subject, plain_text, html_body = self.render_notification(event_type, alert_dict, dashboard_url)
 
         msg_record = {
-            "from": self.config.smtp_from or self.config.smtp_user or "nawari-alerts@kenya-airways.com",
+            "from": self.config.smtp_from or self.config.smtp_user or "network.alerts@kenya-airways.com",
             "to": recipients,
             "subject": subject,
             "plain_text": plain_text,

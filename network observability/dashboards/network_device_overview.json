@@ -1,7 +1,7 @@
 {
-  "title": "Network Device Overview",
+  "title": "Network | Device Fleet & Alarms",
   "uid": "nawari-net-overview",
-  "description": "Enterprise overview of 34 monitored network infrastructure devices in Zabbix Group 25.",
+  "description": "What it monitors: Enterprise switch and router fleet reachability, ICMP latency, and active Zabbix alarms.\nScope: Monitored hosts in Zabbix group 'Network Devices' (replaces duplicate lab mock overwrite).\nMeasurements: Total enrolled devices, ICMP availability, round-trip latency (s), and Zabbix Problem events.\nData sources: Zabbix (alexanderzobnin-zabbix-datasource).",
   "tags": [
     "nawari",
     "network",
@@ -66,7 +66,7 @@
         "type": "alexanderzobnin-zabbix-datasource",
         "uid": "PA67C5EADE9207728"
       },
-      "description": "Total network devices registered in Zabbix Group 25 (Network Devices).",
+      "description": "**What it shows:**\nTotal count of network devices actively enrolled in the Nawari monitoring inventory.\n\n**Data source:**\nZabbix API host count across network host groups.\n\n**Why it matters:**\nTracks total fleet size and ensures complete coverage of enterprise switches and routers.\n\n**Calculation:**\nCount of distinct active host objects.\n\n**Interpretation:**\nShould match approved enterprise network hardware inventory (34 active core/access switches).\n\n**Collection and freshness:**\nUpdated in real time upon host configuration changes.\n\n**Troubleshooting:**\nReconcile with CMDB or network inventory manifest if device count differs from expected.\n\n**Limitations:**\nCount of configured host objects; does not reflect reachability state.",
       "gridPos": {
         "h": 4,
         "w": 6,
@@ -140,7 +140,7 @@
         "type": "alexanderzobnin-zabbix-datasource",
         "uid": "PA67C5EADE9207728"
       },
-      "description": "Number of network devices currently responding to ICMP ping echo requests.",
+      "description": "**What it shows:**\nCount of enrolled network devices currently responding to ICMP echo polling.\n\n**Data source:**\nZabbix active host evaluation where `icmpping` equals 1.\n\n**Why it matters:**\nPrimary operational KPI for overall network infrastructure health and reachability.\n\n**Calculation:**\nCount of hosts with `icmpping == 1`.\n\n**Interpretation:**\nTarget: 100% of total devices. Any discrepancy indicates one or more offline switches.\n\n**Collection and freshness:**\nUpdated every 30 seconds.\n\n**Troubleshooting:**\nReview Device Status Table below to identify which specific devices are offline.\n\n**Limitations:**\nICMP ping reachability; does not evaluate individual downstream client ports.",
       "gridPos": {
         "h": 4,
         "w": 6,
@@ -220,7 +220,7 @@
         "type": "alexanderzobnin-zabbix-datasource",
         "uid": "PA67C5EADE9207728"
       },
-      "description": "Average ICMP ping response time measured across all reachable devices.",
+      "description": "**What it shows:**\nAverage network round-trip transit latency across all reachable network devices.\n\n**Data source:**\nZabbix `icmppingsec` averaged across all responding network devices.\n\n**Why it matters:**\nProvides a macro-level indicator of overall campus core network responsiveness.\n\n**Calculation:**\nMean of current ICMP RTT measurements across all reachable devices. Unit: Seconds (s).\n\n**Interpretation:**\nNormal: < 0.005s (< 5 ms). Values > 0.020s indicate general campus core congestion.\n\n**Collection and freshness:**\nUpdated every 30 seconds.\n\n**Troubleshooting:**\nIdentify outlier devices in the Live ICMP Latency Trend panel below.\n\n**Limitations:**\nFleet-wide mathematical average; can mask severe localized latency on a single switch.",
       "gridPos": {
         "h": 4,
         "w": 6,
@@ -301,7 +301,7 @@
         "type": "alexanderzobnin-zabbix-datasource",
         "uid": "PA67C5EADE9207728"
       },
-      "description": "Current active unacknowledged problems across Network Devices.",
+      "description": "**What it shows:**\nCount of active, unresolved problem triggers affecting network infrastructure devices.\n\n**Data source:**\nZabbix Problem API filtered on network device host groups.\n\n**Why it matters:**\nMeasures active operational incidents requiring NOC investigation.\n\n**Calculation:**\nCount of open problem events in Zabbix.\n\n**Interpretation:**\nTarget: 0. Values > 0 require triage based on severity.\n\n**Collection and freshness:**\nUpdated in real time via Zabbix event engine.\n\n**Troubleshooting:**\nInspect Active Zabbix Triggers table below to review open problem details.\n\n**Limitations:**\nTriggered alarms only; does not include unmonitored hardware events.",
       "gridPos": {
         "h": 4,
         "w": 6,
@@ -372,7 +372,7 @@
         "type": "alexanderzobnin-zabbix-datasource",
         "uid": "PA67C5EADE9207728"
       },
-      "description": "Real-time ICMP response time in seconds collected by Zabbix Server fping.",
+      "description": "**What it shows:**\nReal-time multi-series latency trend (ICMP RTT) across all monitored network devices.\n\n**Data source:**\nZabbix `icmppingsec` across all 34 network device host definitions.\n\n**Why it matters:**\nAllows instant visual identification of network latency outliers, distribution bottlenecks, or routing loops.\n\n**Calculation:**\nMulti-series line graph in seconds. Unit: Seconds (s).\n\n**Interpretation:**\nAll series should track tightly below 5 ms. Deviations highlight affected campus segments.\n\n**Collection and freshness:**\nPolled every 30 seconds.\n\n**Troubleshooting:**\nHover over outlier series to identify device IP and check uplink interface utilization.\n\n**Limitations:**\nNetwork ping latency from monitoring host.",
       "gridPos": {
         "h": 8,
         "w": 16,
@@ -427,7 +427,7 @@
         "type": "alexanderzobnin-zabbix-datasource",
         "uid": "PA67C5EADE9207728"
       },
-      "description": "Latest ICMP reachability status (1=Up, 0=Down) and measured response times.",
+      "description": "**What it shows:**\nTabular inventory of all monitored network devices showing IP, current availability, and RTT latency.\n\n**Data source:**\nZabbix host properties and current metric values.\n\n**Why it matters:**\nProvides a searchable, sortable list for operational status checks across network hardware.\n\n**Calculation:**\nTabular representation of Device Name, IP Address, Availability (1/0), and RTT (ms).\n\n**Interpretation:**\nSort by Availability to immediately bubble up offline devices.\n\n**Collection and freshness:**\nUpdated every 30 seconds.\n\n**Troubleshooting:**\nClick device name to drill down into dedicated device diagnostic views.\n\n**Limitations:**\nDisplays monitored host properties; does not show connected end-user MAC addresses.",
       "gridPos": {
         "h": 8,
         "w": 8,
@@ -535,7 +535,59 @@
           "mode": 1,
           "refId": "A"
         }
-      ]
+      ],
+      "description": "**What it shows:**\nReal-time list of active Zabbix problem triggers affecting network devices.\n\n**Data source:**\nZabbix Problem Event stream for network host groups.\n\n**Why it matters:**\nProvides actionable operational alarms with severity, duration, and operational context.\n\n**Calculation:**\nList of active problem events ordered by severity and time.\n\n**Interpretation:**\nOperational triage board for network engineers.\n\n**Collection and freshness:**\nUpdated in real time as events occur or clear.\n\n**Troubleshooting:**\nFollow standard operating runbooks linked in problem documentation.\n\n**Limitations:**\nActive triggers only; does not display historical resolved alarms."
     }
-  ]
+  ],
+  "links": [
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": true,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Network | Uptime & Loss",
+      "tooltip": "Network | ICMP Uptime & Packet Loss",
+      "type": "link",
+      "url": "/d/nawari-net-avail"
+    },
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": true,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Network | SNMP Traffic",
+      "tooltip": "Network | SNMP Traffic & Errors",
+      "type": "link",
+      "url": "/d/nawari-net-perf"
+    },
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": true,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Incidents | Zabbix & Syslog",
+      "tooltip": "Incidents | Zabbix Problems & Cisco Syslog",
+      "type": "link",
+      "url": "/d/nawari-net-incident"
+    },
+    {
+      "asDropdown": true,
+      "icon": "external link",
+      "includeVars": false,
+      "keepTime": true,
+      "tags": [
+        "network"
+      ],
+      "targetBlank": false,
+      "title": "More Dashboards",
+      "type": "dashboards"
+    }
+  ],
+  "id": null
 }

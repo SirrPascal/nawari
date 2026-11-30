@@ -16,14 +16,15 @@ scripts="$work/scripts"
 mkdir -p "$payload" "$scripts" "$out"
 
 (cd "$root/collectors/nawari" && go test ./...)
-(cd "$root/collectors/nawari" && GOOS=darwin GOARCH="$arch" go build -trimpath -ldflags "-s -w" -o "$work/nawari.plugin" .)
+(cd "$root/collectors/nawari" && GOOS=darwin GOARCH="$arch" go build -trimpath -ldflags "-s -w -X main.collectorVersion=$version" -o "$work/nawari.plugin" .)
 cp -X "$work/nawari.plugin" "$payload/nawari.plugin"
 cp -X "$root/packaging/nawari-collector.example.json" "$payload/"
 cp -X "$root/packaging/macos/install.sh" "$scripts/postinstall"
 cp -X "$root/packaging/macos/uninstall.sh" "$payload/"
 chmod 0755 "$payload/nawari.plugin" "$scripts/postinstall" "$payload/uninstall.sh"
-find "$work/payload" -name '._*' -type f -delete
-xattr -cr "$work/payload" 2>/dev/null || true
+dot_clean -m "$work/payload" "$scripts" 2>/dev/null || true
+find "$work/payload" "$scripts" -name '._*' -delete 2>/dev/null || true
+find "$work/payload" "$scripts" -type f -exec xattr -c {} + 2>/dev/null || true
 
 application_status="unsigned-development"
 installer_status="unsigned-development"
@@ -32,8 +33,13 @@ if [ -n "${APPLICATION_IDENTITY:-}" ]; then
   application_status="signed"
 fi
 
+dot_clean -m "$work/payload" "$scripts" 2>/dev/null || true
+find "$work/payload" "$scripts" -name '._*' -delete 2>/dev/null || true
+
 pkg="$out/Nawari-Netdata-macOS-$arch-$version.pkg"
-COPYFILE_DISABLE=1 pkgbuild --root "$work/payload" --scripts "$scripts" --identifier com.nawari.netdata \
+export COPYFILE_DISABLE=1
+export COPY_EXTENDED_ATTRIBUTES_DISABLE=1
+pkgbuild --root "$work/payload" --scripts "$scripts" --identifier com.nawari.netdata \
   --version "$version" --install-location / --ownership recommended "$pkg"
 if [ -n "${INSTALLER_IDENTITY:-}" ]; then
   signed="$work/signed.pkg"

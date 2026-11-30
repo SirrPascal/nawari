@@ -107,7 +107,14 @@ class SyntheticCallRunner:
                     if is_diagnostic
                     else self.settings.outbound_context
                 )
-                channel = f"Local/{request.target}@{context}"
+                if is_diagnostic and not request.dry_run:
+                    # For diagnostic calls: originate via PJSIP trunk to trigger real SIP INVITE and RTP sockets
+                    channel = f"PJSIP/avaya-sbce-trunk/sip:{request.target}@127.0.0.1:5060"
+                    # Extension 1000 answers and generates active test audio into the call
+                    exten = "1000" if request.target == "1001" else request.target
+                else:
+                    channel = f"Local/{request.target}@{context}"
+                    exten = request.target
 
                 call_vars = {
                     "NAWARI_ACTION_ID": action_id,
@@ -116,7 +123,7 @@ class SyntheticCallRunner:
 
                 ami.originate(
                     channel=channel,
-                    exten=request.target,
+                    exten=exten,
                     context=context,
                     priority=1,
                     timeout_ms=int(request.timeout_seconds * 1000),

@@ -216,7 +216,8 @@ class EndpointReconciler:
         target_candidate = hw_match or mapping_match
         if target_candidate and target_candidate.get("lifecycle_state") == "retired":
             if obs.trust_level not in TRUSTED_OWNERSHIP_LEVELS:
-                conflict_id = f"conf-{hashlib.sha256(f'{obs.tenant}:retired:{target_candidate['endpoint_id']}:{now}'.encode()).hexdigest()[:16]}"
+                conflict_key = f"{obs.tenant}:retired:{target_candidate['endpoint_id']}:{now}"
+                conflict_id = f"conf-{hashlib.sha256(conflict_key.encode()).hexdigest()[:16]}"
                 session.execute(
                     "INSERT INTO endpoint_identity_conflicts VALUES (?,?,?,?,?,?,?,?,NULL,NULL,?)",
                     (
@@ -301,7 +302,7 @@ class EndpointReconciler:
         else:
             # Create new canonical endpoint with immutable random UUID
             endpoint_id = generate_endpoint_id()
-            auth_source = "nawari_agent" if obs.trust_level in TRUSTED_OWNERSHIP_LEVELS else "telemetry_observed"
+            auth_source = ("zabbix" if obs.source_system == "zabbix_hostid" else "nawari_agent") if obs.trust_level in TRUSTED_OWNERSHIP_LEVELS else "telemetry_observed"
             initial_lifecycle = "active" if obs.trust_level != TRUST_LEVEL_UNVERIFIED else "enrolled"
             self._insert_endpoint(session, obs, endpoint_id, now, lifecycle=initial_lifecycle, auth_source=auth_source)
             status = "created_new"
@@ -398,8 +399,8 @@ class EndpointReconciler:
                 new_hostname,
                 obs.os_family,
                 obs.os_version,
-                obs.site_id,
-                obs.routing_domain_id,
+                obs.site_id if obs.site_id != "default" else existing["site_id"],
+                obs.routing_domain_id if obs.routing_domain_id != "default" else existing["routing_domain_id"],
                 lifecycle,
                 current_trust,
                 now,

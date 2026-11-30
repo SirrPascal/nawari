@@ -1,80 +1,61 @@
 #!/usr/bin/env bash
-# provisioning/endpoint/macos/deploy_nawari_nem_macos.sh
-# Kenya Airways IT Endpoint Operations - macOS MDM / Jamf Pro Deployment Package
-# Deploys Zabbix Agent 2 with EU-NEM Active Probing and Auto-Registration.
-
+# MDM-managed extension for the official macOS STANDARD Zabbix agent.
+# Deploy the official signed arm64/x86_64 agent PKG and approved Python runtime
+# through MDM first. This script never installs Agent 2 or downloads a runtime.
 set -euo pipefail
-
-ZABBIX_SERVER="${1:-10.0.0.10:10051}"
-HOST_METADATA="${2:-nawari_nem}"
-
-echo "======================================================================"
-echo "KENYA AIRWAYS EU-NEM MACOS AGENT 2 DEPLOYMENT ENGINE"
-echo "Target ServerActive: ${ZABBIX_SERVER}"
-echo "Host Metadata:       ${HOST_METADATA}"
-echo "======================================================================"
-
-# 1. Check Root / Sudo
-if [ "$(id -u)" -ne 0 ]; then
-    echo "[ERROR] This deployment script must be run as root (or via Jamf MDM)." >&2
-    exit 1
-fi
-
-# 2. Deploy Probe Script
-PROBE_SRC="$(dirname "$0")/nawari_nem_probe.sh"
-PROBE_DEST="/usr/local/bin/nawari_nem_probe.sh"
-
-mkdir -p /usr/local/bin
-if [ -f "${PROBE_SRC}" ]; then
-    cp "${PROBE_SRC}" "${PROBE_DEST}"
-    chmod 755 "${PROBE_DEST}"
-    echo "[DEPLOY] Installed probe script to ${PROBE_DEST}"
-else
-    echo "[WARN] Local probe script not found; downloading from repository..."
-fi
-
-# 3. Configure Zabbix Agent 2 Config
-CONF_DIR="/usr/local/etc/zabbix"
-CONF_FILE="${CONF_DIR}/zabbix_agent2.conf"
-mkdir -p "${CONF_DIR}"
-
-if [ -f "${CONF_FILE}" ]; then
-    echo "[CONFIG] Updating ${CONF_FILE}..."
-    sed -i '' "s/^ServerActive=.*/ServerActive=${ZABBIX_SERVER}/" "${CONF_FILE}" || echo "ServerActive=${ZABBIX_SERVER}" >> "${CONF_FILE}"
-    sed -i '' "s/^#\?[[:space:]]*HostMetadata=.*/HostMetadata=${HOST_METADATA}/" "${CONF_FILE}" || echo "HostMetadata=${HOST_METADATA}" >> "${CONF_FILE}"
-    sed -i '' "s/^#\?[[:space:]]*EnablePersistentBuffer=.*/EnablePersistentBuffer=1/" "${CONF_FILE}" || echo "EnablePersistentBuffer=1" >> "${CONF_FILE}"
-    sed -i '' "s/^#\?[[:space:]]*PersistentBufferPeriod=.*/PersistentBufferPeriod=24h/" "${CONF_FILE}" || echo "PersistentBufferPeriod=24h" >> "${CONF_FILE}"
-else
-    echo "[CONFIG] Creating initial ${CONF_FILE}..."
-    cat <<EOF > "${CONF_FILE}"
-ServerActive=${ZABBIX_SERVER}
-HostMetadata=${HOST_METADATA}
-EnablePersistentBuffer=1
-PersistentBufferPeriod=24h
-RefreshActiveChecks=60
-BufferSend=5
-BufferSize=2000
+[[ "$(uname -s)" == Darwin ]] || { echo 'macOS is required' >&2; exit 1; }
+[[ "$(id -u)" == 0 ]] || { echo 'Run through the approved root MDM deployment' >&2; exit 1; }
+AGENT="${NAWARI_AGENT_BINARY:-/usr/local/sbin/zabbix_agentd}"
+CONFIG="${NAWARI_AGENT_CONFIG:-/usr/local/etc/zabbix/zabbix_agentd.conf}"
+PYTHON="${NAWARI_PYTHON_RUNTIME:?MDM must provide the approved Python runtime path}"
+DEVICE_POLICY="${NAWARI_DEVICE_POLICY:?MDM must provide a per-device Zabbix TLS policy file}"
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+[[ -x "$AGENT" && -x "$PYTHON" && -f "$CONFIG" && -f "$DEVICE_POLICY" ]] || { echo 'Missing managed prerequisite' >&2; exit 1; }
+AGENT_VERSION="$("$AGENT" -V)"
+[[ "$AGENT_VERSION" == zabbix_agentd* ]] || { echo 'Standard macOS Zabbix agent is required' >&2; exit 1; }
+# Integrating an existing corporate agent is an explicit MDM policy decision.
+[[ "${NAWARI_INTEGRATE_EXISTING:-0}" == 1 ]] || { echo 'MDM must authorize integration with this existing agent configuration' >&2; exit 1; }
+/usr/bin/grep -Eq '^TLSConnect=(psk|cert)$' "$DEVICE_POLICY" || { echo 'Per-device authenticated TLS policy is mandatory' >&2; exit 1; }
+RESOURCE_HASH="$(cat "$SCRIPT_DIR/nawari_resources.py" "$SCRIPT_DIR/nawari_nem_probe.sh" | /usr/bin/shasum -a 256 | /usr/bin/awk '{print $1}')"
+DEST="/usr/local/libexec/nawari-endpoint/1.1.0-${RESOURCE_HASH:0:16}"
+mkdir -p "$DEST"
+install -m 755 "$SCRIPT_DIR/nawari_nem_probe.sh" "$DEST/nawari_nem_probe.sh"
+install -m 644 "$SCRIPT_DIR/nawari_resources.py" "$DEST/nawari_resources.py"
+EXT="$(dirname "$CONFIG")/nawari-endpoint.conf"
+BACKUP="$CONFIG.before-nawari-endpoint"
+[[ -e "$BACKUP" ]] || cp -p "$CONFIG" "$BACKUP"
+ATTEMPT_CONFIG="$(mktemp "${CONFIG}.attempt.XXXXXX")"
+cp -p "$CONFIG" "$ATTEMPT_CONFIG"
+ATTEMPT_EXT=""
+if [[ -f "$EXT" ]]; then ATTEMPT_EXT="$(mktemp "${EXT}.attempt.XXXXXX")"; cp -p "$EXT" "$ATTEMPT_EXT"; fi
+cleanup_attempt() {
+  status=$?
+  if [[ "$status" != 0 ]]; then
+    cp -p "$ATTEMPT_CONFIG" "$CONFIG"
+    if [[ -n "$ATTEMPT_EXT" ]]; then cp -p "$ATTEMPT_EXT" "$EXT"; else rm -f "$EXT"; fi
+  fi
+  rm -f "$ATTEMPT_CONFIG"
+  [[ -z "$ATTEMPT_EXT" ]] || rm -f "$ATTEMPT_EXT"
+}
+trap cleanup_attempt EXIT
+cat > "$EXT" <<EOF
+# Standard macOS agent. Agent 2 SQLite buffering directives do not apply here.
+Include=$DEVICE_POLICY
+UserParameter=nawari.nem.all,/usr/bin/env NAWARI_PYTHON_RUNTIME="$PYTHON" PATH="/usr/bin:/bin:/usr/sbin:/sbin" /bin/bash "$DEST/nawari_nem_probe.sh" context
+UserParameter=nawari.endpoint.identity,/usr/bin/env NAWARI_PYTHON_RUNTIME="$PYTHON" PATH="/usr/bin:/bin:/usr/sbin:/sbin" /bin/bash "$DEST/nawari_nem_probe.sh" identity
+UserParameter=nawari.nem.gateway,/usr/bin/env NAWARI_PYTHON_RUNTIME="$PYTHON" PATH="/usr/bin:/bin:/usr/sbin:/sbin" /bin/bash "$DEST/nawari_nem_probe.sh" gateway
+UserParameter=nawari.nem.dns,/usr/bin/env NAWARI_PYTHON_RUNTIME="$PYTHON" PATH="/usr/bin:/bin:/usr/sbin:/sbin" /bin/bash "$DEST/nawari_nem_probe.sh" dns
+UserParameter=nawari.nem.service,/usr/bin/env NAWARI_PYTHON_RUNTIME="$PYTHON" PATH="/usr/bin:/bin:/usr/sbin:/sbin" /bin/bash "$DEST/nawari_nem_probe.sh" service
+UserParameter=nawari.macos.resources,"$PYTHON" "$DEST/nawari_resources.py"
+UserParameter=nawari.macos.interfaces.context,"$PYTHON" "$DEST/nawari_resources.py" interfaces
 EOF
+chmod 644 "$EXT"
+/usr/bin/grep -Fxq "Include=$EXT" "$CONFIG" || printf '\nInclude=%s\n' "$EXT" >> "$CONFIG"
+if ! "$AGENT" -c "$CONFIG" -T; then
+  echo 'Agent validation failed; this deployment attempt will be rolled back' >&2
+  exit 1
 fi
-
-# Append UserParameters if missing
-if ! grep -q "nawari.nem.all" "${CONF_FILE}"; then
-    cat <<EOF >> "${CONF_FILE}"
-
-# --- Nawari EU-NEM Active Diagnostics ---
-UserParameter=nawari.nem.all,${PROBE_DEST} all
-UserParameter=nawari.nem.gateway,${PROBE_DEST} gateway
-UserParameter=nawari.nem.dns,${PROBE_DEST} dns
-UserParameter=nawari.nem.wifi,${PROBE_DEST} wifi
-UserParameter=nawari.nem.service,${PROBE_DEST} service
-EOF
-fi
-
-# 4. Restart Agent 2 Service if installed
-if pgrep -x "zabbix_agent2" >/dev/null; then
-    echo "[SERVICE] Restarting zabbix_agent2 daemon..."
-    pkill -HUP -x zabbix_agent2 || true
-fi
-
-echo "[SUCCESS] Nawari EU-NEM macOS deployment completed successfully."
-
+# The deployment policy owns restart timing and service identity. Do not kill an
+# unrelated agent or create a second root service. MDM runs the approved launchd
+# restart after central host TLS configuration and rollback policy are ready.
+echo 'Extension installed and configuration validated; MDM must perform its approved service restart and verify actual source item clocks.'

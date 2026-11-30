@@ -4,6 +4,8 @@
 version: "1"
 
 host_groups:
+  - name: "Voice / Session Border Controllers"
+    description: "Avaya Aura Session Border Controllers (SBC) terminating enterprise SIP trunks"
   - name: "Voice Infrastructure"
     description: "Core and perimeter voice telephony infrastructure"
   - name: "Avaya Infrastructure"
@@ -17,13 +19,14 @@ host_groups:
 
 hosts:
   # ----------------------------------------------------------------------------
-  # 1. Avaya Session Border Controller Enterprise (Primary SBCE)
+  # 1. Avaya Session Border Controller Enterprise - Node 1 (Hdq-AVSBC)
   # ----------------------------------------------------------------------------
   - host: "avaya-sbce-01"
-    name: "Avaya SBCE Primary (HQ-DMZ)"
-    description: "Primary Session Border Controller terminating SIP trunks and remote worker audio - Production Active"
+    name: "Hdq-AVSBC-10.2.156.131-SBC"
+    description: "Avaya SBCE Appliance Node 1 (Hdq-AVSBC @ 10.2.156.131) - Production Monitored"
     status: 0 # Monitored
     groups:
+      - "Voice / Session Border Controllers"
       - "Voice Infrastructure"
       - "Edge SBC"
       - "Avaya Infrastructure"
@@ -31,15 +34,63 @@ hosts:
       - "Nawari Avaya SBCE by SNMP"
     interfaces:
       - type: snmp
-        ip: "${AVAYA_SBCE_HOST:-10.2.156.131}"
+        ip: "10.2.156.131"
         port: "${AVAYA_SBCE_SNMP_PORT:-161}"
         main: 1
         useip: 1
         details:
           version: 3
-          securityname: "${AVAYA_SBCE_SNMP_SEC_NAME:-Admin}"
+          securityname: "${AVAYA_SBCE_SNMP_SEC_NAME:-Observability}"
           securitylevel: "authPriv"
-          authprotocol: "${AVAYA_SBCE_SNMP_AUTH_PROTO:-SHA256}"
+          authprotocol: "${AVAYA_SBCE_SNMP_AUTH_PROTO:-SHA}"
+          authpassphrase: "${AVAYA_SBCE_SNMP_AUTH_PASS:-replace_with_sbce_auth_phrase}"
+          privprotocol: "${AVAYA_SBCE_SNMP_PRIV_PROTO:-AES128}"
+          privpassphrase: "${AVAYA_SBCE_SNMP_PRIV_PASS:-replace_with_sbce_priv_phrase}"
+    macros:
+      - macro: "{$SNMP_PORT}"
+        value: "161"
+        description: "Target SNMP polling port"
+      - macro: "{$ICMP_LOSS_WARN}"
+        value: "10"
+        description: "Warning threshold for packet loss percentage"
+      - macro: "{$ICMP_RESPONSE_TIME_WARN}"
+        value: "0.15"
+        description: "Warning threshold for ICMP response time in seconds (150ms)"
+    tags:
+      - tag: "vendor"
+        value: "avaya"
+      - tag: "role"
+        value: "sbc"
+      - tag: "tier"
+        value: "tier-1"
+      - tag: "site"
+        value: "hq-datacenter"
+
+  # ----------------------------------------------------------------------------
+  # 1b. Avaya Session Border Controller Enterprise - Node 2 / Signaling (SIPAVSBCE2)
+  # ----------------------------------------------------------------------------
+  - host: "avaya-sbce-02"
+    name: "SIPAVSBCE2-10.2.156.132-SBC"
+    description: "Avaya SBCE Signaling / Appliance Node 2 (SIPAVSBCE2 @ 10.2.156.132) - Production Monitored"
+    status: 0 # Monitored
+    groups:
+      - "Voice / Session Border Controllers"
+      - "Voice Infrastructure"
+      - "Edge SBC"
+      - "Avaya Infrastructure"
+    templates:
+      - "Nawari Avaya SBCE by SNMP"
+    interfaces:
+      - type: snmp
+        ip: "10.2.156.132"
+        port: "${AVAYA_SBCE_SNMP_PORT:-161}"
+        main: 1
+        useip: 1
+        details:
+          version: 3
+          securityname: "${AVAYA_SBCE_SNMP_SEC_NAME:-Observability}"
+          securitylevel: "authPriv"
+          authprotocol: "${AVAYA_SBCE_SNMP_AUTH_PROTO:-SHA}"
           authpassphrase: "${AVAYA_SBCE_SNMP_AUTH_PASS:-replace_with_sbce_auth_phrase}"
           privprotocol: "${AVAYA_SBCE_SNMP_PRIV_PROTO:-AES128}"
           privpassphrase: "${AVAYA_SBCE_SNMP_PRIV_PASS:-replace_with_sbce_priv_phrase}"
@@ -67,7 +118,7 @@ hosts:
   # 2. Avaya Session Manager (Primary SM)
   # ----------------------------------------------------------------------------
   - host: "avaya-sm-01"
-    name: "Avaya Session Manager Primary (HQ-CORE)"
+    name: "Hdq-AVSM1-10.2.156.22-SM"
     description: "Core SIP routing engine and entity link manager - Pride Centre"
     status: 0 # Monitored
     groups:
@@ -98,10 +149,44 @@ hosts:
         value: "hq-datacenter"
 
   # ----------------------------------------------------------------------------
+  # 3. Avaya Communication Manager Duplex (Primary CM)
+  # ----------------------------------------------------------------------------
+  - host: "avaya-cm-01"
+    name: "Hdq-AVCM-VIP-10.2.156.30-CM-VIP"
+    description: "Enterprise call control, dial plan engine and media statistics processor"
+    status: 0 # Monitored
+    groups:
+      - "Voice Infrastructure"
+      - "Avaya Infrastructure"
+    templates:
+      - "Nawari Avaya Communication Manager by SNMP"
+    interfaces:
+      - type: snmp
+        ip: "${AVAYA_CM_HOST:-10.102.10.25}"
+        port: "${AVAYA_CM_SNMP_PORT:-161}"
+        main: 1
+        useip: 1
+        details:
+          version: 3
+          securityname: "${AVAYA_CM_SNMP_SEC_NAME:-Admin}"
+          securitylevel: "authPriv"
+          authprotocol: "${AVAYA_CM_SNMP_AUTH_PROTO:-SHA256}"
+          authpassphrase: "${AVAYA_CM_SNMP_AUTH_PASS:-replace_with_cm_auth_phrase}"
+          privprotocol: "${AVAYA_CM_SNMP_PRIV_PROTO:-AES128}"
+          privpassphrase: "${AVAYA_CM_SNMP_PRIV_PASS:-replace_with_cm_priv_phrase}"
+    tags:
+      - tag: "vendor"
+        value: "avaya"
+      - tag: "role"
+        value: "call-manager"
+      - tag: "site"
+        value: "hq-datacenter"
+
+  # ----------------------------------------------------------------------------
   # 3. Avaya G450 Media Gateway
   # ----------------------------------------------------------------------------
   - host: "avaya-g450-01"
-    name: "Avaya G450 Media Gateway (HQ-GATEWAY)"
+    name: "HQ-AVG450-001-10.2.156.31-G450"
     description: "TDM E1/ISDN voice gateway and local DSP media resource - Pride Centre"
     status: 0 # Monitored
     groups:
@@ -135,7 +220,7 @@ hosts:
   # 4. Safaricom SIP Carrier Interconnect
   # ----------------------------------------------------------------------------
   - host: "sip-trunk-carrier-01"
-    name: "Safaricom SIP Carrier Interconnect (Primary)"
+    name: "Safaricom-SIP-Trunk-10.2.156.100-TRUNK"
     description: "External carrier SIP trunk interconnect terminating at Pride Centre"
     status: 0 # Monitored
     groups:
@@ -161,7 +246,7 @@ hosts:
   # 5. Avaya CMS and WFO Contact Centre & Recording
   # ----------------------------------------------------------------------------
   - host: "avaya-cms-01"
-    name: "Avaya CMS and WFO Recording (HQ-APP)"
+    name: "Avaya-CMS-WFO-127.0.0.1-CMS"
     description: "Call Management System and Verint Compliance Voice Recording platform"
     status: 0 # Monitored
     groups:

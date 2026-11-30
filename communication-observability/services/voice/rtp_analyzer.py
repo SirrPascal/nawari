@@ -143,6 +143,8 @@ class RtpAnalyzer:
         packets_sent: int = 0,
         packets_received: int = 0,
         codec: str = "G.711u",
+        tx_mes: Optional[float] = None,
+        rx_mes: Optional[float] = None,
     ) -> MediaQualityMetrics:
         """Create MediaQualityMetrics with strict validity and bidirectional verification."""
         v_level = cls.determine_verification_level(packets_sent, packets_received)
@@ -159,6 +161,8 @@ class RtpAnalyzer:
                 packets_sent=packets_sent,
                 packets_received=packets_received,
                 codec=codec,
+                tx_mes=round(tx_mes, 2) if tx_mes is not None else None,
+                rx_mes=round(rx_mes, 2) if rx_mes is not None else None,
                 verification_level=v_level,
                 is_valid=False,
                 estimated_mos=None,
@@ -180,6 +184,8 @@ class RtpAnalyzer:
             packets_sent=packets_sent,
             packets_received=packets_received,
             codec=codec,
+            tx_mes=round(tx_mes, 2) if tx_mes is not None else None,
+            rx_mes=round(rx_mes, 2) if rx_mes is not None else None,
             verification_level=v_level,
             is_valid=True,
         )
@@ -190,9 +196,111 @@ class RtpAnalyzer:
     ) -> MediaQualityMetrics:
         """Extract RTCP telemetry from Asterisk AMI event stream.
 
-        Recognizes RTCPReceived, RTCPSent, and RTPAudioQuality events.
+        Recognizes UserEvent (NawariVoiceQuality), RTCPReceived, RTCPSent, and RTPAudioQuality events.
         If no valid RTCP telemetry is present, returns is_valid=False.
         """
+        # 1. First priority: Check for rich native Asterisk UserEvent emitted by hangup handler
+        voice_quality_events = [
+            e for e in events
+            if e.get("Event") == "UserEvent" and e.get("UserEvent") == "NawariVoiceQuality"
+        ]
+        if voice_quality_events:
+            ev = voice_quality_events[-1]
+            try:
+                sent = int(ev.get("TxCount", 0))
+                recv = int(ev.get("RxCount", 0))
+            except (ValueError, TypeError):
+                sent, recv = 0, 0
+
+            raw_jitter = ev.get("RxJitter")
+            raw_loss = ev.get("RxLoss")
+            raw_rtt = ev.get("RTT")
+            raw_tx_mes = ev.get("TxMES")
+            raw_rx_mes = ev.get("RxMES")
+            codec = ev.get("Codec") or "G.711u"
+
+            # Fallback to parse AllRTCP string if present
+            all_rtcp = ev.get("AllRTCP", "")
+            if all_rtcp and isinstance(all_rtcp, str):
+                for part in all_rtcp.split(";"):
+                    if "=" in part:
+                        k, v = part.split("=", 1)
+                        if k == "rxcount" and not recv:
+                            try: recv = int(v)
+                            except: pass
+                        elif k == "txcount" and not sent:
+                            try: sent = int(v)
+                            except: pass
+                        elif k == "rxjitter" and raw_jitter is None:
+                            raw_jitter = v
+                        elif k == "lp" and raw_loss is None:
+                            raw_loss = v
+                        elif k == "rtt" and raw_rtt is None:
+                            raw_rtt = v
+                        elif k == "txmes" and raw_tx_mes is None:
+                            raw_tx_mes = v
+                        elif k == "rxmes" and raw_rx_mes is None:
+                            raw_rx_mes = v
+
+            jitter_ms = None
+            if raw_jitter is not None:
+                try:
+                    val = float(raw_jitter)
+                    if 0.0 < val < 1.0:
+                        val *= 1000.0
+                    jitter_ms = val
+                except (ValueError, TypeError):
+                    pass
+
+            loss_pct = None
+            if raw_loss is not None:
+                try:
+                    l_cnt = float(raw_loss)
+                    total = recv + l_cnt
+                    loss_pct = (l_cnt / total * 100.0) if total > 0 else 0.0
+                except (ValueError, TypeError):
+                    pass
+
+            rtt_ms = None
+            if raw_rtt is not None:
+                try:
+                    rtt_val = float(raw_rtt)
+                    if 0.0 < rtt_val < 1.0:
+                        rtt_val *= 1000.0
+                    rtt_ms = rtt_val
+                except (ValueError, TypeError):
+                    pass
+
+            tx_mes = None
+            if raw_tx_mes is not None:
+                try:
+                    v = float(raw_tx_mes)
+                    if v > 0.0:
+                        tx_mes = v
+                except (ValueError, TypeError):
+                    pass
+
+            rx_mes = None
+            if raw_rx_mes is not None:
+                try:
+                    v = float(raw_rx_mes)
+                    if v > 0.0:
+                        rx_mes = v
+                except (ValueError, TypeError):
+                    pass
+
+            return cls.from_metrics(
+                jitter_ms=jitter_ms,
+                loss_pct=loss_pct,
+                rtt_ms=rtt_ms,
+                packets_sent=sent,
+                packets_received=recv,
+                codec=codec,
+                tx_mes=tx_mes,
+                rx_mes=rx_mes,
+            )
+
+        # 2. Second priority: Standard RTCPReceived, RTCPSent, RTPAudioQuality
         rtcp_events = [
             e for e in events if e.get("Event") in {"RTCPReceived", "RTCPSent", "RTPAudioQuality"}
         ]

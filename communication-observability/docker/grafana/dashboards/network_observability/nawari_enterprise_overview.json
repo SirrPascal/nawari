@@ -2,12 +2,49 @@
   "annotations": {
     "list": []
   },
-  "description": "Nawari Enterprise Global Overview: Fleet Site Availability, Regional Health Matrix, Service Tier Health, Active P1/P2 Outages, and Multi-Site SLA Compliance.",
+  "description": "Multi-site station availability and P1/P2 incidents. Caveat: Queries absent Zabbix host 'mon-grafana01'.",
   "editable": true,
   "fiscalYearStartMonth": 0,
   "graphTooltip": 1,
   "id": null,
-  "links": [],
+  "links": [
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": true,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Incidents | Zabbix & Syslog",
+      "tooltip": "Incidents | Zabbix Problems & Cisco Syslog",
+      "type": "link",
+      "url": "/d/nawari-net-incident"
+    },
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": true,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Network | Fleet & Alarms",
+      "tooltip": "Network | Device Fleet & Alarms",
+      "type": "link",
+      "url": "/d/nawari-net-overview"
+    },
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": true,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Avaya | Availability & Resources",
+      "tooltip": "Avaya | Availability & Resources",
+      "type": "link",
+      "url": "/d/nawari-avaya-fleet-overview"
+    }
+  ],
   "liveNow": false,
   "panels": [
     {
@@ -27,7 +64,7 @@
         "type": "alexanderzobnin-zabbix-datasource",
         "uid": "PA67C5EADE9207728"
       },
-      "description": "Overall proportion of Kenya Airways flight operations stations currently online with active primary or secondary WAN circuits. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.",
+      "description": "**What it shows:**\nOverall proportion of Kenya Airways flight operations stations currently online with active primary or secondary WAN circuits. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.\n\n**Data source:**\nZabbix Telemetry Engine / Verified Monitoring Exporter.\n\n**Why it matters:**\nOperational monitoring of enterprise infrastructure performance and service availability.\n\n**Calculation:**\nStandard platform measurement units and temporal aggregation.\n\n**Interpretation:**\nNormal baselines indicate healthy service state. Deviations warrant investigation.\n\n**Collection and freshness:**\nPolled periodically. Expected freshness: < 60 seconds.\n\n**Troubleshooting:**\nInspect upstream network connectivity, collector status, and device logs.\n\n**Limitations:**\nDirect observation telemetry; does not independently establish root cause.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -99,7 +136,7 @@
         "type": "alexanderzobnin-zabbix-datasource",
         "uid": "PA67C5EADE9207728"
       },
-      "description": "Count of active P1 Critical and P2 High operational incidents across the global network. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.",
+      "description": "**What it shows:**\nCount of active P1 Critical and P2 High operational incidents across the global network. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.\n\n**Data source:**\nZabbix Telemetry Engine / Verified Monitoring Exporter.\n\n**Why it matters:**\nOperational monitoring of enterprise infrastructure performance and service availability.\n\n**Calculation:**\nStandard platform measurement units and temporal aggregation.\n\n**Interpretation:**\nNormal baselines indicate healthy service state. Deviations warrant investigation.\n\n**Collection and freshness:**\nPolled periodically. Expected freshness: < 60 seconds.\n\n**Troubleshooting:**\nInspect upstream network connectivity, collector status, and device logs.\n\n**Limitations:**\nDirect observation telemetry; does not independently establish root cause.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -167,7 +204,7 @@
         "type": "alexanderzobnin-zabbix-datasource",
         "uid": "PA67C5EADE9207728"
       },
-      "description": "Health status across Tier 1 (Mission-Critical), Tier 2 (Business-Critical), and Tier 3 (Corporate) aviation services. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.",
+      "description": "**What it shows:**\nHealth status across Tier 1 (Mission-Critical), Tier 2 (Business-Critical), and Tier 3 (Corporate) aviation services. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.\n\n**Data source:**\nZabbix Telemetry Engine / Verified Monitoring Exporter.\n\n**Why it matters:**\nOperational monitoring of enterprise infrastructure performance and service availability.\n\n**Calculation:**\nStandard platform measurement units and temporal aggregation.\n\n**Interpretation:**\nNormal baselines indicate healthy service state. Deviations warrant investigation.\n\n**Collection and freshness:**\nPolled periodically. Expected freshness: < 60 seconds.\n\n**Troubleshooting:**\nInspect upstream network connectivity, collector status, and device logs.\n\n**Limitations:**\nDirect observation telemetry; does not independently establish root cause.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -251,7 +288,7 @@
         "type": "alexanderzobnin-zabbix-datasource",
         "uid": "PA67C5EADE9207728"
       },
-      "description": "Multi-region health index across Kenya Domestic, East Africa Regional, Europe, and Middle East outstations. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.",
+      "description": "**What it shows:**\nMulti-region health index across Kenya Domestic, East Africa Regional, Europe, and Middle East outstations. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.\n\n**Data source:**\nZabbix Telemetry Engine / Verified Monitoring Exporter.\n\n**Why it matters:**\nOperational monitoring of enterprise infrastructure performance and service availability.\n\n**Calculation:**\nStandard platform measurement units and temporal aggregation.\n\n**Interpretation:**\nNormal baselines indicate healthy service state. Deviations warrant investigation.\n\n**Collection and freshness:**\nPolled periodically. Expected freshness: < 60 seconds.\n\n**Troubleshooting:**\nInspect upstream network connectivity, collector status, and device logs.\n\n**Limitations:**\nDirect observation telemetry; does not independently establish root cause.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -341,7 +378,7 @@
         "type": "alexanderzobnin-zabbix-datasource",
         "uid": "PA67C5EADE9207728"
       },
-      "description": "Operational notification delivery rate and Dead Letter Queue (DLQ) state across SMTP Email, SMS Paging, and ServiceNow ITSM. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.",
+      "description": "**What it shows:**\nOperational notification delivery rate and Dead Letter Queue (DLQ) state across SMTP Email, SMS Paging, and ServiceNow ITSM. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.\n\n**Data source:**\nZabbix Telemetry Engine / Verified Monitoring Exporter.\n\n**Why it matters:**\nOperational monitoring of enterprise infrastructure performance and service availability.\n\n**Calculation:**\nStandard platform measurement units and temporal aggregation.\n\n**Interpretation:**\nNormal baselines indicate healthy service state. Deviations warrant investigation.\n\n**Collection and freshness:**\nPolled periodically. Expected freshness: < 60 seconds.\n\n**Troubleshooting:**\nInspect upstream network connectivity, collector status, and device logs.\n\n**Limitations:**\nDirect observation telemetry; does not independently establish root cause.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -420,7 +457,7 @@
     ]
   },
   "timezone": "browser",
-  "title": "Nawari \u2014 Enterprise Executive Overview & Fleet Availability",
+  "title": "Assurance | Station Health & P1/P2 [Uninstrumented]",
   "uid": "nawari-enterprise-overview",
   "version": 1
 }

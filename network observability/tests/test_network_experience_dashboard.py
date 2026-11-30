@@ -168,7 +168,7 @@ class DashboardLiveMimirIntegrationTests(unittest.TestCase):
     def setUp(self):
         with open(DASHBOARD_PATH) as f:
             self.dashboard = json.load(f)
-        self.mock_instance = "Pascals-MacBook-Pro.local"
+        self.mock_instance = "endpoint-01.example.internal"
         self.mock_target = "fixture-portal_page"
 
     def test_promql_syntax_against_live_mimir(self):
@@ -207,7 +207,7 @@ class DashboardLiveGrafanaIntegrationTests(unittest.TestCase):
     def setUp(self):
         with open(DASHBOARD_PATH) as f:
             self.dashboard = json.load(f)
-        self.mock_instance = "Pascals-MacBook-Pro.local"
+        self.mock_instance = "endpoint-01.example.internal"
         self.mock_target = "fixture-portal_page"
         auth_str = "admin:nawari_grafana_dev_pass"
         self.b64_auth = base64.b64encode(auth_str.encode()).decode()

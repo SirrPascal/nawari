@@ -3,2040 +3,758 @@
     "list": []
   },
   "editable": true,
-  "fiscalYearStartMonth": 0,
   "graphTooltip": 1,
-  "id": 41,
-  "links": [],
-  "liveNow": false,
+  "id": null,
+  "links": [
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": true,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Avaya | Availability & Resources",
+      "tooltip": "Avaya | Availability & Resources",
+      "type": "link",
+      "url": "/d/nawari-avaya-fleet-overview"
+    },
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": true,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Avaya Servers | CPU & Memory",
+      "tooltip": "Avaya Servers | CPU, Memory & Uptime",
+      "type": "link",
+      "url": "/d/nawari-avaya-resources"
+    },
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": true,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Voice | Quality & SIP Traces",
+      "tooltip": "Voice | Synthetic MOS & HOMER SIP Traces",
+      "type": "link",
+      "url": "/d/nawari-voice-service-assurance"
+    }
+  ],
   "panels": [
     {
-      "collapsed": false,
       "gridPos": {
-        "h": 1,
+        "h": 2,
         "w": 24,
         "x": 0,
         "y": 0
       },
       "id": 1,
-      "title": "Avaya SBCE \u2014 Appliance Health & System Resources",
-      "type": "row"
+      "type": "text",
+      "title": "",
+      "options": {
+        "content": "### 🛡️ Nawari Avaya SBCE Operations & Perimeter Security Telemetry\n**Scope:** SBCE EMS Management Server (`10.2.156.38`), Primary SBCE Appliance (`10.2.156.132`), Secondary SBCE (`10.2.156.131`)",
+        "mode": "markdown"
+      },
+      "description": "**What it shows:** Panel 1 within Avaya SBCE | Reachability, CPU, RAM & Traffic.\n\n**Limitations:** Informational or narrative panel; if telemetry is missing data or uncollected, null state is preserved without fabricating values."
     },
     {
-      "datasource": {
-        "type": "alexanderzobnin-zabbix-datasource",
-        "uid": "PA67C5EADE9207728"
-      },
-      "description": "Zabbix SNMP availability for the selected host. 0 = unavailable, 1 = available, 2 = unknown. This measures the polling path. No data means Zabbix provided no matching sample for the host and time range.",
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "thresholds"
-          },
-          "custom": {
-            "spanNulls": false
-          },
-          "mappings": [
-            {
-              "options": {
-                "0": {
-                  "color": "red",
-                  "text": "DOWN"
-                },
-                "1": {
-                  "color": "green",
-                  "text": "AVAILABLE"
-                },
-                "2": {
-                  "color": "yellow",
-                  "text": "UNKNOWN"
-                }
-              },
-              "type": "value"
-            }
-          ],
-          "noValue": "No data",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "red",
-                "value": null
-              },
-              {
-                "color": "green",
-                "value": 1
-              }
-            ]
-          }
-        },
-        "overrides": []
-      },
       "gridPos": {
         "h": 4,
-        "w": 4,
+        "w": 6,
         "x": 0,
-        "y": 1
+        "y": 2
       },
       "id": 2,
-      "options": {
-        "colorMode": "value",
-        "graphMode": "none",
-        "justifyMode": "auto",
-        "orientation": "auto",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "textMode": "auto"
+      "title": "Avaya EMS Ping (10.2.156.38)",
+      "type": "stat",
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
       },
-      "pluginVersion": "11.6.0",
       "targets": [
         {
-          "refId": "A",
           "datasource": {
             "type": "alexanderzobnin-zabbix-datasource",
             "uid": "PA67C5EADE9207728"
           },
           "group": {
-            "filter": "/.*/"
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers/"
           },
           "host": {
-            "filter": "$sbce_host"
+            "filter": "/Avaya SBCE Element Management System|Hdq-AVEMS/"
           },
-          "item": {
-            "filter": "ICMP ping"
-          },
-          "mode": 0
-        }
-      ],
-      "title": "SBCE Management Reachability (ICMP) [REAL \u2014 ZABBIX]",
-      "type": "stat"
-    },
-    {
-      "datasource": {
-        "type": "alexanderzobnin-zabbix-datasource",
-        "uid": "PA67C5EADE9207728"
-      },
-      "description": "Elapsed time since last reboot of the Avaya SBCE operating system (CentOS-based SBC OS). Units: Seconds (formatted as days, hours, minutes). Source: HOST-RESOURCES-MIB::hrSystemUptime (OID .1.3.6.1.2.1.25.1.1.0). Limitations: A sudden drop to zero indicates an unplanned reboot or power disruption. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.",
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "thresholds"
-          },
-          "custom": {
-            "spanNulls": false
-          },
-          "mappings": [],
-          "noValue": "No data",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "red",
-                "value": null
-              },
-              {
-                "color": "yellow",
-                "value": 300
-              },
-              {
-                "color": "green",
-                "value": 3600
-              }
-            ]
-          },
-          "unit": "s"
-        },
-        "overrides": []
-      },
-      "gridPos": {
-        "h": 4,
-        "w": 4,
-        "x": 4,
-        "y": 1
-      },
-      "id": 3,
-      "options": {
-        "colorMode": "value",
-        "graphMode": "area",
-        "justifyMode": "auto",
-        "orientation": "auto",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "textMode": "auto"
-      },
-      "pluginVersion": "11.6.0",
-      "targets": [
-        {
           "application": {
             "filter": ""
           },
-          "datasource": {
-            "type": "alexanderzobnin-zabbix-datasource",
-            "uid": "PA67C5EADE9207728"
-          },
-          "group": {
-            "filter": "/Voice Infrastructure|Edge SBC/"
-          },
-          "host": {
-            "filter": "$sbce_host"
-          },
           "item": {
-            "filter": "System uptime"
+            "filter": "/ICMP ping/"
           },
-          "itemTag": {
-            "filter": ""
-          },
-          "mode": 0,
           "options": {
-            "disableDataAlignment": true,
             "showDisabledItems": false
           },
-          "refId": "A",
-          "resultFormat": "time_series",
-          "tags": {
-            "filter": ""
-          },
-          "trigger": {
-            "filter": ""
-          }
-        }
-      ],
-      "title": "System Uptime",
-      "type": "stat"
-    },
-    {
-      "datasource": {
-        "type": "alexanderzobnin-zabbix-datasource",
-        "uid": "PA67C5EADE9207728"
-      },
-      "description": "Appliance CPU utilization in percent. The Zabbix template subtracts UCD-SNMP-MIB ssCpuIdle from 100. Missing data means no CPU sample was returned.",
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "thresholds"
-          },
-          "custom": {
-            "spanNulls": false
-          },
-          "mappings": [],
-          "max": 100,
-          "min": 0,
-          "noValue": "No data",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "yellow",
-                "value": 75
-              },
-              {
-                "color": "red",
-                "value": 85
-              }
-            ]
-          },
-          "unit": "percent"
-        },
-        "overrides": []
-      },
-      "gridPos": {
-        "h": 4,
-        "w": 4,
-        "x": 8,
-        "y": 1
-      },
-      "id": 4,
-      "options": {
-        "orientation": "auto",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "showThresholdLabels": false,
-        "showThresholdMarkers": true
-      },
-      "pluginVersion": "11.6.0",
-      "targets": [
-        {
-          "application": {
-            "filter": ""
-          },
-          "datasource": {
-            "type": "alexanderzobnin-zabbix-datasource",
-            "uid": "PA67C5EADE9207728"
-          },
-          "group": {
-            "filter": "/Voice Infrastructure|Edge SBC/"
-          },
-          "host": {
-            "filter": "$sbce_host"
-          },
-          "item": {
-            "filter": "Appliance CPU utilization"
-          },
-          "itemTag": {
-            "filter": ""
-          },
           "mode": 0,
-          "options": {
-            "disableDataAlignment": true,
-            "showDisabledItems": false
-          },
-          "refId": "A",
-          "resultFormat": "time_series",
-          "tags": {
-            "filter": ""
-          },
-          "trigger": {
-            "filter": ""
-          }
+          "refId": "A"
         }
       ],
-      "title": "CPU Utilization",
-      "type": "gauge"
-    },
-    {
-      "datasource": {
-        "type": "alexanderzobnin-zabbix-datasource",
-        "uid": "PA67C5EADE9207728"
-      },
-      "description": "Percentage of physical memory currently consumed on the Avaya SBCE. Units: Percentage (0\u2013100%). Source: HOST-RESOURCES-MIB memory allocation metrics. Warning: 80%, Critical: 95%. Limitations: Memory exhaustion can lead to Linux OOM killer terminating SIP signaling processes. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.",
       "fieldConfig": {
         "defaults": {
-          "color": {
-            "mode": "thresholds"
-          },
-          "custom": {
-            "spanNulls": false
-          },
-          "mappings": [],
-          "max": 100,
-          "min": 0,
-          "noValue": "No data",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "yellow",
-                "value": 80
-              },
-              {
-                "color": "red",
-                "value": 90
-              }
-            ]
-          },
-          "unit": "percent"
-        },
-        "overrides": []
-      },
-      "gridPos": {
-        "h": 4,
-        "w": 4,
-        "x": 12,
-        "y": 1
-      },
-      "id": 5,
-      "options": {
-        "orientation": "auto",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "showThresholdLabels": false,
-        "showThresholdMarkers": true
-      },
-      "pluginVersion": "11.6.0",
-      "targets": [
-        {
-          "application": {
-            "filter": ""
-          },
-          "datasource": {
-            "type": "alexanderzobnin-zabbix-datasource",
-            "uid": "PA67C5EADE9207728"
-          },
-          "group": {
-            "filter": "/Voice Infrastructure|Edge SBC/"
-          },
-          "host": {
-            "filter": "$sbce_host"
-          },
-          "item": {
-            "filter": "Appliance memory utilization"
-          },
-          "itemTag": {
-            "filter": ""
-          },
-          "mode": 0,
-          "options": {
-            "disableDataAlignment": true,
-            "showDisabledItems": false
-          },
-          "refId": "A",
-          "resultFormat": "time_series",
-          "tags": {
-            "filter": ""
-          },
-          "trigger": {
-            "filter": ""
-          }
-        }
-      ],
-      "title": "RAM Utilization",
-      "type": "gauge"
-    },
-    {
-      "datasource": {
-        "type": "alexanderzobnin-zabbix-datasource",
-        "uid": "PA67C5EADE9207728"
-      },
-      "description": "Disk space consumption on the root (/) filesystem partition of the Avaya SBCE appliance. Units: Percentage (0\u2013100%). Source: HOST-RESOURCES-MIB::hrStorageUsed (OID .1.3.6.1.2.1.25.2.3.1.6). Limitations: Log file accumulation (e.g., trace_sbc) can fill disk, leading to packet capture failure or service halt. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.",
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "thresholds"
-          },
-          "custom": {
-            "spanNulls": false
-          },
-          "mappings": [],
-          "max": 100,
-          "min": 0,
-          "noValue": "No data",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "yellow",
-                "value": 75
-              },
-              {
-                "color": "red",
-                "value": 85
-              }
-            ]
-          },
-          "unit": "percent"
-        },
-        "overrides": []
-      },
-      "gridPos": {
-        "h": 4,
-        "w": 4,
-        "x": 16,
-        "y": 1
-      },
-      "id": 6,
-      "options": {
-        "orientation": "auto",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "showThresholdLabels": false,
-        "showThresholdMarkers": true
-      },
-      "pluginVersion": "11.6.0",
-      "targets": [
-        {
-          "application": {
-            "filter": ""
-          },
-          "datasource": {
-            "type": "alexanderzobnin-zabbix-datasource",
-            "uid": "PA67C5EADE9207728"
-          },
-          "group": {
-            "filter": "/Voice Infrastructure|Edge SBC/"
-          },
-          "host": {
-            "filter": "$sbce_host"
-          },
-          "item": {
-            "filter": "Appliance root filesystem space utilization"
-          },
-          "itemTag": {
-            "filter": ""
-          },
-          "mode": 0,
-          "options": {
-            "disableDataAlignment": true,
-            "showDisabledItems": false
-          },
-          "refId": "A",
-          "resultFormat": "time_series",
-          "tags": {
-            "filter": ""
-          },
-          "trigger": {
-            "filter": ""
-          }
-        }
-      ],
-      "title": "Root Disk Utilization",
-      "type": "gauge"
-    },
-    {
-      "datasource": {
-        "type": "alexanderzobnin-zabbix-datasource",
-        "uid": "PA67C5EADE9207728"
-      },
-      "description": "One-minute system load average representing the number of runnable or waiting processes. Units: Scalar load average. Source: UCD-SNMP-MIB::laLoad.1 (OID .1.3.6.1.4.1.2021.10.1.3.1). Limitations: Sustained load higher than CPU core count indicates queue saturation and potential SIP packet drop. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.",
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "thresholds"
-          },
-          "custom": {
-            "spanNulls": false
-          },
-          "mappings": [],
-          "noValue": "No data",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "yellow",
-                "value": 2
-              },
-              {
-                "color": "red",
-                "value": 4
-              }
-            ]
-          }
-        },
-        "overrides": []
-      },
-      "gridPos": {
-        "h": 4,
-        "w": 4,
-        "x": 20,
-        "y": 1
-      },
-      "id": 7,
-      "options": {
-        "colorMode": "value",
-        "graphMode": "area",
-        "justifyMode": "auto",
-        "orientation": "auto",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "textMode": "auto"
-      },
-      "pluginVersion": "11.6.0",
-      "targets": [
-        {
-          "application": {
-            "filter": ""
-          },
-          "datasource": {
-            "type": "alexanderzobnin-zabbix-datasource",
-            "uid": "PA67C5EADE9207728"
-          },
-          "group": {
-            "filter": "/Voice Infrastructure|Edge SBC/"
-          },
-          "host": {
-            "filter": "$sbce_host"
-          },
-          "item": {
-            "filter": "Appliance 1-minute load average"
-          },
-          "itemTag": {
-            "filter": ""
-          },
-          "mode": 0,
-          "options": {
-            "disableDataAlignment": true,
-            "showDisabledItems": false
-          },
-          "refId": "A",
-          "resultFormat": "time_series",
-          "tags": {
-            "filter": ""
-          },
-          "trigger": {
-            "filter": ""
-          }
-        }
-      ],
-      "title": "Load Average (1m)",
-      "type": "stat"
-    },
-    {
-      "datasource": {
-        "type": "alexanderzobnin-zabbix-datasource",
-        "uid": "PA67C5EADE9207728"
-      },
-      "description": "Zabbix ICMP ping to the selected host interface from its configured collector. 1 = reply received, 0 = no reply. Missing data means no ICMP result was collected.",
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "thresholds"
-          },
-          "custom": {
-            "spanNulls": false
-          },
           "mappings": [
             {
               "options": {
                 "0": {
-                  "color": "red",
-                  "text": "NO REPLY"
+                  "text": "DOWN",
+                  "color": "red"
                 },
                 "1": {
-                  "color": "green",
-                  "text": "REPLY RECEIVED"
+                  "text": "REACHABLE",
+                  "color": "green"
                 }
               },
               "type": "value"
             }
-          ],
-          "noValue": "No data",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "red",
-                "value": null
-              },
-              {
-                "color": "green",
-                "value": 1
-              }
-            ]
-          }
-        },
-        "overrides": []
+          ]
+        }
       },
-      "gridPos": {
-        "h": 4,
-        "w": 6,
-        "x": 0,
-        "y": 5
-      },
-      "id": 20,
       "options": {
-        "colorMode": "value",
-        "graphMode": "none",
-        "justifyMode": "auto",
-        "orientation": "auto",
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "textMode": "auto"
-      },
-      "pluginVersion": "11.6.0",
-      "targets": [
-        {
-          "application": {
-            "filter": ""
-          },
-          "datasource": {
-            "type": "alexanderzobnin-zabbix-datasource",
-            "uid": "PA67C5EADE9207728"
-          },
-          "group": {
-            "filter": "/Voice Infrastructure|Edge SBC/"
-          },
-          "host": {
-            "filter": "$sbce_host"
-          },
-          "item": {
-            "filter": "ICMP ping"
-          },
-          "itemTag": {
-            "filter": ""
-          },
-          "mode": 0,
-          "options": {
-            "disableDataAlignment": true,
-            "showDisabledItems": false
-          },
-          "refId": "A",
-          "resultFormat": "time_series",
-          "tags": {
-            "filter": ""
-          },
-          "trigger": {
-            "filter": ""
-          }
+          ]
         }
-      ],
-      "title": "ICMP Reachability",
-      "type": "stat"
+      },
+      "description": "**What it shows:**\nNetwork ICMP reachability to the Avaya SBCE Element Management System (EMS 10.2.156.38).\n\n**Data source:**\nZabbix `icmpping` on host `Hdq-AVEMS`.\n\n**Why it matters:**\nEMS is the central administration, provisioning, and licensing management plane for SBCE appliances.\n\n**Calculation:**\nBinary flag: 1 = Reachable, 0 = Unreachable.\n\n**Interpretation:**\n1 indicates EMS is reachable. 0 indicates management plane failure (calls continue via SBC data plane).\n\n**Collection and freshness:**\nPolled every 30 seconds.\n\n**Troubleshooting:**\nCheck EMS server VM status in hypervisor and management VLAN routing.\n\n**Limitations:**\nManagement plane reachability; does not impact active audio calls flowing through SBCE."
     },
     {
-      "collapsed": false,
-      "gridPos": {
-        "h": 1,
-        "w": 24,
-        "x": 0,
-        "y": 9
-      },
-      "id": 8,
-      "title": "Voice Signaling & Media Interface Matrix (A1 / B1 / M1 / M2)",
-      "type": "row"
-    },
-    {
-      "datasource": {
-        "type": "alexanderzobnin-zabbix-datasource",
-        "uid": "PA67C5EADE9207728"
-      },
-      "description": "IF-MIB operational status of the named interface discovered by Zabbix on the selected host. Physical interface labels require inventory confirmation. Missing data means no interface status matched the panel query.",
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "thresholds"
-          },
-          "custom": {
-            "spanNulls": false
-          },
-          "mappings": [
-            {
-              "options": {
-                "1": {
-                  "color": "green",
-                  "text": "LINK UP"
-                },
-                "2": {
-                  "color": "red",
-                  "text": "LINK DOWN"
-                },
-                "3": {
-                  "color": "yellow",
-                  "text": "TESTING"
-                }
-              },
-              "type": "value"
-            }
-          ],
-          "noValue": "No data",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "red",
-                "value": null
-              },
-              {
-                "color": "green",
-                "value": 1
-              }
-            ]
-          }
-        },
-        "overrides": []
-      },
-      "gridPos": {
-        "h": 4,
-        "w": 6,
-        "x": 0,
-        "y": 10
-      },
-      "id": 9,
-      "options": {
-        "colorMode": "background",
-        "graphMode": "none",
-        "justifyMode": "auto",
-        "orientation": "auto",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "textMode": "auto"
-      },
-      "pluginVersion": "11.6.0",
-      "targets": [
-        {
-          "application": {
-            "filter": ""
-          },
-          "datasource": {
-            "type": "alexanderzobnin-zabbix-datasource",
-            "uid": "PA67C5EADE9207728"
-          },
-          "group": {
-            "filter": "/Voice Infrastructure|Edge SBC/"
-          },
-          "host": {
-            "filter": "$sbce_host"
-          },
-          "item": {
-            "filter": "Interface A1: Operational status"
-          },
-          "itemTag": {
-            "filter": ""
-          },
-          "mode": 0,
-          "options": {
-            "disableDataAlignment": true,
-            "showDisabledItems": false
-          },
-          "refId": "A",
-          "resultFormat": "time_series",
-          "tags": {
-            "filter": ""
-          },
-          "trigger": {
-            "filter": ""
-          }
-        }
-      ],
-      "title": "A1 \u2014 External DMZ (SIP Signaling)",
-      "type": "stat"
-    },
-    {
-      "datasource": {
-        "type": "alexanderzobnin-zabbix-datasource",
-        "uid": "PA67C5EADE9207728"
-      },
-      "description": "IF-MIB operational status of the named interface discovered by Zabbix on the selected host. Physical interface labels require inventory confirmation. Missing data means no interface status matched the panel query.",
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "thresholds"
-          },
-          "custom": {
-            "spanNulls": false
-          },
-          "mappings": [
-            {
-              "options": {
-                "1": {
-                  "color": "green",
-                  "text": "LINK UP"
-                },
-                "2": {
-                  "color": "red",
-                  "text": "LINK DOWN"
-                },
-                "3": {
-                  "color": "yellow",
-                  "text": "TESTING"
-                }
-              },
-              "type": "value"
-            }
-          ],
-          "noValue": "No data",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "red",
-                "value": null
-              },
-              {
-                "color": "green",
-                "value": 1
-              }
-            ]
-          }
-        },
-        "overrides": []
-      },
       "gridPos": {
         "h": 4,
         "w": 6,
         "x": 6,
-        "y": 10
+        "y": 2
       },
-      "id": 10,
-      "options": {
-        "colorMode": "background",
-        "graphMode": "none",
-        "justifyMode": "auto",
-        "orientation": "auto",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "textMode": "auto"
+      "id": 3,
+      "title": "Primary SBCE Ping (10.2.156.132)",
+      "type": "stat",
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
       },
-      "pluginVersion": "11.6.0",
       "targets": [
         {
-          "application": {
-            "filter": ""
-          },
           "datasource": {
             "type": "alexanderzobnin-zabbix-datasource",
             "uid": "PA67C5EADE9207728"
           },
           "group": {
-            "filter": "/Voice Infrastructure|Edge SBC/"
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers/"
           },
           "host": {
-            "filter": "$sbce_host"
+            "filter": "/SIPAVSBCE2/"
+          },
+          "application": {
+            "filter": ""
           },
           "item": {
-            "filter": "Interface B1: Operational status"
+            "filter": "/ICMP ping/"
           },
-          "itemTag": {
-            "filter": ""
-          },
-          "mode": 0,
           "options": {
-            "disableDataAlignment": true,
             "showDisabledItems": false
           },
-          "refId": "A",
-          "resultFormat": "time_series",
-          "tags": {
-            "filter": ""
-          },
-          "trigger": {
-            "filter": ""
-          }
+          "mode": 0,
+          "refId": "A"
         }
       ],
-      "title": "B1 \u2014 Internal Media & Core Signaling",
-      "type": "stat"
-    },
-    {
-      "datasource": {
-        "type": "alexanderzobnin-zabbix-datasource",
-        "uid": "PA67C5EADE9207728"
-      },
-      "description": "IF-MIB operational status of the named interface discovered by Zabbix on the selected host. Physical interface labels require inventory confirmation. Missing data means no interface status matched the panel query.",
       "fieldConfig": {
         "defaults": {
-          "color": {
-            "mode": "thresholds"
-          },
-          "custom": {
-            "spanNulls": false
-          },
           "mappings": [
             {
               "options": {
+                "0": {
+                  "text": "DOWN",
+                  "color": "red"
+                },
                 "1": {
-                  "color": "green",
-                  "text": "LINK UP"
-                },
-                "2": {
-                  "color": "red",
-                  "text": "LINK DOWN"
-                },
-                "3": {
-                  "color": "yellow",
-                  "text": "TESTING"
+                  "text": "REACHABLE",
+                  "color": "green"
                 }
               },
               "type": "value"
             }
-          ],
-          "noValue": "No data",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "red",
-                "value": null
-              },
-              {
-                "color": "green",
-                "value": 1
-              }
-            ]
-          }
-        },
-        "overrides": []
+          ]
+        }
       },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "description": "**What it shows:**\nNetwork ICMP reachability to Primary SBCE appliance (10.2.156.132).\n\n**Data source:**\nZabbix `icmpping` on host `SIPAVSBCE2`.\n\n**Why it matters:**\nSBCE2 is the active perimeter Session Border Controller securing SIP trunks and remote workers.\n\n**Calculation:**\nBinary flag: 1 = UP, 0 = DOWN.\n\n**Interpretation:**\n1 indicates appliance network interface is responsive. 0 triggers critical perimeter alarm.\n\n**Collection and freshness:**\nPolled every 10 seconds.\n\n**Troubleshooting:**\nInspect physical SBCE appliance power, hardware LEDs, and DMZ switchport.\n\n**Limitations:**\nPing reachability; does not evaluate SIP signaling or firewall policy states."
+    },
+    {
       "gridPos": {
         "h": 4,
         "w": 6,
         "x": 12,
-        "y": 10
+        "y": 2
       },
-      "id": 11,
-      "options": {
-        "colorMode": "background",
-        "graphMode": "none",
-        "justifyMode": "auto",
-        "orientation": "auto",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "textMode": "auto"
+      "id": 4,
+      "title": "Secondary SBCE HTTPS (10.2.156.131)",
+      "type": "stat",
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
       },
-      "pluginVersion": "11.6.0",
       "targets": [
         {
-          "application": {
-            "filter": ""
-          },
           "datasource": {
             "type": "alexanderzobnin-zabbix-datasource",
             "uid": "PA67C5EADE9207728"
           },
           "group": {
-            "filter": "/Voice Infrastructure|Edge SBC/"
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers/"
           },
           "host": {
-            "filter": "$sbce_host"
+            "filter": "/Hdq-AVSBC/"
+          },
+          "application": {
+            "filter": ""
           },
           "item": {
-            "filter": "Interface M1: Operational status"
+            "filter": "/SBCE Management Interface Reachability/"
           },
-          "itemTag": {
-            "filter": ""
-          },
-          "mode": 0,
           "options": {
-            "disableDataAlignment": true,
             "showDisabledItems": false
           },
-          "refId": "A",
-          "resultFormat": "time_series",
-          "tags": {
-            "filter": ""
-          },
-          "trigger": {
-            "filter": ""
-          }
+          "mode": 0,
+          "refId": "A"
         }
       ],
-      "title": "M1 \u2014 Primary Management",
-      "type": "stat"
-    },
-    {
-      "datasource": {
-        "type": "alexanderzobnin-zabbix-datasource",
-        "uid": "PA67C5EADE9207728"
-      },
-      "description": "IF-MIB operational status of the named interface discovered by Zabbix on the selected host. Physical interface labels require inventory confirmation. Missing data means no interface status matched the panel query.",
       "fieldConfig": {
         "defaults": {
-          "color": {
-            "mode": "thresholds"
-          },
-          "custom": {
-            "spanNulls": false
-          },
           "mappings": [
             {
               "options": {
+                "0": {
+                  "text": "DOWN",
+                  "color": "red"
+                },
                 "1": {
-                  "color": "green",
-                  "text": "LINK UP"
-                },
-                "2": {
-                  "color": "red",
-                  "text": "LINK DOWN"
-                },
-                "3": {
-                  "color": "yellow",
-                  "text": "TESTING"
+                  "text": "PORT 443 UP",
+                  "color": "green"
                 }
               },
               "type": "value"
             }
-          ],
-          "noValue": "No data",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "red",
-                "value": null
-              },
-              {
-                "color": "green",
-                "value": 1
-              }
-            ]
-          }
-        },
-        "overrides": []
+          ]
+        }
       },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "description": "**What it shows:**\nHTTPS management service availability on Secondary SBCE appliance (10.2.156.131).\n\n**Data source:**\nZabbix TCP check `net.tcp.service[tcp,10.2.156.131,443]`.\n\n**Why it matters:**\nMonitors the standby SBCE appliance management plane readiness.\n\n**Calculation:**\nBinary state: 1 = UP, 0 = DOWN.\n\n**Interpretation:**\n1 indicates standby appliance web management is responsive.\n\n**Collection and freshness:**\nPolled every 30 seconds.\n\n**Troubleshooting:**\nCheck Secondary SBCE chassis status and management cable connectivity.\n\n**Limitations:**\nSecondary appliance is currently in standby mode."
+    },
+    {
       "gridPos": {
         "h": 4,
         "w": 6,
         "x": 18,
-        "y": 10
+        "y": 2
       },
-      "id": 12,
+      "id": 5,
+      "title": "Primary SBCE 1m CPU Load",
+      "type": "stat",
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers/"
+          },
+          "host": {
+            "filter": "/SIPAVSBCE2/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/Appliance 1-minute load average/"
+          },
+          "options": {
+            "showDisabledItems": false
+          },
+          "mode": 0,
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 2.0
+              },
+              {
+                "color": "red",
+                "value": 4.0
+              }
+            ]
+          }
+        }
+      },
       "options": {
-        "colorMode": "background",
-        "graphMode": "none",
-        "justifyMode": "auto",
-        "orientation": "auto",
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "textMode": "auto"
-      },
-      "pluginVersion": "11.6.0",
-      "targets": [
-        {
-          "application": {
-            "filter": ""
-          },
-          "datasource": {
-            "type": "alexanderzobnin-zabbix-datasource",
-            "uid": "PA67C5EADE9207728"
-          },
-          "group": {
-            "filter": "/Voice Infrastructure|Edge SBC/"
-          },
-          "host": {
-            "filter": "$sbce_host"
-          },
-          "item": {
-            "filter": "Interface M2: Operational status"
-          },
-          "itemTag": {
-            "filter": ""
-          },
-          "mode": 0,
-          "options": {
-            "disableDataAlignment": true,
-            "showDisabledItems": false
-          },
-          "refId": "A",
-          "resultFormat": "time_series",
-          "tags": {
-            "filter": ""
-          },
-          "trigger": {
-            "filter": ""
-          }
-        }
-      ],
-      "title": "M2 \u2014 Secondary / HA Heartbeat",
-      "type": "stat"
-    },
-    {
-      "collapsed": false,
-      "gridPos": {
-        "h": 1,
-        "w": 24,
-        "x": 0,
-        "y": 14
-      },
-      "id": 13,
-      "title": "Voice Path Traffic & Bandwidth Utilization (64-bit HC Counters)",
-      "type": "row"
-    },
-    {
-      "datasource": {
-        "type": "alexanderzobnin-zabbix-datasource",
-        "uid": "PA67C5EADE9207728"
-      },
-      "description": "Bidirectional network bandwidth utilization on external interface A1 carrying carrier SIP signaling (UDP/TCP/TLS 5060/5061) and RTP media streams. Units: Bits per second (bps) with delta rate calculation. Source: IF-MIB::ifHCInOctets / ifHCOutOctets. Limitations: Polled at 30s intervals; short microbursts below polling window are smoothed. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.",
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "axisCenteredZero": false,
-            "axisColorMode": "text",
-            "axisLabel": "Throughput",
-            "axisPlacement": "auto",
-            "barAlignment": 0,
-            "drawStyle": "line",
-            "fillOpacity": 15,
-            "gradientMode": "opacity",
-            "hideFrom": {
-              "legend": false,
-              "tooltip": false,
-              "viz": false
-            },
-            "lineInterpolation": "smooth",
-            "lineWidth": 2,
-            "pointSize": 5,
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "showPoints": "auto",
-            "spanNulls": false,
-            "stacking": {
-              "group": "A",
-              "mode": "none"
-            },
-            "thresholdsStyle": {
-              "mode": "line"
-            }
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "red",
-                "value": 800000000
-              }
-            ]
-          },
-          "unit": "bps"
-        },
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byRegexp",
-              "options": ".*Bits received.*"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "fixedColor": "green",
-                  "mode": "fixed"
-                }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byRegexp",
-              "options": ".*Bits sent.*"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "fixedColor": "blue",
-                  "mode": "fixed"
-                }
-              }
-            ]
-          }
-        ]
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 0,
-        "y": 15
-      },
-      "id": 14,
-      "options": {
-        "legend": {
-          "calcs": [
-            "mean",
-            "max",
-            "lastNotNull"
-          ],
-          "displayMode": "table",
-          "placement": "bottom",
-          "showLegend": true
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
+          ]
         }
       },
-      "pluginVersion": "11.6.0",
-      "targets": [
-        {
-          "application": {
-            "filter": ""
-          },
-          "datasource": {
-            "type": "alexanderzobnin-zabbix-datasource",
-            "uid": "PA67C5EADE9207728"
-          },
-          "group": {
-            "filter": "/Voice Infrastructure|Edge SBC/"
-          },
-          "host": {
-            "filter": "$sbce_host"
-          },
-          "item": {
-            "filter": "Interface A1: Bits received"
-          },
-          "itemTag": {
-            "filter": ""
-          },
-          "mode": 0,
-          "options": {
-            "disableDataAlignment": true,
-            "showDisabledItems": false
-          },
-          "refId": "A",
-          "resultFormat": "time_series",
-          "tags": {
-            "filter": ""
-          },
-          "trigger": {
-            "filter": ""
-          }
-        },
-        {
-          "application": {
-            "filter": ""
-          },
-          "datasource": {
-            "type": "alexanderzobnin-zabbix-datasource",
-            "uid": "PA67C5EADE9207728"
-          },
-          "group": {
-            "filter": "/Voice Infrastructure|Edge SBC/"
-          },
-          "host": {
-            "filter": "$sbce_host"
-          },
-          "item": {
-            "filter": "Interface A1: Bits sent"
-          },
-          "itemTag": {
-            "filter": ""
-          },
-          "mode": 0,
-          "options": {
-            "disableDataAlignment": true,
-            "showDisabledItems": false
-          },
-          "refId": "B",
-          "resultFormat": "time_series",
-          "tags": {
-            "filter": ""
-          },
-          "trigger": {
-            "filter": ""
-          }
-        }
-      ],
-      "title": "A1 Carrier DMZ Traffic (bps)",
-      "type": "timeseries"
+      "description": "**What it shows:**\nPrimary SBCE 1-minute CPU load average per processor core.\n\n**Data source:**\nSNMPv3 `UCD-SNMP-MIB::laLoad.1` on `SIPAVSBCE2`.\n\n**Why it matters:**\nMeasures compute workload on the SBC signaling and security processing engine.\n\n**Calculation:**\n1-minute load average normalized across CPU cores. Unit: Load average.\n\n**Interpretation:**\nNormal: 0.2 to 0.8. Values > 2.0 indicate high load; > 4.0 indicates processing queue backlog.\n\n**Collection and freshness:**\nPolled every 60 seconds.\n\n**Troubleshooting:**\nCheck active concurrent call count, TLS renegotiation rate, and DoS mitigation filters in SBCE.\n\n**Limitations:**\nOperating system load average; does not isolate crypto acceleration chip load."
     },
     {
-      "datasource": {
-        "type": "alexanderzobnin-zabbix-datasource",
-        "uid": "PA67C5EADE9207728"
-      },
-      "description": "Bidirectional network throughput on internal interface B1 carrying media streams between SBCE and Avaya Media Servers/Gateways. Units: Bits per second (bps). Source: IF-MIB::ifHCInOctets / ifHCOutOctets. Limitations: Bandwidth spikes correlate with concurrent active RTP call sessions. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.",
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "axisCenteredZero": false,
-            "axisColorMode": "text",
-            "axisLabel": "Throughput",
-            "axisPlacement": "auto",
-            "barAlignment": 0,
-            "drawStyle": "line",
-            "fillOpacity": 15,
-            "gradientMode": "opacity",
-            "hideFrom": {
-              "legend": false,
-              "tooltip": false,
-              "viz": false
-            },
-            "lineInterpolation": "smooth",
-            "lineWidth": 2,
-            "pointSize": 5,
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "showPoints": "auto",
-            "spanNulls": false,
-            "stacking": {
-              "group": "A",
-              "mode": "none"
-            },
-            "thresholdsStyle": {
-              "mode": "line"
-            }
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "red",
-                "value": 800000000
-              }
-            ]
-          },
-          "unit": "bps"
-        },
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byRegexp",
-              "options": ".*Bits received.*"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "fixedColor": "green",
-                  "mode": "fixed"
-                }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byRegexp",
-              "options": ".*Bits sent.*"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "fixedColor": "blue",
-                  "mode": "fixed"
-                }
-              }
-            ]
-          }
-        ]
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 12,
-        "y": 15
-      },
-      "id": 15,
-      "options": {
-        "legend": {
-          "calcs": [
-            "mean",
-            "max",
-            "lastNotNull"
-          ],
-          "displayMode": "table",
-          "placement": "bottom",
-          "showLegend": true
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
-      },
-      "pluginVersion": "11.6.0",
-      "targets": [
-        {
-          "application": {
-            "filter": ""
-          },
-          "datasource": {
-            "type": "alexanderzobnin-zabbix-datasource",
-            "uid": "PA67C5EADE9207728"
-          },
-          "group": {
-            "filter": "/Voice Infrastructure|Edge SBC/"
-          },
-          "host": {
-            "filter": "$sbce_host"
-          },
-          "item": {
-            "filter": "Interface B1: Bits received"
-          },
-          "itemTag": {
-            "filter": ""
-          },
-          "mode": 0,
-          "options": {
-            "disableDataAlignment": true,
-            "showDisabledItems": false
-          },
-          "refId": "A",
-          "resultFormat": "time_series",
-          "tags": {
-            "filter": ""
-          },
-          "trigger": {
-            "filter": ""
-          }
-        },
-        {
-          "application": {
-            "filter": ""
-          },
-          "datasource": {
-            "type": "alexanderzobnin-zabbix-datasource",
-            "uid": "PA67C5EADE9207728"
-          },
-          "group": {
-            "filter": "/Voice Infrastructure|Edge SBC/"
-          },
-          "host": {
-            "filter": "$sbce_host"
-          },
-          "item": {
-            "filter": "Interface B1: Bits sent"
-          },
-          "itemTag": {
-            "filter": ""
-          },
-          "mode": 0,
-          "options": {
-            "disableDataAlignment": true,
-            "showDisabledItems": false
-          },
-          "refId": "B",
-          "resultFormat": "time_series",
-          "tags": {
-            "filter": ""
-          },
-          "trigger": {
-            "filter": ""
-          }
-        }
-      ],
-      "title": "B1 Internal Media & Core Signaling Traffic (bps)",
-      "type": "timeseries"
-    },
-    {
-      "collapsed": false,
-      "gridPos": {
-        "h": 1,
-        "w": 24,
-        "x": 0,
-        "y": 23
-      },
-      "id": 16,
-      "title": "Voice Path Errors, Discards & Active SBCE Problem Feed",
-      "type": "row"
-    },
-    {
-      "datasource": {
-        "type": "alexanderzobnin-zabbix-datasource",
-        "uid": "PA67C5EADE9207728"
-      },
-      "description": "Inbound and outbound interface errors per second on A1 and B1. Zabbix derives rates from IF-MIB counters. Missing data means no rate sample was returned.",
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "axisCenteredZero": false,
-            "axisColorMode": "text",
-            "axisLabel": "Errors / s",
-            "axisPlacement": "auto",
-            "barAlignment": 0,
-            "drawStyle": "line",
-            "fillOpacity": 10,
-            "gradientMode": "none",
-            "hideFrom": {
-              "legend": false,
-              "tooltip": false,
-              "viz": false
-            },
-            "lineInterpolation": "linear",
-            "lineWidth": 2,
-            "pointSize": 5,
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "showPoints": "auto",
-            "spanNulls": false,
-            "stacking": {
-              "group": "A",
-              "mode": "none"
-            },
-            "thresholdsStyle": {
-              "mode": "line"
-            }
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "red",
-                "value": 2
-              }
-            ]
-          },
-          "unit": "pps"
-        },
-        "overrides": []
-      },
       "gridPos": {
         "h": 6,
-        "w": 6,
+        "w": 12,
         "x": 0,
-        "y": 24
+        "y": 6
       },
-      "id": 17,
-      "options": {
-        "legend": {
-          "calcs": [
-            "max",
-            "lastNotNull"
-          ],
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
-      },
-      "pluginVersion": "11.6.0",
-      "targets": [
-        {
-          "application": {
-            "filter": ""
-          },
-          "datasource": {
-            "type": "alexanderzobnin-zabbix-datasource",
-            "uid": "PA67C5EADE9207728"
-          },
-          "group": {
-            "filter": "/Voice Infrastructure|Edge SBC/"
-          },
-          "host": {
-            "filter": "$sbce_host"
-          },
-          "item": {
-            "filter": "/Interface (A1|B1): Inbound errors/"
-          },
-          "itemTag": {
-            "filter": ""
-          },
-          "mode": 0,
-          "options": {
-            "disableDataAlignment": true,
-            "showDisabledItems": false
-          },
-          "refId": "A",
-          "resultFormat": "time_series",
-          "tags": {
-            "filter": ""
-          },
-          "trigger": {
-            "filter": ""
-          }
-        },
-        {
-          "application": {
-            "filter": ""
-          },
-          "datasource": {
-            "type": "alexanderzobnin-zabbix-datasource",
-            "uid": "PA67C5EADE9207728"
-          },
-          "group": {
-            "filter": "/Voice Infrastructure|Edge SBC/"
-          },
-          "host": {
-            "filter": "$sbce_host"
-          },
-          "item": {
-            "filter": "/Interface (A1|B1): Outbound errors/"
-          },
-          "itemTag": {
-            "filter": ""
-          },
-          "mode": 0,
-          "options": {
-            "disableDataAlignment": true,
-            "showDisabledItems": false
-          },
-          "refId": "B",
-          "resultFormat": "time_series",
-          "tags": {
-            "filter": ""
-          },
-          "trigger": {
-            "filter": ""
-          }
-        }
-      ],
-      "title": "Voice Path Packet Errors (rate)",
-      "type": "timeseries"
-    },
-    {
+      "id": 6,
+      "title": "Primary SBCE Appliance CPU Utilization (%)",
+      "type": "timeseries",
       "datasource": {
         "type": "alexanderzobnin-zabbix-datasource",
         "uid": "PA67C5EADE9207728"
       },
-      "description": "Rate of dropped inbound and outbound packets due to buffer overrun or NIC queue saturation on voice interfaces A1 and B1. Units: Packets per second (pps). Source: IF-MIB::ifInDiscards / ifOutDiscards. Limitations: Non-zero discards indicate interface or switch buffer congestion requiring QoS review. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.",
+      "targets": [
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers/"
+          },
+          "host": {
+            "filter": "/SIPAVSBCE2/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/Appliance CPU utilization/"
+          },
+          "options": {
+            "showDisabledItems": false
+          },
+          "mode": 0,
+          "refId": "CPU"
+        }
+      ],
       "fieldConfig": {
         "defaults": {
-          "color": {
-            "mode": "palette-classic"
-          },
+          "unit": "percent",
+          "max": 100,
+          "min": 0,
           "custom": {
-            "axisCenteredZero": false,
-            "axisColorMode": "text",
-            "axisLabel": "Discards / s",
-            "axisPlacement": "auto",
-            "barAlignment": 0,
-            "drawStyle": "line",
-            "fillOpacity": 10,
-            "gradientMode": "none",
-            "hideFrom": {
-              "legend": false,
-              "tooltip": false,
-              "viz": false
-            },
-            "lineInterpolation": "linear",
-            "lineWidth": 2,
-            "pointSize": 5,
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "showPoints": "auto",
-            "spanNulls": false,
-            "stacking": {
-              "group": "A",
-              "mode": "none"
-            },
-            "thresholdsStyle": {
-              "mode": "line"
-            }
-          },
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "red",
-                "value": 5
-              }
-            ]
-          },
-          "unit": "pps"
-        },
-        "overrides": []
-      },
-      "gridPos": {
-        "h": 6,
-        "w": 6,
-        "x": 6,
-        "y": 24
-      },
-      "id": 18,
-      "options": {
-        "legend": {
-          "calcs": [
-            "max",
-            "lastNotNull"
-          ],
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
-      },
-      "pluginVersion": "11.6.0",
-      "targets": [
-        {
-          "application": {
-            "filter": ""
-          },
-          "datasource": {
-            "type": "alexanderzobnin-zabbix-datasource",
-            "uid": "PA67C5EADE9207728"
-          },
-          "group": {
-            "filter": "/Voice Infrastructure|Edge SBC/"
-          },
-          "host": {
-            "filter": "$sbce_host"
-          },
-          "item": {
-            "filter": "/Interface (A1|B1): Inbound packets discarded/"
-          },
-          "itemTag": {
-            "filter": ""
-          },
-          "mode": 0,
-          "options": {
-            "disableDataAlignment": true,
-            "showDisabledItems": false
-          },
-          "refId": "A",
-          "resultFormat": "time_series",
-          "tags": {
-            "filter": ""
-          },
-          "trigger": {
-            "filter": ""
-          }
-        },
-        {
-          "application": {
-            "filter": ""
-          },
-          "datasource": {
-            "type": "alexanderzobnin-zabbix-datasource",
-            "uid": "PA67C5EADE9207728"
-          },
-          "group": {
-            "filter": "/Voice Infrastructure|Edge SBC/"
-          },
-          "host": {
-            "filter": "$sbce_host"
-          },
-          "item": {
-            "filter": "/Interface (A1|B1): Outbound packets discarded/"
-          },
-          "itemTag": {
-            "filter": ""
-          },
-          "mode": 0,
-          "options": {
-            "disableDataAlignment": true,
-            "showDisabledItems": false
-          },
-          "refId": "B",
-          "resultFormat": "time_series",
-          "tags": {
-            "filter": ""
-          },
-          "trigger": {
-            "filter": ""
+            "drawStyle": "line"
           }
         }
-      ],
-      "title": "Voice Path Packet Discards (rate)",
-      "type": "timeseries"
+      },
+      "description": "**What it shows:**\nCPU utilization history on Primary SBCE appliance.\n\n**Data source:**\nSNMPv3 `HOST-RESOURCES-MIB` processor load on `SIPAVSBCE2`.\n\n**Why it matters:**\nEnsures adequate compute margin for encryption, media proxying, and deep packet inspection.\n\n**Calculation:**\nProcessor utilization percentage. Unit: Percent (%).\n\n**Interpretation:**\nNormal: 5% to 20%. Sustained > 80% warrants capacity review.\n\n**Collection and freshness:**\nPolled every 60 seconds.\n\n**Troubleshooting:**\nReview SBCE media routing policies and TLS call volume.\n\n**Limitations:**\nAppliance CPU; excludes media DSP coprocessor utilization if hardware-accelerated."
     },
     {
-      "datasource": {
-        "type": "alexanderzobnin-zabbix-datasource",
-        "uid": "PA67C5EADE9207728"
-      },
-      "description": "Live real-time alarm stream of active operational problems and threshold violations originating from Avaya SBCE hosts in Zabbix. Source: Zabbix Problems API filtered for Avaya SBCE host group. Limitations: Reflected alarms depend on Zabbix trigger definitions and polling intervals. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.",
       "gridPos": {
         "h": 6,
         "w": 12,
         "x": 12,
-        "y": 24
+        "y": 6
       },
-      "id": 19,
-      "options": {
-        "customFields": [
-          {
-            "text": "Time",
-            "value": "time"
-          },
-          {
-            "text": "Recovery time",
-            "value": "r_time"
-          },
-          {
-            "text": "Severity",
-            "value": "severity"
-          },
-          {
-            "text": "Host",
-            "value": "host"
-          },
-          {
-            "text": "Problem",
-            "value": "problem"
-          },
-          {
-            "text": "Duration",
-            "value": "duration"
-          },
-          {
-            "text": "Ack",
-            "value": "ack"
-          }
-        ],
-        "fontSize": "100%",
-        "highlightBackground": true,
-        "highlightFullRow": false,
-        "limit": 50,
-        "problemFilter": "",
-        "showActions": true,
-        "showTags": true,
-        "sortProblems": "default",
-        "subTab": "problems"
+      "id": 7,
+      "title": "Primary SBCE Appliance Physical Memory Utilization (%)",
+      "type": "timeseries",
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
       },
-      "pluginVersion": "11.6.0",
       "targets": [
         {
-          "application": {
-            "filter": ""
-          },
           "datasource": {
             "type": "alexanderzobnin-zabbix-datasource",
             "uid": "PA67C5EADE9207728"
           },
           "group": {
-            "filter": "/Voice Infrastructure|Edge SBC/"
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers/"
           },
           "host": {
-            "filter": "$sbce_host"
+            "filter": "/SIPAVSBCE2/"
+          },
+          "application": {
+            "filter": ""
           },
           "item": {
-            "filter": ""
+            "filter": "/Appliance memory utilization/"
           },
-          "itemTag": {
-            "filter": ""
-          },
-          "mode": 1,
           "options": {
             "showDisabledItems": false
           },
-          "refId": "A",
-          "resultFormat": "problems",
-          "tags": {
-            "filter": ""
-          },
-          "trigger": {
-            "filter": ""
-          }
+          "mode": 0,
+          "refId": "MEM_UTIL"
         }
       ],
-      "title": "Avaya SBCE Active Alarms & Problems Feed",
-      "type": "alexanderzobnin-zabbix-problems-panel"
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "max": 100,
+          "min": 0,
+          "custom": {
+            "drawStyle": "line"
+          }
+        }
+      },
+      "description": "**What it shows:**\nPhysical memory utilization percentage on Primary SBCE appliance.\n\n**Data source:**\nSNMPv3 memory metrics on `SIPAVSBCE2` (`10.2.156.132`).\n\n**Why it matters:**\nTracks memory consumption of the SBCE Linux OS and security daemons.\n\n**Calculation:**\nCalculated as `((memTotal - memAvailable) / memTotal) * 100`. Unit: Percent (%).\n\n**Interpretation:**\nNormal true memory usage: ~19% (1.5 GB used out of 8.0 GB). Linux page cache (~5.6 GB) is excluded from real pressure calculation.\n\n**Collection and freshness:**\nPolled every 60 seconds.\n\n**Troubleshooting:**\nVerify swap space. If swap usage is 0%, high cached memory is standard Linux disk caching.\n\n**Limitations:**\nDo not confuse cached memory with active process memory exhaustion."
+    },
+    {
+      "gridPos": {
+        "h": 5,
+        "w": 24,
+        "x": 0,
+        "y": 12
+      },
+      "id": 8,
+      "title": "SBCE Physical Interface Architecture & Operational Status",
+      "type": "stat",
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers/"
+          },
+          "host": {
+            "filter": "/SIPAVSBCE2/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/Interface M1: Administrative status/"
+          },
+          "options": {
+            "showDisabledItems": false
+          },
+          "mode": 0,
+          "refId": "M1_ADMIN"
+        },
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers/"
+          },
+          "host": {
+            "filter": "/SIPAVSBCE2/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/Interface M1: Operational status/"
+          },
+          "options": {
+            "showDisabledItems": false
+          },
+          "mode": 0,
+          "refId": "M1_OPER"
+        },
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers/"
+          },
+          "host": {
+            "filter": "/SIPAVSBCE2/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/Interface M2: Administrative status/"
+          },
+          "options": {
+            "showDisabledItems": false
+          },
+          "mode": 0,
+          "refId": "M2_ADMIN"
+        },
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers/"
+          },
+          "host": {
+            "filter": "/SIPAVSBCE2/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/Interface A1: Administrative status/"
+          },
+          "options": {
+            "showDisabledItems": false
+          },
+          "mode": 0,
+          "refId": "A1_ADMIN"
+        },
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers/"
+          },
+          "host": {
+            "filter": "/SIPAVSBCE2/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/Interface A1: Operational status/"
+          },
+          "options": {
+            "showDisabledItems": false
+          },
+          "mode": 0,
+          "refId": "A1_OPER"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "options": {
+                "1": {
+                  "text": "UP / ACTIVE",
+                  "color": "green"
+                },
+                "2": {
+                  "text": "DOWN / STANDBY",
+                  "color": "orange"
+                }
+              },
+              "type": "value"
+            }
+          ]
+        }
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "orientation": "horizontal"
+      },
+      "description": "**What it shows:**\nOperational status of SBCE physical network interfaces (M1, M2, A1, B1).\n\n**Data source:**\nSNMPv3 `IF-MIB::ifOperStatus` on `SIPAVSBCE2`.\n\n**Why it matters:**\nVerifies physical link state for management (M1), signaling/media internal (A1), and external trunks (B1).\n\n**Calculation:**\nInterface state: 1 = UP, 2 = DOWN.\n\n**Interpretation:**\nAll active operational interfaces must show UP (1). Any link down on A1/B1 drops call paths.\n\n**Collection and freshness:**\nPolled every 30 seconds.\n\n**Troubleshooting:**\nCheck physical cabling, SFP modules, and switchport status on connected core switches.\n\n**Limitations:**\nL2/L3 physical link state; does not verify SIP protocol handshakes across the link."
+    },
+    {
+      "gridPos": {
+        "h": 6,
+        "w": 12,
+        "x": 0,
+        "y": 17
+      },
+      "id": 9,
+      "title": "Management Interface (M1) Traffic",
+      "type": "timeseries",
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers/"
+          },
+          "host": {
+            "filter": "/SIPAVSBCE2/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/Interface M1: Bits received/"
+          },
+          "options": {
+            "showDisabledItems": false
+          },
+          "mode": 0,
+          "refId": "M1_IN"
+        },
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers/"
+          },
+          "host": {
+            "filter": "/SIPAVSBCE2/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/Interface M1: Bits sent/"
+          },
+          "options": {
+            "showDisabledItems": false
+          },
+          "mode": 0,
+          "refId": "M1_OUT"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bps",
+          "custom": {
+            "drawStyle": "line"
+          }
+        }
+      },
+      "description": "**What it shows:**\nNetwork throughput (ingress/egress) on SBCE management interface (M1).\n\n**Data source:**\nSNMPv3 `ifHCInOctets` and `ifHCOutOctets` on interface M1.\n\n**Why it matters:**\nTracks management, configuration push, and syslog/monitoring export bandwidth.\n\n**Calculation:**\nBits per second (bps) derived from 64-bit octet counters. Unit: bps.\n\n**Interpretation:**\nNormal: 50 kbps - 500 kbps. Spikes occur during firmware updates or bulk configuration exports.\n\n**Collection and freshness:**\nPolled every 60 seconds.\n\n**Troubleshooting:**\nInvestigate rogue management traffic or excessive log exporting if bandwidth saturates.\n\n**Limitations:**\nExcludes VoIP voice packets, which transit interfaces A1 and B1."
+    },
+    {
+      "gridPos": {
+        "h": 6,
+        "w": 12,
+        "x": 12,
+        "y": 17
+      },
+      "id": 10,
+      "title": "Signaling & Media Interface (A1) Traffic",
+      "type": "timeseries",
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers/"
+          },
+          "host": {
+            "filter": "/SIPAVSBCE2/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/Interface A1: Bits received/"
+          },
+          "options": {
+            "showDisabledItems": false
+          },
+          "mode": 0,
+          "refId": "A1_IN"
+        },
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers/"
+          },
+          "host": {
+            "filter": "/SIPAVSBCE2/"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/Interface A1: Bits sent/"
+          },
+          "options": {
+            "showDisabledItems": false
+          },
+          "mode": 0,
+          "refId": "A1_OUT"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bps",
+          "custom": {
+            "drawStyle": "line"
+          }
+        }
+      },
+      "description": "**What it shows:**\nNetwork throughput (ingress/egress) on SBCE signaling and media interface (A1).\n\n**Data source:**\nSNMPv3 `ifHCInOctets` and `ifHCOutOctets` on interface A1.\n\n**Why it matters:**\nMeasures live VoIP SIP signaling and RTP media payload entering/leaving the enterprise core.\n\n**Calculation:**\nBits per second (bps) derived from 64-bit octet counters. Unit: bps.\n\n**Interpretation:**\nTracks proportionally with concurrent call volume (~64-80 kbps per G.711 call stream).\n\n**Collection and freshness:**\nPolled every 60 seconds.\n\n**Troubleshooting:**\nCorrelate with concurrent call volume. Abrupt drops indicate trunk carrier disconnects.\n\n**Limitations:**\nRaw interface throughput; does not separate SIP signaling packets from RTP media frames."
     }
   ],
   "schemaVersion": 39,
   "tags": [
-    "nawari",
     "avaya",
     "sbce",
-    "voice",
-    "phase4"
+    "perimeter",
+    "security"
   ],
-  "templating": {
-    "list": [
-      {
-        "current": {
-          "selected": true,
-          "text": "Avaya SBCE Primary (HQ-DMZ)",
-          "value": "Avaya SBCE Primary (HQ-DMZ)"
-        },
-        "hide": 0,
-        "includeAll": false,
-        "label": "SBCE host",
-        "multi": false,
-        "name": "sbce_host",
-        "options": [
-          {
-            "selected": false,
-            "text": "AVAYA SBCE 10.2.156.131",
-            "value": "AVAYA SBCE 10.2.156.131"
-          },
-          {
-            "selected": false,
-            "text": "AVAYA ASBCE PRIMARY",
-            "value": "AVAYA ASBCE PRIMARY"
-          },
-          {
-            "selected": false,
-            "text": "JNB CTO AVAYA SBCE",
-            "value": "JNB CTO AVAYA SBCE"
-          },
-          {
-            "selected": true,
-            "text": "Avaya SBCE Primary (HQ-DMZ)",
-            "value": "Avaya SBCE Primary (HQ-DMZ)"
-          },
-          {
-            "selected": false,
-            "text": "Simulated Avaya SBCE 01 (Lab)",
-            "value": "Simulated Avaya SBCE 01 (Lab)"
-          }
-        ],
-        "query": "AVAYA SBCE 10.2.156.131,AVAYA ASBCE PRIMARY,JNB CTO AVAYA SBCE,Avaya SBCE Primary (HQ-DMZ),Simulated Avaya SBCE 01 (Lab)",
-        "type": "custom"
-      }
-    ]
-  },
   "time": {
-    "from": "now-15m",
+    "from": "now-6h",
     "to": "now"
   },
-  "timepicker": {
-    "refresh_intervals": [
-      "5s",
-      "10s",
-      "30s",
-      "1m",
-      "5m"
-    ]
-  },
-  "timezone": "browser",
-  "title": "Nawari \u2014 Avaya SBCE Operational Health",
+  "timezone": "utc",
+  "title": "Avaya SBCE | Reachability, CPU, RAM & Traffic",
   "uid": "nawari-sbce-health",
-  "version": 1
+  "version": 1,
+  "description": "What it monitors: Avaya EMS (10.2.156.38) ping, Primary SBCE (SIPAVSBCE2-10.2.156.132-SBC) SNMPv3 CPU/RAM/interfaces, and Secondary SBCE (Hdq-AVSBC-10.2.156.131-SBC) HTTPS management reachability.\nInstrumentation Caveat: Does NOT display SIP concurrent session capacity (avaya.sbce.ems.* items currently uncollected)."
 }

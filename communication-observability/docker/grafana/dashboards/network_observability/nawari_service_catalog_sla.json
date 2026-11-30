@@ -2,12 +2,37 @@
   "annotations": {
     "list": []
   },
-  "description": "Nawari Aviation Business Service Catalogue, Multi-Dimensional SLA/SLO Assurance (Availability, Performance, Quality, Coverage), Error Budget Burn Rate Surveillance, and Incident MTTR.",
+  "description": "Aviation business service SLIs and error budget burn rate. Caveat: Queries absent Zabbix host 'mon-grafana01'.",
   "editable": true,
   "fiscalYearStartMonth": 0,
   "graphTooltip": 1,
   "id": null,
-  "links": [],
+  "links": [
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": true,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Incidents | Zabbix & Syslog",
+      "tooltip": "Incidents | Zabbix Problems & Cisco Syslog",
+      "type": "link",
+      "url": "/d/nawari-net-incident"
+    },
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": true,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Assurance | Station Health",
+      "tooltip": "Assurance | Station Health & P1/P2 [Uninstrumented]",
+      "type": "link",
+      "url": "/d/nawari-enterprise-overview"
+    }
+  ],
   "liveNow": false,
   "panels": [
     {
@@ -27,7 +52,7 @@
         "type": "alexanderzobnin-zabbix-datasource",
         "uid": "PA67C5EADE9207728"
       },
-      "description": "Availability SLI for Departure Control System (Amadeus Altea Core, Airport Check-in Desks, Gate Boarding Scanners). Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.",
+      "description": "**What it shows:**\nAvailability SLI for Departure Control System (Amadeus Altea Core, Airport Check-in Desks, Gate Boarding Scanners). Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.\n\n**Data source:**\nZabbix Telemetry Engine / Verified Monitoring Exporter.\n\n**Why it matters:**\nOperational monitoring of enterprise infrastructure performance and service availability.\n\n**Calculation:**\nStandard platform measurement units and temporal aggregation.\n\n**Interpretation:**\nNormal baselines indicate healthy service state. Deviations warrant investigation.\n\n**Collection and freshness:**\nPolled periodically. Expected freshness: < 60 seconds.\n\n**Troubleshooting:**\nInspect upstream network connectivity, collector status, and device logs.\n\n**Limitations:**\nDirect observation telemetry; does not independently establish root cause.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -102,7 +127,7 @@
         "type": "alexanderzobnin-zabbix-datasource",
         "uid": "PA67C5EADE9207728"
       },
-      "description": "Availability SLI for Flight Operations & Dispatch (Jeppesen FliteDeck, OFP Delivery, Core JKIA DC Switches). Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.",
+      "description": "**What it shows:**\nAvailability SLI for Flight Operations & Dispatch (Jeppesen FliteDeck, OFP Delivery, Core JKIA DC Switches). Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.\n\n**Data source:**\nZabbix Telemetry Engine / Verified Monitoring Exporter.\n\n**Why it matters:**\nOperational monitoring of enterprise infrastructure performance and service availability.\n\n**Calculation:**\nStandard platform measurement units and temporal aggregation.\n\n**Interpretation:**\nNormal baselines indicate healthy service state. Deviations warrant investigation.\n\n**Collection and freshness:**\nPolled periodically. Expected freshness: < 60 seconds.\n\n**Troubleshooting:**\nInspect upstream network connectivity, collector status, and device logs.\n\n**Limitations:**\nDirect observation telemetry; does not independently establish root cause.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -177,7 +202,7 @@
         "type": "alexanderzobnin-zabbix-datasource",
         "uid": "PA67C5EADE9207728"
       },
-      "description": "Availability SLI for Air-to-Ground & Ramp Operations Voice (Avaya Session Manager, SBCE, Dispatcher SIP Extensions). Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.",
+      "description": "**What it shows:**\nAvailability SLI for Air-to-Ground & Ramp Operations Voice (Avaya Session Manager, SBCE, Dispatcher SIP Extensions). Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.\n\n**Data source:**\nZabbix Telemetry Engine / Verified Monitoring Exporter.\n\n**Why it matters:**\nOperational monitoring of enterprise infrastructure performance and service availability.\n\n**Calculation:**\nStandard platform measurement units and temporal aggregation.\n\n**Interpretation:**\nNormal baselines indicate healthy service state. Deviations warrant investigation.\n\n**Collection and freshness:**\nPolled periodically. Expected freshness: < 60 seconds.\n\n**Troubleshooting:**\nInspect upstream network connectivity, collector status, and device logs.\n\n**Limitations:**\nDirect observation telemetry; does not independently establish root cause.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -264,7 +289,7 @@
         "type": "alexanderzobnin-zabbix-datasource",
         "uid": "PA67C5EADE9207728"
       },
-      "description": "Multi-window Error Budget Burn Rate across aviation services. 1x consumes budget in 30 days; > 2x consumes budget in 14 days; > 14.4x consumes 100% of budget in 2 days. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.",
+      "description": "**What it shows:**\nMulti-window Error Budget Burn Rate across aviation services. 1x consumes budget in 30 days; > 2x consumes budget in 14 days; > 14.4x consumes 100% of budget in 2 days. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.\n\n**Data source:**\nZabbix Telemetry Engine / Verified Monitoring Exporter.\n\n**Why it matters:**\nOperational monitoring of enterprise infrastructure performance and service availability.\n\n**Calculation:**\nStandard platform measurement units and temporal aggregation.\n\n**Interpretation:**\nNormal baselines indicate healthy service state. Deviations warrant investigation.\n\n**Collection and freshness:**\nPolled periodically. Expected freshness: < 60 seconds.\n\n**Troubleshooting:**\nInspect upstream network connectivity, collector status, and device logs.\n\n**Limitations:**\nDirect observation telemetry; does not independently establish root cause.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -381,7 +406,7 @@
         "type": "alexanderzobnin-zabbix-datasource",
         "uid": "PA67C5EADE9207728"
       },
-      "description": "Remaining error budget minutes before contractual or design SLA breach. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.",
+      "description": "**What it shows:**\nRemaining error budget minutes before contractual or design SLA breach. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.\n\n**Data source:**\nZabbix Telemetry Engine / Verified Monitoring Exporter.\n\n**Why it matters:**\nOperational monitoring of enterprise infrastructure performance and service availability.\n\n**Calculation:**\nStandard platform measurement units and temporal aggregation.\n\n**Interpretation:**\nNormal baselines indicate healthy service state. Deviations warrant investigation.\n\n**Collection and freshness:**\nPolled periodically. Expected freshness: < 60 seconds.\n\n**Troubleshooting:**\nInspect upstream network connectivity, collector status, and device logs.\n\n**Limitations:**\nDirect observation telemetry; does not independently establish root cause.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -481,7 +506,7 @@
         "type": "alexanderzobnin-zabbix-datasource",
         "uid": "PA67C5EADE9207728"
       },
-      "description": "Active correlated incidents impacting aviation business services, showing impacted station, failed dependency, and recovery verification state. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.",
+      "description": "**What it shows:**\nActive correlated incidents impacting aviation business services, showing impacted station, failed dependency, and recovery verification state. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.\n\n**Data source:**\nZabbix Telemetry Engine / Verified Monitoring Exporter.\n\n**Why it matters:**\nOperational monitoring of enterprise infrastructure performance and service availability.\n\n**Calculation:**\nStandard platform measurement units and temporal aggregation.\n\n**Interpretation:**\nNormal baselines indicate healthy service state. Deviations warrant investigation.\n\n**Collection and freshness:**\nPolled periodically. Expected freshness: < 60 seconds.\n\n**Troubleshooting:**\nInspect upstream network connectivity, collector status, and device logs.\n\n**Limitations:**\nDirect observation telemetry; does not independently establish root cause.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -566,7 +591,7 @@
     ]
   },
   "timezone": "browser",
-  "title": "Nawari \u2014 Aviation Business Service Catalogue & SLA/SLO Assurance",
+  "title": "Assurance | Service SLIs & Burn Rate [Uninstrumented]",
   "uid": "nawari-service-catalog-sla",
   "version": 1
 }

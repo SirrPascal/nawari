@@ -2,12 +2,37 @@
   "annotations": {
     "list": []
   },
-  "description": "Nawari Multi-Site Enterprise Outstation Network Overview: WAN Circuit Telemetry, Trans-WAN Synthetic Voice Probing, ITU-T G.107 MOS, and Edge Store-and-Forward Spool Buffers.",
+  "description": "What it monitors: Multi-site outstation WAN circuit status, trans-WAN latency, synthetic MOS, and spool replay backlog.\nInstrumentation Caveat: Panels query Zabbix host 'mon-grafana01', which does not exist in live Zabbix.",
   "editable": true,
   "fiscalYearStartMonth": 0,
   "graphTooltip": 1,
   "id": null,
-  "links": [],
+  "links": [
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": true,
+      "tags": [],
+      "targetBlank": false,
+      "title": "WAN | Path & Hop RTT",
+      "tooltip": "WAN | Path Latency & Hop Waterfall",
+      "type": "link",
+      "url": "/d/nawari-path-analysis"
+    },
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": true,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Network | Uptime & Loss",
+      "tooltip": "Network | ICMP Uptime & Packet Loss",
+      "type": "link",
+      "url": "/d/nawari-net-avail"
+    }
+  ],
   "liveNow": false,
   "panels": [
     {
@@ -27,7 +52,7 @@
         "type": "alexanderzobnin-zabbix-datasource",
         "uid": "PA67C5EADE9207728"
       },
-      "description": "Real-time circuit operational status across Kenya Airways core hub, domestic stations, regional outstations, and long-haul international terminals. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.",
+      "description": "**What it shows:**\nReal-time circuit operational status across Kenya Airways core hub, domestic stations, regional outstations, and long-haul international terminals. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.\n\n**Data source:**\nZabbix Telemetry Engine / Verified Monitoring Exporter.\n\n**Why it matters:**\nOperational monitoring of enterprise infrastructure performance and service availability.\n\n**Calculation:**\nStandard platform measurement units and temporal aggregation.\n\n**Interpretation:**\nNormal baselines indicate healthy service state. Deviations warrant investigation.\n\n**Collection and freshness:**\nPolled periodically. Expected freshness: < 60 seconds.\n\n**Troubleshooting:**\nInspect upstream network connectivity, collector status, and device logs.\n\n**Limitations:**\nDirect observation telemetry; does not independently establish root cause.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -116,7 +141,7 @@
         "type": "alexanderzobnin-zabbix-datasource",
         "uid": "PA67C5EADE9207728"
       },
-      "description": "Round-trip network latency from JKIA Head Office to global outstations (Target: Domestic < 40ms, Regional < 80ms, International < 160ms). Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.",
+      "description": "**What it shows:**\nRound-trip network latency from JKIA Head Office to global outstations (Target: Domestic < 40ms, Regional < 80ms, International < 160ms). Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.\n\n**Data source:**\nZabbix Telemetry Engine / Verified Monitoring Exporter.\n\n**Why it matters:**\nOperational monitoring of enterprise infrastructure performance and service availability.\n\n**Calculation:**\nStandard platform measurement units and temporal aggregation.\n\n**Interpretation:**\nNormal baselines indicate healthy service state. Deviations warrant investigation.\n\n**Collection and freshness:**\nPolled periodically. Expected freshness: < 60 seconds.\n\n**Troubleshooting:**\nInspect upstream network connectivity, collector status, and device logs.\n\n**Limitations:**\nDirect observation telemetry; does not independently establish root cause.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -245,7 +270,7 @@
         "type": "alexanderzobnin-zabbix-datasource",
         "uid": "PA67C5EADE9207728"
       },
-      "description": "Synthetic voice Listening MOS score across primary outstations (Tier 1 Aviation SLA: MOS >= 4.0). Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.",
+      "description": "**What it shows:**\nSynthetic voice Listening MOS score across primary outstations (Tier 1 Aviation SLA: MOS >= 4.0). Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.\n\n**Data source:**\nZabbix Telemetry Engine / Verified Monitoring Exporter.\n\n**Why it matters:**\nOperational monitoring of enterprise infrastructure performance and service availability.\n\n**Calculation:**\nStandard platform measurement units and temporal aggregation.\n\n**Interpretation:**\nNormal baselines indicate healthy service state. Deviations warrant investigation.\n\n**Collection and freshness:**\nPolled periodically. Expected freshness: < 60 seconds.\n\n**Troubleshooting:**\nInspect upstream network connectivity, collector status, and device logs.\n\n**Limitations:**\nDirect observation telemetry; does not independently establish root cause.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -350,7 +375,7 @@
         "type": "alexanderzobnin-zabbix-datasource",
         "uid": "PA67C5EADE9207728"
       },
-      "description": "Trans-WAN packet jitter and packet loss percentage over outstation voice paths. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.",
+      "description": "**What it shows:**\nTrans-WAN packet jitter and packet loss percentage over outstation voice paths. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.\n\n**Data source:**\nZabbix Telemetry Engine / Verified Monitoring Exporter.\n\n**Why it matters:**\nOperational monitoring of enterprise infrastructure performance and service availability.\n\n**Calculation:**\nStandard platform measurement units and temporal aggregation.\n\n**Interpretation:**\nNormal baselines indicate healthy service state. Deviations warrant investigation.\n\n**Collection and freshness:**\nPolled periodically. Expected freshness: < 60 seconds.\n\n**Troubleshooting:**\nInspect upstream network connectivity, collector status, and device logs.\n\n**Limitations:**\nDirect observation telemetry; does not independently establish root cause.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -447,7 +472,7 @@
         "type": "alexanderzobnin-zabbix-datasource",
         "uid": "PA67C5EADE9207728"
       },
-      "description": "Number of telemetry records currently spooled on outstation disk waiting for WAN circuit recovery. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.",
+      "description": "**What it shows:**\nNumber of telemetry records currently spooled on outstation disk waiting for WAN circuit recovery. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.\n\n**Data source:**\nZabbix Telemetry Engine / Verified Monitoring Exporter.\n\n**Why it matters:**\nOperational monitoring of enterprise infrastructure performance and service availability.\n\n**Calculation:**\nStandard platform measurement units and temporal aggregation.\n\n**Interpretation:**\nNormal baselines indicate healthy service state. Deviations warrant investigation.\n\n**Collection and freshness:**\nPolled periodically. Expected freshness: < 60 seconds.\n\n**Troubleshooting:**\nInspect upstream network connectivity, collector status, and device logs.\n\n**Limitations:**\nDirect observation telemetry; does not independently establish root cause.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -542,7 +567,7 @@
           "refId": "SpoolLHR"
         }
       ],
-      "title": "Buffered Spool Queue Depth by Station (Offline Records)",
+      "title": "Outstation Spool Queue Depth [Uninstrumented Host]",
       "type": "stat"
     },
     {
@@ -550,7 +575,7 @@
         "type": "alexanderzobnin-zabbix-datasource",
         "uid": "PA67C5EADE9207728"
       },
-      "description": "Rate of replayed telemetry ingestion following outstation circuit restoration. Records marked with REPLAYED quality to protect live SLI metrics. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.",
+      "description": "**What it shows:**\nRate of replayed telemetry ingestion following outstation circuit restoration. Records marked with REPLAYED quality to protect live SLI metrics. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.\n\n**Data source:**\nZabbix Telemetry Engine / Verified Monitoring Exporter.\n\n**Why it matters:**\nOperational monitoring of enterprise infrastructure performance and service availability.\n\n**Calculation:**\nStandard platform measurement units and temporal aggregation.\n\n**Interpretation:**\nNormal baselines indicate healthy service state. Deviations warrant investigation.\n\n**Collection and freshness:**\nPolled periodically. Expected freshness: < 60 seconds.\n\n**Troubleshooting:**\nInspect upstream network connectivity, collector status, and device logs.\n\n**Limitations:**\nDirect observation telemetry; does not independently establish root cause.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -642,7 +667,7 @@
     ]
   },
   "timezone": "browser",
-  "title": "Nawari \u2014 Global Outstation Network & WAN Telemetry",
+  "title": "WAN | Outstations & Spool [Uninstrumented]",
   "uid": "nawari-global-outstations",
   "version": 1
 }

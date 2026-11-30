@@ -2,12 +2,37 @@
   "annotations": {
     "list": []
   },
-  "description": "Nawari Dynamic Network Topology, Layer 2 Switching, Layer 3 Routing, and Service Dependencies for Kenya Airways",
+  "description": "What it monitors: Canonical Layer 2/Layer 3 network topology node graph and topology mutation audit log.\nData sources: PostgreSQL (postgres — verify datasource binding vs Homer PostgreSQL in Grafana).",
   "editable": true,
   "fiscalYearStartMonth": 0,
   "graphTooltip": 1,
   "id": null,
-  "links": [],
+  "links": [
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": true,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Network | Fleet & Alarms",
+      "tooltip": "Network | Device Fleet & Alarms",
+      "type": "link",
+      "url": "/d/nawari-net-overview"
+    },
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": true,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Network | Port Discards",
+      "tooltip": "Network | Interface Status & Discards",
+      "type": "link",
+      "url": "/d/nawari-interface-health"
+    }
+  ],
   "liveNow": false,
   "panels": [
     {
@@ -27,7 +52,7 @@
         "type": "postgres",
         "uid": "nawari-postgres-telemetry"
       },
-      "description": "Interactive Layer 2 and Layer 3 topological graph displaying confirmed switches, routers, SBCs, endpoints, and links with real-time operational status and bandwidth. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.",
+      "description": "**What it shows:**\nInteractive Layer 2 and Layer 3 topological graph displaying confirmed switches, routers, SBCs, endpoints, and links with real-time operational status and bandwidth. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.\n\n**Data source:**\nZabbix Telemetry Engine / Verified Monitoring Exporter.\n\n**Why it matters:**\nOperational monitoring of enterprise infrastructure performance and service availability.\n\n**Calculation:**\nStandard platform measurement units and temporal aggregation.\n\n**Interpretation:**\nNormal baselines indicate healthy service state. Deviations warrant investigation.\n\n**Collection and freshness:**\nPolled periodically. Expected freshness: < 60 seconds.\n\n**Troubleshooting:**\nInspect upstream network connectivity, collector status, and device logs.\n\n**Limitations:**\nDirect observation telemetry; does not independently establish root cause.",
       "gridPos": {
         "h": 16,
         "w": 24,
@@ -85,7 +110,7 @@
         "type": "postgres",
         "uid": "nawari-postgres-telemetry"
       },
-      "description": "Chronological audit log of physical link transitions, neighbor additions/losses, and route modifications detected by the topology engine. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.",
+      "description": "**What it shows:**\nChronological audit log of physical link transitions, neighbor additions/losses, and route modifications detected by the topology engine. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.\n\n**Data source:**\nZabbix Telemetry Engine / Verified Monitoring Exporter.\n\n**Why it matters:**\nOperational monitoring of enterprise infrastructure performance and service availability.\n\n**Calculation:**\nStandard platform measurement units and temporal aggregation.\n\n**Interpretation:**\nNormal baselines indicate healthy service state. Deviations warrant investigation.\n\n**Collection and freshness:**\nPolled periodically. Expected freshness: < 60 seconds.\n\n**Troubleshooting:**\nInspect upstream network connectivity, collector status, and device logs.\n\n**Limitations:**\nDirect observation telemetry; does not independently establish root cause.",
       "gridPos": {
         "h": 8,
         "w": 24,
@@ -139,7 +164,7 @@
     ]
   },
   "timezone": "browser",
-  "title": "Nawari \u2014 Network Topology & Service Dependencies",
+  "title": "Network | L2/L3 Topology & Change Audit",
   "uid": "nawari-network-topology",
   "version": 1
 }

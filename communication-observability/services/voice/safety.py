@@ -192,6 +192,7 @@ class CallSafetyManager:
         rtt_ms: float = 0.0,
         status_code: int = 200,
         status_reason: str = "OK",
+        is_local_timeout: bool = False,
     ) -> None:
         """Persist latest SIP OPTIONS qualification result for staged gating."""
         path = self.settings.options_state_path
@@ -208,6 +209,7 @@ class CallSafetyManager:
             "rtt_ms": rtt_ms,
             "status_code": status_code,
             "status_reason": status_reason,
+            "is_local_timeout": is_local_timeout,
             "timestamp": time.time(),
         }
         path.parent.mkdir(parents=True, exist_ok=True)

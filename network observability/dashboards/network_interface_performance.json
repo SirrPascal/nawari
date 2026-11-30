@@ -1,7 +1,7 @@
 {
-  "title": "Network Interface Performance",
+  "title": "Network | SNMP Traffic & Errors",
   "uid": "nawari-net-perf",
-  "description": "Hardware and interface performance monitoring. Explicitly distinguishes genuine SNMP metrics from unpolled candidate devices.",
+  "description": "What it monitors: Interface ingress/egress throughput (bps) and inbound/outbound packet errors.\nScope: Dynamic $device selector populated from Zabbix group 'Network Devices'.\nData sources: Zabbix (alexanderzobnin-zabbix-datasource).",
   "tags": [
     "nawari",
     "network",
@@ -67,8 +67,9 @@
       },
       "options": {
         "mode": "markdown",
-        "content": "### \u2139\ufe0f Protocol Monitoring Scope & Provenance Audit\n\n- **ICMP Ping Checks:** Active for all 34 enrolled hosts via Zabbix Server (`icmpping`, `icmppingsec`, `icmppingloss`).\n- **SNMP Direct Access:** **Unavailable / Cause Unconfirmed**. Direct SNMPv2c/v3 requests from `mon-grafana01` timed out pending network ACL / community configuration.\n- **Synthetic Data Policy:** **Strictly zero synthetic trapper values**. Devices without active SNMP return `N/A (ICMP Only)` rather than fabricated CPU, memory, or interface counters.\n- **SolarWinds SWIS:** Standing by for dedicated service account authorization."
-      }
+        "content": "### ℹ️ Protocol Monitoring Scope & Provenance Audit\n\n- **ICMP Ping Checks:** Active for all 34 enrolled hosts via Zabbix Server (`icmpping`, `icmppingsec`, `icmppingloss`).\n- **SNMP Direct Access:** **Unavailable / Cause Unconfirmed**. Direct SNMPv2c/v3 requests from `mon-grafana01` timed out pending network ACL / community configuration.\n- **Synthetic Data Policy:** **Strictly zero synthetic trapper values**. Devices without active SNMP return `N/A (ICMP Only)` rather than fabricated CPU, memory, or interface counters.\n- **SolarWinds SWIS:** Standing by for dedicated service account authorization."
+      },
+      "description": "**What it shows:** Telemetry Coverage Audit Banner within Network | SNMP Traffic & Errors.\n\n**Limitations:** Informational or narrative panel; if telemetry is missing data or uncollected, null state is preserved without fabricating values."
     },
     {
       "id": 3,
@@ -89,7 +90,7 @@
         "type": "alexanderzobnin-zabbix-datasource",
         "uid": "PA67C5EADE9207728"
       },
-      "description": "Genuine interface bits per second when SNMP discovery template is active.",
+      "description": "**What it shows:**\nIngress and egress traffic bandwidth throughput in bits per second (bps) on selected network interfaces.\n\n**Data source:**\nSNMPv2c/v3 `IF-MIB::ifHCInOctets` and `ifHCOutOctets`.\n\n**Why it matters:**\nIdentifies bandwidth saturation, capacity bottlenecks, and peak traffic periods on network links.\n\n**Calculation:**\nRate calculation: bits per second (bps) derived from 64-bit interface octet counters. Unit: bps.\n\n**Interpretation:**\nBandwidth approaching interface line rate (e.g. 1 Gbps or 10 Gbps) causes buffer overruns and packet drops.\n\n**Collection and freshness:**\nPolled every 60 seconds.\n\n**Troubleshooting:**\nCheck for bandwidth-heavy endpoints or backup streams on saturated interfaces.\n\n**Limitations:**\nRaw byte throughput; does not break down traffic by L7 application protocol.",
       "gridPos": {
         "h": 8,
         "w": 12,
@@ -130,7 +131,7 @@
         "type": "alexanderzobnin-zabbix-datasource",
         "uid": "PA67C5EADE9207728"
       },
-      "description": "Inbound and outbound errors/discards measured via SNMP ifInErrors/ifOutErrors.",
+      "description": "**What it shows:**\nPacket error rates (in/out errors/sec) and discard rates (in/out drops/sec) on selected network interfaces.\n\n**Data source:**\nSNMP `IF-MIB::ifInErrors`, `ifOutErrors`, `ifInDiscards`, `ifOutDiscards`.\n\n**Why it matters:**\nErrors indicate physical layer cable/optics faults; discards indicate buffer congestion and tail-drops.\n\n**Calculation:**\nChange rate per second derived from 32-bit/64-bit error and discard counters. Unit: Errors/sec, Drops/sec.\n\n**Interpretation:**\nHealthy interfaces have zero errors and zero discards. Any sustained error rate indicates physical layer degradation.\n\n**Collection and freshness:**\nPolled every 60 seconds.\n\n**Troubleshooting:**\nClean or replace optical patch cables / SFPs if errors occur. Increase QoS buffer queue depth if discards occur.\n\n**Limitations:**\nInterface counter telemetry; does not capture packet contents.",
       "gridPos": {
         "h": 8,
         "w": 12,
@@ -163,5 +164,44 @@
         }
       ]
     }
-  ]
+  ],
+  "links": [
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": true,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Network | Fleet & Alarms",
+      "tooltip": "Network | Device Fleet & Alarms",
+      "type": "link",
+      "url": "/d/nawari-net-overview"
+    },
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": true,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Network | Port Discards",
+      "tooltip": "Network | Interface Status & Discards",
+      "type": "link",
+      "url": "/d/nawari-interface-health"
+    },
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": true,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Network | Uptime & Loss",
+      "tooltip": "Network | ICMP Uptime & Packet Loss",
+      "type": "link",
+      "url": "/d/nawari-net-avail"
+    }
+  ],
+  "id": null
 }

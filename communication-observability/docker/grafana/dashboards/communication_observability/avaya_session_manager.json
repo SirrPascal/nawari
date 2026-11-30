@@ -26,7 +26,7 @@
         "type": "alexanderzobnin-zabbix-datasource",
         "uid": "PA67C5EADE9207728"
       },
-      "description": "Processor core utilization on the Avaya Aura Session Manager appliance. Units: Percentage (0-100%). Warning: 75%, Critical: 90%. Source: HOST-RESOURCES-MIB via SNMPv3. Polling: 60s. Limitation: High CPU may delay SIP routing transaction processing. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.",
+      "description": "**What it shows:**\nProcessor core utilization on the Avaya Aura Session Manager appliance. Units: Percentage (0-100%). Warning: 75%, Critical: 90%. Source: HOST-RESOURCES-MIB via SNMPv3. Polling: 60s. Limitation: High CPU may delay SIP routing transaction processing. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.\n\n**Data source:**\nZabbix Telemetry Engine / Verified Monitoring Exporter.\n\n**Why it matters:**\nOperational monitoring of enterprise infrastructure performance and service availability.\n\n**Calculation:**\nStandard platform measurement units and temporal aggregation.\n\n**Interpretation:**\nNormal baselines indicate healthy service state. Deviations warrant investigation.\n\n**Collection and freshness:**\nPolled periodically. Expected freshness: < 60 seconds.\n\n**Troubleshooting:**\nInspect upstream network connectivity, collector status, and device logs.\n\n**Limitations:**\nDirect observation telemetry; does not independently establish root cause.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -85,7 +85,11 @@
           "item": {
             "name": "Session Manager Host CPU Utilization"
           },
-          "refId": "CPU"
+          "refId": "CPU",
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          }
         }
       ],
       "title": "SM Host CPU Utilization [REAL \u2014 HARDWARE]",
@@ -96,7 +100,7 @@
         "type": "alexanderzobnin-zabbix-datasource",
         "uid": "PA67C5EADE9207728"
       },
-      "description": "Physical RAM utilization on Avaya Session Manager. Units: Percentage (0-100%). Warning: 80%, Critical: 95%. Source: HOST-RESOURCES-MIB via SNMPv3. Polling: 60s. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.",
+      "description": "**What it shows:**\nPhysical RAM utilization on Avaya Session Manager. Units: Percentage (0-100%). Warning: 80%, Critical: 95%. Source: HOST-RESOURCES-MIB via SNMPv3. Polling: 60s. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.\n\n**Data source:**\nZabbix Telemetry Engine / Verified Monitoring Exporter.\n\n**Why it matters:**\nOperational monitoring of enterprise infrastructure performance and service availability.\n\n**Calculation:**\nStandard platform measurement units and temporal aggregation.\n\n**Interpretation:**\nNormal baselines indicate healthy service state. Deviations warrant investigation.\n\n**Collection and freshness:**\nPolled periodically. Expected freshness: < 60 seconds.\n\n**Troubleshooting:**\nInspect upstream network connectivity, collector status, and device logs.\n\n**Limitations:**\nDirect observation telemetry; does not independently establish root cause.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -155,7 +159,11 @@
           "item": {
             "name": "Session Manager Host RAM Utilization"
           },
-          "refId": "RAM"
+          "refId": "RAM",
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          }
         }
       ],
       "title": "SM Host RAM Utilization [REAL \u2014 HARDWARE]",
@@ -166,7 +174,7 @@
         "type": "alexanderzobnin-zabbix-datasource",
         "uid": "PA67C5EADE9207728"
       },
-      "description": "Operating system uptime of the Session Manager server since last reload. Source: MIB-II sysUpTime (OID 1.3.6.1.2.1.1.3.0). Polling: 60s. Freshness: 60s. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.",
+      "description": "**What it shows:**\nOperating system uptime of the Session Manager server since last reload. Source: MIB-II sysUpTime (OID 1.3.6.1.2.1.1.3.0). Polling: 60s. Freshness: 60s. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.\n\n**Data source:**\nZabbix Telemetry Engine / Verified Monitoring Exporter.\n\n**Why it matters:**\nOperational monitoring of enterprise infrastructure performance and service availability.\n\n**Calculation:**\nStandard platform measurement units and temporal aggregation.\n\n**Interpretation:**\nNormal baselines indicate healthy service state. Deviations warrant investigation.\n\n**Collection and freshness:**\nPolled periodically. Expected freshness: < 60 seconds.\n\n**Troubleshooting:**\nInspect upstream network connectivity, collector status, and device logs.\n\n**Limitations:**\nDirect observation telemetry; does not independently establish root cause.",
       "fieldConfig": {
         "defaults": {
           "unit": "s"
@@ -221,7 +229,7 @@
         "type": "alexanderzobnin-zabbix-datasource",
         "uid": "PA67C5EADE9207728"
       },
-      "description": "Total count of active TCP sockets currently in ESTABLISHED state on Session Manager. Reflects active signaling connections from endpoints, Communication Manager, and SBCE. Source: TCP-MIB tcpCurrEstab (OID 1.3.6.1.2.1.6.9.0). Polling: 60s. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.",
+      "description": "**What it shows:**\nTotal count of active TCP sockets currently in ESTABLISHED state on Session Manager. Reflects active signaling connections from endpoints, Communication Manager, and SBCE. Source: TCP-MIB tcpCurrEstab (OID 1.3.6.1.2.1.6.9.0). Polling: 60s. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.\n\n**Data source:**\nZabbix Telemetry Engine / Verified Monitoring Exporter.\n\n**Why it matters:**\nOperational monitoring of enterprise infrastructure performance and service availability.\n\n**Calculation:**\nStandard platform measurement units and temporal aggregation.\n\n**Interpretation:**\nNormal baselines indicate healthy service state. Deviations warrant investigation.\n\n**Collection and freshness:**\nPolled periodically. Expected freshness: < 60 seconds.\n\n**Troubleshooting:**\nInspect upstream network connectivity, collector status, and device logs.\n\n**Limitations:**\nDirect observation telemetry; does not independently establish root cause.",
       "fieldConfig": {
         "defaults": {
           "custom": {
@@ -256,7 +264,11 @@
           "item": {
             "name": "TCP Established Sockets"
           },
-          "refId": "TCP"
+          "refId": "TCP",
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          }
         }
       ],
       "title": "TCP Established Sockets [REAL \u2014 HARDWARE]",
@@ -279,7 +291,7 @@
         "type": "alexanderzobnin-zabbix-datasource",
         "uid": "PA67C5EADE9207728"
       },
-      "description": "SIP Entity Link Operational Status for Communication Manager. Values: 1 = UP, 2 = PARTIALLY UP, 3 = DOWN, 4 = DENY NEW SERVICE. Collection Mechanism: Ingested via Session Manager CLI export (`smstat`/`starety`) or System Manager REST API. Note: Not exposed via Session Manager SNMP agent; proves SIP OPTIONS reachability only, NOT audio media quality. Provenance: CONFIGURED_UNVERIFIED. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.",
+      "description": "**What it shows:**\nSIP Entity Link Operational Status for Communication Manager. Values: 1 = UP, 2 = PARTIALLY UP, 3 = DOWN, 4 = DENY NEW SERVICE. Collection Mechanism: Ingested via Session Manager CLI export (`smstat`/`starety`) or System Manager REST API. Note: Not exposed via Session Manager SNMP agent; proves SIP OPTIONS reachability only, NOT audio media quality. Provenance: CONFIGURED_UNVERIFIED. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.\n\n**Data source:**\nZabbix Telemetry Engine / Verified Monitoring Exporter.\n\n**Why it matters:**\nOperational monitoring of enterprise infrastructure performance and service availability.\n\n**Calculation:**\nStandard platform measurement units and temporal aggregation.\n\n**Interpretation:**\nNormal baselines indicate healthy service state. Deviations warrant investigation.\n\n**Collection and freshness:**\nPolled periodically. Expected freshness: < 60 seconds.\n\n**Troubleshooting:**\nInspect upstream network connectivity, collector status, and device logs.\n\n**Limitations:**\nDirect observation telemetry; does not independently establish root cause.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -356,7 +368,11 @@
           "item": {
             "name": "SIP Entity State \u2014 Avaya Communication Manager"
           },
-          "refId": "CM_ENTITY"
+          "refId": "CM_ENTITY",
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          }
         }
       ],
       "title": "SIP Entity State \u2014 Avaya CM [CONFIGURED \u2014 ASM API/CLI]",
@@ -367,7 +383,7 @@
         "type": "alexanderzobnin-zabbix-datasource",
         "uid": "PA67C5EADE9207728"
       },
-      "description": "SIP Entity Link Operational Status for Avaya SBCE Pride perimeter controller. Values: 1 = UP, 2 = PARTIALLY UP, 3 = DOWN, 4 = DENY NEW SERVICE. Collection Mechanism: Ingested via Session Manager CLI export or System Manager REST API. Note: Not exposed via Session Manager SNMP agent. Provenance: CONFIGURED_UNVERIFIED. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.",
+      "description": "**What it shows:**\nSIP Entity Link Operational Status for Avaya SBCE Pride perimeter controller. Values: 1 = UP, 2 = PARTIALLY UP, 3 = DOWN, 4 = DENY NEW SERVICE. Collection Mechanism: Ingested via Session Manager CLI export or System Manager REST API. Note: Not exposed via Session Manager SNMP agent. Provenance: CONFIGURED_UNVERIFIED. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.\n\n**Data source:**\nZabbix Telemetry Engine / Verified Monitoring Exporter.\n\n**Why it matters:**\nOperational monitoring of enterprise infrastructure performance and service availability.\n\n**Calculation:**\nStandard platform measurement units and temporal aggregation.\n\n**Interpretation:**\nNormal baselines indicate healthy service state. Deviations warrant investigation.\n\n**Collection and freshness:**\nPolled periodically. Expected freshness: < 60 seconds.\n\n**Troubleshooting:**\nInspect upstream network connectivity, collector status, and device logs.\n\n**Limitations:**\nDirect observation telemetry; does not independently establish root cause.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -444,7 +460,11 @@
           "item": {
             "name": "SIP Entity State \u2014 Avaya SBCE Pride"
           },
-          "refId": "SBCE_ENTITY"
+          "refId": "SBCE_ENTITY",
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          }
         }
       ],
       "title": "SIP Entity State \u2014 Avaya SBCE [CONFIGURED \u2014 ASM API/CLI]",
@@ -455,7 +475,7 @@
         "type": "alexanderzobnin-zabbix-datasource",
         "uid": "PA67C5EADE9207728"
       },
-      "description": "Measured round-trip response time in milliseconds for SIP OPTIONS heartbeat pings sent by Nawari SIP Probe Engine to monitored entities (CM and SBCE). Units: Milliseconds (ms). Collection Mechanism: Active SIP OPTIONS probing by Nawari (`NAWARI_SIP_PROBE`). Note: Not an SNMP metric. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.",
+      "description": "**What it shows:**\nMeasured round-trip response time in milliseconds for SIP OPTIONS heartbeat pings sent by Nawari SIP Probe Engine to monitored entities (CM and SBCE). Units: Milliseconds (ms). Collection Mechanism: Active SIP OPTIONS probing by Nawari (`NAWARI_SIP_PROBE`). Note: Not an SNMP metric. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.\n\n**Data source:**\nZabbix Telemetry Engine / Verified Monitoring Exporter.\n\n**Why it matters:**\nOperational monitoring of enterprise infrastructure performance and service availability.\n\n**Calculation:**\nStandard platform measurement units and temporal aggregation.\n\n**Interpretation:**\nNormal baselines indicate healthy service state. Deviations warrant investigation.\n\n**Collection and freshness:**\nPolled periodically. Expected freshness: < 60 seconds.\n\n**Troubleshooting:**\nInspect upstream network connectivity, collector status, and device logs.\n\n**Limitations:**\nDirect observation telemetry; does not independently establish root cause.",
       "fieldConfig": {
         "defaults": {
           "custom": {
@@ -490,7 +510,11 @@
           "item": {
             "name": "SIP OPTIONS Response Time \u2014 Avaya CM"
           },
-          "refId": "CM_OPTIONS_RTT"
+          "refId": "CM_OPTIONS_RTT",
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          }
         }
       ],
       "title": "SIP OPTIONS Heartbeat Response Time [NAWARI SIP PROBE]",
@@ -513,7 +537,7 @@
         "type": "alexanderzobnin-zabbix-datasource",
         "uid": "PA67C5EADE9207728"
       },
-      "description": "Comprehensive table of all SIP Entities configured in Session Manager (CM, SBCE Pride, SBCE DR, Media Gateways, PSTN SIP trunks) detailing IP address, transport (TLS/TCP/UDP), port, entity status, and measured OPTIONS latency. Source: Avaya Session Manager operational model / System Manager API export. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.",
+      "description": "**What it shows:**\nComprehensive table of all SIP Entities configured in Session Manager (CM, SBCE Pride, SBCE DR, Media Gateways, PSTN SIP trunks) detailing IP address, transport (TLS/TCP/UDP), port, entity status, and measured OPTIONS latency. Source: Avaya Session Manager operational model / System Manager API export. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.\n\n**Data source:**\nZabbix Telemetry Engine / Verified Monitoring Exporter.\n\n**Why it matters:**\nOperational monitoring of enterprise infrastructure performance and service availability.\n\n**Calculation:**\nStandard platform measurement units and temporal aggregation.\n\n**Interpretation:**\nNormal baselines indicate healthy service state. Deviations warrant investigation.\n\n**Collection and freshness:**\nPolled periodically. Expected freshness: < 60 seconds.\n\n**Troubleshooting:**\nInspect upstream network connectivity, collector status, and device logs.\n\n**Limitations:**\nDirect observation telemetry; does not independently establish root cause.",
       "fieldConfig": {
         "defaults": {},
         "overrides": []
@@ -542,7 +566,11 @@
           "item": {
             "name": "SIP Entity Summary Stream"
           },
-          "refId": "ENTITIES"
+          "refId": "ENTITIES",
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          }
         }
       ],
       "title": "Configured SIP Entity Topology & Link Status [CONFIGURED \u2014 ASM MODEL]",
@@ -553,7 +581,7 @@
         "type": "alexanderzobnin-zabbix-datasource",
         "uid": "PA67C5EADE9207728"
       },
-      "description": "Total count of active enterprise alarms currently asserted on Session Manager. Source: AV-TRAP-MIB trap receiver / System Manager notification. Note: Ingested via SNMP trap or notification webhook; event-driven. Warning: > 0 alarms. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.",
+      "description": "**What it shows:**\nTotal count of active enterprise alarms currently asserted on Session Manager. Source: AV-TRAP-MIB trap receiver / System Manager notification. Note: Ingested via SNMP trap or notification webhook; event-driven. Warning: > 0 alarms. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.\n\n**Data source:**\nZabbix Telemetry Engine / Verified Monitoring Exporter.\n\n**Why it matters:**\nOperational monitoring of enterprise infrastructure performance and service availability.\n\n**Calculation:**\nStandard platform measurement units and temporal aggregation.\n\n**Interpretation:**\nNormal baselines indicate healthy service state. Deviations warrant investigation.\n\n**Collection and freshness:**\nPolled periodically. Expected freshness: < 60 seconds.\n\n**Troubleshooting:**\nInspect upstream network connectivity, collector status, and device logs.\n\n**Limitations:**\nDirect observation telemetry; does not independently establish root cause.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -608,7 +636,11 @@
           "item": {
             "name": "Session Manager Active Alarms Count"
           },
-          "refId": "SM_ALARMS"
+          "refId": "SM_ALARMS",
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          }
         }
       ],
       "title": "Session Manager Active Alarms [EVENT TRAP \u2014 AV-TRAP-MIB]",

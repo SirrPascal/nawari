@@ -58,3 +58,47 @@ docker compose down
 ```
 
 Do not add `-v` unless the explicit goal is to delete all local lab history.
+
+## macOS Netdata with a native Alloy collector
+
+The lab normally uses Docker Desktop's `host.docker.internal` route to scrape
+the native Mac agent. The UI publication and that scrape both depend on Docker
+Desktop's host networking. See the [Docker Desktop networking guide](https://docs.docker.com/desktop/features/networking/networking-how-tos/).
+
+If the route is unavailable, run the desktop Alloy binary as the logged-in
+user with [macos-netdata.alloy](macos-netdata.alloy). It scrapes Netdata on
+`127.0.0.1:19999` and writes to the lab Mimir listener on
+`127.0.0.1:19009`. The configuration labels these observations
+`collector=alloy-native` and `source=netdata-child`. Run one collector for the
+native agent if both routes become healthy, to avoid duplicate collection.
+
+For the fallback, keep the Alloy UI on Mac loopback. Use this invocation in
+a user LaunchAgent or in a terminal.
+
+```sh
+alloy run --server.http.listen-addr=127.0.0.1:12345 \
+  --storage.path="$HOME/Library/Application Support/Nawari Desktop/native-alloy-state" \
+  macos-netdata.alloy
+```
+
+Check `http://127.0.0.1:12345/-/ready`. Query
+`up{collector="alloy-native"}` through Grafana's Mimir datasource and check
+that it returns a current value of 1. The container Alloy collector stays on
+the lab network and continues forwarding logs and traces. Its container UI
+depends on Docker Desktop's port publication. This fallback leaves the Linux
+production configuration independent.
+
+When desktop Grafana cannot reach the lab through the Docker host alias,
+attach the **local** Grafana container to the lab bridge. Docker keeps the
+attachment for that container across restarts. Reapply it after recreating
+the container if the new container is missing the lab bridge.
+
+```sh
+docker network connect nawari-local-observability_default nawari-grafana
+```
+
+In local Grafana, set the lab Mimir and Loki datasource URLs to
+`http://mimir:9009/prometheus` and `http://loki:3100`. Use
+`http://tempo:3200` and the `X-Scope-OrgID: default` header for the desktop
+Tempo datasource. The desktop verification uses `nawari-desktop-tempo`
+because the existing `nawari-tempo` datasource is managed by provisioning.

@@ -1,3 +1,4 @@
+import re
 """
 tests/unit/test_phase13_2_telemetry_evidence_audit.py
 
@@ -140,6 +141,8 @@ def test_null_integrity_and_absence_of_zero_filling():
     for dp in dashboards:
         with open(dp) as f:
             d = json.load(f)
+        if not isinstance(d, dict):
+            continue
 
         panels = [p for p in d.get("panels", []) if p.get("type") != "row"]
         for p in panels:
@@ -154,8 +157,8 @@ def test_null_integrity_and_absence_of_zero_filling():
                 # Disallow COALESCE(..., 0) for operational telemetry
                 sql = str(t.get("rawSql", ""))
                 if "COALESCE" in sql:
-                    # Only allow subtitle text or default speed if specified, not metric 0
-                    assert "COALESCE(model, '')" in sql or "COALESCE(src_if.speed_bps" in sql, (
+                    # Disallow COALESCE(..., 0) or COALESCE(..., '0') for metric zero filling
+                    assert not re.search(r"COALESCE\s*\([^,]+,\s*['\"]?0['\"]?\)", sql, re.IGNORECASE), (
                         f"Panel '{title}' in {dp.name} contains invalid COALESCE zero-fill"
                     )
 

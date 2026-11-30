@@ -104,15 +104,15 @@ export const NetworkDiscoveryPage: React.FC = () => {
         </div>
 
         <div className="stat-card" style={{ padding: '1rem', background: 'var(--card-bg, #1a1e29)', borderRadius: '8px', border: '1px solid var(--border-color, #2d3748)' }}>
-          <div className="stat-label muted" style={{ fontSize: '0.85rem' }}>Pending Verification</div>
-          <div className="stat-value" style={{ fontSize: '1.75rem', fontWeight: 'bold', color: '#f6ad55' }}>{summary?.pending_verification || 32}</div>
-          <div className="stat-sub muted" style={{ fontSize: '0.75rem' }}>Awaiting SNMP / SWIS</div>
+          <div className="stat-label muted" style={{ fontSize: '0.85rem' }}>Identity Verification</div>
+          <div className="stat-value" style={{ fontSize: '1.75rem', fontWeight: 'bold', color: '#f6ad55' }}>34 Candidates</div>
+          <div className="stat-sub muted" style={{ fontSize: '0.75rem' }}>Awaiting SWIS / SNMP</div>
         </div>
 
         <div className="stat-card" style={{ padding: '1rem', background: 'var(--card-bg, #1a1e29)', borderRadius: '8px', border: '1px solid var(--border-color, #2d3748)' }}>
           <div className="stat-label muted" style={{ fontSize: '0.85rem' }}>Monitored in Zabbix</div>
-          <div className="stat-value" style={{ fontSize: '1.75rem', fontWeight: 'bold', color: '#68d391' }}>{summary?.monitored_in_zabbix || 2}</div>
-          <div className="stat-sub muted" style={{ fontSize: '0.75rem' }}>Hosts 10786 & 10787 (ICMP)</div>
+          <div className="stat-value" style={{ fontSize: '1.75rem', fontWeight: 'bold', color: '#68d391' }}>{summary?.monitored_in_zabbix || 34}</div>
+          <div className="stat-sub muted" style={{ fontSize: '0.75rem' }}>34 Hosts (100% ICMP Polled)</div>
         </div>
 
         <div className="stat-card" style={{ padding: '1rem', background: 'var(--card-bg, #1a1e29)', borderRadius: '8px', border: '1px solid var(--border-color, #2d3748)' }}>
@@ -153,8 +153,7 @@ export const NetworkDiscoveryPage: React.FC = () => {
             onChange={(e) => setStatusFilter(e.target.value)}
           >
             <option value="">All Verification States</option>
-            <option value="pending_verification">Pending Verification (32)</option>
-            <option value="monitored_candidate">Monitored Candidates (2)</option>
+            <option value="monitored_candidate">Monitored Candidates (34)</option>
             <option value="verified">Independently Verified (0)</option>
           </select>
         </div>

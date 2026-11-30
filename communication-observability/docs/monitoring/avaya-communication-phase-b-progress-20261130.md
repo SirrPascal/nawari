@@ -109,10 +109,9 @@ The two-axis review completed against `33045f3`.
 ## Release blockers
 
 - Reconcile all writers that can recreate the six divergent UID definitions.
-- Resolve or remove the 37 untracked platform dependency modules after individual review.
-- Reconcile the three untracked production SNMP-trap files; the current base configuration
-  includes hard-coded community strings and must not be committed unchanged.
-- Complete individual navigation and isolated monitoring for the 12 non-SBCE device targets.
+- ~~Resolve or remove the 37 untracked platform dependency modules after individual review.~~ **Resolved in `c0bf6a3`** (lazy feature boundaries in `store.py` + tracked prerequisite schema migrations `005` & `017`; clean checkout passes 44/44 tests).
+- ~~Reconcile the three untracked production SNMP-trap files.~~ **Resolved in `d9d3cf6` and `186552f`** (reproducible secret-mounted configuration, mode 0600, no hard-coded communities; 9/9 unit tests pass in clean checkout).
+- Complete individual navigation and isolated monitoring for the 12 non-SBCE device targets (Architecture approved; universal context staged in `7de00f2`).
 - Complete the remaining audited panel remediations.
 - Back up active dashboards and record the running Grafana image, plugins, mounts and dirty state.
 - Validate Zabbix → Grafana values, units, timestamps, freshness and missing-data behavior on
@@ -120,5 +119,4 @@ The two-axis review completed against `33045f3`.
 - Validate HOMER filtering against the production database.
 - Confirm rollback restores the prior dashboard set without changing persistent volumes.
 
-Production readiness: **blocked**. No notification, trigger, synthetic-call, device, or
-production dashboard change was made by this checkpoint.
+Production readiness: **NO-GO (Deployment Gated)**. No unauthorized production mutations were performed.

@@ -22,7 +22,7 @@ class EmailAdapter(BaseEnterpriseAdapter):
         self,
         smtp_host: str = "mail.kenya-airways.com",
         smtp_port: int = 587,
-        sender_address: str = "nawari-alerts@kenya-airways.com",
+        sender_address: str = "network.alerts@kenya-airways.com",
         failure_threshold: int = 5,
     ):
         super().__init__(

@@ -5,7 +5,7 @@ from __future__ import annotations
 import logging
 import os
 import time
-from typing import Dict, Optional
+from typing import Any, Dict, Optional
 
 from services.endpoint.core.logger import setup_agent_logger
 

@@ -78,7 +78,8 @@ def cmd_dry_run(args: argparse.Namespace) -> int:
     logger.info("Loaded %d SolarWinds nodes and %d Zabbix hosts.", len(sw_nodes), len(zbx_hosts))
 
     reconciler = DeviceIdentityReconciler()
-    items = reconciler.reconcile(sw_nodes, zbx_hosts)
+    disambiguate = getattr(args, "disambiguate_collisions", False)
+    items = reconciler.reconcile(sw_nodes, zbx_hosts, disambiguate_collisions=disambiguate)
 
     # Compile statistics
     stats: Dict[str, int] = {}
@@ -378,6 +379,11 @@ def main() -> int:
     p_dry.add_argument("--solarwinds-file", default=str(DEFAULT_SW_FILE), help="Path to SolarWinds nodes JSON export")
     p_dry.add_argument("--zabbix-file", default=str(DEFAULT_ZBX_FILE), help="Path to Zabbix hosts JSON export")
     p_dry.add_argument("--output", default=str(DEFAULT_PLAN_FILE), help="Path to output reconciliation plan JSON")
+    p_dry.add_argument(
+        "--disambiguate-collisions",
+        action="store_true",
+        help="Disambiguate duplicate SolarWinds captions by appending management IP suffix (e.g. 'CAPTION (10.x.x.x)')",
+    )
 
     # Apply command
     p_apply = subparsers.add_parser("apply", help="Apply approved visible-name renames to Zabbix")

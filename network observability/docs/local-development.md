@@ -1,17 +1,21 @@
+> Ownership update (18 November 2026): historical activation/evidence below predates the current consolidation. Zabbix owns active checks and the Netdata companion is passive-only. Use [the current architecture](enterprise-architecture.md) and [the implementation register](ownership-consolidation/README.md) for current operation.
+
 # Local investigation slice
 
 ## Prerequisites
 
-- Python 3.13
+- Python 3.12 or 3.13
 - Go 1.25 or newer for the compiled collector
 - Node 24 and npm
 - Google Chrome for browser tests
 
+Set `NAWARI_ROOT` to the absolute path of the checkout before running these commands.
+
 ## Build and verify
 
 ```sh
-cd "/Users/madeira/Desktop/Projects/nawari/network observability/platform"
-python3.13 -m unittest discover -s tests -v
+cd "$NAWARI_ROOT/network observability/platform"
+python3 -m unittest discover -s tests -v
 
 cd web
 npm ci
@@ -34,12 +38,12 @@ NAWARI_LIVE_CONTEXT_TEST=1 go test -run TestLiveDefaultRouteContext -v
 Use a disposable directory so tokens and fixture evidence remain outside the source tree.
 
 ```sh
-cd "/Users/madeira/Desktop/Projects/nawari/network observability/platform"
+cd "$NAWARI_ROOT/network observability/platform"
 NAWARI_SLICE_TMP="$(mktemp -d /tmp/nawari-slice.XXXXXX)"
-python3.13 -m nawari fixture \
+python3 -m nawari fixture \
   --database "$NAWARI_SLICE_TMP/nawari.db" \
   --directory "$NAWARI_SLICE_TMP"
-python3.13 -m nawari serve \
+python3 -m nawari serve \
   --database "$NAWARI_SLICE_TMP/nawari.db" \
   --host 127.0.0.1 --port 18090 --fixture-mode
 ```
@@ -49,8 +53,8 @@ Open `http://127.0.0.1:18090`. The yellow banner identifies the controlled fixtu
 Run browser acceptance while the fixture server is active.
 
 ```sh
-cd "/Users/madeira/Desktop/Projects/nawari/network observability/platform/web"
-npm test
+cd "$NAWARI_ROOT/network observability/platform/web"
+NAWARI_TEST_URL=http://127.0.0.1:18090 npm test
 ```
 
 ## Local collector execution
@@ -58,14 +62,14 @@ npm test
 Start the existing loopback fixture service in a separate terminal. Use the private collector configuration created by the fixture seed command.
 
 ```sh
-cd "/Users/madeira/Desktop/Projects/nawari/network observability"
+cd "$NAWARI_ROOT/network observability"
 python3 scripts/fixture_service.py
 ```
 
 Then run one bounded collector cycle.
 
 ```sh
-"/Users/madeira/Desktop/Projects/nawari/network observability/platform/runtime/nawari.plugin" \
+"$NAWARI_ROOT/network observability/platform/runtime/nawari.plugin" \
   --config "$NAWARI_SLICE_TMP/collector.json" --once
 ```
 
@@ -76,7 +80,7 @@ The plugin writes the Netdata external-plugin protocol to standard output. The f
 Build checksum-addressed macOS and Windows artifacts. The Windows artifact is build-only evidence until exercised on Windows.
 
 ```sh
-cd "/Users/madeira/Desktop/Projects/nawari"
+cd "$NAWARI_ROOT"
 "network observability/scripts/build_endpoint_packages.sh" 0.1.0-local
 ```
 

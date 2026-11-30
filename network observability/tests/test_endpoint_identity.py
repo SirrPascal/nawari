@@ -25,6 +25,7 @@ import time
 import unittest
 import urllib.request
 import urllib.error
+import uuid
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -730,6 +731,211 @@ class EndpointIdentityTests(unittest.TestCase):
             t.join(timeout=5)
 
         self.assertEqual(errors, [])
+
+    def test_dynamic_endpoint_enrollment_and_rotation_api(self):
+        """Verifies secure dynamic per-endpoint enrollment and credential rotation."""
+        from nawari.server import make_server
+        import hashlib
+        import urllib.request
+        import urllib.error
+
+        # 1. Test direct store enrollment and token rotation
+        enroll_payload = {
+            "hostname": "laptop-bob.corp.local",
+            "os_family": "darwin",
+            "os_version": "14.4.1",
+            "device_kind": "laptop",
+            "site_id": "hq",
+            "routing_domain_id": "lan",
+            "hardware": {
+                "serial_number": "C02XYZ123ABC",
+                "chassis_uuid": "4A12B3C4-D5E6-7F89-0123-456789ABCDEF",
+                "mac_address": "f0:18:98:ab:cd:ef",
+            },
+            "interfaces": [
+                {
+                    "interface_name": "en0",
+                    "interface_type": "WIFI",
+                    "ip_address": "10.100.1.50",
+                    "mac_address": "f0:18:98:ab:cd:ef",
+                    "gateway_ip": "10.100.1.1",
+                }
+            ],
+            "parent_url": "http://10.0.0.5:19998",
+        }
+
+        res = self.store.enroll_endpoint(self.tenant, enroll_payload)
+        self.assertEqual(res["status"], "enrolled")
+        self.assertTrue(res["endpoint_id"].startswith("ep-"))
+        self.assertTrue(res["api_bearer_token"].startswith("nawari_api_"))
+        # Verify Netdata API key is RFC 4122 compliant UUID
+        netdata_key = res["netdata_streaming_api_key"]
+        uuid.UUID(netdata_key)  # Validates UUID format
+        self.assertIn("destination = http://10.0.0.5:19998", res["stream_conf"])
+        self.assertIn(f"api key = {netdata_key}", res["stream_conf"])
+        self.assertIn("ssl skip certificate verification = no", res["stream_conf"])
+
+        ep_id = res["endpoint_id"]
+        token1 = res["api_bearer_token"]
+
+        # Verify authentication with token1
+        auth1 = self.store.authenticate(token1)
+        self.assertIsNotNone(auth1)
+        self.assertEqual(auth1["tenant"], self.tenant)
+        self.assertEqual(auth1["producer_id"], ep_id)
+
+        # Rotate token1 -> token2
+        rot_res = self.store.rotate_endpoint_token(self.tenant, token1)
+        self.assertEqual(rot_res["status"], "rotated")
+        token2 = rot_res["api_bearer_token"]
+        self.assertNotEqual(token1, token2)
+
+        # Old token1 is still within grace period, then after expiry is rejected
+        auth2 = self.store.authenticate(token2)
+        self.assertIsNotNone(auth2)
+        self.assertEqual(auth2["producer_id"], ep_id)
+
+        # Revocation
+        rev_res = self.store.revoke_endpoint(self.tenant, ep_id, reason="security_quarantine")
+        self.assertEqual(rev_res["status"], "revoked")
+        self.assertIsNone(self.store.authenticate(token1))
+        self.assertIsNone(self.store.authenticate(token2))
+
+        # 2. Test over HTTP API
+        operator_token = "op-enroll-test-token"
+        with self.store.db.transaction() as s:
+            s.execute(
+                "INSERT INTO operators VALUES (?,?,?,?,NULL)",
+                (hashlib.sha256(operator_token.encode()).hexdigest(), self.tenant, "admin", self.now + 3600)
+            )
+
+        server = make_server(self.store, host="127.0.0.1", port=0)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        port = server.server_address[1]
+        base_url = f"http://127.0.0.1:{port}"
+
+        try:
+            # A. Dynamic enrollment call
+            http_enroll_payload = {
+                "tenant": self.tenant,
+                "hostname": "workstation-charlie.corp.local",
+                "os_family": "windows",
+                "os_version": "10.0.22631",
+                "device_kind": "workstation",
+                "hardware": {
+                    "serial_number": "WIN-SN-9988",
+                    "chassis_uuid": "B3C4D5E6-F7A8-9012-3456-789ABCDEF012",
+                },
+            }
+            req = urllib.request.Request(
+                f"{base_url}/api/v1/endpoints/enroll",
+                data=json.dumps(http_enroll_payload).encode(),
+                headers={"Authorization": f"Bearer {operator_token}", "Content-Type": "application/json"},
+            )
+            with urllib.request.urlopen(req, timeout=3) as resp:
+                self.assertEqual(resp.status, 201)
+                enroll_data = json.loads(resp.read().decode())
+                self.assertEqual(enroll_data["status"], "enrolled")
+                http_token = enroll_data["streaming_token"]
+                http_ep_id = enroll_data["endpoint_id"]
+                self.assertTrue(http_ep_id.startswith("ep-"))
+
+            # B. Rotate token over HTTP API using the endpoint's own streaming bearer token
+            rotate_req = urllib.request.Request(
+                f"{base_url}/api/v1/endpoints/rotate-token",
+                data=b"{}",
+                headers={"Authorization": f"Bearer {http_token}", "Content-Type": "application/json"},
+            )
+            with urllib.request.urlopen(rotate_req, timeout=3) as resp:
+                self.assertEqual(resp.status, 200)
+                rotate_data = json.loads(resp.read().decode())
+                self.assertEqual(rotate_data["status"], "rotated")
+                http_token_new = rotate_data["streaming_token"]
+                self.assertNotEqual(http_token, http_token_new)
+
+            # C. Revoke endpoint over HTTP API
+            revoke_req = urllib.request.Request(
+                f"{base_url}/api/v1/endpoints/revoke",
+                data=json.dumps({"tenant": self.tenant, "endpoint_id": http_ep_id, "reason": "test_revocation"}).encode(),
+                headers={"Authorization": f"Bearer {operator_token}", "Content-Type": "application/json"},
+            )
+            with urllib.request.urlopen(revoke_req, timeout=3) as resp:
+                self.assertEqual(resp.status, 200)
+
+            # After revocation, token must be rejected
+            rotate_req_revoked = urllib.request.Request(
+                f"{base_url}/api/v1/endpoints/rotate-token",
+                data=b"{}",
+                headers={"Authorization": f"Bearer {http_token_new}", "Content-Type": "application/json"},
+            )
+            with self.assertRaises(urllib.error.HTTPError) as ctx:
+                urllib.request.urlopen(rotate_req_revoked, timeout=3)
+            self.assertEqual(ctx.exception.code, 401)
+
+        finally:
+            server.shutdown()
+
+    def test_hardened_bootstrap_token_and_replay_protection(self):
+        """Verifies short-lived bootstrap token authorization, single-use burning, hardware binding, and replay rejection."""
+        # 1. Admin creates bootstrap token with hardware restriction
+        b_res = self.store.create_bootstrap_enrollment(
+            self.tenant,
+            allowed_serial="SR-RESTRICTED-01",
+            allowed_chassis_uuid="UUID-RESTRICTED-01",
+            ttl_seconds=300.0,
+        )
+        boot_token = b_res["bootstrap_token"]
+        self.assertTrue(boot_token.startswith("boot_sec_"))
+
+        # 2. Challenge nonce creation
+        ch = self.store.create_enrollment_challenge(self.tenant)
+        nonce = ch["nonce"]
+
+        # 3. Attempt enrollment with WRONG hardware serial -> Must fail closed
+        bad_hw_payload = {
+            "bootstrap_token": boot_token,
+            "nonce": nonce,
+            "hostname": "laptop-attacker.corp",
+            "hardware": {"serial_number": "WRONG-SERIAL", "chassis_uuid": "UUID-RESTRICTED-01"},
+        }
+        with self.assertRaises(ValueError) as ctx:
+            self.store.enroll_endpoint(self.tenant, bad_hw_payload, operator_role="unauthenticated")
+        self.assertIn("hardware_serial_mismatch", str(ctx.exception))
+
+        # 4. Attempt enrollment with matching hardware
+        good_ch = self.store.create_enrollment_challenge(self.tenant)
+        good_payload = {
+            "bootstrap_token": boot_token,
+            "nonce": good_ch["nonce"],
+            "hostname": "laptop-valid.corp",
+            "hardware": {"serial_number": "SR-RESTRICTED-01", "chassis_uuid": "UUID-RESTRICTED-01"},
+        }
+        res = self.store.enroll_endpoint(self.tenant, good_payload, operator_role="unauthenticated")
+        self.assertEqual(res["status"], "enrolled")
+        ep_id = res["endpoint_id"]
+
+        # 5. Replay attempt using the SAME bootstrap token -> Must fail (single-use burned!)
+        replay_ch = self.store.create_enrollment_challenge(self.tenant)
+        replay_payload = {
+            "bootstrap_token": boot_token,
+            "nonce": replay_ch["nonce"],
+            "hostname": "laptop-valid.corp",
+            "hardware": {"serial_number": "SR-RESTRICTED-01", "chassis_uuid": "UUID-RESTRICTED-01"},
+        }
+        with self.assertRaises(ValueError) as ctx:
+            self.store.enroll_endpoint(self.tenant, replay_payload, operator_role="unauthenticated")
+        self.assertIn("bootstrap_token_already_used", str(ctx.exception))
+
+        # 6. Replay attempt using consumed nonce -> Must fail
+        consumed_nonce_payload = {
+            "bootstrap_token": self.store.create_bootstrap_enrollment(self.tenant)["bootstrap_token"],
+            "nonce": good_ch["nonce"],
+            "hostname": "laptop-replay.corp",
+        }
+        with self.assertRaises(ValueError) as ctx:
+            self.store.enroll_endpoint(self.tenant, consumed_nonce_payload, operator_role="unauthenticated")
+        self.assertIn("replay_or_expired_nonce", str(ctx.exception))
 
 
 if __name__ == "__main__":

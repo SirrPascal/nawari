@@ -25,9 +25,10 @@ printf '%s' "$charts" | grep -q '"system.ram' || { printf 'missing native memory
 printf '%s' "$charts" | grep -Eq '"net\.[^"]*"' || { printf 'missing native network charts\n' >&2; exit 1; }
 charts_seen=0
 charts_live=0
-for chart in $(printf '%s' "$charts" | grep -o '"nawari\.[^"]*"' | tr -d '"' | sort -u); do
+chart_ids="$(printf '%s' "$charts" | python3 -c 'import json,sys; print("\n".join(key for key in json.load(sys.stdin)["charts"] if key.startswith("nawari.")))')"
+for chart in $chart_ids; do
   charts_seen=$((charts_seen + 1))
-  data="$(curl --fail --silent --show-error --max-time 5 --get \
+  data="$(curl --fail --silent --max-time 5 --get \
     --data-urlencode "chart=$chart" --data-urlencode 'after=-600' \
     --data-urlencode 'points=20' --data-urlencode 'format=json' "$base/api/v1/data" || true)"
   if printf '%s' "$data" | grep -Eq '\[[[:space:]]*[0-9]+,[[:space:]]*-?[0-9]'; then

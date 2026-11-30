@@ -1,7 +1,7 @@
 {
-  "description": "Searchable Cisco operational events forwarded from SolarWinds (10.2.131.75) stored in Grafana-Loki with 5-day retention.",
+  "description": "What it monitors: Forwarded Cisco syslog events from SolarWinds (10.2.131.75) stored in Grafana Loki (120h FIFO retention).\nData sources: Loki (loki).",
   "editable": true,
-  "id": 29,
+  "id": null,
   "panels": [
     {
       "gridPos": {
@@ -81,7 +81,8 @@
         }
       ],
       "title": "Syslog Volume (Rolling 1h)",
-      "type": "stat"
+      "type": "stat",
+      "description": "**What it shows:**\nTotal volume of Cisco syslog messages received over the rolling 1-hour time window.\n\n**Data source:**\nLoki log volume counter filtering on `job='syslog'` and Cisco switch log streams.\n\n**Why it matters:**\nMonitors syslog ingestion rate to detect logging storms or collector pipeline stalls.\n\n**Calculation:**\nCount of ingested syslog lines in the past 1 hour.\n\n**Interpretation:**\nNormal: 5,000 - 50,000 logs/hour. Spikes indicate network broadcast storms or rapid link flapping.\n\n**Collection and freshness:**\nStreamed in real time.\n\n**Troubleshooting:**\nCheck Top Facilities panel below to identify which switch or protocol is generating excessive logs.\n\n**Limitations:**\nTotal log line count; does not reflect severity distribution."
     },
     {
       "datasource": {
@@ -150,7 +151,8 @@
         }
       ],
       "title": "Syslog Volume (Rolling 24h)",
-      "type": "stat"
+      "type": "stat",
+      "description": "**What it shows:**\nTotal volume of Cisco syslog messages received over the rolling 24-hour time window.\n\n**Data source:**\nLoki log volume counter over 24 hours.\n\n**Why it matters:**\nEstablishes diurnal baseline log volume for capacity planning and storage sizing.\n\n**Calculation:**\nCount of ingested syslog lines over 24 hours.\n\n**Interpretation:**\nNormal steady state baseline. Deviations highlight enterprise-wide network events.\n\n**Collection and freshness:**\nUpdated in real time.\n\n**Troubleshooting:**\nCompare against historical 24-hour averages.\n\n**Limitations:**\nTotal volume metric."
     },
     {
       "datasource": {
@@ -177,7 +179,8 @@
         }
       ],
       "title": "Events by Severity Level (Selected Time Range)",
-      "type": "piechart"
+      "type": "piechart",
+      "description": "**What it shows:**\nDistribution of received syslog events categorized by standard Cisco severity levels (0-Emergency to 7-Debug).\n\n**Data source:**\nLoki log stream parsed for Cisco severity codes (e.g. %SYS-5, %LINK-3).\n\n**Why it matters:**\nAllows immediate identification of critical and emergency network events amidst routine informational logging.\n\n**Calculation:**\nPie chart / bar distribution showing counts per severity code.\n\n**Interpretation:**\nEmergencies (0-2) require immediate action. Errors (3-4) warrant investigation. Notice/Info (5-6) are routine.\n\n**Collection and freshness:**\nStreamed in real time.\n\n**Troubleshooting:**\nFilter the Raw Logs table below for severity codes <= 3 to triage critical errors.\n\n**Limitations:**\nClassified according to Cisco IOS syslog severity standards."
     },
     {
       "datasource": {
@@ -216,7 +219,8 @@
         }
       ],
       "title": "Cisco Log Rate by Facility (logs/sec)",
-      "type": "timeseries"
+      "type": "timeseries",
+      "description": "**What it shows:**\nCisco syslog message arrival rate categorized by operating system facility (e.g. LINK, OSPF, SYS, SEC).\n\n**Data source:**\nLoki log stream parsed for Cisco facility tags.\n\n**Why it matters:**\nIdentifies which functional subsystem (interface, routing, security) is generating operational events.\n\n**Calculation:**\nRate calculation in logs per second per facility.\n\n**Interpretation:**\nSpikes in LINK indicate port flapping; spikes in OSPF indicate routing instability; spikes in SEC indicate security violations.\n\n**Collection and freshness:**\nUpdated every 30 seconds.\n\n**Troubleshooting:**\nDrill down into the dominant facility using the Raw Logs panel below.\n\n**Limitations:**\nRequires standard Cisco facility format `%FACILITY-SEV-MNEMONIC`."
     },
     {
       "gridPos": {
@@ -259,7 +263,8 @@
         }
       ],
       "title": "Raw Cisco Syslog Records (Loki Stream)",
-      "type": "logs"
+      "type": "logs",
+      "description": "**What it shows:**\nRaw chronological stream of received Cisco switch and router syslog records.\n\n**Data source:**\nLoki central log store (`{job='syslog'}`) ingested via port 514/udp/tcp.\n\n**Why it matters:**\nProvides immutable textual forensic records for investigating network outages, configuration changes, and security events.\n\n**Calculation:**\nRaw log line display with timestamp, host IP, facility, severity, and message body.\n\n**Interpretation:**\nSearchable and filterable by keyword, host IP, or severity code.\n\n**Collection and freshness:**\nStreamed in real time with sub-second latency.\n\n**Troubleshooting:**\nUse LogQL queries to filter for specific error mnemonics or switch hostnames.\n\n**Limitations:**\nPreserves received logs; messages dropped upstream due to UDP transport loss cannot be recovered."
     }
   ],
   "refresh": "10s",
@@ -269,13 +274,52 @@
     "logs",
     "loki",
     "cisco",
-    "solarwinds"
+    "solarwinds",
+    "network"
   ],
   "time": {
     "from": "now-1h",
     "to": "now"
   },
-  "title": "SolarWinds Cisco Logs & Events",
+  "title": "Network | Cisco Syslog Analytics (Loki)",
   "uid": "nawari-sw-cisco-logs",
-  "version": 2
+  "version": 2,
+  "links": [
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": true,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Incidents | Zabbix & Syslog",
+      "tooltip": "Incidents | Zabbix Problems & Cisco Syslog",
+      "type": "link",
+      "url": "/d/nawari-net-incident"
+    },
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": true,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Network | Fleet & Alarms",
+      "tooltip": "Network | Device Fleet & Alarms",
+      "type": "link",
+      "url": "/d/nawari-net-overview"
+    },
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": true,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Platform | Coverage Audit",
+      "tooltip": "Platform | ICMP & Syslog Coverage Audit",
+      "type": "link",
+      "url": "/d/nawari-net-coverage"
+    }
+  ]
 }

@@ -51,6 +51,11 @@ services:
     depends_on:
       netdata-stream-test-parent:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "pidof netdata || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
     volumes:
       - stream-test-child-identity:/var/lib/netdata
       - stream-test-child-cache:/var/cache/netdata

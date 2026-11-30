@@ -216,3 +216,39 @@ services:
       options:
         max-size: "10m"
         max-file: "3"
+
+  # ----------------------------------------------------------------------------
+  # 7. Heplify Server - HEPv3 SIP/RTCP Capture Receiver & Homer DB Ingest
+  # ----------------------------------------------------------------------------
+  heplify:
+    image: sipcapture/heplify-server@sha256:ab0cfcc929d0844a889ed1c16662e0a3fe120aaa974909970acd54da5a76e043
+    container_name: nawari-heplify
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command:
+      - /root/heplify-server
+      - -dbdriver=postgres
+      - -dbaddr=postgres:5432
+      - -dbuser=${HOMER_DB_USER:-homer_user}
+      - -dbpass=${HOMER_DB_PASSWORD:?HOMER_DB_PASSWORD must be set in .env}
+      - -dbdatatable=${HOMER_DB_NAME:-homer_data}
+      - -dbshema=homer7
+      - -loglvl=warn
+      - -logstd=true
+      - -promaddr=0.0.0.0:9096
+      - -hepaddr=0.0.0.0:9060
+    networks:
+      - nawari-internal
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z 127.0.0.1 9096 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"

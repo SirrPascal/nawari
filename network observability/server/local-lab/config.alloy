@@ -1,3 +1,53 @@
+// =========================================================================
+// Nawari Local Observability — Grafana Alloy Pipeline Configuration
+// Preserves Mimir metrics scraping, Loki file collection, and adds
+// OpenTelemetry OTLP trace ingestion exporting to Grafana-Tempo.
+// =========================================================================
+
+// -------------------------------------------------------------------------
+// 1. OpenTelemetry OTLP Receiver & Traces Pipeline
+// -------------------------------------------------------------------------
+
+otelcol.receiver.otlp "nawari" {
+  http {
+    endpoint = "0.0.0.0:4318"
+  }
+  grpc {
+    endpoint = "0.0.0.0:4317"
+  }
+
+  output {
+    traces = [otelcol.processor.batch.default.input]
+  }
+}
+
+otelcol.processor.batch "default" {
+  timeout = "1s"
+  send_batch_size = 256
+  send_batch_max_size = 1024
+
+  output {
+    traces = [otelcol.exporter.otlp.tempo.input]
+  }
+}
+
+otelcol.exporter.otlp "tempo" {
+  client {
+    endpoint = "tempo:4317"
+    headers = {
+      "X-Scope-OrgID" = "default",
+    }
+    tls {
+      insecure = true
+      insecure_skip_verify = true
+    }
+  }
+}
+
+// -------------------------------------------------------------------------
+// 2. Prometheus Metrics Scrapes (Preserved)
+// -------------------------------------------------------------------------
+
 prometheus.scrape "mac_netdata" {
   targets = [{
     "__address__"      = "host.docker.internal:19999",
@@ -11,22 +61,13 @@ prometheus.scrape "mac_netdata" {
   forward_to      = [prometheus.remote_write.local_mimir.receiver]
 }
 
-prometheus.scrape "blackbox_http" {
-  targets = [{
-    "__address__"      = "blackbox:9115",
-    "__metrics_path__" = "/probe",
-    "__param_module"   = "http_2xx",
-    "__param_target"   = "http://host.docker.internal:19999/api/v1/info",
-    "instance"         = "mac-netdata-api",
-    "source"           = "blackbox",
-  }]
-  scrape_interval = "30s"
-  forward_to      = [prometheus.remote_write.local_mimir.receiver]
-}
-
 prometheus.remote_write "local_mimir" {
   endpoint { url = "http://mimir:9009/api/v1/push" }
 }
+
+// -------------------------------------------------------------------------
+// 3. Loki Diagnostic Logs Pipeline (Preserved)
+// -------------------------------------------------------------------------
 
 local.file_match "nawari_lab" {
   path_targets = [{"__path__" = "/var/spool/nawari/*.log", "source" = "local-lab"}]

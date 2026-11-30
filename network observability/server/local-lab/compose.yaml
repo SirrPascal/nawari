@@ -58,21 +58,54 @@ services:
     mem_limit: 1g
     logging: *logging
 
-  blackbox:
-    image: prom/blackbox-exporter:v0.29.1
-    command: [--config.file=/etc/blackbox/blackbox.yml]
+  tempo:
+    image: grafana/tempo:2.6.1
+    command: ["-config.file=/etc/tempo/tempo.yaml"]
     restart: unless-stopped
-    ports: ["127.0.0.1:19115:9115"]
-    volumes: [./blackbox.yml:/etc/blackbox/blackbox.yml:ro]
+    ports:
+      - "127.0.0.1:3200:3200"
+      - "127.0.0.1:3202:4318"
+    volumes:
+      - ./tempo.yaml:/etc/tempo/tempo.yaml:ro
+      - tempo-data:/var/tempo
+    healthcheck:
+      test: [CMD, /bin/sh, -c, "wget -qO- http://127.0.0.1:3200/ready >/dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    cpus: 1.0
+    mem_limit: 1g
+    logging: *logging
+
+  alertmanager:
+    image: prom/alertmanager:v0.35.0
+    command:
+      - --config.file=/etc/alertmanager/alertmanager.yml
+      - --storage.path=/alertmanager
+      - --web.listen-address=0.0.0.0:9093
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:19093:9093"
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    volumes:
+      - ./alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+      - alertmanager-data:/alertmanager
+    healthcheck:
+      test: [CMD, /bin/sh, -c, "wget -qO- http://127.0.0.1:9093/-/ready >/dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
     cpus: 0.25
-    mem_limit: 128m
+    mem_limit: 256m
     logging: *logging
 
   alloy:
     image: grafana/alloy:v1.11.0
     command: [run, --server.http.listen-addr=0.0.0.0:12345, --storage.path=/var/lib/alloy, /etc/alloy/config.alloy]
     restart: unless-stopped
-    ports: ["127.0.0.1:12345:12345"]
+    ports:
+      - "127.0.0.1:12345:12345"
+      - "127.0.0.1:4318:4318"
     extra_hosts: ["host.docker.internal:host-gateway"]
     volumes:
       - ./config.alloy:/etc/alloy/config.alloy:ro
@@ -81,7 +114,7 @@ services:
     depends_on:
       mimir: {condition: service_started}
       loki: {condition: service_healthy}
-      blackbox: {condition: service_started}
+      tempo: {condition: service_healthy}
     cpus: 0.75
     mem_limit: 512m
     logging: *logging
@@ -92,3 +125,5 @@ volumes:
   mimir-data:
   loki-data:
   alloy-data:
+  tempo-data:
+  alertmanager-data:

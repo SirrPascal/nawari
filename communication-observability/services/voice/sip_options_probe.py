@@ -159,20 +159,22 @@ class SipOptionsProbe:
             res = SipOptionsResult(
                 target_host=host,
                 target_port=port,
-                status_code=408,
-                status_reason="Request Timeout",
+                status_code=0,
+                status_reason="Local Client Timeout (No Wire Response)",
                 rtt_ms=rtt_ms,
                 is_reachable=False,
+                is_local_timeout=True,
                 provenance="SYNTHETIC_AVTEST",
-                error_message=f"Socket timeout after {timeout}s",
+                error_message=f"Local socket timeout after {timeout}s (no SIP response packet received from {host}:{port})",
                 timestamp=time.time(),
             )
             self.safety.record_options_status(
                 target_peer=target_peer,
                 is_reachable=False,
                 rtt_ms=rtt_ms,
-                status_code=408,
-                status_reason="Request Timeout",
+                status_code=0,
+                status_reason="Local Client Timeout (No Wire Response)",
+                is_local_timeout=True,
             )
             return res
 

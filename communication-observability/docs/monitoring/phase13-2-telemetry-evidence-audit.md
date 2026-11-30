@@ -15,7 +15,7 @@ Phase 13.2 executes a rigorous, source-level engineering audit of the Nawari obs
 The objective is to establish whether every dashboard value is backed by authentic, correctly collected telemetry with traceable provenance—or whether it represents an unverified configuration, a synthetic test probe, or an uncollected metric.
 
 ### 1.1 Master Metric Classification Breakdown (200 Panels)
-Nawari has completed a comprehensive audit of all 200 visualization panels across all 24 dashboards, formalized in the machine-readable evidence register [`docs/monitoring/avaya-metric-source-register.yaml`](file:///Users/madeira/Desktop/Projects/nawari/docs/monitoring/avaya-metric-source-register.yaml):
+Nawari has completed a comprehensive audit of all 200 visualization panels across all 24 dashboards, formalized in the machine-readable evidence register [`docs/monitoring/avaya-metric-source-register.yaml`](avaya-metric-source-register.yaml):
 
 | Classification Status | Panel Count | Proportion | Operational Meaning |
 | :--- | :---: | :---: | :--- |

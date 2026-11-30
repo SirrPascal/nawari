@@ -1,7 +1,7 @@
 {
-  "description": "Detailed ICMP uptime history, RTT latency, packet loss, and outage intervals.",
+  "description": "What it monitors: Per-device ICMP ping uptime timeline, round-trip latency (s), and packet loss (%).\nScope: Dynamic $device selector populated from Zabbix group 'Network Devices'.\nData sources: Zabbix (alexanderzobnin-zabbix-datasource).",
   "editable": true,
-  "id": 28,
+  "id": null,
   "panels": [
     {
       "gridPos": {
@@ -19,7 +19,7 @@
         "type": "alexanderzobnin-zabbix-datasource",
         "uid": "PA67C5EADE9207728"
       },
-      "description": "Monitored ICMP packet loss percentage per device. Loss > 1% indicates network degradation.",
+      "description": "**What it shows:**\nPercentage of dropped ICMP echo packets sent to monitored network devices over time.\n\n**Data source:**\nZabbix item `icmppingloss` across network switch and router host definitions.\n\n**Why it matters:**\nPacket loss causes TCP throughput collapse, retransmissions, and degradation of real-time voice/video.\n\n**Calculation:**\nPercentage calculated as `(Dropped Packets / Sent Packets) * 100`. Unit: Percent (%).\n\n**Interpretation:**\nNormal: 0.0%. Warning: > 1.0%, Critical: > 5.0%. Sustained loss indicates network path congestion or link fault.\n\n**Collection and freshness:**\nPolled every 30 seconds via fping.\n\n**Troubleshooting:**\nInspect intermediate switch interfaces for CRC errors, duplex mismatches, and buffer overruns.\n\n**Limitations:**\nICMP ping packet loss; priority-queued traffic may experience different loss characteristics under QoS.",
       "fieldConfig": {
         "defaults": {
           "custom": {
@@ -77,7 +77,7 @@
         "type": "alexanderzobnin-zabbix-datasource",
         "uid": "PA67C5EADE9207728"
       },
-      "description": "Round-trip time measured across 3 echo requests per interval.",
+      "description": "**What it shows:**\nNetwork round-trip response time (ICMP RTT) in seconds to monitored network devices.\n\n**Data source:**\nZabbix item `icmppingsec` across network device host definitions.\n\n**Why it matters:**\nMonitors network transit delay and access-layer link responsiveness across campus switches.\n\n**Calculation:**\nRound-trip time in seconds. Unit: Seconds (s).\n\n**Interpretation:**\nNormal: < 0.005s (< 5 ms). Values > 0.050s (> 50 ms) indicate severe access or distribution layer congestion.\n\n**Collection and freshness:**\nPolled every 30 seconds.\n\n**Troubleshooting:**\nCheck switch CPU utilization and interface bandwidth utilization on uplink ports.\n\n**Limitations:**\nMeasures network layer ping response time from monitoring server.",
       "fieldConfig": {
         "defaults": {
           "custom": {
@@ -192,7 +192,8 @@
         }
       ],
       "title": "Availability State History (1=Up, 0=Down)",
-      "type": "state-timeline"
+      "type": "state-timeline",
+      "description": "**What it shows:**\nHistorical timeline of discrete availability states (1=Up, 0=Down) for monitored network devices.\n\n**Data source:**\nZabbix item `icmpping` across network device host definitions.\n\n**Why it matters:**\nProvides a visual history of device uptime, highlighting intermittent flapping or sustained outages.\n\n**Calculation:**\nDiscrete timeline mapping: 1 = UP (Green), 0 = DOWN (Red).\n\n**Interpretation:**\nSolid green indicates uninterrupted availability. Red blocks indicate device downtime.\n\n**Collection and freshness:**\nPolled every 30 seconds. Preserved in history for 7 days.\n\n**Troubleshooting:**\nCorrelate downtime blocks with power events, switch reboot logs, or scheduled maintenance.\n\n**Limitations:**\nL3 network ping availability; does not monitor individual switchport port states."
     }
   ],
   "refresh": "1m",
@@ -235,7 +236,45 @@
     "from": "now-24h",
     "to": "now"
   },
-  "title": "Network Device Availability",
+  "title": "Network | ICMP Uptime & Packet Loss",
   "uid": "nawari-net-avail",
-  "version": 2
+  "version": 2,
+  "links": [
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": true,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Network | Fleet & Alarms",
+      "tooltip": "Network | Device Fleet & Alarms",
+      "type": "link",
+      "url": "/d/nawari-net-overview"
+    },
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": true,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Network | SNMP Traffic",
+      "tooltip": "Network | SNMP Traffic & Errors",
+      "type": "link",
+      "url": "/d/nawari-net-perf"
+    },
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": true,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Incidents | Zabbix & Syslog",
+      "tooltip": "Incidents | Zabbix Problems & Cisco Syslog",
+      "type": "link",
+      "url": "/d/nawari-net-incident"
+    }
+  ]
 }

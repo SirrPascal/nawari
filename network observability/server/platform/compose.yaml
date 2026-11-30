@@ -40,15 +40,16 @@ services:
     environment:
       NAWARI_DATABASE_FILE: /run/app-secrets/database-url
       NAWARI_AUTO_MIGRATE: "0"
+      NAWARI_LOKI_URL: ${NAWARI_LOKI_BASE_URL:-http://loki:3100}
     depends_on:
       postgres: {condition: service_healthy}
       secret-init: {condition: service_completed_successfully}
     volumes: [database-runtime-secret:/run/app-secrets:ro]
     ports:
       - 127.0.0.1:${NAWARI_API_PORT:-18090}:18090
-    networks: [application]
+    networks: [application, telemetry]
     healthcheck:
-      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:18090/healthz', timeout=3)"]
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:18090/readyz', timeout=3)"]
       interval: 15s
       timeout: 5s
       retries: 5
@@ -64,6 +65,7 @@ services:
     environment:
       NAWARI_DATABASE_FILE: /run/app-secrets/database-url
       NAWARI_AUTO_MIGRATE: "0"
+      NAWARI_LOKI_URL: ${NAWARI_LOKI_BASE_URL:-http://loki:3100}/loki/api/v1/push
     depends_on:
       postgres: {condition: service_healthy}
       secret-init: {condition: service_completed_successfully}

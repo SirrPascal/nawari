@@ -72,67 +72,120 @@ export const DashboardsPage: React.FC = () => {
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '1rem', padding: '1rem 0' }}>
           <div style={{ padding: '1rem', border: '1px solid #e2e8f0', borderRadius: 6, background: '#f8fafc' }}>
             <div style={{ fontSize: '1.25rem', marginBottom: '0.25rem' }}>🖧</div>
-            <strong>Network Device Overview</strong>
+            <strong>Network | Device Fleet &amp; Alarms</strong>
             <p style={{ fontSize: '0.85rem', color: '#64748b', margin: '0.5rem 0' }}>
-              Fleet health, reachability (34/34 online), average latency, and active Zabbix trigger alerts.
+              Fleet health, reachability across Zabbix Network Devices, average latency, and active Zabbix trigger alerts.
             </p>
-            <a className="btn btn-secondary" href="/grafana/d/nawari-net-overview/network-device-overview" target="_blank" rel="noreferrer">
-              Open Device Overview ↗
+            <a className="btn btn-secondary" href="/grafana/d/nawari-net-overview" target="_blank" rel="noreferrer">
+              Open Fleet Availability Overview ↗
             </a>
           </div>
 
           <div style={{ padding: '1rem', border: '1px solid #e2e8f0', borderRadius: 6, background: '#f8fafc' }}>
             <div style={{ fontSize: '1.25rem', marginBottom: '0.25rem' }}>📈</div>
-            <strong>Device Availability & Loss</strong>
+            <strong>Network | ICMP Uptime &amp; Packet Loss</strong>
             <p style={{ fontSize: '0.85rem', color: '#64748b', margin: '0.5rem 0' }}>
               Continuous ICMP response time (s), packet loss percentage (%), and 24-hour uptime state timeline.
             </p>
-            <a className="btn btn-secondary" href="/grafana/d/nawari-net-avail/network-device-availability" target="_blank" rel="noreferrer">
-              Open Availability Trends ↗
+            <a className="btn btn-secondary" href="/grafana/d/nawari-net-avail" target="_blank" rel="noreferrer">
+              Open ICMP Availability Trends ↗
             </a>
           </div>
 
           <div style={{ padding: '1rem', border: '1px solid #e2e8f0', borderRadius: 6, background: '#f8fafc' }}>
             <div style={{ fontSize: '1.25rem', marginBottom: '0.25rem' }}>⚡</div>
-            <strong>Network Interface Performance</strong>
+            <strong>Network | SNMP Traffic &amp; Errors</strong>
             <p style={{ fontSize: '0.85rem', color: '#64748b', margin: '0.5rem 0' }}>
-              Genuine SNMP ingress/egress bps and discard counters. Unpolled candidates clearly marked N/A.
+              Genuine SNMP ingress/egress bps and packet error counters. Unpolled candidates clearly marked N/A.
             </p>
-            <a className="btn btn-secondary" href="/grafana/d/nawari-net-perf/network-interface-performance" target="_blank" rel="noreferrer">
-              Open Performance Dashboard ↗
+            <a className="btn btn-secondary" href="/grafana/d/nawari-net-perf" target="_blank" rel="noreferrer">
+              Open SNMP Interface Traffic ↗
             </a>
           </div>
 
           <div style={{ padding: '1rem', border: '1px solid #e2e8f0', borderRadius: 6, background: '#f8fafc' }}>
             <div style={{ fontSize: '1.25rem', marginBottom: '0.25rem' }}>📜</div>
-            <strong>SolarWinds Cisco Logs & Events</strong>
+            <strong>Network | Cisco Syslog Analytics (Loki)</strong>
             <p style={{ fontSize: '0.85rem', color: '#64748b', margin: '0.5rem 0' }}>
               Searchable Loki stream of forwarded Cisco syslog events, facility breakdown, and severity analytics.
             </p>
-            <a className="btn btn-secondary" href="/grafana/d/nawari-sw-cisco-logs/solarwinds-cisco-logs-events" target="_blank" rel="noreferrer">
+            <a className="btn btn-secondary" href="/grafana/d/nawari-sw-cisco-logs" target="_blank" rel="noreferrer">
               Open Cisco Logs (Loki) ↗
             </a>
           </div>
 
           <div style={{ padding: '1rem', border: '1px solid #e2e8f0', borderRadius: 6, background: '#f8fafc' }}>
             <div style={{ fontSize: '1.25rem', marginBottom: '0.25rem' }}>🔍</div>
-            <strong>Network Incident Investigation</strong>
+            <strong>Incidents | Zabbix Problems &amp; Cisco Syslog</strong>
             <p style={{ fontSize: '0.85rem', color: '#64748b', margin: '0.5rem 0' }}>
               Cross-layer correlation aligning active Zabbix reachability alerts with matched Cisco syslog flappings.
             </p>
-            <a className="btn btn-secondary" href="/grafana/d/nawari-net-incident/network-incident-investigation" target="_blank" rel="noreferrer">
+            <a className="btn btn-secondary" href="/grafana/d/nawari-net-incident" target="_blank" rel="noreferrer">
               Open Incident Investigation ↗
             </a>
           </div>
 
           <div style={{ padding: '1rem', border: '1px solid #e2e8f0', borderRadius: 6, background: '#f8fafc' }}>
             <div style={{ fontSize: '1.25rem', marginBottom: '0.25rem' }}>🛡️</div>
-            <strong>Monitoring Coverage & Retention</strong>
+            <strong>Platform | ICMP &amp; Syslog Coverage Audit</strong>
             <p style={{ fontSize: '0.85rem', color: '#64748b', margin: '0.5rem 0' }}>
-              Protocol coverage audit (ICMP, Syslog, SNMP, SWIS) and verified 120-hour FIFO log retention compliance.
+              Protocol coverage audit (ICMP and Loki syslog) and verified 120-hour FIFO log retention compliance.
             </p>
-            <a className="btn btn-secondary" href="/grafana/d/nawari-net-coverage/monitoring-coverage-and-data-quality" target="_blank" rel="noreferrer">
-              Open Coverage & Retention ↗
+            <a className="btn btn-secondary" href="/grafana/d/nawari-net-coverage" target="_blank" rel="noreferrer">
+              Open Coverage &amp; Retention ↗
+            </a>
+          </div>
+        </div>
+      </section>
+
+      {/* Avaya & Voice Communications Dashboards Grid */}
+      <section className="panel" style={{ marginBottom: '1.5rem' }}>
+        <div className="panel-header">
+          <h3>Voice &amp; Avaya Communications Dashboards</h3>
+          <span className="badge badge-success">SBCE, CM, SM &amp; HOMER SIP</span>
+        </div>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '1rem', padding: '1rem 0' }}>
+          <div style={{ padding: '1rem', border: '1px solid #e2e8f0', borderRadius: 6, background: '#f8fafc' }}>
+            <div style={{ fontSize: '1.25rem', marginBottom: '0.25rem' }}>🏛️</div>
+            <strong>Avaya | Availability &amp; Resources</strong>
+            <p style={{ fontSize: '0.85rem', color: '#64748b', margin: '0.5rem 0' }}>
+              Primary Avaya overview: CM-VIP state, SMGR, SM, SBCE, AADS, AWG, and G450 reachability, RTT, CPU, and RAM.
+            </p>
+            <a className="btn btn-secondary" href="/grafana/d/nawari-avaya-fleet-overview" target="_blank" rel="noreferrer">
+              Open Avaya Overview ↗
+            </a>
+          </div>
+
+          <div style={{ padding: '1rem', border: '1px solid #e2e8f0', borderRadius: 6, background: '#f8fafc' }}>
+            <div style={{ fontSize: '1.25rem', marginBottom: '0.25rem' }}>🛡️</div>
+            <strong>Avaya SBCE | Reachability, CPU, RAM &amp; Traffic</strong>
+            <p style={{ fontSize: '0.85rem', color: '#64748b', margin: '0.5rem 0' }}>
+              Perimeter SBCE (.131 / .132) and EMS (.38) availability, SNMPv3 compute health, and M1/A1 interface traffic.
+            </p>
+            <a className="btn btn-secondary" href="/grafana/d/nawari-sbce-health" target="_blank" rel="noreferrer">
+              Open Avaya SBCE ↗
+            </a>
+          </div>
+
+          <div style={{ padding: '1rem', border: '1px solid #e2e8f0', borderRadius: 6, background: '#f8fafc' }}>
+            <div style={{ fontSize: '1.25rem', marginBottom: '0.25rem' }}>📞</div>
+            <strong>Avaya CM &amp; SM | HA Roles, VIP &amp; SIP Ports</strong>
+            <p style={{ fontSize: '0.85rem', color: '#64748b', margin: '0.5rem 0' }}>
+              CM duplex HA interchange, H.323 1720 latency, and SM 5060/5061 SIP signaling port sockets and traffic.
+            </p>
+            <a className="btn btn-secondary" href="/grafana/d/nawari-cm-ha-ops" target="_blank" rel="noreferrer">
+              Open Avaya CM &amp; SM ↗
+            </a>
+          </div>
+
+          <div style={{ padding: '1rem', border: '1px solid #e2e8f0', borderRadius: 6, background: '#f8fafc' }}>
+            <div style={{ fontSize: '1.25rem', marginBottom: '0.25rem' }}>🎧</div>
+            <strong>Voice | Synthetic MOS &amp; HOMER SIP Traces</strong>
+            <p style={{ fontSize: '0.85rem', color: '#64748b', margin: '0.5rem 0' }}>
+              Asterisk synthetic call outcome, ITU-T G.107 MOS, RTP jitter/loss, and HOMER HEPv3 SIP signaling traces.
+            </p>
+            <a className="btn btn-secondary" href="/grafana/d/nawari-voice-service-assurance" target="_blank" rel="noreferrer">
+              Open Voice Quality ↗
             </a>
           </div>
         </div>

@@ -168,3 +168,14 @@ To prevent misleading operational conclusions, the following scope boundaries ar
 ```
 
 The Grafana dashboard `nawari-sbce-health` is titled **`Nawari — Avaya SBCE Operational Health`** and explicitly represents appliance infrastructure health. Real-time SIP signaling transactions, RTP packet loss, jitter, RTT, and MOS are deferred to Phase 5.
+
+## Local Zabbix-to-Grafana trace · 16 November 2026
+
+The local Grafana container was using provisioning mounts from before the repository move and returned HTTP 404 for `nawari-sbce-health`. Grafana was recreated against the communications Compose files with its existing data volume. The restored dashboard uses a single-choice SBCE selector with explicit names from the local Zabbix inventory and host manifests. It defaults to the primary appliance entry. The simulator has its own option. ICMP and SNMP have separate panels, and interface error queries now use the discovered item names.
+
+| Selected Zabbix host | Latest Zabbix observations | Grafana datasource result |
+| --- | --- | --- |
+| `10780` · primary appliance entry | Fresh ICMP and SNMP availability values of 0. CPU has no sample. Memory is unsupported and has no sample. No discovered A1 status item was found. | ICMP and SNMP each returned 0 for host 10780. CPU, RAM and A1 returned no samples. This is a collection gap from the local monitoring vantage. |
+| `10789` · simulated SBCE | Fresh ICMP and SNMP availability of 1, CPU 3%, RAM 83.04%, A1 status 1 and four zero-valued A1/B1 error rates. | Authenticated queries matched the source host ID, item key, raw value, units and sample second. |
+
+Queries used the saved targets and the selected host name. Browser rendering was outside this check. The checked-in SBCE template now uses the monitored host interface for its dedicated ICMP and HTTPS checks. Template re-import and reconciliation of previous item keys on an approved collector remain pending. Verify the primary appliance's polling route and SNMPv3 access before using CPU, memory or interface panels as operational evidence. The 15-minute default dashboard range bounds the displayed history. Item-level freshness still depends on the configured collection interval.

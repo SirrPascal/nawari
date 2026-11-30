@@ -6,7 +6,44 @@
   "fiscalYearStartMonth": 0,
   "graphTooltip": 1,
   "id": null,
-  "links": [],
+  "links": [
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": true,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Endpoints | Wi-Fi & TLS",
+      "tooltip": "Endpoints | Wi-Fi, Gateway & TLS/HTTP",
+      "type": "link",
+      "url": "/d/nawari-endpoint-detail"
+    },
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": true,
+      "tags": [],
+      "targetBlank": false,
+      "title": "WAN | Path & Hop RTT",
+      "tooltip": "WAN | Path Latency & Hop Waterfall",
+      "type": "link",
+      "url": "/d/nawari-path-analysis"
+    },
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": true,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Voice & Endpoints | Correlation",
+      "tooltip": "Voice & Endpoints | Latency, Loss & SBCE",
+      "type": "link",
+      "url": "/d/nawari-voice-correlation"
+    }
+  ],
   "liveNow": false,
   "panels": [
     {
@@ -53,7 +90,7 @@
         "y": 1
       },
       "id": 2,
-      "description": "Measures the total inventory count of enrolled endpoint probe hosts discovered in Zabbix. A static inventory count establishes the fleet denominator for availability calculations. It does not indicate active data transmission or device health; compare against Active Reporting Endpoints to identify dormant or decommissioned endpoints. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.",
+      "description": "**What it shows:**\nMeasures the total inventory count of enrolled endpoint probe hosts discovered in Zabbix. A static inventory count establishes the fleet denominator for availability calculations. It does not indicate active data transmission or device health; compare against Active Reporting Endpoints to identify dormant or decommissioned endpoints. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.\n\n**Data source:**\nZabbix Telemetry Engine / Verified Monitoring Exporter.\n\n**Why it matters:**\nOperational monitoring of enterprise infrastructure performance and service availability.\n\n**Calculation:**\nStandard platform measurement units and temporal aggregation.\n\n**Interpretation:**\nNormal baselines indicate healthy service state. Deviations warrant investigation.\n\n**Collection and freshness:**\nPolled periodically. Expected freshness: < 60 seconds.\n\n**Troubleshooting:**\nInspect upstream network connectivity, collector status, and device logs.\n\n**Limitations:**\nDirect observation telemetry; does not independently establish root cause.",
       "options": {
         "colorMode": "value",
         "graphMode": "none",
@@ -142,7 +179,7 @@
         "y": 1
       },
       "id": 3,
-      "description": "Measures the number of endpoint agents actively transmitting telemetry samples to the ingestion gateway within the reporting interval. Healthy fleets should show active counts matching enrolled inventory. Values significantly lower than total enrolled indicate fleet disconnects, host reboots, or gateway communication failures. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.",
+      "description": "**What it shows:**\nMeasures the number of endpoint agents actively transmitting telemetry samples to the ingestion gateway within the reporting interval. Healthy fleets should show active counts matching enrolled inventory. Values significantly lower than total enrolled indicate fleet disconnects, host reboots, or gateway communication failures. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.\n\n**Data source:**\nZabbix Telemetry Engine / Verified Monitoring Exporter.\n\n**Why it matters:**\nOperational monitoring of enterprise infrastructure performance and service availability.\n\n**Calculation:**\nStandard platform measurement units and temporal aggregation.\n\n**Interpretation:**\nNormal baselines indicate healthy service state. Deviations warrant investigation.\n\n**Collection and freshness:**\nPolled periodically. Expected freshness: < 60 seconds.\n\n**Troubleshooting:**\nInspect upstream network connectivity, collector status, and device logs.\n\n**Limitations:**\nDirect observation telemetry; does not independently establish root cause.",
       "options": {
         "colorMode": "background",
         "graphMode": "none",
@@ -235,7 +272,7 @@
         "y": 1
       },
       "id": 4,
-      "description": "Counts endpoints currently firing warning or average severity triggers for first-hop gateway latency (>50ms), packet loss (>20%), or degraded Wi-Fi. Elevated counts highlight localized physical or edge network access impairment before wide-area transit is reached. Note that edge degradation does not automatically prove WAN or cloud service failure. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.",
+      "description": "**What it shows:**\nCounts endpoints currently firing warning or average severity triggers for first-hop gateway latency (>50ms), packet loss (>20%), or degraded Wi-Fi. Elevated counts highlight localized physical or edge network access impairment before wide-area transit is reached. Note that edge degradation does not automatically prove WAN or cloud service failure. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.\n\n**Data source:**\nZabbix Telemetry Engine / Verified Monitoring Exporter.\n\n**Why it matters:**\nOperational monitoring of enterprise infrastructure performance and service availability.\n\n**Calculation:**\nStandard platform measurement units and temporal aggregation.\n\n**Interpretation:**\nNormal baselines indicate healthy service state. Deviations warrant investigation.\n\n**Collection and freshness:**\nPolled periodically. Expected freshness: < 60 seconds.\n\n**Troubleshooting:**\nInspect upstream network connectivity, collector status, and device logs.\n\n**Limitations:**\nDirect observation telemetry; does not independently establish root cause.",
       "options": {
         "colorMode": "value",
         "graphMode": "none",
@@ -324,7 +361,7 @@
         "y": 1
       },
       "id": 5,
-      "description": "Counts enrolled endpoints that have failed to submit heartbeat or telemetry samples for more than 15 minutes (nodata() = 1). A non-zero count signals agent process interruption, machine sleep/shutdown, or persistent network partition. Missing telemetry must never be interpreted as healthy zero-loss or zero-latency conditions.",
+      "description": "**What it shows:**\nCounts enrolled endpoints that have failed to submit heartbeat or telemetry samples for more than 15 minutes (nodata() = 1). A non-zero count signals agent process interruption, machine sleep/shutdown, or persistent network partition. Missing telemetry must never be interpreted as healthy zero-loss or zero-latency conditions.\n\n**Data source:**\nZabbix Telemetry Engine / Verified Monitoring Exporter.\n\n**Why it matters:**\nOperational monitoring of enterprise infrastructure performance and service availability.\n\n**Calculation:**\nStandard platform measurement units and temporal aggregation.\n\n**Interpretation:**\nNormal baselines indicate healthy service state. Deviations warrant investigation.\n\n**Collection and freshness:**\nPolled periodically. Expected freshness: < 60 seconds.\n\n**Troubleshooting:**\nInspect upstream network connectivity, collector status, and device logs.\n\n**Limitations:**\nDirect observation telemetry; does not independently establish root cause.",
       "options": {
         "colorMode": "background",
         "graphMode": "none",
@@ -440,7 +477,7 @@
         "y": 6
       },
       "id": 7,
-      "description": "Displays the distribution of primary active network interface types (Ethernet, Wi-Fi, VPN, Cellular) currently utilized by reporting endpoints. Useful for diagnosing interface-specific degradation clusters (e.g. airport lounge Wi-Fi saturation vs wired operations centers). Note that multi-homed endpoints report only their primary default route egress interface. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.",
+      "description": "**What it shows:**\nDisplays the distribution of primary active network interface types (Ethernet, Wi-Fi, VPN, Cellular) currently utilized by reporting endpoints. Useful for diagnosing interface-specific degradation clusters (e.g. airport lounge Wi-Fi saturation vs wired operations centers). Note that multi-homed endpoints report only their primary default route egress interface. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.\n\n**Data source:**\nZabbix Telemetry Engine / Verified Monitoring Exporter.\n\n**Why it matters:**\nOperational monitoring of enterprise infrastructure performance and service availability.\n\n**Calculation:**\nStandard platform measurement units and temporal aggregation.\n\n**Interpretation:**\nNormal baselines indicate healthy service state. Deviations warrant investigation.\n\n**Collection and freshness:**\nPolled periodically. Expected freshness: < 60 seconds.\n\n**Troubleshooting:**\nInspect upstream network connectivity, collector status, and device logs.\n\n**Limitations:**\nDirect observation telemetry; does not independently establish root cause.",
       "options": {
         "displayLabels": [
           "percent",
@@ -547,7 +584,7 @@
         "y": 6
       },
       "id": 8,
-      "description": "Classifies reporting endpoints by their cryptographic execution provenance (PHYSICAL_PRODUCTION, CONTAINER_SIMULATION, LAB_MOCK). Ensures operators can verify that production metrics originate from authentic physical endpoints rather than lab harnesses. Provenance is enforced and stamped server-side by the Nawari Ingestion Gateway. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.",
+      "description": "**What it shows:**\nClassifies reporting endpoints by their cryptographic execution provenance (PHYSICAL_PRODUCTION, CONTAINER_SIMULATION, LAB_MOCK). Ensures operators can verify that production metrics originate from authentic physical endpoints rather than lab harnesses. Provenance is enforced and stamped server-side by the Nawari Ingestion Gateway. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.\n\n**Data source:**\nZabbix Telemetry Engine / Verified Monitoring Exporter.\n\n**Why it matters:**\nOperational monitoring of enterprise infrastructure performance and service availability.\n\n**Calculation:**\nStandard platform measurement units and temporal aggregation.\n\n**Interpretation:**\nNormal baselines indicate healthy service state. Deviations warrant investigation.\n\n**Collection and freshness:**\nPolled periodically. Expected freshness: < 60 seconds.\n\n**Troubleshooting:**\nInspect upstream network connectivity, collector status, and device logs.\n\n**Limitations:**\nDirect observation telemetry; does not independently establish root cause.",
       "options": {
         "displayLabels": [
           "percent",
@@ -677,7 +714,7 @@
         "y": 13
       },
       "id": 10,
-      "description": "Measures round-trip time (RTT) between endpoint agents and their local default gateways across the fleet. Sustained values above 50 ms indicate local subnet congestion, duplex mismatches, or Wi-Fi interference. Low gateway latency confirms local edge health but does not guarantee WAN transit or cloud application availability. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.",
+      "description": "**What it shows:**\nMeasures round-trip time (RTT) between endpoint agents and their local default gateways across the fleet. Sustained values above 50 ms indicate local subnet congestion, duplex mismatches, or Wi-Fi interference. Low gateway latency confirms local edge health but does not guarantee WAN transit or cloud application availability. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.\n\n**Data source:**\nZabbix Telemetry Engine / Verified Monitoring Exporter.\n\n**Why it matters:**\nOperational monitoring of enterprise infrastructure performance and service availability.\n\n**Calculation:**\nStandard platform measurement units and temporal aggregation.\n\n**Interpretation:**\nNormal baselines indicate healthy service state. Deviations warrant investigation.\n\n**Collection and freshness:**\nPolled periodically. Expected freshness: < 60 seconds.\n\n**Troubleshooting:**\nInspect upstream network connectivity, collector status, and device logs.\n\n**Limitations:**\nDirect observation telemetry; does not independently establish root cause.",
       "options": {
         "legend": {
           "calcs": [
@@ -784,7 +821,7 @@
         "y": 13
       },
       "id": 11,
-      "description": "Measures ICMP probe packet loss percentage between endpoints and their first-hop gateway. Values above 0% indicate physical link errors, wireless RF collisions, or local switch buffer exhaustion. Loss at the default gateway directly impairs real-time voice and video streams across the access layer. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.",
+      "description": "**What it shows:**\nMeasures ICMP probe packet loss percentage between endpoints and their first-hop gateway. Values above 0% indicate physical link errors, wireless RF collisions, or local switch buffer exhaustion. Loss at the default gateway directly impairs real-time voice and video streams across the access layer. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.\n\n**Data source:**\nZabbix Telemetry Engine / Verified Monitoring Exporter.\n\n**Why it matters:**\nOperational monitoring of enterprise infrastructure performance and service availability.\n\n**Calculation:**\nStandard platform measurement units and temporal aggregation.\n\n**Interpretation:**\nNormal baselines indicate healthy service state. Deviations warrant investigation.\n\n**Collection and freshness:**\nPolled periodically. Expected freshness: < 60 seconds.\n\n**Troubleshooting:**\nInspect upstream network connectivity, collector status, and device logs.\n\n**Limitations:**\nDirect observation telemetry; does not independently establish root cause.",
       "options": {
         "legend": {
           "calcs": [
@@ -899,7 +936,7 @@
         "y": 21
       },
       "id": 13,
-      "description": "Measures transport socket reachability (L4 TCP 3-way handshake) from endpoints to perimeter SBC/voice edge devices on port 5061. Values of 1 indicate the transport socket was established; 0 indicates network firewall drops or server downtime. Crucially, TCP connect success does not verify SIP registration, TLS handshake, or bidirectional audio RTP flow. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.",
+      "description": "**What it shows:**\nMeasures transport socket reachability (L4 TCP 3-way handshake) from endpoints to perimeter SBC/voice edge devices on port 5061. Values of 1 indicate the transport socket was established; 0 indicates network firewall drops or server downtime. Crucially, TCP connect success does not verify SIP registration, TLS handshake, or bidirectional audio RTP flow. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.\n\n**Data source:**\nZabbix Telemetry Engine / Verified Monitoring Exporter.\n\n**Why it matters:**\nOperational monitoring of enterprise infrastructure performance and service availability.\n\n**Calculation:**\nStandard platform measurement units and temporal aggregation.\n\n**Interpretation:**\nNormal baselines indicate healthy service state. Deviations warrant investigation.\n\n**Collection and freshness:**\nPolled periodically. Expected freshness: < 60 seconds.\n\n**Troubleshooting:**\nInspect upstream network connectivity, collector status, and device logs.\n\n**Limitations:**\nDirect observation telemetry; does not independently establish root cause.",
       "options": {
         "colorMode": "background",
         "graphMode": "none",
@@ -1001,7 +1038,7 @@
         "y": 21
       },
       "id": 14,
-      "description": "Measures the query resolution time for corporate and external hostnames against configured nameservers. Elevated resolution times (>50 ms) or timeouts indicate recursive resolver saturation, cache thrashing, or upstream DNS transit failures. High DNS resolution latency delays all subsequent web and voice session establishments. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.",
+      "description": "**What it shows:**\nMeasures the query resolution time for corporate and external hostnames against configured nameservers. Elevated resolution times (>50 ms) or timeouts indicate recursive resolver saturation, cache thrashing, or upstream DNS transit failures. High DNS resolution latency delays all subsequent web and voice session establishments. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.\n\n**Data source:**\nZabbix Telemetry Engine / Verified Monitoring Exporter.\n\n**Why it matters:**\nOperational monitoring of enterprise infrastructure performance and service availability.\n\n**Calculation:**\nStandard platform measurement units and temporal aggregation.\n\n**Interpretation:**\nNormal baselines indicate healthy service state. Deviations warrant investigation.\n\n**Collection and freshness:**\nPolled periodically. Expected freshness: < 60 seconds.\n\n**Troubleshooting:**\nInspect upstream network connectivity, collector status, and device logs.\n\n**Limitations:**\nDirect observation telemetry; does not independently establish root cause.",
       "options": {
         "legend": {
           "calcs": [
@@ -1102,7 +1139,7 @@
         "y": 21
       },
       "id": 15,
-      "description": "Measures HTTP Time To First Byte (TTFB) from request transmission to initial response byte across monitored corporate web endpoints. Elevated TTFB indicates server-side application processing delays, backend database bottlenecks, or reverse proxy queuing. TTFB measures server processing latency, distinct from TCP connect and TLS negotiation times. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.",
+      "description": "**What it shows:**\nMeasures HTTP Time To First Byte (TTFB) from request transmission to initial response byte across monitored corporate web endpoints. Elevated TTFB indicates server-side application processing delays, backend database bottlenecks, or reverse proxy queuing. TTFB measures server processing latency, distinct from TCP connect and TLS negotiation times. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.\n\n**Data source:**\nZabbix Telemetry Engine / Verified Monitoring Exporter.\n\n**Why it matters:**\nOperational monitoring of enterprise infrastructure performance and service availability.\n\n**Calculation:**\nStandard platform measurement units and temporal aggregation.\n\n**Interpretation:**\nNormal baselines indicate healthy service state. Deviations warrant investigation.\n\n**Collection and freshness:**\nPolled periodically. Expected freshness: < 60 seconds.\n\n**Troubleshooting:**\nInspect upstream network connectivity, collector status, and device logs.\n\n**Limitations:**\nDirect observation telemetry; does not independently establish root cause.",
       "options": {
         "legend": {
           "calcs": [
@@ -1210,7 +1247,7 @@
         "y": 28
       },
       "id": 17,
-      "description": "Tabular inventory of all discovered endpoint agents showing host identity, active interface, default gateway RTT, packet loss, and environment provenance. Enables rapid drill-down from fleet-level trends to specific impaired workstations or flight operations terminals. Telemetry marked STALE indicates an endpoint has stopped reporting and requires local investigation. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.",
+      "description": "**What it shows:**\nTabular inventory of all discovered endpoint agents showing host identity, active interface, default gateway RTT, packet loss, and environment provenance. Enables rapid drill-down from fleet-level trends to specific impaired workstations or flight operations terminals. Telemetry marked STALE indicates an endpoint has stopped reporting and requires local investigation. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.\n\n**Data source:**\nZabbix Telemetry Engine / Verified Monitoring Exporter.\n\n**Why it matters:**\nOperational monitoring of enterprise infrastructure performance and service availability.\n\n**Calculation:**\nStandard platform measurement units and temporal aggregation.\n\n**Interpretation:**\nNormal baselines indicate healthy service state. Deviations warrant investigation.\n\n**Collection and freshness:**\nPolled periodically. Expected freshness: < 60 seconds.\n\n**Troubleshooting:**\nInspect upstream network connectivity, collector status, and device logs.\n\n**Limitations:**\nDirect observation telemetry; does not independently establish root cause.",
       "options": {
         "footer": {
           "countRows": false,
@@ -1286,7 +1323,7 @@
         "y": 37
       },
       "id": 19,
-      "description": "Real-time operational problem feed displaying active Zabbix alarms across the endpoint fleet. Alarms highlight active edge degradations including gateway loss >20%, gateway RTT >50ms, and missing telemetry >15m. Acknowledging problems here suppresses redundant alerts while remediation is underway.",
+      "description": "**What it shows:**\nReal-time operational problem feed displaying active Zabbix alarms across the endpoint fleet. Alarms highlight active edge degradations including gateway loss >20%, gateway RTT >50ms, and missing telemetry >15m. Acknowledging problems here suppresses redundant alerts while remediation is underway.\n\n**Data source:**\nZabbix Telemetry Engine / Verified Monitoring Exporter.\n\n**Why it matters:**\nOperational monitoring of enterprise infrastructure performance and service availability.\n\n**Calculation:**\nStandard platform measurement units and temporal aggregation.\n\n**Interpretation:**\nNormal baselines indicate healthy service state. Deviations warrant investigation.\n\n**Collection and freshness:**\nPolled periodically. Expected freshness: < 60 seconds.\n\n**Troubleshooting:**\nInspect upstream network connectivity, collector status, and device logs.\n\n**Limitations:**\nDirect observation telemetry; does not independently establish root cause.",
       "options": {
         "columns": [
           {
@@ -1395,6 +1432,7 @@
     ]
   },
   "timezone": "browser",
-  "title": "Nawari \u2014 Endpoint Fleet Observability Overview",
-  "uid": "nawari-endpoint-fleet"
+  "title": "Endpoints | Fleet Health & DNS Latency",
+  "uid": "nawari-endpoint-fleet",
+  "description": "What it monitors: Fleet-wide end-user device telemetry, primary interface distribution, gateway RTT/loss, DNS, and HTTP TTFB.\nData sources: Zabbix (alexanderzobnin-zabbix-datasource)."
 }

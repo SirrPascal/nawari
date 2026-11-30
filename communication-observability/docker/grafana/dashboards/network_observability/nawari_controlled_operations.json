@@ -2,12 +2,37 @@
   "annotations": {
     "list": []
   },
-  "description": "Nawari Controlled Operational Actions, Human-in-the-Loop Approval Queue, Automated Remediation Playbooks, Rollback Safety, and Chained Audit Ledger.",
+  "description": "Remediation approval queue and audit stream. Caveat: Queries absent Zabbix host 'mon-grafana01'.",
   "editable": true,
   "fiscalYearStartMonth": 0,
   "graphTooltip": 1,
   "id": null,
-  "links": [],
+  "links": [
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": true,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Assurance | Incident SLA",
+      "tooltip": "Assurance | Incident Lifecycle & SLA [Uninstrumented]",
+      "type": "link",
+      "url": "/d/nawari-incident-operations"
+    },
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": true,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Incidents | Zabbix & Syslog",
+      "tooltip": "Incidents | Zabbix Problems & Cisco Syslog",
+      "type": "link",
+      "url": "/d/nawari-net-incident"
+    }
+  ],
   "liveNow": false,
   "panels": [
     {
@@ -27,7 +52,7 @@
         "type": "alexanderzobnin-zabbix-datasource",
         "uid": "PA67C5EADE9207728"
       },
-      "description": "Distribution of operational remediation actions across the execution lifecycle. Tracks active executions, verification checkpoints, and automated rollbacks. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.",
+      "description": "**What it shows:**\nDistribution of operational remediation actions across the execution lifecycle. Tracks active executions, verification checkpoints, and automated rollbacks. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.\n\n**Data source:**\nZabbix Telemetry Engine / Verified Monitoring Exporter.\n\n**Why it matters:**\nOperational monitoring of enterprise infrastructure performance and service availability.\n\n**Calculation:**\nStandard platform measurement units and temporal aggregation.\n\n**Interpretation:**\nNormal baselines indicate healthy service state. Deviations warrant investigation.\n\n**Collection and freshness:**\nPolled periodically. Expected freshness: < 60 seconds.\n\n**Troubleshooting:**\nInspect upstream network connectivity, collector status, and device logs.\n\n**Limitations:**\nDirect observation telemetry; does not independently establish root cause.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -145,7 +170,7 @@
         "type": "alexanderzobnin-zabbix-datasource",
         "uid": "PA67C5EADE9207728"
       },
-      "description": "Operational dead-man circuit breaker status. Automatically trips into LOCKED state if 3 consecutive remediation playbooks fail within 15 minutes, halting further autonomous actions until manual NOC reset. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.",
+      "description": "**What it shows:**\nOperational dead-man circuit breaker status. Automatically trips into LOCKED state if 3 consecutive remediation playbooks fail within 15 minutes, halting further autonomous actions until manual NOC reset. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.\n\n**Data source:**\nZabbix Telemetry Engine / Verified Monitoring Exporter.\n\n**Why it matters:**\nOperational monitoring of enterprise infrastructure performance and service availability.\n\n**Calculation:**\nStandard platform measurement units and temporal aggregation.\n\n**Interpretation:**\nNormal baselines indicate healthy service state. Deviations warrant investigation.\n\n**Collection and freshness:**\nPolled periodically. Expected freshness: < 60 seconds.\n\n**Troubleshooting:**\nInspect upstream network connectivity, collector status, and device logs.\n\n**Limitations:**\nDirect observation telemetry; does not independently establish root cause.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -243,7 +268,7 @@
         "type": "alexanderzobnin-zabbix-datasource",
         "uid": "PA67C5EADE9207728"
       },
-      "description": "Real-time queue of pending operational actions awaiting human operator authorization. Enforces Two-Person Rule for high-risk mutations with single-use HMAC-SHA256 tokens expiring in 15 minutes. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.",
+      "description": "**What it shows:**\nReal-time queue of pending operational actions awaiting human operator authorization. Enforces Two-Person Rule for high-risk mutations with single-use HMAC-SHA256 tokens expiring in 15 minutes. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.\n\n**Data source:**\nZabbix Telemetry Engine / Verified Monitoring Exporter.\n\n**Why it matters:**\nOperational monitoring of enterprise infrastructure performance and service availability.\n\n**Calculation:**\nStandard platform measurement units and temporal aggregation.\n\n**Interpretation:**\nNormal baselines indicate healthy service state. Deviations warrant investigation.\n\n**Collection and freshness:**\nPolled periodically. Expected freshness: < 60 seconds.\n\n**Troubleshooting:**\nInspect upstream network connectivity, collector status, and device logs.\n\n**Limitations:**\nDirect observation telemetry; does not independently establish root cause.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -325,7 +350,7 @@
         "type": "alexanderzobnin-zabbix-datasource",
         "uid": "PA67C5EADE9207728"
       },
-      "description": "Independent post-action verification metrics proving true service recovery. Actions declaring exit code 0 must independently prove metric restoration before incident closure. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.",
+      "description": "**What it shows:**\nIndependent post-action verification metrics proving true service recovery. Actions declaring exit code 0 must independently prove metric restoration before incident closure. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.\n\n**Data source:**\nZabbix Telemetry Engine / Verified Monitoring Exporter.\n\n**Why it matters:**\nOperational monitoring of enterprise infrastructure performance and service availability.\n\n**Calculation:**\nStandard platform measurement units and temporal aggregation.\n\n**Interpretation:**\nNormal baselines indicate healthy service state. Deviations warrant investigation.\n\n**Collection and freshness:**\nPolled periodically. Expected freshness: < 60 seconds.\n\n**Troubleshooting:**\nInspect upstream network connectivity, collector status, and device logs.\n\n**Limitations:**\nDirect observation telemetry; does not independently establish root cause.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -407,7 +432,7 @@
         "type": "alexanderzobnin-zabbix-datasource",
         "uid": "PA67C5EADE9207728"
       },
-      "description": "Tamper-evident operational audit ledger. Every proposal, approval, execution, and rollback is recorded in an immutable SHA-256 block hash chain adhering to aviation compliance standards. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.",
+      "description": "**What it shows:**\nTamper-evident operational audit ledger. Every proposal, approval, execution, and rollback is recorded in an immutable SHA-256 block hash chain adhering to aviation compliance standards. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.\n\n**Data source:**\nZabbix Telemetry Engine / Verified Monitoring Exporter.\n\n**Why it matters:**\nOperational monitoring of enterprise infrastructure performance and service availability.\n\n**Calculation:**\nStandard platform measurement units and temporal aggregation.\n\n**Interpretation:**\nNormal baselines indicate healthy service state. Deviations warrant investigation.\n\n**Collection and freshness:**\nPolled periodically. Expected freshness: < 60 seconds.\n\n**Troubleshooting:**\nInspect upstream network connectivity, collector status, and device logs.\n\n**Limitations:**\nDirect observation telemetry; does not independently establish root cause.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -494,7 +519,7 @@
     ]
   },
   "timezone": "browser",
-  "title": "Nawari \u2014 Controlled Operational Actions & Automated Remediation",
+  "title": "Assurance | Remediation & Audit [Uninstrumented]",
   "uid": "nawari-controlled-operations",
   "version": 1
 }

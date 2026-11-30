@@ -135,6 +135,42 @@ class SliceTests(unittest.TestCase):
         with urllib.request.urlopen(request) as response:
             self.assertEqual(len(json.load(response)["observations"]), 1)
 
+    def test_wireless_history_remains_bound_to_its_run_and_operator_role(self):
+        with self.store.db.transaction() as session:
+            session.execute(
+                "INSERT INTO endpoint_registry (tenant,endpoint_id,display_name,primary_hostname,device_kind,os_family,"
+                "os_version,site_id,routing_domain_id,lifecycle_state,trust_level,authoritative_source,created_at,updated_at,last_seen_at) "
+                "VALUES ('fixture','laptop','Laptop','laptop.local','laptop','macOS','test','site','vrf-a','active',"
+                "'trusted_enrollment','nawari_agent',?,?,?)", (self.now, self.now, self.now))
+        old = record(self.now - 60)
+        old["payload"]["network"] = {"interface": "en0", "interface_type": "wifi",
+                                      "wifi_ssid": "Laboratory Wi-Fi", "wifi_bssid": "02:00:00:ab:cd:01"}
+        newer = record(self.now)
+        newer["payload"]["network"] = {"interface": "en4", "interface_type": "ethernet"}
+        self.assertEqual(self.store.ingest(TOKEN, old)["status"], "accepted")
+        self.assertEqual(self.store.ingest(TOKEN, newer)["status"], "accepted")
+        self.store.operator("a" * 36, "fixture", "operator")
+        self.store.operator("r" * 36, "fixture", "reader")
+        server = make_server(self.store, port=0)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        origin = f"http://127.0.0.1:{server.server_port}"
+        route = "/api/v1/endpoints/laptop/assurance"
+        with self.assertRaises(urllib.error.HTTPError) as denied:
+            urllib.request.urlopen(origin + route)
+        self.assertEqual(denied.exception.code, 401)
+        def read(path, token):
+            request = urllib.request.Request(origin + path, headers={"Authorization": "Bearer " + token})
+            with urllib.request.urlopen(request) as response:
+                return json.load(response)
+        operator = read(route + "?service=" + old["service_id"], "a" * 36)
+        self.assertEqual([run["payload"]["network"]["interface"] for run in operator["tests"]], ["en4", "en0"])
+        self.assertEqual(operator["tests"][1]["payload"]["network"]["wifi_ssid"], "Laboratory Wi-Fi")
+        self.assertNotIn("wifi_ssid", read(route, "r" * 36)["tests"][1]["payload"]["network"])
+        self.assertNotIn("Laboratory Wi-Fi", json.dumps(read("/api/v1/investigation", "a" * 36)))
+
     def test_worker_lease_recovery_and_downstream_ambiguity(self):
         value = record(self.now, kind="selected_event")
         self.store.ingest(TOKEN, value)

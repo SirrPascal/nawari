@@ -29,7 +29,9 @@ class ServerTests(unittest.TestCase):
         self.assertIn("profiles: [metrics]", compose)
         self.assertIn("profiles: [shadow]", compose)
         worker = compose.split("\n  worker:\n", 1)[1].split("\n  kafka:\n", 1)[0]
-        self.assertNotIn("loki:", worker)
+        self.assertIn("/loki/api/v1/push", worker)
+        self.assertNotIn("depends_on:\n      loki:", worker)
+        self.assertIn("18090/readyz", compose)
         self.assertIn("retention_period: 144h", loki)
         self.assertIn("retention_enabled: true", loki)
         self.assertIn("retention_delete_delay: 2h", loki)

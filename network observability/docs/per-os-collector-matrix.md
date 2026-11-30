@@ -1,3 +1,5 @@
+> Current policy (18 November 2026): [endpoint telemetry rebuild](endpoint-rebuild/README.md) supersedes earlier endpoint resource-ownership and packaging decisions. Native Zabbix is the baseline; functioning Netdata remains until parity is accepted. Current platform and installer limits are recorded there.
+
 # Endpoint collector feasibility matrix
 
 `Source verified` means the pinned code or installed binary was inspected. `Runtime verified` means the behavior was exercised on the named laptop. Windows remains a source-level feasibility assessment.

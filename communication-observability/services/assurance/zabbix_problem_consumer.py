@@ -187,7 +187,7 @@ class ZabbixProblemConsumer:
         }
 
     def _correlate_problem(self, problem: IngestedZabbixProblem) -> None:
-        """Correlate problem into high-level Aviation Business Service."""
+        """Correlate problem into high-level Aviation Business Service with redundancy awareness."""
         # 1. Map problem to Business Service
         service_id, service_name = self._map_service(problem)
         if not service_id:
@@ -197,20 +197,38 @@ class ZabbixProblemConsumer:
         incident = self.active_composite_incidents.get(service_id)
         now = time.time()
 
+        # Redundancy-aware severity guard:
+        # An isolated single SBCE failure (with healthy redundant peer) must NOT be
+        # classified as a P1/Disaster total voice outage unless dual-node failure is corroborated.
+        effective_severity = problem.severity
+        impact_tag = problem.tags.get("notification_class", "")
+        is_single_sbce = self._is_single_sbce_problem(problem)
+        active_sbce_hosts = {
+            p.host_name for p in self.ingested_problems.values()
+            if not p.is_recovered and self._is_single_sbce_problem(p)
+        }
+        if is_single_sbce and len(active_sbce_hosts) <= 1 and effective_severity == ZabbixSeverity.DISASTER:
+            effective_severity = ZabbixSeverity.HIGH  # Downgrade to P2 loss_of_redundancy
+            impact_tag = "loss_of_redundancy"
+
         if incident is None:
+            title_prefix = f"{service_name} Redundancy Loss" if impact_tag == "loss_of_redundancy" else f"{service_name} Service Degradation"
             # Create new composite incident
             incident = CompositeServiceIncident(
                 incident_id=f"INC-{service_id}-{int(now)}",
                 service_id=service_id,
                 service_name=service_name,
-                title=f"{service_name} Service Degradation: {problem.name}",
-                severity=problem.severity,
+                title=f"{title_prefix}: {problem.name}",
+                severity=effective_severity,
                 status=IncidentStatus.DETECTED,
                 root_cause_domain=self._map_root_cause_domain(problem),
                 created_at=now,
                 root_cause_candidate=problem.name,
             )
             incident.add_problem(problem)
+            # Respect redundancy-aware ceiling for initial single-SBCE fault
+            if impact_tag == "loss_of_redundancy":
+                incident.severity = effective_severity
             self.active_composite_incidents[service_id] = incident
 
             # Dispatch composite notification if enabled (and NOT a duplicate of device alert)
@@ -221,9 +239,17 @@ class ZabbixProblemConsumer:
             # Add to existing incident (correlated)
             incident.add_problem(problem)
             incident.status = IncidentStatus.CORRELATED
+            if is_single_sbce and len(active_sbce_hosts) >= 2:
+                incident.severity = ZabbixSeverity.DISASTER
+                incident.title = f"{service_name} Dual-Node Outage: {problem.name}"
 
             # Re-evaluate root cause based on hierarchy
             self._reevaluate_root_cause(incident)
+
+    @staticmethod
+    def _is_single_sbce_problem(problem: IngestedZabbixProblem) -> bool:
+        blob = f"{problem.host_name} {problem.name} {problem.tags.get('component', '')}".lower()
+        return any(k in blob for k in ("sbce", "avsbc", "sipavsbce"))
 
     def _reevaluate_root_cause(self, incident: CompositeServiceIncident) -> None:
         """Determines the most likely root-cause candidate based on component hierarchy."""
@@ -269,7 +295,7 @@ class ZabbixProblemConsumer:
         scope = problem.tags.get("scope", "").lower()
         name = problem.name.lower()
 
-        if any(k in comp or k in name for k in ["sbce", "session manager", "sm", "sip", "trunk", "cm", "g450", "voice", "contact-centre", "recording", "cms", "wfo"]):
+        if any(k in comp or k in name or k in problem.host_name.lower() for k in ["sbce", "avsbc", "sipavsbce", "session manager", "avsm", "sip", "trunk", "cm", "avcm", "g450", "voice", "contact-centre", "recording", "cms", "wfo"]):
             return "SRV-VOICE-CORP", "Kenya Airways Voice Contact Centre & Telephony"
         elif any(k in comp or k in name for k in ["wan", "router", "switch", "gateway", "outstation"]):
             return "SRV-WAN-OUTSTATIONS", "Outstation Ground Operations Connectivity"

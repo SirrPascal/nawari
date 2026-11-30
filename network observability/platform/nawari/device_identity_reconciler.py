@@ -121,6 +121,7 @@ class DeviceIdentityReconciler:
         self,
         solarwinds_nodes: List[SolarWindsNodeRecord],
         zabbix_hosts: List[ZabbixHostRecord],
+        disambiguate_collisions: bool = False,
     ) -> List[ReconciliationItem]:
         """Perform comprehensive device reconciliation across both inventories."""
         # Index SolarWinds by IP, Serial, Caption
@@ -297,6 +298,39 @@ class DeviceIdentityReconciler:
                     rename_operation="NOOP",
                 )
                 reconciliation_items.append(item)
+
+        # Post-processing: Enforce Zabbix Visible Name Uniqueness
+        # Detect collisions across proposed visible names to prevent Zabbix API rejection
+        proposed_groups: Dict[str, List[ReconciliationItem]] = {}
+        for item in reconciliation_items:
+            if item.zabbix_host and item.proposed_zabbix_visible_name:
+                proposed_groups.setdefault(item.proposed_zabbix_visible_name, []).append(item)
+
+        for name, group in proposed_groups.items():
+            if len(group) > 1:
+                for item in group:
+                    ip = (item.zabbix_host.primary_ip if item.zabbix_host else None) or (
+                        item.solarwinds_node.ip_address if item.solarwinds_node else None
+                    )
+                    if disambiguate_collisions and ip:
+                        disambiguated = f"{name} ({ip})"
+                        item.proposed_zabbix_visible_name = disambiguated
+                        item.matching_evidence += f"; Disambiguated collision with IP ({ip})"
+                        if item.current_zabbix_visible_name == disambiguated:
+                            item.rename_operation = "NOOP"
+                            item.is_safe_to_rename = False
+                        else:
+                            item.rename_operation = "RENAME"
+                            item.is_safe_to_rename = True
+                    else:
+                        item.is_safe_to_rename = False
+                        item.requires_manual_review = True
+                        item.rename_operation = "REVIEW"
+                        item.confidence = MatchConfidence.DUPLICATE_CANDIDATE
+                        item.conflict_reason = (
+                            f"Zabbix visible name collision: {len(group)} devices share SolarWinds caption '{name}'. "
+                            f"Disambiguation required before renaming."
+                        )
 
         return reconciliation_items
 

@@ -63,10 +63,10 @@ def resolve_secret_reference(value: str) -> str:
 @dataclass
 class ZabbixSettings:
     """Zabbix JSON-RPC client connection settings."""
-    url: str = "http://localhost:8088/api_jsonrpc.php"
-    token: Optional[str] = None
-    user: str = "Admin"
-    password: str = ""
+    url: str = field(default_factory=lambda: os.environ.get("ZABBIX_URL", os.environ.get("ZBX_API_URL", f"http://localhost:{os.environ.get('ZBX_WEB_PORT', '8080')}/api_jsonrpc.php")))
+    token: Optional[str] = field(default_factory=lambda: os.environ.get("ZBX_API_TOKEN") or None)
+    user: str = field(default_factory=lambda: os.environ.get("ZBX_API_USER", os.environ.get("ZABBIX_USER", "Admin")))
+    password: str = field(default_factory=lambda: os.environ.get("ZBX_API_PASSWORD", os.environ.get("ZABBIX_PASSWORD", "zabbix")))
     timeout_seconds: float = 10.0
     max_retries: int = 3
     backoff_factor: float = 0.5

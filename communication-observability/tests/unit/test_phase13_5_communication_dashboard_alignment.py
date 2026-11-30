@@ -39,7 +39,13 @@ VALID_COMM_HOSTS = {
     "avaya-cms-01",
     "nawari-voice-probe-01",
     "mock-avaya-sbce-01",
-    "mon-asterisk01"
+    "mon-asterisk01",
+    r"/(Avaya Communication Manager Duplex \(HQ-CORE\)|HQ-CM01-MGT|avaya-cm-01)/",
+    r"/(Avaya Session Manager Primary \(HQ-CORE\)|HQ-ASM01|avaya-sm-01)/",
+    r"/(Avaya G450 Media Gateway \(HQ-GATEWAY\)|HQ-G450-GW01|avaya-g450-01)/",
+    r"/Avaya SBCE Element Management System|Hdq-AVEMS/",
+    r"/Hdq-AVSBC/",
+    r"/SIPAVSBCE2/",
 }
 
 FORBIDDEN_LEGACY_HOSTS = {

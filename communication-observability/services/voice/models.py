@@ -41,6 +41,7 @@ class SipOptionsResult:
     status_reason: str = ""
     rtt_ms: float = 0.0
     is_reachable: bool = False
+    is_local_timeout: bool = False
     provenance: str = "SYNTHETIC_AVTEST"
     error_message: Optional[str] = None
     timestamp: float = 0.0
@@ -103,6 +104,8 @@ class MediaQualityMetrics:
     packets_sent: int = 0
     packets_received: int = 0
     codec: str = "G.711u"
+    tx_mes: Optional[float] = None
+    rx_mes: Optional[float] = None
     verification_level: MediaVerificationLevel = MediaVerificationLevel.UNVERIFIED
     is_valid: bool = False
 

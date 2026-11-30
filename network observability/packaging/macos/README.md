@@ -83,3 +83,51 @@ Clean-machine installation requires an operator-installed, approved Netdata
 version. The package does not silently replace Netdata or claim credentials.
 Validate both Homebrew and official Netdata layouts on a clean supported Mac
 before calling a release production-ready.
+
+## Upgrade a user-managed Homebrew installation
+
+The installer can reuse the Homebrew service and its current Netdata identity and
+Parent configuration. The package contains the Nawari collector and needs the
+approved Netdata 2.12.3 installation on macOS. Windows has its own MSI bundling
+workflow. A fresh Mac still needs the approved Netdata installation first.
+
+The installer accepts an explicitly supplied, centrally approved collector
+policy via `NAWARI_COLLECTOR_POLICY`. Use `NAWARI_STATE_DIR` for the user-writable
+private queue, and `NAWARI_NETDATA_CONFIG_DIR` if there are several installations.
+An upgrade saves the prior plugin and policy before switching files. It restarts
+the existing Netdata service. The Parent `stream.conf` keeps its existing bytes
+and permissions. Use the rollback instructions below to restore the previous files.
+
+For structured evidence, provision the canonical asset and a device enrollment
+in Nawari. Configure a verified HTTPS intake and the central operation definition
+with the same service and operation IDs, config version, interval and execution
+context as the approved policy. On an interactive development Mac, set
+`token_keychain_service` to the authorized service name in the user's Keychain.
+The policy contains the Keychain lookup reference, and the server stores the
+credential digest. Assign the keychain item only to the account running Netdata.
+For an installed service, use the organization's managed credential delivery
+and configure it before enabling structured evidence. The installer accepts one
+approved policy per companion. Automatic policy synchronization is pending.
+
+For loopback development, the existing portal can also serve an evidence-only
+TLS listener using `--endpoint-tls-port`, `--endpoint-tls-cert`, and
+`--endpoint-tls-key`. Configure the certificate's trusted CA in the endpoint
+policy and use a SAN that matches the intake address. This listener binds to
+`127.0.0.1`. Keep keys and queue data in a restricted runtime directory.
+
+To roll back the Homebrew upgrade, stop its Netdata service, run `rollback.sh`
+under the same Homebrew account, review the restored policy, and start the
+existing service. Package signing and notarization remain production build
+requirements. See [MacBook verification](../../docs/macbook-endpoint-verification.md).
+
+
+## Execution ownership from 0.6.0
+
+The Nawari companion collects passive OS network context and forwards it through
+its existing enrolled intake. Netdata retains CPU, memory, disk, process and
+interface collection. Active checks run through an explicitly configured Zabbix
+agent extension or server/proxy external item. The companion executable has no
+network-probe startup path. `-context-json` emits a passive snapshot for attaching
+to a Zabbix result. The Zabbix extension and its approved policy are in
+`monitoring/zabbix/`. The development loopback extension uses a separate agent
+port and leaves the existing enterprise agent configuration intact.

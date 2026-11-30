@@ -1,3 +1,5 @@
+> Current policy (18 November 2026): [endpoint telemetry rebuild](endpoint-rebuild/README.md) supersedes earlier endpoint resource-ownership and packaging decisions. Native Zabbix is the baseline; functioning Netdata remains until parity is accepted. Current platform and installer limits are recorded there.
+
 # Endpoint deployment decision
 
 Status: accepted for pilot implementation

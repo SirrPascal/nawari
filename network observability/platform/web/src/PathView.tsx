@@ -1,32 +1,62 @@
-import { useEffect, useRef, useState } from 'react';
-import cytoscape from 'cytoscape';
-import type { Hop } from './types';
+import './PathView.css';
 
-export default function PathView({ hops }: { hops: Hop[] }) {
-  const container = useRef<HTMLDivElement>(null);
-  const [selected, setSelected] = useState<string | null>(null);
-  useEffect(() => {
-    if (!container.current || !hops.length) return;
-    const graph = cytoscape({container:container.current, elements:[
-      ...hops.map((hop,i) => ({data:{id:String(i),label:hop.node,kind:hop.kind},position:{x:90+i*190,y:65}})),
-      ...hops.slice(1).map((hop,i) => ({data:{id:`edge-${i}`,source:String(i),target:String(i+1),kind:hop.kind}})),
-    ], layout:{name:'preset',fit:true,padding:35}, userPanningEnabled:false,userZoomingEnabled:false,
-      style:[
-        {selector:'node',style:{'label':'data(label)','background-color':'#e1efec','border-color':'#0f766e','border-width':1,'width':30,'height':30,'font-size':12,'text-valign':'bottom','text-margin-y':12,'color':'#203342'}},
-        {selector:'edge',style:{'width':2,'line-color':'#0f766e','target-arrow-shape':'triangle','target-arrow-color':'#0f766e','curve-style':'bezier'}},
-        {selector:'edge[kind="inferred"]',style:{'line-style':'dashed','line-color':'#8693a0','target-arrow-color':'#8693a0'}},
-        {selector:'node:selected',style:{'background-color':'#0f766e'}},
-      ],
-    });
-    graph.on('tap','node',event => setSelected(event.target.data('label')));
-    const observer = new ResizeObserver(() => {graph.resize();graph.fit(undefined,35);});
-    observer.observe(container.current);
-    return () => {observer.disconnect();graph.destroy();};
-  }, [hops]);
+export interface DisplayHop {
+  node?: string;
+  kind?: string;
+  rtt_ms?: number | null;
+  hop_ip?: string | null;
+  hostname?: string | null;
+  responded?: boolean;
+  node_type?: string;
+  hop_position?: number;
+  entity_id?: string;
+  role?: string;
+  health?: string;
+  relationship_class?: string;
+  predicate?: string;
+  confidence?: number;
+  provenance?: string;
+  probe_protocol?: string;
+  attributes?: Record<string, unknown>;
+  [key: string]: any;
+}
+
+type PathSource = { label: string; ip?: string; interfaceName?: string; kind?: string };
+
+export default function PathView({ hops, sourceNode }: { hops: DisplayHop[]; sourceNode?: PathSource }) {
   if (!hops.length) return <p className="empty">No path observation is available for this selection.</p>;
-  return <>
-    <div ref={container} className="path" role="img" aria-label="Observed and inferred path relationships, listed below" />
-    <div className="hop-list">{hops.map((hop,i) => <button key={i} onClick={() => setSelected(hop.node)} className={selected===hop.node?'selected':''}>{hop.node}<small>{hop.kind.replaceAll('_',' ')}</small></button>)}</div>
-    <p className="caption">Solid edges show observed Layer 3 evidence. Dashed edges show inferred relationships. Hidden hops remain unknown.</p>
-  </>;
+  const isMeasured = hops.some((hop) => hop.hop_position != null || hop.hop_ip != null);
+  const path: DisplayHop[] = sourceNode && hops[0].node_type !== 'endpoint'
+    ? [{ node: sourceNode.label, hop_ip: sourceNode.ip, node_type: 'endpoint' }, ...hops]
+    : hops;
+  return <div className="path-sequence">
+    <ol aria-label={isMeasured ? 'Traceroute observations in hop order' : 'Topology evidence in path order'}>
+      {path.map((hop, index) => {
+        const origin = hop.node_type === 'endpoint' || hop.kind === 'endpoint';
+        const position = hop.hop_position ?? index + (sourceNode ? 0 : 1);
+        const unanswered = !origin && (hop.responded === false || hop.node === '*' || hop.node_type === 'nonresponsive');
+        const title = origin ? 'Source endpoint' : isMeasured ? 'Hop ' + position : hop.role || hop.kind || 'Topology node';
+        const hostname = origin ? hop.node : hop.hostname && hop.hostname !== hop.hop_ip ? hop.hostname : !isMeasured ? hop.node : null;
+        const rtt = !origin && !unanswered && typeof hop.rtt_ms === 'number' ? hop.rtt_ms + ' ms' : null;
+        return <li key={index} className={unanswered ? 'path-missing' : ''}>
+          <article className="path-hop">
+            <h4>{title}</h4>
+            {unanswered ? <p>No reply</p> : <dl>
+              {hostname && <><dt>Hostname</dt><dd>{hostname}</dd></>}
+              {hop.hop_ip && <><dt>IP address</dt><dd><code>{hop.hop_ip}</code></dd></>}
+              {origin && <><dt>Egress interface</dt><dd>{sourceNode?.interfaceName || 'Unknown'}</dd></>}
+              {!origin && isMeasured && <><dt>Traceroute hop RTT</dt><dd>{rtt || 'Not measured'}</dd></>}
+            </dl>}
+            {!origin && (hop.probe_protocol || hop.provenance || hop.relationship_class) &&
+              <details><summary>Evidence</summary><dl>
+                {hop.probe_protocol && <><dt>Probe protocol</dt><dd>{hop.probe_protocol}</dd></>}
+                {hop.provenance && <><dt>Provenance</dt><dd>{hop.provenance}</dd></>}
+                {hop.relationship_class && <><dt>Relationship</dt><dd>{hop.relationship_class.replaceAll('_', ' ')}</dd></>}
+              </dl></details>}
+          </article>
+        </li>;
+      })}
+    </ol>
+    {isMeasured && <p className="muted">Each hop RTT is measured from the source. Connectors show probe order. A missing reply leaves the hop unidentified.</p>}
+  </div>;
 }

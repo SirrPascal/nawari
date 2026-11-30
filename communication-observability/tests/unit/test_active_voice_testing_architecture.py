@@ -42,9 +42,11 @@ def staged_voice_env():
         yield settings, safety, probe
 
 
+COMM_OBS_DIR = Path(__file__).resolve().parent.parent.parent
+
 def test_01_pjsip_config_avaya_endpoints():
     """Verify pjsip.conf defines Avaya SBCE and Session Manager endpoints and AORs."""
-    pjsip_path = Path("communication-observability/docker/asterisk/config/pjsip.conf")
+    pjsip_path = COMM_OBS_DIR / "docker/asterisk/config/pjsip.conf"
     assert pjsip_path.exists(), "pjsip.conf file not found"
     content = pjsip_path.read_text(encoding="utf-8")
 
@@ -61,7 +63,7 @@ def test_01_pjsip_config_avaya_endpoints():
 
 def test_02_dialplan_staged_extensions():
     """Verify extensions.conf defines routing for 8801, 8802 with telemetry headers."""
-    ext_path = Path("communication-observability/docker/asterisk/config/extensions.conf")
+    ext_path = COMM_OBS_DIR / "docker/asterisk/config/extensions.conf"
     assert ext_path.exists(), "extensions.conf file not found"
     content = ext_path.read_text(encoding="utf-8")
 
@@ -115,6 +117,39 @@ def test_04_sip_options_probe_unreachable_simulation(staged_voice_env):
     saved = safety.get_last_options_status("avaya-sbce-secondary")
     assert saved is not None
     assert saved["is_reachable"] is False
+
+
+def test_04b_sip_options_local_timeout_distinction(staged_voice_env, monkeypatch):
+    """Verify local socket timeout sets status_code=0 and is_local_timeout=True (not wire 408)."""
+    import socket
+    settings, safety, probe = staged_voice_env
+
+    # Mock socket to raise socket.timeout
+    def mock_sendto(self, data, addr):
+        pass
+
+    def mock_recvfrom(self, bufsize):
+        raise socket.timeout("timed out")
+
+    monkeypatch.setattr(socket.socket, "sendto", mock_sendto)
+    monkeypatch.setattr(socket.socket, "recvfrom", mock_recvfrom)
+
+    res = probe._send_udp_sip_options(
+        target_peer="avaya-sbce-primary",
+        host="10.2.156.132",
+        port=5060,
+        timeout=0.1,
+    )
+    assert res.is_reachable is False
+    assert res.is_local_timeout is True
+    assert res.status_code == 0
+    assert "local client timeout" in res.status_reason.lower()
+    assert "no sip response packet received" in res.error_message.lower()
+
+    saved = safety.get_last_options_status("avaya-sbce-primary")
+    assert saved is not None
+    assert saved["status_code"] == 0
+    assert saved["is_local_timeout"] is True
 
 
 def test_05_staged_prerequisite_blocks_without_prior_options(staged_voice_env):
@@ -207,9 +242,7 @@ def test_09_emergency_blacklist_unconditionally_enforced(staged_voice_env):
 
 def test_10_homer_provenance_separation_invariants():
     """Verify Grafana Voice Intelligence queries enforce strict provenance isolation."""
-    dashboard_path = Path(
-        "communication-observability/docker/grafana/dashboards/communication_observability/nawari_voice_intelligence.json"
-    )
+    dashboard_path = COMM_OBS_DIR / "docker/grafana/dashboards/communication_observability/nawari_voice_intelligence.json"
     assert dashboard_path.exists()
     dashboard = json.loads(dashboard_path.read_text(encoding="utf-8"))
 

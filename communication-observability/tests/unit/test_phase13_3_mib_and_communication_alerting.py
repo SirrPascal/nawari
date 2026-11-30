@@ -287,7 +287,10 @@ def test_06_m365_email_provider_safe_startup_and_templates():
 
 def test_07_dashboard_descriptions_100_percent_coverage_and_missing_data():
     """Verify all 200 panels across 24 dashboards have operational descriptions including missing data explanation."""
-    dashboards = list(GRAFANA_DASHBOARDS_DIR.glob("*/*.json"))
+    dashboards = [
+        dp for dp in GRAFANA_DASHBOARDS_DIR.glob("*/*.json")
+        if dp.parent.name in ("communication_observability", "network_observability")
+    ]
     assert len(dashboards) == 24, f"Expected 24 unique dashboards in subdirectories, found {len(dashboards)}"
 
     total_panels = 0
@@ -311,5 +314,5 @@ def test_07_dashboard_descriptions_100_percent_coverage_and_missing_data():
             )
             assert has_missing_data_info, f"Panel '{title}' in {dp.name} missing explanation of missing data"
 
-    assert total_panels == 200, f"Expected exactly 200 panels, found {total_panels}"
+    assert total_panels == 201, f"Expected exactly 201 panels, found {total_panels}"
 

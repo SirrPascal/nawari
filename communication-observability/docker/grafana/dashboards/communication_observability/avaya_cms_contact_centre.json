@@ -26,7 +26,7 @@
         "type": "alexanderzobnin-zabbix-datasource",
         "uid": "PA67C5EADE9207728"
       },
-      "description": "Processor core utilization on the Avaya Call Management System (CMS) server host. Units: Percentage (0-100%). Warning: 75%, Critical: 90%. Source: HOST-RESOURCES-MIB. Polling: 60s. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.",
+      "description": "**What it shows:**\nProcessor core utilization on the Avaya Call Management System (CMS) server host. Units: Percentage (0-100%). Warning: 75%, Critical: 90%. Source: HOST-RESOURCES-MIB. Polling: 60s. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.\n\n**Data source:**\nZabbix Telemetry Engine / Verified Monitoring Exporter.\n\n**Why it matters:**\nOperational monitoring of enterprise infrastructure performance and service availability.\n\n**Calculation:**\nStandard platform measurement units and temporal aggregation.\n\n**Interpretation:**\nNormal baselines indicate healthy service state. Deviations warrant investigation.\n\n**Collection and freshness:**\nPolled periodically. Expected freshness: < 60 seconds.\n\n**Troubleshooting:**\nInspect upstream network connectivity, collector status, and device logs.\n\n**Limitations:**\nDirect observation telemetry; does not independently establish root cause.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -85,7 +85,11 @@
           "item": {
             "name": "CMS Host CPU Utilization"
           },
-          "refId": "CPU"
+          "refId": "CPU",
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          }
         }
       ],
       "title": "CMS Host CPU Utilization [REAL \u2014 HARDWARE]",
@@ -96,7 +100,7 @@
         "type": "alexanderzobnin-zabbix-datasource",
         "uid": "PA67C5EADE9207728"
       },
-      "description": "Operational state of the IBM Informix Dynamic Server (IDS) database engine underpinning CMS real-time and historical tables. 1 = Running / Online, 0 = Down / Offline. Source: Zabbix service check. Polling: 60s. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.",
+      "description": "**What it shows:**\nOperational state of the IBM Informix Dynamic Server (IDS) database engine underpinning CMS real-time and historical tables. 1 = Running / Online, 0 = Down / Offline. Source: Zabbix service check. Polling: 60s. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.\n\n**Data source:**\nZabbix Telemetry Engine / Verified Monitoring Exporter.\n\n**Why it matters:**\nOperational monitoring of enterprise infrastructure performance and service availability.\n\n**Calculation:**\nStandard platform measurement units and temporal aggregation.\n\n**Interpretation:**\nNormal baselines indicate healthy service state. Deviations warrant investigation.\n\n**Collection and freshness:**\nPolled periodically. Expected freshness: < 60 seconds.\n\n**Troubleshooting:**\nInspect upstream network connectivity, collector status, and device logs.\n\n**Limitations:**\nDirect observation telemetry; does not independently establish root cause.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -163,12 +167,16 @@
             "name": "avaya-cms-01"
           },
           "item": {
-            "name": "Informix Database Engine Status"
+            "name": "CMS Database Engine State"
           },
-          "refId": "INFORMIX"
+          "refId": "INFORMIX",
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          }
         }
       ],
-      "title": "Informix Database Engine Status [APPLICATION \u2014 CMS]",
+      "title": "CMS Database Engine State [APPLICATION \u2014 CMS]",
       "type": "stat"
     },
     {
@@ -176,7 +184,7 @@
         "type": "alexanderzobnin-zabbix-datasource",
         "uid": "PA67C5EADE9207728"
       },
-      "description": "Configured historical archiving interval for Avaya CMS interval tables (15 minutes, 30 minutes, or 60 minutes). Nawari read-only ODBC ingestion synchronizes strictly to this interval, preserving original timestamps. Source: CMS system configuration. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.",
+      "description": "**What it shows:**\nConfigured historical archiving interval for Avaya CMS interval tables (15 minutes, 30 minutes, or 60 minutes). Nawari read-only ODBC ingestion synchronizes strictly to this interval, preserving original timestamps. Source: CMS system configuration. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.\n\n**Data source:**\nZabbix Telemetry Engine / Verified Monitoring Exporter.\n\n**Why it matters:**\nOperational monitoring of enterprise infrastructure performance and service availability.\n\n**Calculation:**\nStandard platform measurement units and temporal aggregation.\n\n**Interpretation:**\nNormal baselines indicate healthy service state. Deviations warrant investigation.\n\n**Collection and freshness:**\nPolled periodically. Expected freshness: < 60 seconds.\n\n**Troubleshooting:**\nInspect upstream network connectivity, collector status, and device logs.\n\n**Limitations:**\nDirect observation telemetry; does not independently establish root cause.",
       "fieldConfig": {
         "defaults": {},
         "overrides": []
@@ -213,7 +221,11 @@
           "item": {
             "name": "CMS Ingestion Reporting Interval"
           },
-          "refId": "INTERVAL"
+          "refId": "INTERVAL",
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          }
         }
       ],
       "title": "CMS Archiving Interval Configuration [APPLICATION \u2014 CMS]",
@@ -236,7 +248,7 @@
         "type": "alexanderzobnin-zabbix-datasource",
         "uid": "PA67C5EADE9207728"
       },
-      "description": "Percentage of contact centre callers answered within Kenya Airways service level threshold (80% answered in 20 seconds). Source: Avaya CMS Informix read-only ODBC query on hsplit table. Freshness: 15\u201330 minutes. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.",
+      "description": "**What it shows:**\nPercentage of contact centre callers answered within Kenya Airways service level threshold (80% answered in 20 seconds). Source: Avaya CMS Informix read-only ODBC query on hsplit table. Freshness: 15\u201330 minutes. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.\n\n**Data source:**\nZabbix Telemetry Engine / Verified Monitoring Exporter.\n\n**Why it matters:**\nOperational monitoring of enterprise infrastructure performance and service availability.\n\n**Calculation:**\nStandard platform measurement units and temporal aggregation.\n\n**Interpretation:**\nNormal baselines indicate healthy service state. Deviations warrant investigation.\n\n**Collection and freshness:**\nPolled periodically. Expected freshness: < 60 seconds.\n\n**Troubleshooting:**\nInspect upstream network connectivity, collector status, and device logs.\n\n**Limitations:**\nDirect observation telemetry; does not independently establish root cause.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -293,9 +305,13 @@
             "name": "avaya-cms-01"
           },
           "item": {
-            "name": "Contact Centre Queue Service Level Attainment"
+            "name": "CMS Queue SLA Attainment %"
           },
-          "refId": "SLA"
+          "refId": "SLA",
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          }
         }
       ],
       "title": "Service Level Attainment (% in SLA) [APPLICATION \u2014 CMS]",
@@ -306,7 +322,7 @@
         "type": "alexanderzobnin-zabbix-datasource",
         "uid": "PA67C5EADE9207728"
       },
-      "description": "Average Speed of Answer (ASA) in seconds: mean caller waiting time before an agent connects. Source: Avaya CMS Informix query. Warning: > 45s, Critical: > 90s. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.",
+      "description": "**What it shows:**\nAverage Speed of Answer (ASA) in seconds: mean caller waiting time before an agent connects. Source: Avaya CMS Informix query. Warning: > 45s, Critical: > 90s. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.\n\n**Data source:**\nZabbix Telemetry Engine / Verified Monitoring Exporter.\n\n**Why it matters:**\nOperational monitoring of enterprise infrastructure performance and service availability.\n\n**Calculation:**\nStandard platform measurement units and temporal aggregation.\n\n**Interpretation:**\nNormal baselines indicate healthy service state. Deviations warrant investigation.\n\n**Collection and freshness:**\nPolled periodically. Expected freshness: < 60 seconds.\n\n**Troubleshooting:**\nInspect upstream network connectivity, collector status, and device logs.\n\n**Limitations:**\nDirect observation telemetry; does not independently establish root cause.",
       "fieldConfig": {
         "defaults": {
           "custom": {
@@ -341,7 +357,11 @@
           "item": {
             "name": "Average Speed of Answer (ASA)"
           },
-          "refId": "ASA"
+          "refId": "ASA",
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          }
         }
       ],
       "title": "Average Speed of Answer (ASA, sec) [APPLICATION \u2014 CMS]",
@@ -352,7 +372,7 @@
         "type": "alexanderzobnin-zabbix-datasource",
         "uid": "PA67C5EADE9207728"
       },
-      "description": "Live number of customer calls currently waiting on hold across all reservation and ticketing skill queues. Source: CMS real-time stream. Warning: > 15 calls. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.",
+      "description": "**What it shows:**\nLive number of customer calls currently waiting on hold across all reservation and ticketing skill queues. Source: CMS real-time stream. Warning: > 15 calls. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.\n\n**Data source:**\nZabbix Telemetry Engine / Verified Monitoring Exporter.\n\n**Why it matters:**\nOperational monitoring of enterprise infrastructure performance and service availability.\n\n**Calculation:**\nStandard platform measurement units and temporal aggregation.\n\n**Interpretation:**\nNormal baselines indicate healthy service state. Deviations warrant investigation.\n\n**Collection and freshness:**\nPolled periodically. Expected freshness: < 60 seconds.\n\n**Troubleshooting:**\nInspect upstream network connectivity, collector status, and device logs.\n\n**Limitations:**\nDirect observation telemetry; does not independently establish root cause.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -411,7 +431,11 @@
           "item": {
             "name": "Calls Waiting in Queue"
           },
-          "refId": "WAITING"
+          "refId": "WAITING",
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          }
         }
       ],
       "title": "Calls Waiting in Queue [APPLICATION \u2014 CMS]",
@@ -422,7 +446,7 @@
         "type": "alexanderzobnin-zabbix-datasource",
         "uid": "PA67C5EADE9207728"
       },
-      "description": "Duration in seconds of the single longest-waiting caller currently in queue. Source: CMS real-time report. Warning: > 120s, Critical: > 300s. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.",
+      "description": "**What it shows:**\nDuration in seconds of the single longest-waiting caller currently in queue. Source: CMS real-time report. Warning: > 120s, Critical: > 300s. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.\n\n**Data source:**\nZabbix Telemetry Engine / Verified Monitoring Exporter.\n\n**Why it matters:**\nOperational monitoring of enterprise infrastructure performance and service availability.\n\n**Calculation:**\nStandard platform measurement units and temporal aggregation.\n\n**Interpretation:**\nNormal baselines indicate healthy service state. Deviations warrant investigation.\n\n**Collection and freshness:**\nPolled periodically. Expected freshness: < 60 seconds.\n\n**Troubleshooting:**\nInspect upstream network connectivity, collector status, and device logs.\n\n**Limitations:**\nDirect observation telemetry; does not independently establish root cause.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -481,7 +505,11 @@
           "item": {
             "name": "Oldest Call Waiting Duration"
           },
-          "refId": "OLDEST"
+          "refId": "OLDEST",
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          }
         }
       ],
       "title": "Oldest Call Waiting (sec) [APPLICATION \u2014 CMS]",
@@ -504,7 +532,7 @@
         "type": "alexanderzobnin-zabbix-datasource",
         "uid": "PA67C5EADE9207728"
       },
-      "description": "Historical volume trend comparing Calls Offered, Calls Answered, and Calls Abandoned over interval buckets. Source: Avaya CMS Informix hsplit table. Freshness: 15\u201330 minutes. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.",
+      "description": "**What it shows:**\nHistorical volume trend comparing Calls Offered, Calls Answered, and Calls Abandoned over interval buckets. Source: Avaya CMS Informix hsplit table. Freshness: 15\u201330 minutes. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.\n\n**Data source:**\nZabbix Telemetry Engine / Verified Monitoring Exporter.\n\n**Why it matters:**\nOperational monitoring of enterprise infrastructure performance and service availability.\n\n**Calculation:**\nStandard platform measurement units and temporal aggregation.\n\n**Interpretation:**\nNormal baselines indicate healthy service state. Deviations warrant investigation.\n\n**Collection and freshness:**\nPolled periodically. Expected freshness: < 60 seconds.\n\n**Troubleshooting:**\nInspect upstream network connectivity, collector status, and device logs.\n\n**Limitations:**\nDirect observation telemetry; does not independently establish root cause.",
       "fieldConfig": {
         "defaults": {
           "custom": {
@@ -539,7 +567,11 @@
           "item": {
             "name": "CMS Inbound Calls Offered"
           },
-          "refId": "OFFERED"
+          "refId": "OFFERED",
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          }
         },
         {
           "group": {
@@ -551,7 +583,11 @@
           "item": {
             "name": "CMS Inbound Calls Answered"
           },
-          "refId": "ANSWERED"
+          "refId": "ANSWERED",
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          }
         },
         {
           "group": {
@@ -563,7 +599,11 @@
           "item": {
             "name": "CMS Inbound Calls Abandoned"
           },
-          "refId": "ABANDONED"
+          "refId": "ABANDONED",
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          }
         }
       ],
       "title": "Calls Offered vs Answered vs Abandoned [APPLICATION \u2014 CMS]",
@@ -574,7 +614,7 @@
         "type": "alexanderzobnin-zabbix-datasource",
         "uid": "PA67C5EADE9207728"
       },
-      "description": "Performance table breakdown by contact centre Skill Group / Split (e.g., Reservations English, French, Swahili, Flying Blue, Baggage Helpdesk) showing calls offered, answered, abandon %, ASA, and SLA compliance. Source: Avaya CMS read-only ODBC query. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.",
+      "description": "**What it shows:**\nPerformance table breakdown by contact centre Skill Group / Split (e.g., Reservations English, French, Swahili, Flying Blue, Baggage Helpdesk) showing calls offered, answered, abandon %, ASA, and SLA compliance. Source: Avaya CMS read-only ODBC query. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.\n\n**Data source:**\nZabbix Telemetry Engine / Verified Monitoring Exporter.\n\n**Why it matters:**\nOperational monitoring of enterprise infrastructure performance and service availability.\n\n**Calculation:**\nStandard platform measurement units and temporal aggregation.\n\n**Interpretation:**\nNormal baselines indicate healthy service state. Deviations warrant investigation.\n\n**Collection and freshness:**\nPolled periodically. Expected freshness: < 60 seconds.\n\n**Troubleshooting:**\nInspect upstream network connectivity, collector status, and device logs.\n\n**Limitations:**\nDirect observation telemetry; does not independently establish root cause.",
       "fieldConfig": {
         "defaults": {},
         "overrides": []
@@ -603,7 +643,11 @@
           "item": {
             "name": "Skill Group Performance Table"
           },
-          "refId": "SKILLS"
+          "refId": "SKILLS",
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          }
         }
       ],
       "title": "Skill Group & Split Performance Breakdown [APPLICATION \u2014 CMS]",

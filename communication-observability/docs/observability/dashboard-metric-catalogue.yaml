@@ -2438,29 +2438,32 @@ dashboards:
   domain: Communication Observability
   folder: Nawari / Communication Observability
   file_path: docker/grafana/dashboards/communication_observability/avaya_sbce_operational_health.json
-  panels_count: 15
+  panels_count: 16
   panels:
   - panel_id: 2
-    panel_title: SNMPv3 Status
+    panel_title: SNMP Collection Status
     panel_type: stat
-    description: 'Operational status of the SNMPv3 monitoring agent on the Avaya Session
-      Border Controller Enterprise (SBCE 8.1). Value 1 indicates SNMP daemon is responding
-      to polling requests; 0 indicates SNMP agent timeout or unreachable. Source:
-      Zabbix SNMPv3 agent ping. Limitations: Verifies management plane reachability
-      only; does not confirm media proxy or SIP signaling functionality. Missing data
-      indicates collector outage, agent failure, or network disruption; values are
-      preserved as null gaps.'
+    description: Zabbix main SNMP interface availability for the selected host.
     datasource_type: alexanderzobnin-zabbix-datasource
-    provenance_type: REAL_SBCE_SNMP
-    telemetry_source: Avaya SBCE 8.1 SNMPv3 Agent (IF-MIB / HOST-RESOURCES-MIB / UCD-SNMP-MIB)
+    provenance_type: REAL_ZABBIX_TELEMETRY
+    telemetry_source: Zabbix internal availability item
     metric_keys:
     - SNMP agent availability
     unit: short
-    refresh_interval: 30 seconds
-    freshness_guarantee: < 30 seconds
-    operational_limitations: Reflects physical/virtual appliance operating metrics
-      and carrier interface traffic. Verifies transport/session plane capacity.
-    null_handling: 'spanNulls: False (nulls preserved as gaps, never coerced to 0)'
+    operational_limitations: Measures the polling path from the configured collector.
+    null_handling: 'spanNulls: False (missing results remain unknown)'
+  - panel_id: 20
+    panel_title: ICMP Reachability
+    panel_type: stat
+    description: Zabbix ICMP ping observation for the selected host.
+    datasource_type: alexanderzobnin-zabbix-datasource
+    provenance_type: REAL_ZABBIX_TELEMETRY
+    telemetry_source: Zabbix ICMP simple check
+    metric_keys:
+    - ICMP ping
+    unit: short
+    operational_limitations: Measures reachability from the configured collector.
+    null_handling: 'spanNulls: False (missing results remain unknown)'
   - panel_id: 3
     panel_title: System Uptime
     panel_type: stat
@@ -4243,4 +4246,4 @@ dashboards:
     operational_limitations: Direct physical switch, router, and host metrics.
     null_handling: 'spanNulls: False (nulls preserved as gaps, never coerced to 0)'
 total_dashboards: 24
-total_visualization_panels: 200
+total_visualization_panels: 201

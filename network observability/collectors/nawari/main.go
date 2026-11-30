@@ -16,19 +16,18 @@ import (
 	"io"
 	"net"
 	"net/http"
-	"net/http/httptrace"
 	"net/url"
 	"os"
 	"os/signal"
 	"path/filepath"
 	"regexp"
 	"sort"
-	"strconv"
 	"strings"
-	"sync"
 	"syscall"
 	"time"
 )
+
+var collectorVersion = "development"
 
 const maxQueueBytes = 8 * 1024 * 1024
 const maxQueueAge = 24 * time.Hour
@@ -43,8 +42,10 @@ type Config struct {
 	OperationID                    string `json:"operation_id"`
 	ConfigVersion                  string `json:"config_version"`
 	ExecutionContext               string `json:"execution_context"`
+	Method                         string `json:"method"`
 	URL                            string `json:"url"`
 	Intake                         string `json:"intake"`
+	TokenKeychain                  string `json:"token_keychain_service"`
 	TokenFile                      string `json:"token_file"`
 	CAFile                         string `json:"ca_file"`
 	QueueDir                       string `json:"queue_dir"`
@@ -55,6 +56,7 @@ type Config struct {
 	Fixture                        bool   `json:"fixture"`
 	StructuredEvidence             bool   `json:"structured_evidence_enabled"`
 	DNSTestName                    string `json:"dns_test_name"`
+	ServiceICMP                    bool   `json:"service_icmp_enabled"`
 	ICMPTarget                     string `json:"icmp_target"`
 	PathEnabled                    bool   `json:"path_enabled"`
 	PathIntervalMS                 int    `json:"path_interval_ms"`
@@ -67,6 +69,9 @@ type Config struct {
 }
 
 func (c Config) validate() error {
+	if c.Method != "" && c.Method != http.MethodGet && c.Method != http.MethodHead {
+		return errors.New("unsupported probe method")
+	}
 	for _, value := range []string{c.EnrollmentID, c.ProducerID, c.ObservationPointID, c.ServiceID, c.OperationID, c.ConfigVersion} {
 		if !idPattern.MatchString(value) {
 			return errors.New("invalid configured identity")
@@ -99,7 +104,7 @@ func (c Config) validate() error {
 	}
 	destinations := []string{c.URL}
 	if c.StructuredEvidence {
-		if c.Intake == "" || c.TokenFile == "" || c.QueueDir == "" {
+		if c.Intake == "" || (c.TokenFile == "") == (c.TokenKeychain == "") || c.QueueDir == "" {
 			return errors.New("structured evidence configuration incomplete")
 		}
 		destinations = append(destinations, c.Intake)
@@ -130,14 +135,19 @@ type Phase struct {
 }
 
 type Result struct {
-	TestResult string           `json:"test_result"`
-	TotalMS    float64          `json:"total_ms"`
-	Phases     map[string]Phase `json:"phases"`
-	HTTPStatus int              `json:"http_status,omitempty"`
-	ProxyMode  string           `json:"proxy_mode"`
-	LocalIP    string           `json:"local_ip,omitempty"`
-	BodyBytes  int64            `json:"body_bytes"`
-	CertDays   *int             `json:"certificate_days_remaining,omitempty"`
+	TestResult    string           `json:"test_result"`
+	TotalMS       float64          `json:"total_ms"`
+	Phases        map[string]Phase `json:"phases"`
+	HTTPStatus    int              `json:"http_status,omitempty"`
+	ProxyMode     string           `json:"proxy_mode"`
+	DestinationIP string           `json:"destination_ip,omitempty"`
+	Method        string           `json:"method,omitempty"`
+	FQDN          string           `json:"fqdn,omitempty"`
+	Network       *NetworkContext  `json:"network,omitempty"`
+	ICMP          *EchoEvidence    `json:"icmp,omitempty"`
+	LocalIP       string           `json:"local_ip,omitempty"`
+	BodyBytes     int64            `json:"body_bytes"`
+	CertDays      *int             `json:"certificate_days_remaining,omitempty"`
 }
 
 func validProbeHost(value string) bool {
@@ -153,112 +163,6 @@ func milliseconds(duration time.Duration) float64 {
 
 // Each operation uses a fresh direct connection, no redirects and a bounded body.
 // TTFB is measured from request start. Phase times can overlap and must not be summed.
-func probe(ctx context.Context, c Config, dial func(context.Context, string, string) (net.Conn, error), roots ...*x509.CertPool) Result {
-	result := Result{TestResult: "success", ProxyMode: "direct", Phases: map[string]Phase{}}
-	for _, name := range []string{"dns", "connect", "tls", "ttfb"} {
-		result.Phases[name] = Phase{State: "not_performed"}
-	}
-	var mu sync.Mutex
-	starts := map[string]time.Time{}
-	failed := ""
-	start := time.Now()
-	begin := func(name string) {
-		mu.Lock()
-		defer mu.Unlock()
-		starts[name] = time.Now()
-	}
-	end := func(name string, err error) {
-		mu.Lock()
-		defer mu.Unlock()
-		duration := milliseconds(time.Since(starts[name]))
-		state := "performed"
-		if err != nil {
-			state = "failed"
-			failed = name
-		}
-		result.Phases[name] = Phase{State: state, DurationMS: &duration}
-	}
-	trace := &httptrace.ClientTrace{
-		DNSStart:          func(httptrace.DNSStartInfo) { begin("dns") },
-		DNSDone:           func(info httptrace.DNSDoneInfo) { end("dns", info.Err) },
-		ConnectStart:      func(_, _ string) { begin("connect") },
-		ConnectDone:       func(_, _ string, err error) { end("connect", err) },
-		TLSHandshakeStart: func() { begin("tls") },
-		TLSHandshakeDone: func(state tls.ConnectionState, err error) {
-			end("tls", err)
-			if err == nil && len(state.PeerCertificates) > 0 {
-				days := int(time.Until(state.PeerCertificates[0].NotAfter).Hours() / 24)
-				result.CertDays = &days
-			}
-		},
-		GotFirstResponseByte: func() {
-			mu.Lock()
-			defer mu.Unlock()
-			duration := milliseconds(time.Since(start))
-			result.Phases["ttfb"] = Phase{State: "performed", DurationMS: &duration}
-		},
-		GotConn: func(info httptrace.GotConnInfo) {
-			mu.Lock()
-			defer mu.Unlock()
-			if address, ok := info.Conn.LocalAddr().(*net.TCPAddr); ok {
-				result.LocalIP = address.IP.String()
-			}
-		},
-	}
-	if dial == nil {
-		dialer := &net.Dialer{Timeout: time.Duration(c.TimeoutMS) * time.Millisecond, FallbackDelay: -1}
-		dial = dialer.DialContext
-	}
-	tlsConfig := &tls.Config{MinVersion: tls.VersionTLS12}
-	if len(roots) > 0 {
-		tlsConfig.RootCAs = roots[0]
-	}
-	transport := &http.Transport{DialContext: dial, DisableKeepAlives: true, MaxResponseHeaderBytes: 32768,
-		TLSHandshakeTimeout: time.Duration(c.TimeoutMS) * time.Millisecond, TLSClientConfig: tlsConfig}
-	defer transport.CloseIdleConnections()
-	client := &http.Client{Transport: transport, Timeout: time.Duration(c.TimeoutMS) * time.Millisecond,
-		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
-	request, err := http.NewRequestWithContext(httptrace.WithClientTrace(ctx, trace), http.MethodGet, c.URL, nil)
-	if err != nil {
-		result.TestResult = "connectivity_failure"
-		return result
-	}
-	response, err := client.Do(request)
-	if err == nil {
-		result.HTTPStatus = response.StatusCode
-		result.BodyBytes, err = io.Copy(io.Discard, io.LimitReader(response.Body, 65537))
-		response.Body.Close()
-		if result.BodyBytes > 65536 {
-			result.TestResult = "bad_content"
-		}
-		accepted := false
-		for _, status := range c.ExpectedStatuses {
-			accepted = accepted || status == response.StatusCode
-		}
-		if !accepted {
-			result.TestResult = "bad_status"
-		}
-	}
-	// Transport callbacks finish before Do returns. The lock also protects injected test dialers.
-	mu.Lock()
-	defer mu.Unlock()
-	if err != nil {
-		result.TestResult = "connectivity_failure"
-		var dns *net.DNSError
-		var network net.Error
-		switch {
-		case errors.As(err, &dns):
-			result.TestResult = "dns_failure"
-		case failed == "tls":
-			result.TestResult = "tls_failure"
-		case errors.As(err, &network) && network.Timeout():
-			result.TestResult = "timeout"
-		}
-	}
-	result.TotalMS = milliseconds(time.Since(start))
-	return result
-}
-
 func record(c Config, result Result, observed time.Time) map[string]any {
 	identifier := randomID()
 	return map[string]any{"schema_version": "1", "payload_type": "service_test", "record_id": identifier,
@@ -266,7 +170,7 @@ func record(c Config, result Result, observed time.Time) map[string]any {
 		"observed_at": observed.UTC().Format(time.RFC3339Nano), "config_version": c.ConfigVersion,
 		"service_id": c.ServiceID, "operation_id": c.OperationID, "run_id": identifier,
 		"execution_context": c.ExecutionContext, "collection_interval_ms": c.IntervalMS,
-		"collection_outcome": "complete", "payload": result}
+		"collection_outcome": "complete", "collector_version": collectorVersion, "payload": result}
 }
 
 func contextRecord(c Config, observed time.Time, snapshot NetworkContext) map[string]any {
@@ -288,6 +192,16 @@ func contextRecord(c Config, observed time.Time, snapshot NetworkContext) map[st
 		"resolvers":              snapshot.Resolvers,
 		"wifi_state":             snapshot.WiFiState,
 		"wifi_ssid_hash":         snapshot.WiFiSSIDHash,
+		"wifi_ssid":              snapshot.WiFiSSID,
+		"wifi_bssid":             snapshot.WiFiBSSID,
+		"media":                  snapshot.Media,
+		"wifi_signal_dbm":        snapshot.WiFiSignal,
+		"wifi_noise_dbm":         snapshot.WiFiNoise,
+		"wifi_channel":           snapshot.WiFiChannel,
+		"wifi_phy":               snapshot.WiFiPHY,
+		"wifi_transmit_mbps":     snapshot.WiFiRate,
+		"active_interfaces":      snapshot.ActiveInterfaces,
+		"default_gateway":        snapshot.DefaultGateway,
 		"vpn_state":              snapshot.VPNState,
 		"vpn_interfaces":         snapshot.VPNInterfaces,
 		"system_proxy":           snapshot.SystemProxy,
@@ -297,7 +211,7 @@ func contextRecord(c Config, observed time.Time, snapshot NetworkContext) map[st
 	return map[string]any{"schema_version": "1", "payload_type": "network_context", "record_id": identifier,
 		"producer_id": c.ProducerID, "enrollment_id": c.EnrollmentID, "observation_point_id": c.ObservationPointID,
 		"observed_at": observed.UTC().Format(time.RFC3339Nano), "config_version": c.ConfigVersion,
-		"collection_outcome": outcome, "payload": payload}
+		"collection_outcome": outcome, "collector_version": collectorVersion, "payload": payload}
 }
 
 func randomID() string {
@@ -381,7 +295,7 @@ func drain(ctx context.Context, c Config, client *http.Client, now time.Time) (i
 	if len(batch) == 0 {
 		return delivered, dropped
 	}
-	token, err := os.ReadFile(c.TokenFile)
+	token, err := collectorCredential(ctx, c)
 	if err != nil {
 		return delivered, dropped
 	}
@@ -438,65 +352,6 @@ func drain(ctx context.Context, c Config, client *http.Client, now time.Time) (i
 	return delivered, dropped
 }
 
-func emitHeader(w io.Writer, c Config) {
-	fmt.Fprintf(w, "CHART nawari.%s_%s '' 'Service request phases' 'milliseconds' 'experience' 'nawari.request_phases' line 1000 %d\n", c.ServiceID, c.OperationID, c.IntervalMS/1000)
-	for _, name := range []string{"dns", "connect", "tls", "ttfb", "total"} {
-		fmt.Fprintf(w, "DIMENSION %s '' absolute 1 1000\n", name)
-	}
-	fmt.Fprintf(w, "CHART nawari.%s_%s_status '' 'Service request result' 'state' 'experience' 'nawari.request_status' line 1001 %d\nDIMENSION success '' absolute 1 1\nDIMENSION failure '' absolute 1 1\n", c.ServiceID, c.OperationID, c.IntervalMS/1000)
-	fmt.Fprintf(w, "CHART nawari.%s_%s_latency '' 'Network diagnostic latency' 'milliseconds' 'experience' 'nawari.network_latency' line 1002 %d\n", c.ServiceID, c.OperationID, c.IntervalMS/1000)
-	for _, name := range []string{"dns_lookup", "icmp_target", "gateway"} {
-		fmt.Fprintf(w, "DIMENSION %s '' absolute 1 1000\n", name)
-	}
-	fmt.Fprintf(w, "CHART nawari.%s_%s_loss '' 'Network diagnostic packet loss' 'percent' 'experience' 'nawari.network_loss' line 1003 %d\nDIMENSION icmp_target '' absolute 1 1000\nDIMENSION gateway '' absolute 1 1000\n", c.ServiceID, c.OperationID, c.IntervalMS/1000)
-	fmt.Fprintf(w, "CHART nawari.%s_%s_context '' 'Endpoint network context state' 'state' 'experience' 'nawari.network_context' line 1004 %d\n", c.ServiceID, c.OperationID, c.IntervalMS/1000)
-	for _, name := range []string{"dns_success", "gateway_reachable", "target_reachable", "wifi_connected", "vpn_connected", "proxy_configured", "interface_wifi", "interface_ethernet", "interface_tunnel"} {
-		fmt.Fprintf(w, "DIMENSION %s '' absolute 1 1\n", name)
-	}
-	fmt.Fprintf(w, "CHART nawari.%s_%s_wifi '' 'Wi-Fi radio metrics' 'dBm' 'experience' 'nawari.wifi_radio' line 1005 %d\nDIMENSION signal '' absolute 1 1\nDIMENSION noise '' absolute 1 1\n", c.ServiceID, c.OperationID, c.IntervalMS/1000)
-	fmt.Fprintf(w, "CHART nawari.%s_%s_tls_certificate '' 'TLS certificate validity' 'days' 'experience' 'nawari.tls_certificate' line 1006 %d\nDIMENSION days_remaining '' absolute 1 1\n", c.ServiceID, c.OperationID, c.IntervalMS/1000)
-	fmt.Fprintf(w, "CHART nawari.%s_%s_path '' 'Bounded destination path' 'value' 'experience' 'nawari.path' line 1007 %d\nDIMENSION hops '' absolute 1 1\nDIMENSION reached '' absolute 1 1\nDIMENSION duration_ms '' absolute 1 1000\nDIMENSION age_seconds '' absolute 1 1\n", c.ServiceID, c.OperationID, c.IntervalMS/1000)
-	if c.ApplicationDiscoveryEnabled {
-		fmt.Fprintf(w, "CHART nawari.application_network '' 'Passive application and service inventory' 'observations' 'applications' 'nawari.application_network' line 1008 %d\nDIMENSION applications '' absolute 1 1\nDIMENSION established_connections '' absolute 1 1\nDIMENSION interfaces '' absolute 1 1\nDIMENSION sampled_apps '' absolute 1 1\nDIMENSION discovery_errors '' absolute 1 1\nDIMENSION dns_observations '' absolute 1 1\nDIMENSION dns_failures '' absolute 1 1\nDIMENSION dns_slow '' absolute 1 1\nDIMENSION services_correlated '' absolute 1 1\nDIMENSION services_degraded '' absolute 1 1\nDIMENSION catalog_stale '' absolute 1 1\n", c.ApplicationDiscoveryIntervalMS/1000)
-	}
-}
-
-func emitOptionalFloat(w io.Writer, name string, value *float64) {
-	if value == nil {
-		fmt.Fprintf(w, "SET %s =\n", name)
-		return
-	}
-	fmt.Fprintf(w, "SET %s = %d\n", name, int64(*value*1000))
-}
-
-func emitOptionalInt(w io.Writer, name string, value *int) {
-	if value == nil {
-		fmt.Fprintf(w, "SET %s =\n", name)
-		return
-	}
-	fmt.Fprintf(w, "SET %s = %d\n", name, *value)
-}
-
-func boolValue(value *bool) string {
-	if value == nil {
-		return ""
-	}
-	if *value {
-		return "1"
-	}
-	return "0"
-}
-
-func stateValue(value, positive string) string {
-	if value == "unknown" || value == "" {
-		return ""
-	}
-	if value == positive {
-		return "1"
-	}
-	return "0"
-}
-
 func interfaceValue(value, expected string) string {
 	if value == "unknown" || value == "" || value == "physical" {
 		return ""
@@ -507,192 +362,90 @@ func interfaceValue(value, expected string) string {
 	return "0"
 }
 
-func emit(w io.Writer, c Config, result Result, snapshot NetworkContext, diagnostics Diagnostics) {
-	fmt.Fprintf(w, "BEGIN nawari.%s_%s\n", c.ServiceID, c.OperationID)
-	for _, name := range []string{"dns", "connect", "tls", "ttfb"} {
-		phase := result.Phases[name]
-		if phase.DurationMS != nil {
-			fmt.Fprintf(w, "SET %s = %d\n", name, int64(*phase.DurationMS*1000))
-		} else {
-			fmt.Fprintf(w, "SET %s =\n", name)
+func passiveMain(configPath string, once, contextOnly bool) {
+	content, err := os.ReadFile(configPath)
+	var c Config
+	if err != nil || len(content) > 16384 || json.Unmarshal(content, &c) != nil {
+		fmt.Fprintln(os.Stderr, "invalid passive collector configuration")
+		os.Exit(1)
+	}
+	if !contextOnly {
+		if err := c.validate(); err != nil {
+			fmt.Fprintln(os.Stderr, "invalid approved passive collector policy")
+			os.Exit(1)
 		}
 	}
-	fmt.Fprintf(w, "SET total = %d\nEND\n", int64(result.TotalMS*1000))
-	success := 0
-	if result.TestResult == "success" {
-		success = 1
+	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer cancel()
+	client := &http.Client{Timeout: 5 * time.Second, Transport: &http.Transport{TLSClientConfig: &tls.Config{MinVersion: tls.VersionTLS12}}}
+	if c.CAFile != "" {
+		pem, err := os.ReadFile(c.CAFile)
+		pool, _ := x509.SystemCertPool()
+		if pool == nil {
+			pool = x509.NewCertPool()
+		}
+		if err != nil || !pool.AppendCertsFromPEM(pem) {
+			os.Exit(1)
+		}
+		client.Transport.(*http.Transport).TLSClientConfig.RootCAs = pool
 	}
-	fmt.Fprintf(w, "BEGIN nawari.%s_%s_status\nSET success = %d\nSET failure = %d\nEND\n", c.ServiceID, c.OperationID, success, 1-success)
-	fmt.Fprintf(w, "BEGIN nawari.%s_%s_latency\n", c.ServiceID, c.OperationID)
-	emitOptionalFloat(w, "dns_lookup", diagnostics.DNSLookupMS)
-	emitOptionalFloat(w, "icmp_target", diagnostics.TargetRTTMS)
-	emitOptionalFloat(w, "gateway", diagnostics.GatewayRTTMS)
-	fmt.Fprintln(w, "END")
-	fmt.Fprintf(w, "BEGIN nawari.%s_%s_loss\n", c.ServiceID, c.OperationID)
-	emitOptionalFloat(w, "icmp_target", diagnostics.TargetLossPct)
-	emitOptionalFloat(w, "gateway", diagnostics.GatewayLossPct)
-	fmt.Fprintln(w, "END")
-	gatewayReachable := (*bool)(nil)
-	if diagnostics.GatewayLossPct != nil {
-		value := *diagnostics.GatewayLossPct < 100
-		gatewayReachable = &value
+	if !contextOnly {
+		fmt.Fprintln(os.Stdout, "CHART nawari.passive_context '' 'Passive endpoint context' 'state' 'network' 'nawari.passive_context' line 10100 60")
+		fmt.Fprintln(os.Stdout, "DIMENSION wifi '' absolute 1 1")
+		fmt.Fprintln(os.Stdout, "DIMENSION ethernet '' absolute 1 1")
 	}
-	targetReachable := (*bool)(nil)
-	if diagnostics.TargetLossPct != nil {
-		value := *diagnostics.TargetLossPct < 100
-		targetReachable = &value
-	}
-	channelType := snapshot.DefaultInterfaceType
-	if channelType == "" {
-		channelType = snapshot.InterfaceType
-	}
-	fmt.Fprintf(w, "BEGIN nawari.%s_%s_context\nSET dns_success = %s\nSET gateway_reachable = %s\nSET target_reachable = %s\nSET wifi_connected = %s\nSET vpn_connected = %s\nSET proxy_configured = %s\nSET interface_wifi = %s\nSET interface_ethernet = %s\nSET interface_tunnel = %s\nEND\n",
-		c.ServiceID, c.OperationID, boolValue(diagnostics.DNSLookupOK), boolValue(gatewayReachable), boolValue(targetReachable),
-		stateValue(snapshot.WiFiState, "connected"), stateValue(snapshot.VPNState, "connected"), stateValue(snapshot.SystemProxy, "configured"),
-		interfaceValue(channelType, "wifi"), interfaceValue(channelType, "ethernet"), interfaceValue(channelType, "tunnel"))
-	fmt.Fprintf(w, "BEGIN nawari.%s_%s_wifi\n", c.ServiceID, c.OperationID)
-	emitOptionalInt(w, "signal", diagnostics.WiFiSignalDBM)
-	emitOptionalInt(w, "noise", diagnostics.WiFiNoiseDBM)
-	fmt.Fprintln(w, "END")
-	fmt.Fprintf(w, "BEGIN nawari.%s_%s_tls_certificate\n", c.ServiceID, c.OperationID)
-	emitOptionalInt(w, "days_remaining", result.CertDays)
-	fmt.Fprintln(w, "END")
-	fmt.Fprintf(w, "BEGIN nawari.%s_%s_path\n", c.ServiceID, c.OperationID)
-	emitOptionalInt(w, "hops", diagnostics.PathHops)
-	fmt.Fprintf(w, "SET reached = %s\n", boolValue(diagnostics.PathReached))
-	emitOptionalFloat(w, "duration_ms", diagnostics.PathDurationMS)
-	emitOptionalInt(w, "age_seconds", diagnostics.PathAgeSeconds)
-	fmt.Fprintln(w, "END")
-}
-
-func emitApplicationSnapshot(w io.Writer, snapshot ApplicationSnapshot) {
-	fmt.Fprintf(w, "BEGIN nawari.application_network\nSET applications = %d\nSET established_connections = %d\nSET interfaces = %d\nSET sampled_apps = %d\nSET discovery_errors = %d\nSET dns_observations = %d\nSET dns_failures = %d\nSET dns_slow = %d\nSET services_correlated = %d\nSET services_degraded = %d\nSET catalog_stale = %d\nEND\n",
-		len(snapshot.Applications), snapshot.EstablishedConnections, snapshot.Interfaces, len(snapshot.Applications), snapshot.Errors,
-		snapshot.DNSObservations, snapshot.DNSFailures, snapshot.DNSSlow, len(snapshot.Services), countDegraded(snapshot.Services), boolToInt(snapshot.CatalogStale))
-}
-
-func countDegraded(services []ServiceObservation) int {
-	count := 0
-	for _, service := range services {
-		if service.Classification == "degraded" || service.Classification == "critical" {
-			count++
+	var lastApplications time.Time
+	for {
+		observed := time.Now()
+		snapshot := collectNetworkContext(ctx, c, "")
+		if contextOnly {
+			_ = json.NewEncoder(os.Stdout).Encode(snapshot)
+			return
+		}
+		fmt.Fprintf(os.Stdout, "BEGIN nawari.passive_context\nSET wifi = %s\nSET ethernet = %s\nEND\n", interfaceValue(snapshot.DefaultInterfaceType, "wifi"), interfaceValue(snapshot.DefaultInterfaceType, "ethernet"))
+		if c.ApplicationDiscoveryEnabled && observed.Sub(lastApplications) >= time.Duration(c.ApplicationDiscoveryIntervalMS)*time.Millisecond {
+			applications := discoverApplications(ctx, c, snapshot)
+			if err := writeApplicationCatalog(filepath.Join(filepath.Dir(configPath), "nawari-application-catalog.json"), applications); err != nil {
+				fmt.Fprintln(os.Stderr, "passive application catalog write failed")
+			}
+			lastApplications = observed
+		}
+		if c.StructuredEvidence {
+			if c.Intake == "" || c.QueueDir == "" || (c.TokenFile == "") == (c.TokenKeychain == "") {
+				os.Exit(1)
+			}
+			if err := enqueue(c.QueueDir, contextRecord(c, observed, snapshot), observed); err != nil {
+				fmt.Fprintln(os.Stderr, "passive context queue admission failed")
+			}
+			_, _ = drain(ctx, c, client, observed)
+		}
+		if once {
+			return
+		}
+		delay := max(30000, c.IntervalMS)
+		select {
+		case <-ctx.Done():
+			return
+		case <-time.After(time.Duration(delay) * time.Millisecond):
 		}
 	}
-	return count
-}
-
-func boolToInt(value bool) int {
-	if value {
-		return 1
-	}
-	return 0
 }
 
 func main() {
 	configPath := flag.String("config", defaultConfigPath(), "approved configuration path")
+	version := flag.Bool("version", false, "display collector version")
 	once := flag.Bool("once", false, "collect once for isolated validation")
+	contextOnly := flag.Bool("context-json", false, "emit passive connection context")
 	flag.Parse()
+	if *version {
+		fmt.Println(collectorVersion)
+		return
+	}
 	// Netdata passes an update interval as the first positional argument. The manifest owns the request budget.
 	if *configPath == "" {
 		fmt.Fprintln(os.Stderr, "approved collector configuration required")
 		os.Exit(1)
 	}
-	content, err := os.ReadFile(*configPath)
-	var c Config
-	if err != nil || len(content) > 16384 || json.Unmarshal(content, &c) != nil || c.validate() != nil {
-		fmt.Fprintln(os.Stderr, "invalid collector configuration")
-		os.Exit(1)
-	}
-	tlsConfig := &tls.Config{MinVersion: tls.VersionTLS12}
-	if c.CAFile != "" {
-		pem, err := os.ReadFile(c.CAFile)
-		pool, poolErr := x509.SystemCertPool()
-		if poolErr != nil {
-			pool = x509.NewCertPool()
-		}
-		if err != nil || !pool.AppendCertsFromPEM(pem) {
-			fmt.Fprintln(os.Stderr, "invalid intake trust configuration")
-			os.Exit(1)
-		}
-		tlsConfig.RootCAs = pool
-	}
-	client := &http.Client{Timeout: 5 * time.Second, Transport: &http.Transport{TLSClientConfig: tlsConfig},
-		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
-	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
-	defer cancel()
-	fmt.Fprintf(os.Stderr, "collector started config_version=%s structured_evidence=%t path_enabled=%t\n", c.ConfigVersion, c.StructuredEvidence, c.PathEnabled)
-	emitHeader(os.Stdout, c)
-	var lastPath time.Time
-	var cachedPath Diagnostics
-	var lastApplicationDiscovery time.Time
-	var cachedApplications ApplicationSnapshot
-	for {
-		observed := time.Now()
-		result := probe(ctx, c, nil, tlsConfig.RootCAs)
-		snapshot := collectNetworkContext(ctx, c, result.LocalIP)
-		runPath := c.PathEnabled && (lastPath.IsZero() || observed.Sub(lastPath) >= time.Duration(c.PathIntervalMS)*time.Millisecond || result.TestResult != "success")
-		diagnostics := collectDiagnostics(ctx, c, snapshot, runPath)
-		if runPath {
-			lastPath = observed
-			age := 0
-			diagnostics.PathAgeSeconds = &age
-			cachedPath.PathHops = diagnostics.PathHops
-			cachedPath.PathReached = diagnostics.PathReached
-			cachedPath.PathDurationMS = diagnostics.PathDurationMS
-			cachedPath.PathAgeSeconds = diagnostics.PathAgeSeconds
-			cachedPath.PathUnavailable = diagnostics.PathUnavailable
-			fmt.Fprintf(os.Stderr, "bounded path attempted available=%t\n", !diagnostics.PathUnavailable)
-		} else if !lastPath.IsZero() {
-			age := int(observed.Sub(lastPath).Seconds())
-			diagnostics.PathHops = cachedPath.PathHops
-			diagnostics.PathReached = cachedPath.PathReached
-			diagnostics.PathDurationMS = cachedPath.PathDurationMS
-			diagnostics.PathAgeSeconds = &age
-			diagnostics.PathUnavailable = cachedPath.PathUnavailable
-		}
-		emit(os.Stdout, c, result, snapshot, diagnostics)
-		if c.ApplicationDiscoveryEnabled && (lastApplicationDiscovery.IsZero() || observed.Sub(lastApplicationDiscovery) >= time.Duration(c.ApplicationDiscoveryIntervalMS)*time.Millisecond) {
-			cachedApplications = discoverApplications(ctx, c, snapshot)
-			if c.DNSObservationPath != "" {
-				observations, errors := loadDNSObservations(c.DNSObservationPath, observed)
-				cachedApplications.DNSObservations = len(observations)
-				cachedApplications.DNSErrorCount = errors
-				cachedApplications.DNSFailures = countDNSFailures(observations)
-				cachedApplications.DNSSlow = countDNSSlow(observations, c.DNSSlowThresholdMS)
-				cachedApplications.Services = correlateServices(cachedApplications.Applications, observations, observed, c.DNSSlowThresholdMS)
-			}
-			lastApplicationDiscovery = observed
-			if err := writeApplicationCatalog(filepath.Join(filepath.Dir(*configPath), "nawari-application-catalog.json"), cachedApplications); err != nil {
-				fmt.Fprintln(os.Stderr, "application catalog update failed")
-			}
-		}
-		if c.ApplicationDiscoveryEnabled {
-			emitApplicationSnapshot(os.Stdout, cachedApplications)
-		}
-		if c.StructuredEvidence {
-			if err := enqueue(c.QueueDir, record(c, result, observed), observed); err != nil {
-				fmt.Fprintln(os.Stderr, "collector evidence queue admission failed")
-			}
-			if err := enqueue(c.QueueDir, contextRecord(c, observed, snapshot), observed); err != nil {
-				fmt.Fprintln(os.Stderr, "collector network context queue admission failed")
-			}
-			_, dropped := drain(ctx, c, client, time.Now())
-			if dropped > 0 {
-				fmt.Fprintln(os.Stderr, "collector evidence records expired or rejected")
-			}
-		}
-		if *once {
-			return
-		}
-		jitter := 0
-		if c.JitterMS > 0 {
-			value, _ := strconv.ParseUint(randomID()[:8], 16, 32)
-			jitter = int(value % uint64(c.JitterMS+1))
-		}
-		select {
-		case <-ctx.Done():
-			return
-		case <-time.After(time.Duration(c.IntervalMS+jitter) * time.Millisecond):
-		}
-	}
+	passiveMain(*configPath, *once, *contextOnly)
+	return
 }

@@ -4,7 +4,9 @@ param(
     [Parameter(Mandatory)] [string]$NetdataMsiSha256,
     [Parameter(Mandatory)] [string]$CollectorSha256,
     [Parameter(Mandatory)] [string]$CollectorConfig,
-    [Parameter(Mandatory)] [string]$StreamConfig,
+    [string]$StreamConfig,
+    [string]$EnrollmentToken,
+    [string]$NawariServerUrl,
     [string]$NetdataRoot = "$env:ProgramFiles\Netdata"
 )
 
@@ -64,7 +66,57 @@ if (-not $configuration.url.StartsWith("https://", [StringComparison]::OrdinalIg
 Stop-Service Netdata -Force -ErrorAction Stop
 Copy-Item -LiteralPath $collectorSource -Destination $collectorTarget -Force
 Copy-Item -LiteralPath $CollectorConfig -Destination $collectorConfigTarget -Force
-Copy-Item -LiteralPath $StreamConfig -Destination $streamConfigTarget -Force
+
+# Handle Dynamic Enrollment or Static Stream Config
+$bootstrapFile = Join-Path $env:ProgramData "Nawari\enrollment.json"
+if (-not $EnrollmentToken -and (Test-Path -LiteralPath $bootstrapFile)) {
+    try {
+        $boot = Get-Content -LiteralPath $bootstrapFile -Raw | ConvertFrom-Json
+        $EnrollmentToken = $boot.enrollment_token
+        $NawariServerUrl = $boot.server_url
+    } catch {}
+}
+
+if ($EnrollmentToken -and $NawariServerUrl) {
+    Write-Output "Performing dynamic per-endpoint enrollment against $NawariServerUrl..."
+    $csProduct = Get-CimInstance Win32_ComputerSystemProduct -ErrorAction SilentlyContinue
+    $bios = Get-CimInstance Win32_BIOS -ErrorAction SilentlyContinue
+    $netAdapter = Get-NetAdapter -ErrorAction SilentlyContinue | Where-Object { $_.Status -eq "Up" } | Select-Object -First 1
+
+    $enrollPayload = @{
+        hostname = [System.Net.Dns]::GetHostName()
+        os_family = "windows"
+        os_version = [System.Environment]::OSVersion.Version.ToString()
+        device_kind = "workstation"
+        hardware = @{
+            chassis_uuid = $csProduct.UUID
+            serial_number = $bios.SerialNumber
+            mac_address = $netAdapter.MacAddress
+        }
+    } | ConvertTo-Json
+
+    $enrollHeaders = @{
+        Authorization = "Bearer $EnrollmentToken"
+    }
+
+    $enrollResp = Invoke-RestMethod -Method Post -Uri "$NawariServerUrl/api/v1/endpoints/enroll" `
+        -Headers $enrollHeaders -Body $enrollPayload -ContentType "application/json" -TimeoutSec 15
+
+    if ($enrollResp.status -ne "enrolled" -or [string]::IsNullOrWhiteSpace($enrollResp.stream_conf)) {
+        throw "Dynamic enrollment failed to return valid stream credentials."
+    }
+
+    Set-Content -LiteralPath $streamConfigTarget -Value $enrollResp.stream_conf -Encoding UTF8 -Force
+    if (Test-Path -LiteralPath $bootstrapFile) {
+        Remove-Item -LiteralPath $bootstrapFile -Force -ErrorAction SilentlyContinue
+    }
+    Write-Output "Dynamic enrollment successful: canonical endpoint $($enrollResp.endpoint_id) provisioned."
+} elseif ($StreamConfig) {
+    Copy-Item -LiteralPath $StreamConfig -Destination $streamConfigTarget -Force
+} else {
+    throw "Neither dynamic enrollment credentials nor a valid StreamConfig was provided."
+}
+
 & icacls.exe $collectorConfigTarget $streamConfigTarget /inheritance:r /grant:r "SYSTEM:(F)" "Administrators:(F)" | Out-Null
 if ($LASTEXITCODE -ne 0) { throw "Netdata configuration ACL hardening failed." }
 

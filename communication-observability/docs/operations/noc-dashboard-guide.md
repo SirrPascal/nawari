@@ -5,7 +5,7 @@
 **Operational Folders:**
 - `Nawari / Network Observability` (`folderUid: nawari-network-obs`, directory: `network_observability/`) — 13 dashboards (89 visualization panels)
 - `Nawari / Communication Observability` (`folderUid: nawari-comm-obs`, directory: `communication_observability/`) — 11 dashboards (111 visualization panels)  
-**Total Suite:** 24 dashboards, 200 visualization panels  
+**Total Suite:** 24 dashboards, 201 visualization panels
 **Container Host:** `mon-grafana01` (Grafana port 3000)  
 **Security Tier:** Multi-Site Scoped RBAC Enabled  
 **Telemetry Integrity Standard:** Phase 13.1 (100% panel descriptions, zero null-as-zero coercion, signaling vs media separation, honest real-call MOS status)

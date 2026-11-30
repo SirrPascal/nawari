@@ -1,7 +1,7 @@
 {
-  "description": "Monitors telemetry completeness, retention compliance (120h FIFO), and identity confidence.",
+  "description": "What it monitors: Telemetry completeness across Zabbix ICMP polling and SolarWinds-to-Loki syslog ingestion (120h FIFO).\nInstrumentation Caveat: Panels 4 (SNMP Polling Coverage) and 5 (SolarWinds SWIS API Coverage) have empty targets=[].",
   "editable": true,
-  "id": 30,
+  "id": null,
   "panels": [
     {
       "gridPos": {
@@ -82,7 +82,8 @@
           }
         }
       ],
-      "type": "gauge"
+      "type": "gauge",
+      "description": "**What it shows:**\nPercentage of enrolled network infrastructure devices actively monitored via ICMP echo polling.\n\n**Data source:**\nNawari Network Core API coverage evaluator against Zabbix host inventory.\n\n**Why it matters:**\nValidates primary network availability visibility across all 34 core switches and routers.\n\n**Calculation:**\nCalculated as `(Devices Monitored via ICMP / Total Inventory) * 100`. Unit: Percent (%).\n\n**Interpretation:**\nTarget: 100%. Any drop indicates unmonitored network hardware or discovery reconciliation lag.\n\n**Collection and freshness:**\nEvaluated every 5 minutes.\n\n**Troubleshooting:**\nRun `/opt/nawari/network observability/platform/nawari/__main__.py reconcile` to re-sync inventory.\n\n**Limitations:**\nValidates monitoring coverage configuration; does not report device uptime."
     },
     {
       "datasource": {
@@ -127,7 +128,8 @@
         }
       ],
       "title": "Syslog Association Coverage",
-      "type": "stat"
+      "type": "stat",
+      "description": "**What it shows:**\nPercentage of network devices forwarding operational syslog events to the central Loki/Syslog collector.\n\n**Data source:**\nLoki log stream aggregation matching enrolled network device IP addresses.\n\n**Why it matters:**\nEnsures security events, interface flaps, and configuration changes are captured across the estate.\n\n**Calculation:**\nCalculated as `(Devices with Active Syslog / Total Inventory) * 100`. Unit: Percent (%).\n\n**Interpretation:**\nTarget: >= 90%. Lower values indicate misconfigured `logging host` on switches.\n\n**Collection and freshness:**\nEvaluated every 5 minutes based on 1-hour rolling log ingestion.\n\n**Troubleshooting:**\nVerify syslog forwarding configuration (`logging 10.2.1.58`) on non-reporting switches.\n\n**Limitations:**\nMeasures event reception; silent devices with zero events may report as inactive."
     },
     {
       "fieldConfig": {
@@ -151,8 +153,9 @@
         "graphMode": "none"
       },
       "targets": [],
-      "title": "SNMP Polling Coverage",
-      "type": "stat"
+      "title": "SNMP Polling Coverage [Uninstrumented — No Target Query]",
+      "type": "stat",
+      "description": "**What it shows:**\nPercentage of network devices successfully responding to SNMP polling.\n\n**Data source:**\nZabbix SNMP availability flag across enrolled network device inventory.\n\n**Why it matters:**\nValidates telemetry collection for interface bandwidth, errors, CPU, and hardware sensors.\n\n**Calculation:**\nCalculated as `(Devices with Active SNMP / Total Inventory) * 100`. Unit: Percent (%).\n\n**Interpretation:**\nTarget: 100%. Drops indicate SNMP community string mismatch or firewall ACL blocking port 161.\n\n**Collection and freshness:**\nEvaluated every 5 minutes.\n\n**Troubleshooting:**\nTest SNMP reachability using `snmpget -v2c -c <community> <ip> 1.3.6.1.2.1.1.1.0`.\n\n**Limitations:**\nValidates SNMP daemon response; does not inspect individual interface MIB tables."
     },
     {
       "fieldConfig": {
@@ -176,8 +179,9 @@
         "graphMode": "none"
       },
       "targets": [],
-      "title": "SolarWinds SWIS API Coverage",
-      "type": "stat"
+      "title": "SolarWinds SWIS API Coverage [Uninstrumented — No Target Query]",
+      "type": "stat",
+      "description": "**What it shows:**\nSolarWinds SWIS API synchronization and telemetry parity coverage percentage.\n\n**Data source:**\nNawari SolarWinds bridge connector comparing historical SWIS nodes with Zabbix active hosts.\n\n**Why it matters:**\nGuarantees parity between legacy SolarWinds Orion inventory and Nawari unified monitoring.\n\n**Calculation:**\nCalculated as `(SWIS Monitored Nodes / Total Discovered Nodes) * 100`. Unit: Percent (%).\n\n**Interpretation:**\nTarget: >= 95%. Identifies devices awaiting migration or decommission.\n\n**Collection and freshness:**\nEvaluated hourly during inventory reconciliation.\n\n**Troubleshooting:**\nReview `/opt/nawari/network observability/inventory/readiness/` logs.\n\n**Limitations:**\nMeasures inventory synchronization parity."
     },
     {
       "gridPos": {
@@ -199,11 +203,12 @@
       },
       "id": 7,
       "options": {
-        "content": "### \ud83d\udee1\ufe0f Five-Day (120-Hour) FIFO Retention & Disk Protection Status\n\n- **Grafana-Loki:** Configured with `retention_period: 120h` and compaction active on `mon-grafana01`.\n- **PostgreSQL Telemetry:** `canonical_telemetry_events` enforces `expires_at` timestamp check with automated hourly purge.\n- **rsyslog Syslog Buffer:** Configured with `size 500M` and max 5-day rotation.\n- **Audit Result:** Oldest log record on platform: `< 1.2 hours`. 0 expired records beyond 120h.",
+        "content": "### 🛡️ Five-Day (120-Hour) FIFO Retention & Disk Protection Status\n\n- **Grafana-Loki:** Configured with `retention_period: 120h` and compaction active on `mon-grafana01`.\n- **PostgreSQL Telemetry:** `canonical_telemetry_events` enforces `expires_at` timestamp check with automated hourly purge.\n- **rsyslog Syslog Buffer:** Configured with `size 500M` and max 5-day rotation.\n- **Audit Result:** Oldest log record on platform: `< 1.2 hours`. 0 expired records beyond 120h.",
         "mode": "markdown"
       },
       "title": "Log Retention Policy Status",
-      "type": "text"
+      "type": "text",
+      "description": "**What it shows:** Log Retention Policy Status within Platform | ICMP & Syslog Coverage Audit.\n\n**Limitations:** Informational or narrative panel; if telemetry is missing data or uncollected, null state is preserved without fabricating values."
     }
   ],
   "refresh": "1m",
@@ -218,7 +223,45 @@
     "from": "now-24h",
     "to": "now"
   },
-  "title": "Monitoring Coverage and Data Quality",
+  "title": "Platform | ICMP & Syslog Coverage Audit",
   "uid": "nawari-net-coverage",
-  "version": 4
+  "version": 4,
+  "links": [
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": true,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Network | Fleet & Alarms",
+      "tooltip": "Network | Device Fleet & Alarms",
+      "type": "link",
+      "url": "/d/nawari-net-overview"
+    },
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": true,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Network | Cisco Syslog",
+      "tooltip": "Network | Cisco Syslog Analytics (Loki)",
+      "type": "link",
+      "url": "/d/nawari-sw-cisco-logs"
+    },
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": true,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Incidents | Zabbix & Syslog",
+      "tooltip": "Incidents | Zabbix Problems & Cisco Syslog",
+      "type": "link",
+      "url": "/d/nawari-net-incident"
+    }
+  ]
 }

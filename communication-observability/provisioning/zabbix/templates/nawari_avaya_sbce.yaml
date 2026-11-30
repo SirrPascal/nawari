@@ -19,6 +19,32 @@ zabbix_export:
         - name: Templates/Applications
         - name: 'Templates/Network devices'
       items:
+        - uuid: 4070a70cb0ff470dafc431b51c179299
+          name: 'Avaya SBCE Enterprise Alarms'
+          type: SNMP_TRAP
+          key: 'snmptrap["avaya|sbce|6889"]'
+          value_type: LOG
+          description: |
+            Captures authenticated SNMPv3 enterprise traps from Avaya SBCE appliances
+            within the Avaya enterprise subtree (1.3.6.1.4.1.6889).
+          tags:
+            - tag: component
+              value: traps
+            - tag: role
+              value: sbce
+        - uuid: 4070a70cb0ff470dafc431b51c179298
+          name: 'Avaya SBCE SNMP Traps (Fallback)'
+          type: SNMP_TRAP
+          key: snmptrap.fallback
+          value_type: LOG
+          description: |
+            Fallback item capturing standard RFC SNMP traps (linkDown, linkUp, coldStart, authenticationFailure)
+            originating from Avaya SBCE appliance interfaces.
+          tags:
+            - tag: component
+              value: traps
+            - tag: role
+              value: sbce
         - uuid: 4070a70cb0ff470dafc431b51c179258
           name: 'SBCE Allocated Licenses Utilization'
           type: TRAP
@@ -224,8 +250,8 @@ zabbix_export:
         - uuid: 4070a70cb0ff470dafc431b51c179260
           name: 'SBCE Appliance Reachability'
           type: SIMPLE
-          key: 'icmpping[10.2.156.131]'
-          description: 'ICMP ping reachability to SBCE signaling and management IP.'
+          key: 'icmpping[{HOST.CONN}]'
+          description: 'ICMP ping reachability to the monitored host interface.'
           tags:
             - tag: component
               value: infrastructure
@@ -233,9 +259,9 @@ zabbix_export:
               value: REAL_ZABBIX
           triggers:
             - uuid: 4070a70cb0ff470dafc431b51c179268
-              expression: 'max(/Nawari Avaya SBCE by SNMP/icmpping[10.2.156.131],#3)=0'
+              expression: 'max(/Nawari Avaya SBCE by SNMP/icmpping[{HOST.CONN}],#3)=0'
               recovery_mode: RECOVERY_EXPRESSION
-              recovery_expression: 'min(/Nawari Avaya SBCE by SNMP/icmpping[10.2.156.131],#2)=1'
+              recovery_expression: 'min(/Nawari Avaya SBCE by SNMP/icmpping[{HOST.CONN}],#2)=1'
               name: 'Avaya SBCE: ICMP Reachability Failed'
               priority: WARNING
               description: 'The collector received no ICMP response from the monitored SBCE interface. This does not establish appliance or SIP-service availability.'
@@ -249,7 +275,7 @@ zabbix_export:
         - uuid: 4070a70cb0ff470dafc431b51c179256
           name: 'SBCE Management Interface Reachability'
           type: SIMPLE
-          key: 'net.tcp.service[https,10.2.156.131,443]'
+          key: 'net.tcp.service[https,{HOST.CONN},443]'
           description: 'TCP/TLS connection to SBCE Element Management System (EMS) web management interface on port 443.'
           tags:
             - tag: component
@@ -258,9 +284,9 @@ zabbix_export:
               value: REAL_ZABBIX
           triggers:
             - uuid: 4070a70cb0ff470dafc431b51c179264
-              expression: 'count(/Nawari Avaya SBCE by SNMP/net.tcp.service[https,10.2.156.131,443],#2,"eq",0)>=2'
+              expression: 'count(/Nawari Avaya SBCE by SNMP/net.tcp.service[https,{HOST.CONN},443],#2,"eq",0)>=2'
               recovery_mode: RECOVERY_EXPRESSION
-              recovery_expression: 'min(/Nawari Avaya SBCE by SNMP/net.tcp.service[https,10.2.156.131,443],#1)=1'
+              recovery_expression: 'min(/Nawari Avaya SBCE by SNMP/net.tcp.service[https,{HOST.CONN},443],#1)=1'
               name: 'Avaya SBCE: Management Interface Unreachable'
               priority: HIGH
               description: 'SBCE EMS management interface (HTTPS on port 443) failed consecutive health probes.'

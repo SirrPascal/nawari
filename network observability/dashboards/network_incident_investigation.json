@@ -1,7 +1,7 @@
 {
-  "title": "Network Incident Investigation",
+  "title": "Incidents | Zabbix Problems & Cisco Syslog",
   "uid": "nawari-net-incident",
-  "description": "Correlates Zabbix reachability/loss problems with matching SolarWinds Cisco syslog events in Grafana-Loki.",
+  "description": "What it monitors: Active Zabbix availability problems aligned with SolarWinds Cisco syslog events in Loki.\nData sources: Zabbix & Loki.",
   "tags": [
     "nawari",
     "incident",
@@ -80,7 +80,8 @@
           "mode": 1,
           "refId": "A"
         }
-      ]
+      ],
+      "description": "**What it shows:**\nActive network availability and reachability incidents requiring engineering investigation.\n\n**Data source:**\nZabbix Problem API filtered for Availability and Link Down triggers.\n\n**Why it matters:**\nFocuses engineering attention on high-impact network outages affecting business connectivity.\n\n**Calculation:**\nFiltered list of active problem events with severity >= Average.\n\n**Interpretation:**\nImmediate incident response board. Every listed item represents an active degradation.\n\n**Collection and freshness:**\nUpdated in real time.\n\n**Troubleshooting:**\nAcknowledge event and begin incident triage following network escalation procedures.\n\n**Limitations:**\nDisplays triggered alarms; does not diagnose root cause automatically."
     },
     {
       "id": 3,
@@ -121,7 +122,47 @@
           "expr": "{source=\"solarwinds\"} |~ \"(%LINK|%AUTHMGR|%DOT1X|%MAB|%OSPF|%ILPOWER)\"",
           "refId": "A"
         }
-      ]
+      ],
+      "description": "**What it shows:**\nLog stream tracking switch interface flaps (%LINK), 802.1X authentication failures (%AUTHMGR), and routing flaps (%OSPF).\n\n**Data source:**\nLoki syslog stream parsed for Cisco IOS facility event patterns.\n\n**Why it matters:**\nInterface flapping and routing instability cause transient service drops and packet loss bursts.\n\n**Calculation:**\nFiltered syslog message stream matching flap and authentication regex patterns.\n\n**Interpretation:**\nHigh frequency of %LINK-3-UPDOWN messages indicates faulty cabling, SFP failure, or port security trips.\n\n**Collection and freshness:**\nStreamed in real time via Syslog collector (port 514).\n\n**Troubleshooting:**\nInspect physical cable and SFP on reported switch interface. Review port security logs.\n\n**Limitations:**\nDependent on switches configured to forward syslog to `10.2.1.58:514`."
     }
-  ]
+  ],
+  "links": [
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": true,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Network | Fleet & Alarms",
+      "tooltip": "Network | Device Fleet & Alarms",
+      "type": "link",
+      "url": "/d/nawari-net-overview"
+    },
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": true,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Network | Cisco Syslog",
+      "tooltip": "Network | Cisco Syslog Analytics (Loki)",
+      "type": "link",
+      "url": "/d/nawari-sw-cisco-logs"
+    },
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": true,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Platform | Coverage Audit",
+      "tooltip": "Platform | ICMP & Syslog Coverage Audit",
+      "type": "link",
+      "url": "/d/nawari-net-coverage"
+    }
+  ],
+  "id": null
 }

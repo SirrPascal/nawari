@@ -1,10 +1,34 @@
 # Phase 13.4 — Microsoft 365 Email Integration & Modern Auth Runbook
 
+## Centralized Nawari email
+
+The Entra application **App Observability** is the registered identity for the centralized Nawari sender. Use these settings for the centralized transport. The Zabbix media types described below have their own configuration.
+
+| Setting | Value |
+| --- | --- |
+| Application (client) ID | `a455aaa3-60f1-45e7-8aa9-3f07584250f4` |
+| Reported object ID | `52f9759c-22ca-48b4-9e05-12dbd72af313` |
+| Sender mailbox | `network.alerts@kenya-airways.com` |
+| Confirmed directory (tenant) ID | `dd74aad9-c569-463a-bc17-0ba25a8fa388` |
+
+Use the application ID for `NAWARI_EMAIL_CLIENT_ID` and the confirmed Kenya Airways directory ID for `NAWARI_EMAIL_TENANT_ID`. For Exchange application RBAC, verify the supplied object ID against the service principal under **Entra → Enterprise applications → App Observability**. [Microsoft tenant metadata](https://login.microsoftonline.com/kenya-airways.com/v2.0/.well-known/openid-configuration) · [Exchange Online application RBAC](https://learn.microsoft.com/en-us/exchange/permissions-exo/application-rbac)
+
+For the Graph transport, confirm app-only `Mail.Send` authorization scoped to the sender mailbox. Graph's `/users/{id | userPrincipalName}/sendMail` endpoint uses the configured sender address here, so verify it is the mailbox's user principal name. [Microsoft Graph sendMail](https://learn.microsoft.com/en-us/graph/api/user-sendmail?view=graph-rest-1.0)
+
+### Core API commissioning
+
+1. Build and approve an image containing the enterprise email module. Verify migration 036 in an isolated PostgreSQL upgrade and restore rehearsal before using the production review gate. [Production deployment review gate](../../../network%20observability/docs/production-deployment-review-gate.md)
+2. Merge the [Graph email override](../../../network%20observability/server/core/compose.email.yaml) with the verified core release Compose file. The override configures the API with the confirmed tenant, app and sender. Provision the client secret securely as a runtime file outside Git. Set `NAWARI_EMAIL_SECRET_SOURCE` to its host path if using a different location. The container runs as UID 10001 and must be able to read the mounted file. Put the [routing policy](../../../network%20observability/config/email-routing.v1.json) at the override's expected path or set `NAWARI_EMAIL_ROUTING_SOURCE` in the release environment.
+3. Verify the redacted `GET /api/v1/alerts/email/config` response on the approved deployment. After Exchange confirms the mailbox scope, set `NAWARI_EMAIL_SENDER_AUTHORIZED=true` and use `NAWARI_EMAIL_TEST_RECIPIENTS` only for the four approved communications test recipients: `John.Gacomo@kenya-airways.com`, `Robinson.Wainaina@kenya-airways.com`, `Pascal.Gathungu@kenya-airways.com`, and `Mercy.Vaati@kenya-airways.com`. Leave `NAWARI_EMAIL_ENABLED=false` for the controlled test. An authorized operator can then use `POST /api/v1/alerts/email/test` and verify delivery at each approved mailbox.
+4. Review the intended recipient groups and delivery behavior before approving incident delivery. The Graph override is for the API email endpoints. The current worker entry point has no automatic enterprise-email retry loop.
+
+On 27 November 2026 the production core database was at migration 35, and the API and worker images did not contain the enterprise email module. Read-only HTTPS checks from the running API reached both Entra tenant metadata and Microsoft Graph metadata. Those checks establish connectivity. Graph authentication and message delivery are still pending.
+
 ## 1. Overview & Current Provisioning State
 
 To provide reliable email notification delivery for Avaya communication alerts, Nawari provisions declarative Zabbix 7.4 Media Types and user recipient configurations.
 
-All four designated voice administrators have their email media configured and enabled in Zabbix:
+The following four communications recipients are approved for the controlled email commissioning test. They are not evidence of an enabled Zabbix media type or of completed delivery verification:
 - **John Gacomo:** `John.Gacomo@kenya-airways.com`
 - **Robinson Wainaina:** `Robinson.Wainaina@kenya-airways.com`
 - **Pascal Gathungu:** `Pascal.Gathungu@kenya-airways.com`

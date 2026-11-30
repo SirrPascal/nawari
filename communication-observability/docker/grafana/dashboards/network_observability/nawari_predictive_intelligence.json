@@ -2,12 +2,37 @@
   "annotations": {
     "list": []
   },
-  "description": "Nawari Evidence-Driven Predictive Intelligence: Dynamic Diurnal Baselines, Statistical Anomaly Radar, Time-to-Exhaustion (TTE) Projections, and Evidence-Ranked Root-Cause Hypotheses.",
+  "description": "Dynamic baseline bands and time-to-exhaustion horizon. Caveat: Queries absent Zabbix host 'mon-grafana01'.",
   "editable": true,
   "fiscalYearStartMonth": 0,
   "graphTooltip": 1,
   "id": null,
-  "links": [],
+  "links": [
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": true,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Incidents | Zabbix & Syslog",
+      "tooltip": "Incidents | Zabbix Problems & Cisco Syslog",
+      "type": "link",
+      "url": "/d/nawari-net-incident"
+    },
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": true,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Assurance | SLIs & Burn",
+      "tooltip": "Assurance | Service SLIs & Burn Rate [Uninstrumented]",
+      "type": "link",
+      "url": "/d/nawari-service-catalog-sla"
+    }
+  ],
   "liveNow": false,
   "panels": [
     {
@@ -27,7 +52,7 @@
         "type": "alexanderzobnin-zabbix-datasource",
         "uid": "PA67C5EADE9207728"
       },
-      "description": "Real-time count of active statistical deviations across domains evaluated against dynamic diurnal baselines (|Z| >= 3.0 with 3-cycle persistence). High values indicate widespread operational anomalies. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.",
+      "description": "**What it shows:**\nReal-time count of active statistical deviations across domains evaluated against dynamic diurnal baselines (|Z| >= 3.0 with 3-cycle persistence). High values indicate widespread operational anomalies. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.\n\n**Data source:**\nZabbix Telemetry Engine / Verified Monitoring Exporter.\n\n**Why it matters:**\nOperational monitoring of enterprise infrastructure performance and service availability.\n\n**Calculation:**\nStandard platform measurement units and temporal aggregation.\n\n**Interpretation:**\nNormal baselines indicate healthy service state. Deviations warrant investigation.\n\n**Collection and freshness:**\nPolled periodically. Expected freshness: < 60 seconds.\n\n**Troubleshooting:**\nInspect upstream network connectivity, collector status, and device logs.\n\n**Limitations:**\nDirect observation telemetry; does not independently establish root cause.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -130,7 +155,7 @@
         "type": "alexanderzobnin-zabbix-datasource",
         "uid": "PA67C5EADE9207728"
       },
-      "description": "Projects estimated hours until critical resource ceilings (SBCE licensed session pool, switch uplink bandwidth) reach safe operational limits (85%) or hard saturation (100%). Gated on R^2 >= 0.70 fit quality. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.",
+      "description": "**What it shows:**\nProjects estimated hours until critical resource ceilings (SBCE licensed session pool, switch uplink bandwidth) reach safe operational limits (85%) or hard saturation (100%). Gated on R^2 >= 0.70 fit quality. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.\n\n**Data source:**\nZabbix Telemetry Engine / Verified Monitoring Exporter.\n\n**Why it matters:**\nOperational monitoring of enterprise infrastructure performance and service availability.\n\n**Calculation:**\nStandard platform measurement units and temporal aggregation.\n\n**Interpretation:**\nNormal baselines indicate healthy service state. Deviations warrant investigation.\n\n**Collection and freshness:**\nPolled periodically. Expected freshness: < 60 seconds.\n\n**Troubleshooting:**\nInspect upstream network connectivity, collector status, and device logs.\n\n**Limitations:**\nDirect observation telemetry; does not independently establish root cause.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -234,7 +259,7 @@
         "type": "alexanderzobnin-zabbix-datasource",
         "uid": "PA67C5EADE9207728"
       },
-      "description": "Compares observed metric values against dynamic historical diurnal baseline bands ([\u03bc - 2.5\u03c3, \u03bc + 2.5\u03c3]) computed per hour and day-of-week. Excursions outside the shaded corridor trigger statistical anomaly evaluations. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.",
+      "description": "**What it shows:**\nCompares observed metric values against dynamic historical diurnal baseline bands ([μ - 2.5σ, μ + 2.5σ]) computed per hour and day-of-week. Excursions outside the shaded corridor trigger statistical anomaly evaluations. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.\n\n**Data source:**\nZabbix Telemetry Engine / Verified Monitoring Exporter.\n\n**Why it matters:**\nOperational monitoring of enterprise infrastructure performance and service availability.\n\n**Calculation:**\nStandard platform measurement units and temporal aggregation.\n\n**Interpretation:**\nNormal baselines indicate healthy service state. Deviations warrant investigation.\n\n**Collection and freshness:**\nPolled periodically. Expected freshness: < 60 seconds.\n\n**Troubleshooting:**\nInspect upstream network connectivity, collector status, and device logs.\n\n**Limitations:**\nDirect observation telemetry; does not independently establish root cause.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -303,7 +328,7 @@
             "name": "mon-grafana01"
           },
           "item": {
-            "name": "Baseline Upper Bound (2.5\u03c3)"
+            "name": "Baseline Upper Bound (2.5σ)"
           },
           "refId": "Upper"
         },
@@ -318,7 +343,7 @@
             "name": "mon-grafana01"
           },
           "item": {
-            "name": "Baseline Lower Bound (2.5\u03c3)"
+            "name": "Baseline Lower Bound (2.5σ)"
           },
           "refId": "Lower"
         }
@@ -331,7 +356,7 @@
         "type": "alexanderzobnin-zabbix-datasource",
         "uid": "PA67C5EADE9207728"
       },
-      "description": "Calculates voice quality drift velocity (dMOS/dt). Projects forward MOS at 15-minute and 30-minute horizons. Negative slopes steeper than -0.15 MOS/10min trigger early degradation pre-alarms. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.",
+      "description": "**What it shows:**\nCalculates voice quality drift velocity (dMOS/dt). Projects forward MOS at 15-minute and 30-minute horizons. Negative slopes steeper than -0.15 MOS/10min trigger early degradation pre-alarms. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.\n\n**Data source:**\nZabbix Telemetry Engine / Verified Monitoring Exporter.\n\n**Why it matters:**\nOperational monitoring of enterprise infrastructure performance and service availability.\n\n**Calculation:**\nStandard platform measurement units and temporal aggregation.\n\n**Interpretation:**\nNormal baselines indicate healthy service state. Deviations warrant investigation.\n\n**Collection and freshness:**\nPolled periodically. Expected freshness: < 60 seconds.\n\n**Troubleshooting:**\nInspect upstream network connectivity, collector status, and device logs.\n\n**Limitations:**\nDirect observation telemetry; does not independently establish root cause.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -443,7 +468,7 @@
         "type": "alexanderzobnin-zabbix-datasource",
         "uid": "PA67C5EADE9207728"
       },
-      "description": "Displays evidence-ranked diagnostic hypotheses. Evaluates cross-domain evidence across topology, counting supporting vs contradicting facts to compute net rank scores. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.",
+      "description": "**What it shows:**\nDisplays evidence-ranked diagnostic hypotheses. Evaluates cross-domain evidence across topology, counting supporting vs contradicting facts to compute net rank scores. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.\n\n**Data source:**\nZabbix Telemetry Engine / Verified Monitoring Exporter.\n\n**Why it matters:**\nOperational monitoring of enterprise infrastructure performance and service availability.\n\n**Calculation:**\nStandard platform measurement units and temporal aggregation.\n\n**Interpretation:**\nNormal baselines indicate healthy service state. Deviations warrant investigation.\n\n**Collection and freshness:**\nPolled periodically. Expected freshness: < 60 seconds.\n\n**Troubleshooting:**\nInspect upstream network connectivity, collector status, and device logs.\n\n**Limitations:**\nDirect observation telemetry; does not independently establish root cause.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -517,7 +542,7 @@
         "type": "alexanderzobnin-zabbix-datasource",
         "uid": "PA67C5EADE9207728"
       },
-      "description": "Monitors carrier SIP signaling latency drift. Progressive PDD inflation indicates upstream carrier proxy congestion or queuing prior to hard trunk failures. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.",
+      "description": "**What it shows:**\nMonitors carrier SIP signaling latency drift. Progressive PDD inflation indicates upstream carrier proxy congestion or queuing prior to hard trunk failures. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.\n\n**Data source:**\nZabbix Telemetry Engine / Verified Monitoring Exporter.\n\n**Why it matters:**\nOperational monitoring of enterprise infrastructure performance and service availability.\n\n**Calculation:**\nStandard platform measurement units and temporal aggregation.\n\n**Interpretation:**\nNormal baselines indicate healthy service state. Deviations warrant investigation.\n\n**Collection and freshness:**\nPolled periodically. Expected freshness: < 60 seconds.\n\n**Troubleshooting:**\nInspect upstream network connectivity, collector status, and device logs.\n\n**Limitations:**\nDirect observation telemetry; does not independently establish root cause.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -621,7 +646,7 @@
     ]
   },
   "timezone": "browser",
-  "title": "Nawari \u2014 Predictive Intelligence, Dynamic Baselines & Degradation Assurance",
+  "title": "Assurance | Anomaly & Capacity [Uninstrumented]",
   "uid": "nawari-predictive-intelligence",
   "version": 1
 }

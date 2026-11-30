@@ -13,9 +13,9 @@ providers:
     options:
       path: /var/lib/grafana/dashboards/network_observability
 
-  - name: 'Nawari - Communication Observability'
+  - name: 'Voice & Communications Observability'
     orgId: 1
-    folder: 'Nawari / Communication Observability'
+    folder: 'Voice & Communications Observability'
     folderUid: 'nawari-comm-obs'
     type: file
     disableDeletion: false

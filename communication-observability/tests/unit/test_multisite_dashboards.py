@@ -6,9 +6,11 @@ Unit tests for Multi-Site Grafana Dashboards (Workstream 13F).
 import json
 from pathlib import Path
 
+DASHBOARDS_DIR = Path(__file__).resolve().parent.parent.parent / "docker/grafana/dashboards"
+
 
 def test_global_outstations_dashboard_structure():
-    dash_path = Path("docker/grafana/dashboards/nawari_global_outstations.json")
+    dash_path = DASHBOARDS_DIR / "nawari_global_outstations.json"
     assert dash_path.exists()
 
     with open(dash_path, "r") as f:
@@ -26,7 +28,7 @@ def test_global_outstations_dashboard_structure():
 
 
 def test_service_catalog_sla_dashboard_structure():
-    dash_path = Path("docker/grafana/dashboards/nawari_service_catalog_sla.json")
+    dash_path = DASHBOARDS_DIR / "nawari_service_catalog_sla.json"
     assert dash_path.exists()
 
     with open(dash_path, "r") as f:
@@ -44,7 +46,7 @@ def test_service_catalog_sla_dashboard_structure():
 
 
 def test_enterprise_overview_dashboard_structure():
-    dash_path = Path("docker/grafana/dashboards/nawari_enterprise_overview.json")
+    dash_path = DASHBOARDS_DIR / "nawari_enterprise_overview.json"
     assert dash_path.exists()
 
     with open(dash_path, "r") as f:
@@ -61,7 +63,7 @@ def test_enterprise_overview_dashboard_structure():
 
 
 def test_incident_operations_dashboard_structure():
-    dash_path = Path("docker/grafana/dashboards/nawari_incident_operations.json")
+    dash_path = DASHBOARDS_DIR / "nawari_incident_operations.json"
     assert dash_path.exists()
 
     with open(dash_path, "r") as f:
@@ -78,7 +80,7 @@ def test_incident_operations_dashboard_structure():
 
 
 def test_edge_fleet_dashboard_structure():
-    dash_path = Path("docker/grafana/dashboards/nawari_edge_fleet.json")
+    dash_path = DASHBOARDS_DIR / "nawari_edge_fleet.json"
     assert dash_path.exists()
 
     with open(dash_path, "r") as f:

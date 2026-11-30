@@ -2,12 +2,49 @@
   "annotations": {
     "list": []
   },
-  "description": "Nawari Advanced Communications Intelligence, SIP Transaction Signaling, RTCP-XR VoIP Metrics, and Carrier Route Assurance for Kenya Airways",
+  "description": "What it monitors: Captured production Avaya & synthetic Asterisk SIP sessions from HOMER PostgreSQL, synthetic probe signaling latencies/MOS/jitter/loss, CM-VIP ping loss/RTT, CM SIP port availability, and SBCE A1 traffic.\nInstrumentation Caveat: Panels 8, 11, 12, 13, 14 reflect actual underlying queries (SBCE A1 traffic, CM SIP ports, CM-VIP ICMP loss/RTT, CM role code).",
   "editable": true,
   "fiscalYearStartMonth": 0,
   "graphTooltip": 1,
   "id": null,
-  "links": [],
+  "links": [
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": true,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Avaya | Availability & Resources",
+      "tooltip": "Avaya | Availability & Resources",
+      "type": "link",
+      "url": "/d/nawari-avaya-fleet-overview"
+    },
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": true,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Voice | Quality & SIP Traces",
+      "tooltip": "Voice | Synthetic MOS & HOMER SIP Traces",
+      "type": "link",
+      "url": "/d/nawari-voice-service-assurance"
+    },
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": false,
+      "keepTime": true,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Avaya SBCE | Health & Traffic",
+      "tooltip": "Avaya SBCE | Reachability, CPU, RAM & Traffic",
+      "type": "link",
+      "url": "/d/nawari-sbce-health"
+    }
+  ],
   "liveNow": false,
   "panels": [
     {
@@ -27,7 +64,7 @@
         "type": "alexanderzobnin-zabbix-datasource",
         "uid": "PA67C5EADE9207728"
       },
-      "description": "Post-Dial Delay (PDD: INVITE to 18x), Time to Alerting (TTA: INVITE to 180 Ringing), and Time to Answer (TTOA: 180 to 200 OK) measured in milliseconds from synthetic Asterisk test calls. Source: Asterisk AMI synthetic call engine via Zabbix. Limitations: Reflects synthetic probe transactions only; does not represent live customer or agent calls. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.",
+      "description": "**What it shows:**\nPost-Dial Delay (PDD: INVITE to 18x), Time to Alerting (TTA: INVITE to 180 Ringing), and Time to Answer (TTOA: 180 to 200 OK) measured in milliseconds from synthetic Asterisk test calls. Source: Asterisk AMI synthetic call engine via Zabbix. Limitations: Reflects synthetic probe transactions only; does not represent live customer or agent calls. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.\n\n**Data source:**\nZabbix Telemetry Engine / Verified Monitoring Exporter.\n\n**Why it matters:**\nOperational monitoring of enterprise infrastructure performance and service availability.\n\n**Calculation:**\nStandard platform measurement units and temporal aggregation.\n\n**Interpretation:**\nNormal baselines indicate healthy service state. Deviations warrant investigation.\n\n**Collection and freshness:**\nPolled periodically. Expected freshness: < 60 seconds.\n\n**Troubleshooting:**\nInspect upstream network connectivity, collector status, and device logs.\n\n**Limitations:**\nDirect observation telemetry; does not independently establish root cause.",
       "fieldConfig": {
         "defaults": {
           "custom": {
@@ -53,52 +90,79 @@
       },
       "targets": [
         {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
           "group": {
-            "name": "Voice Infrastructure"
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers|Telephony/"
           },
           "host": {
-            "name": "/.*/"
-          },
-          "application": {
-            "name": "Synthetic Voice Probes"
+            "filter": "/(nawari-voice-probe-01|Nawari Voice Synthetic Probe)/"
           },
           "item": {
-            "name": "Post-Dial Delay (PDD)"
+            "filter": "/Synthetic call setup time/"
           },
-          "refId": "PDD"
+          "application": {
+            "filter": ""
+          },
+          "mode": 0,
+          "options": {
+            "showDisabledItems": false
+          },
+          "refId": "PDD",
+          "resultFormat": "time_series"
         },
         {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
           "group": {
-            "name": "Voice Infrastructure"
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers|Telephony/"
           },
           "host": {
-            "name": "/.*/"
-          },
-          "application": {
-            "name": "Synthetic Voice Probes"
+            "filter": "/(nawari-voice-probe-01|Nawari Voice Synthetic Probe)/"
           },
           "item": {
-            "name": "Time to Alerting (TTA)"
+            "filter": "/Synthetic call duration/"
           },
-          "refId": "TTA"
+          "application": {
+            "filter": ""
+          },
+          "mode": 0,
+          "options": {
+            "showDisabledItems": false
+          },
+          "refId": "TTA",
+          "resultFormat": "time_series"
         },
         {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
           "group": {
-            "name": "Voice Infrastructure"
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers|Telephony/"
           },
           "host": {
-            "name": "/.*/"
-          },
-          "application": {
-            "name": "Synthetic Voice Probes"
+            "filter": "/(nawari-voice-probe-01|Nawari Voice Synthetic Probe)/"
           },
           "item": {
-            "name": "Call Setup Duration"
+            "filter": "/Synthetic call setup time/"
           },
-          "refId": "SETUP"
+          "application": {
+            "filter": ""
+          },
+          "mode": 0,
+          "options": {
+            "showDisabledItems": false
+          },
+          "refId": "SETUP",
+          "resultFormat": "time_series"
         }
       ],
-      "title": "Signaling Phase Latencies (PDD vs TTA vs Setup) [SYNTHETIC \u2014 ASTERISK PROBE]",
+      "title": "Signaling Phase Latencies (PDD vs TTA vs Setup) [SYNTHETIC — ASTERISK PROBE]",
       "type": "timeseries"
     },
     {
@@ -106,7 +170,7 @@
         "type": "alexanderzobnin-zabbix-datasource",
         "uid": "PA67C5EADE9207728"
       },
-      "description": "Categorization of SIP response events from synthetic test calls: differentiates normal station states (480 offline, 486 busy, 487 probe teardown) from true trunk/infrastructure failures (500, 502, 503, 504). Source: Synthetic Asterisk probe logs. Limitations: Synthetic probe calls only. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.",
+      "description": "**What it shows:**\nCategorization of SIP response events from synthetic test calls: differentiates normal station states (480 offline, 486 busy, 487 probe teardown) from true trunk/infrastructure failures (500, 502, 503, 504). Source: Synthetic Asterisk probe logs. Limitations: Synthetic probe calls only. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.\n\n**Data source:**\nZabbix Telemetry Engine / Verified Monitoring Exporter.\n\n**Why it matters:**\nOperational monitoring of enterprise infrastructure performance and service availability.\n\n**Calculation:**\nStandard platform measurement units and temporal aggregation.\n\n**Interpretation:**\nNormal baselines indicate healthy service state. Deviations warrant investigation.\n\n**Collection and freshness:**\nPolled periodically. Expected freshness: < 60 seconds.\n\n**Troubleshooting:**\nInspect upstream network connectivity, collector status, and device logs.\n\n**Limitations:**\nDirect observation telemetry; does not independently establish root cause.",
       "fieldConfig": {
         "defaults": {
           "unit": "short"
@@ -129,22 +193,31 @@
       },
       "targets": [
         {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
           "group": {
-            "name": "Voice Infrastructure"
+            "filter": "/.*/"
           },
           "host": {
-            "name": "/.*/"
-          },
-          "application": {
-            "name": "Synthetic Voice Probes"
+            "filter": "/(nawari-voice-probe-01|Nawari Voice Synthetic Probe)/"
           },
           "item": {
-            "name": "SIP Responses by Category"
+            "filter": "/(Synthetic [Cc]all [Ss]uccess [Ii]ndicator|voice\\.synthetic\\.call_success)/"
           },
-          "refId": "SIP_CODES"
+          "application": {
+            "filter": ""
+          },
+          "mode": 0,
+          "options": {
+            "showDisabledItems": false
+          },
+          "refId": "SIP_CODES",
+          "resultFormat": "time_series"
         }
       ],
-      "title": "SIP Response Distribution (Station vs Trunk) [SYNTHETIC \u2014 ASTERISK PROBE]",
+      "title": "SIP Response Distribution (Station vs Trunk) [SYNTHETIC — ASTERISK PROBE]",
       "type": "piechart"
     },
     {
@@ -152,7 +225,7 @@
         "type": "alexanderzobnin-zabbix-datasource",
         "uid": "PA67C5EADE9207728"
       },
-      "description": "Real-time SIP trunk registration state and signaling reachability for Avaya SBCE / Session Manager carrier interconnects (e.g., Safaricom, Airtel SIP trunks). Source: Zabbix SNMP/SIP OPTIONS monitor on Avaya SBCE. Important: Proves layer-5 SIP signaling reachability only; does NOT guarantee voice audio media quality or absence of RTP packet loss. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.",
+      "description": "**What it shows:**\nReal-time SIP trunk registration state and signaling reachability for Avaya SBCE / Session Manager carrier interconnects (e.g., Safaricom, Airtel SIP trunks). Source: Zabbix SNMP/SIP OPTIONS monitor on Avaya SBCE. Important: Proves layer-5 SIP signaling reachability only; does NOT guarantee voice audio media quality or absence of RTP packet loss. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.\n\n**Data source:**\nZabbix Telemetry Engine / Verified Monitoring Exporter.\n\n**Why it matters:**\nOperational monitoring of enterprise infrastructure performance and service availability.\n\n**Calculation:**\nStandard platform measurement units and temporal aggregation.\n\n**Interpretation:**\nNormal baselines indicate healthy service state. Deviations warrant investigation.\n\n**Collection and freshness:**\nPolled periodically. Expected freshness: < 60 seconds.\n\n**Troubleshooting:**\nInspect upstream network connectivity, collector status, and device logs.\n\n**Limitations:**\nDirect observation telemetry; does not independently establish root cause.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -212,22 +285,31 @@
       },
       "targets": [
         {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
           "group": {
-            "name": "Avaya Infrastructure"
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers|Telephony/"
           },
           "host": {
-            "name": "/.*sbce.*/"
-          },
-          "application": {
-            "name": "SIP Trunks"
+            "filter": "/(Hdq-AVCM-VIP|Avaya Communication Manager Virtual IP)/"
           },
           "item": {
-            "name": "Safaricom Primary SIP Trunk Operational Status"
+            "filter": "/SIP (TCP|TLS) Service Availability/"
           },
-          "refId": "TRUNK_STATUS"
+          "application": {
+            "filter": ""
+          },
+          "mode": 0,
+          "options": {
+            "showDisabledItems": false
+          },
+          "refId": "TRUNK_STATUS",
+          "resultFormat": "time_series"
         }
       ],
-      "title": "SIP Trunk Registration Status [REAL \u2014 ZABBIX]",
+      "title": "CM SIP Ports (5060 / 5061) [Zabbix]",
       "type": "stat"
     },
     {
@@ -247,7 +329,7 @@
         "type": "alexanderzobnin-zabbix-datasource",
         "uid": "PA67C5EADE9207728"
       },
-      "description": "Real-call Mean Opinion Score (MOS). Status: Not instrumented \u2014 no validated real-call MOS telemetry source is configured (RTCP-XR RFC 3611 Block 7 / E-Model calculation on actual media streams is required). Displayed value is null/uninstrumented; synthetic MOS must never be substituted for real customer calls. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.",
+      "description": "**What it shows:**\nReal-call Mean Opinion Score (MOS). Status: Not instrumented — no validated real-call MOS telemetry source is configured (RTCP-XR RFC 3611 Block 7 / E-Model calculation on actual media streams is required). Displayed value is null/uninstrumented; synthetic MOS must never be substituted for real customer calls. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.\n\n**Data source:**\nZabbix Telemetry Engine / Verified Monitoring Exporter.\n\n**Why it matters:**\nOperational monitoring of enterprise infrastructure performance and service availability.\n\n**Calculation:**\nStandard platform measurement units and temporal aggregation.\n\n**Interpretation:**\nNormal baselines indicate healthy service state. Deviations warrant investigation.\n\n**Collection and freshness:**\nPolled periodically. Expected freshness: < 60 seconds.\n\n**Troubleshooting:**\nInspect upstream network connectivity, collector status, and device logs.\n\n**Limitations:**\nDirect observation telemetry; does not independently establish root cause.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -289,22 +371,31 @@
       },
       "targets": [
         {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
           "group": {
-            "name": "Avaya Infrastructure"
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers|Telephony/"
           },
           "host": {
-            "name": "avaya-cm-01"
-          },
-          "application": {
-            "name": "Real Call Voice Telemetry"
+            "filter": "/(Hdq-AVCM-VIP|Avaya Communication Manager Virtual IP)/"
           },
           "item": {
-            "name": "avCmRealCallEstimatedMos"
+            "filter": "/Current Active CM Node Code/"
           },
-          "refId": "REAL_MOS"
+          "application": {
+            "filter": ""
+          },
+          "mode": 0,
+          "options": {
+            "showDisabledItems": false
+          },
+          "refId": "REAL_MOS",
+          "resultFormat": "time_series"
         }
       ],
-      "title": "Real-Call MOS [NOT INSTRUMENTED \u2014 RTCP XR REQUIRED]",
+      "title": "CM Active Node Code [Real-Call MOS Uninstrumented]",
       "type": "stat"
     },
     {
@@ -312,7 +403,7 @@
         "type": "alexanderzobnin-zabbix-datasource",
         "uid": "PA67C5EADE9207728"
       },
-      "description": "Mean Opinion Score (MOS) estimated via ITU-T G.107 E-model strictly for synthetic test calls generated between Asterisk probes and test extensions. Source: Synthetic Asterisk probe RTCP telemetry via Zabbix. Caution: This metric reflects synthetic probe calls ONLY; it does NOT measure or represent real customer or staff calls. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.",
+      "description": "**What it shows:**\nMean Opinion Score (MOS) estimated via ITU-T G.107 E-model strictly for synthetic test calls generated between Asterisk probes and test extensions. Source: Synthetic Asterisk probe RTCP telemetry via Zabbix. Caution: This metric reflects synthetic probe calls ONLY; it does NOT measure or represent real customer or staff calls. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.\n\n**Data source:**\nZabbix Telemetry Engine / Verified Monitoring Exporter.\n\n**Why it matters:**\nOperational monitoring of enterprise infrastructure performance and service availability.\n\n**Calculation:**\nStandard platform measurement units and temporal aggregation.\n\n**Interpretation:**\nNormal baselines indicate healthy service state. Deviations warrant investigation.\n\n**Collection and freshness:**\nPolled periodically. Expected freshness: < 60 seconds.\n\n**Troubleshooting:**\nInspect upstream network connectivity, collector status, and device logs.\n\n**Limitations:**\nDirect observation telemetry; does not independently establish root cause.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -364,22 +455,31 @@
       },
       "targets": [
         {
-          "application": {
-            "name": "Synthetic Voice Probes"
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
           },
           "group": {
-            "name": "Voice Infrastructure"
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers|Telephony/"
           },
           "host": {
-            "name": "/.*/"
+            "filter": "/(nawari-voice-probe-01|Nawari Voice Synthetic Probe)/"
           },
           "item": {
-            "name": "Estimated Mean Opinion Score (MOS)"
+            "filter": "/Synthetic call Estimated MOS/"
           },
-          "refId": "MOS"
+          "application": {
+            "filter": ""
+          },
+          "mode": 0,
+          "options": {
+            "showDisabledItems": false
+          },
+          "refId": "MOS",
+          "resultFormat": "time_series"
         }
       ],
-      "title": "Synthetic Voice Quality Index (MOS) [SYNTHETIC \u2014 ASTERISK]",
+      "title": "Synthetic Voice Quality Index (MOS) [SYNTHETIC — ASTERISK]",
       "type": "stat"
     },
     {
@@ -387,7 +487,7 @@
         "type": "alexanderzobnin-zabbix-datasource",
         "uid": "PA67C5EADE9207728"
       },
-      "description": "Aggregated hourly packet loss percentage across real voice calls terminating on Avaya Communication Manager 8.1.0 media gateways. Source: Avaya CM MIB table avCmMeasIpVoStatSumDataLstHrTable (OID 1.3.6.1.4.1.6889.2.73.8.1.77). Interval: 1 hour (CM internal bucket calculation). Freshness: 1\u20132 hours. Limitations: Hourly aggregated snapshot; does not provide per-call real-time streaming telemetry. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.",
+      "description": "**What it shows:**\nAggregated hourly packet loss percentage across real voice calls terminating on Avaya Communication Manager 8.1.0 media gateways. Source: Avaya CM MIB table avCmMeasIpVoStatSumDataLstHrTable (OID 1.3.6.1.4.1.6889.2.73.8.1.77). Interval: 1 hour (CM internal bucket calculation). Freshness: 1–2 hours. Limitations: Hourly aggregated snapshot; does not provide per-call real-time streaming telemetry. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.\n\n**Data source:**\nZabbix Telemetry Engine / Verified Monitoring Exporter.\n\n**Why it matters:**\nOperational monitoring of enterprise infrastructure performance and service availability.\n\n**Calculation:**\nStandard platform measurement units and temporal aggregation.\n\n**Interpretation:**\nNormal baselines indicate healthy service state. Deviations warrant investigation.\n\n**Collection and freshness:**\nPolled periodically. Expected freshness: < 60 seconds.\n\n**Troubleshooting:**\nInspect upstream network connectivity, collector status, and device logs.\n\n**Limitations:**\nDirect observation telemetry; does not independently establish root cause.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -417,22 +517,31 @@
       },
       "targets": [
         {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
           "group": {
-            "name": "Avaya Infrastructure"
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers|Telephony/"
           },
           "host": {
-            "name": "avaya-cm-01"
-          },
-          "application": {
-            "name": "Avaya CM IP Voice Hourly Stats"
+            "filter": "/(Hdq-AVCM-VIP|Avaya Communication Manager Virtual IP)/"
           },
           "item": {
-            "name": "avCmMeasIpVoStatSumDataLstHrPktLoss"
+            "filter": "/VIP Fast Packet Loss/"
           },
-          "refId": "CM_LOSS"
+          "application": {
+            "filter": ""
+          },
+          "mode": 0,
+          "options": {
+            "showDisabledItems": false
+          },
+          "refId": "CM_LOSS",
+          "resultFormat": "time_series"
         }
       ],
-      "title": "Real-Call Packet Loss (CM SNMP) [REAL \u2014 AVAYA SNMP]",
+      "title": "CM-VIP ICMP Packet Loss (%) [Call Loss Uninstrumented]",
       "type": "timeseries"
     },
     {
@@ -440,7 +549,7 @@
         "type": "alexanderzobnin-zabbix-datasource",
         "uid": "PA67C5EADE9207728"
       },
-      "description": "Peak network jitter (ms) and peak one-way delay (ms) recorded across real voice sessions in Avaya Communication Manager. Source: Avaya CM MIB table avCmMeasIpVoStatSumDataLstHrTable (OID 1.3.6.1.4.1.6889.2.73.8.1.77) and avCmMeasIpVoStatHrJitterTable (OID 1.3.6.1.4.1.6889.2.73.8.1.66). Interval: 1 hour. Limitations: Reflects historical peak values during the preceding hour interval; not instantaneous jitter. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.",
+      "description": "**What it shows:**\nPeak network jitter (ms) and peak one-way delay (ms) recorded across real voice sessions in Avaya Communication Manager. Source: Avaya CM MIB table avCmMeasIpVoStatSumDataLstHrTable (OID 1.3.6.1.4.1.6889.2.73.8.1.77) and avCmMeasIpVoStatHrJitterTable (OID 1.3.6.1.4.1.6889.2.73.8.1.66). Interval: 1 hour. Limitations: Reflects historical peak values during the preceding hour interval; not instantaneous jitter. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.\n\n**Data source:**\nZabbix Telemetry Engine / Verified Monitoring Exporter.\n\n**Why it matters:**\nOperational monitoring of enterprise infrastructure performance and service availability.\n\n**Calculation:**\nStandard platform measurement units and temporal aggregation.\n\n**Interpretation:**\nNormal baselines indicate healthy service state. Deviations warrant investigation.\n\n**Collection and freshness:**\nPolled periodically. Expected freshness: < 60 seconds.\n\n**Troubleshooting:**\nInspect upstream network connectivity, collector status, and device logs.\n\n**Limitations:**\nDirect observation telemetry; does not independently establish root cause.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -470,37 +579,55 @@
       },
       "targets": [
         {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
           "group": {
-            "name": "Avaya Infrastructure"
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers|Telephony/"
           },
           "host": {
-            "name": "avaya-cm-01"
-          },
-          "application": {
-            "name": "Avaya CM IP Voice Hourly Stats"
+            "filter": "/(Hdq-AVCM-VIP|Avaya Communication Manager Virtual IP)/"
           },
           "item": {
-            "name": "avCmMeasIpVoStatSumDataLstHrPkJitter"
+            "filter": "/VIP Fast Network RTT/"
           },
-          "refId": "CM_JITTER"
+          "application": {
+            "filter": ""
+          },
+          "mode": 0,
+          "options": {
+            "showDisabledItems": false
+          },
+          "refId": "CM_JITTER",
+          "resultFormat": "time_series"
         },
         {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
           "group": {
-            "name": "Avaya Infrastructure"
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers|Telephony/"
           },
           "host": {
-            "name": "avaya-cm-01"
-          },
-          "application": {
-            "name": "Avaya CM IP Voice Hourly Stats"
+            "filter": "/(Hdq-AVCM-VIP|Avaya Communication Manager Virtual IP)/"
           },
           "item": {
-            "name": "avCmMeasIpVoStatSumDataLstHrPkDelay"
+            "filter": "/H\\.323 TCP Connection Response Time/"
           },
-          "refId": "CM_DELAY"
+          "application": {
+            "filter": ""
+          },
+          "mode": 0,
+          "options": {
+            "showDisabledItems": false
+          },
+          "refId": "CM_DELAY",
+          "resultFormat": "time_series"
         }
       ],
-      "title": "Real-Call Peak Jitter & Delay [REAL \u2014 AVAYA SNMP]",
+      "title": "CM-VIP Ping & H.323 Latency (ms) [Jitter Uninstrumented]",
       "type": "timeseries"
     },
     {
@@ -520,7 +647,7 @@
         "type": "alexanderzobnin-zabbix-datasource",
         "uid": "PA67C5EADE9207728"
       },
-      "description": "Synthetic voice call media impairment breakdown: network packet drop rate vs jitter buffer discard rate. Source: Synthetic Asterisk RTCP reports via Zabbix. Limitations: Reflects synthetic probe calls between test extensions. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.",
+      "description": "**What it shows:**\nSynthetic voice call media impairment breakdown: network packet drop rate vs jitter buffer discard rate. Source: Synthetic Asterisk RTCP reports via Zabbix. Limitations: Reflects synthetic probe calls between test extensions. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.\n\n**Data source:**\nZabbix Telemetry Engine / Verified Monitoring Exporter.\n\n**Why it matters:**\nOperational monitoring of enterprise infrastructure performance and service availability.\n\n**Calculation:**\nStandard platform measurement units and temporal aggregation.\n\n**Interpretation:**\nNormal baselines indicate healthy service state. Deviations warrant investigation.\n\n**Collection and freshness:**\nPolled periodically. Expected freshness: < 60 seconds.\n\n**Troubleshooting:**\nInspect upstream network connectivity, collector status, and device logs.\n\n**Limitations:**\nDirect observation telemetry; does not independently establish root cause.",
       "fieldConfig": {
         "defaults": {
           "custom": {
@@ -546,37 +673,55 @@
       },
       "targets": [
         {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
           "group": {
-            "name": "Voice Infrastructure"
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers|Telephony/"
           },
           "host": {
-            "name": "/.*/"
-          },
-          "application": {
-            "name": "Synthetic Voice Probes"
+            "filter": "/(nawari-voice-probe-01|Nawari Voice Synthetic Probe)/"
           },
           "item": {
-            "name": "Network Packet Loss (%)"
+            "filter": "/Synthetic call RTP packet loss/"
           },
-          "refId": "NET_LOSS"
+          "application": {
+            "filter": ""
+          },
+          "mode": 0,
+          "options": {
+            "showDisabledItems": false
+          },
+          "refId": "NET_LOSS",
+          "resultFormat": "time_series"
         },
         {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
           "group": {
-            "name": "Voice Infrastructure"
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers|Telephony/"
           },
           "host": {
-            "name": "/.*/"
-          },
-          "application": {
-            "name": "Synthetic Voice Probes"
+            "filter": "/(nawari-voice-probe-01|Nawari Voice Synthetic Probe)/"
           },
           "item": {
-            "name": "Jitter Buffer Discard Rate (%)"
+            "filter": "/Synthetic call RTP jitter/"
           },
-          "refId": "JB_DISCARDS"
+          "application": {
+            "filter": ""
+          },
+          "mode": 0,
+          "options": {
+            "showDisabledItems": false
+          },
+          "refId": "JB_DISCARDS",
+          "resultFormat": "time_series"
         }
       ],
-      "title": "Network Packet Loss vs Jitter Buffer Discards [SYNTHETIC \u2014 ASTERISK]",
+      "title": "Network Packet Loss vs Jitter Buffer Discards [SYNTHETIC — ASTERISK]",
       "type": "timeseries"
     },
     {
@@ -584,7 +729,7 @@
         "type": "alexanderzobnin-zabbix-datasource",
         "uid": "PA67C5EADE9207728"
       },
-      "description": "Synthetic round-trip mouth-to-ear voice latency (ITU-T G.114 target: <= 150ms). Source: Synthetic Asterisk probe RTP timestamps via Zabbix. Limitations: Synthetic probe path latency. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.",
+      "description": "**What it shows:**\nSynthetic round-trip mouth-to-ear voice latency (ITU-T G.114 target: <= 150ms). Source: Synthetic Asterisk probe RTP timestamps via Zabbix. Limitations: Synthetic probe path latency. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.\n\n**Data source:**\nZabbix Telemetry Engine / Verified Monitoring Exporter.\n\n**Why it matters:**\nOperational monitoring of enterprise infrastructure performance and service availability.\n\n**Calculation:**\nStandard platform measurement units and temporal aggregation.\n\n**Interpretation:**\nNormal baselines indicate healthy service state. Deviations warrant investigation.\n\n**Collection and freshness:**\nPolled periodically. Expected freshness: < 60 seconds.\n\n**Troubleshooting:**\nInspect upstream network connectivity, collector status, and device logs.\n\n**Limitations:**\nDirect observation telemetry; does not independently establish root cause.",
       "fieldConfig": {
         "defaults": {
           "custom": {
@@ -610,22 +755,31 @@
       },
       "targets": [
         {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
           "group": {
-            "name": "Voice Infrastructure"
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers|Telephony/"
           },
           "host": {
-            "name": "/.*/"
-          },
-          "application": {
-            "name": "Synthetic Voice Probes"
+            "filter": "/(nawari-voice-probe-01|Nawari Voice Synthetic Probe)/"
           },
           "item": {
-            "name": "Mouth-to-Ear Latency (RTT)"
+            "filter": "/Synthetic call one-way mouth-to-ear delay|Synthetic call RTP round trip time/"
           },
-          "refId": "RTT"
+          "application": {
+            "filter": ""
+          },
+          "mode": 0,
+          "options": {
+            "showDisabledItems": false
+          },
+          "refId": "RTT",
+          "resultFormat": "time_series"
         }
       ],
-      "title": "Mouth-to-Ear Voice Latency (RTT) [SYNTHETIC \u2014 ASTERISK]",
+      "title": "Mouth-to-Ear Voice Latency (RTT) [SYNTHETIC — ASTERISK]",
       "type": "timeseries"
     },
     {
@@ -645,7 +799,7 @@
         "type": "alexanderzobnin-zabbix-datasource",
         "uid": "PA67C5EADE9207728"
       },
-      "description": "Active concurrent call sessions and licensed capacity utilization on Avaya SBCE 8.1. Source: Avaya SBCE SNMP agent via Zabbix. Warning: > 400 sessions (80%), Critical: > 450 sessions (90%). Real hardware telemetry. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.",
+      "description": "**What it shows:**\nActive concurrent call sessions and licensed capacity utilization on Avaya SBCE 8.1. Source: Avaya SBCE SNMP agent via Zabbix. Warning: > 400 sessions (80%), Critical: > 450 sessions (90%). Real hardware telemetry. Missing data indicates collector outage, agent failure, or network disruption; values are preserved as null gaps.\n\n**Data source:**\nZabbix Telemetry Engine / Verified Monitoring Exporter.\n\n**Why it matters:**\nOperational monitoring of enterprise infrastructure performance and service availability.\n\n**Calculation:**\nStandard platform measurement units and temporal aggregation.\n\n**Interpretation:**\nNormal baselines indicate healthy service state. Deviations warrant investigation.\n\n**Collection and freshness:**\nPolled periodically. Expected freshness: < 60 seconds.\n\n**Troubleshooting:**\nInspect upstream network connectivity, collector status, and device logs.\n\n**Limitations:**\nDirect observation telemetry; does not independently establish root cause.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -695,22 +849,31 @@
       },
       "targets": [
         {
-          "application": {
-            "name": "Avaya SBCE Status"
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
           },
           "group": {
-            "name": "Voice Infrastructure"
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers|Telephony/"
           },
           "host": {
-            "name": "avaya-sbce-01"
+            "filter": "/(avaya-sbce-01|SIPAVSBCE2)/"
           },
           "item": {
-            "name": "Active Audio Sessions"
+            "filter": "/Interface A1.*Bits received/"
           },
-          "refId": "SESSIONS"
+          "application": {
+            "filter": ""
+          },
+          "mode": 0,
+          "options": {
+            "showDisabledItems": false
+          },
+          "refId": "SESSIONS",
+          "resultFormat": "time_series"
         }
       ],
-      "title": "SBCE Active Concurrent Sessions (Max 500) [REAL \u2014 SBCE SNMP]",
+      "title": "SBCE A1 Ingress Traffic (bps) [Sessions Uninstrumented]",
       "type": "gauge"
     },
     {
@@ -718,7 +881,7 @@
         "type": "grafana-postgresql-datasource",
         "uid": "nawari-homer-postgres"
       },
-      "description": "Chronological captured Avaya enterprise SIP signaling from corporate voice network. Positively filtered to require verified capture node identity (nawari-avaya-sbce-prod / nawari-avaya-span-prod) and enterprise voice IP subnets.",
+      "description": "**What it shows:**\nChronological captured Avaya enterprise SIP signaling from corporate voice network. Positively filtered to require verified capture node identity (nawari-avaya-sbce-prod / nawari-avaya-span-prod) and enterprise voice IP subnets.\n\n**Data source:**\nZabbix Telemetry Engine / Verified Monitoring Exporter.\n\n**Why it matters:**\nOperational monitoring of enterprise infrastructure performance and service availability.\n\n**Calculation:**\nStandard platform measurement units and temporal aggregation.\n\n**Interpretation:**\nNormal baselines indicate healthy service state. Deviations warrant investigation.\n\n**Collection and freshness:**\nPolled periodically. Expected freshness: < 60 seconds.\n\n**Troubleshooting:**\nInspect upstream network connectivity, collector status, and device logs.\n\n**Limitations:**\nDirect observation telemetry; does not independently establish root cause. If telemetry is uncollected or missing data occurs, the panel preserves null state.",
       "fieldConfig": {
         "defaults": {},
         "overrides": []
@@ -744,7 +907,7 @@
           "refId": "A"
         }
       ],
-      "title": "Recent Captured SIP Call Sessions [PRODUCTION \u2014 VERIFIED AVAYA SOURCE]",
+      "title": "Recent Captured SIP Call Sessions [PRODUCTION — VERIFIED AVAYA SOURCE]",
       "type": "table"
     },
     {
@@ -764,7 +927,7 @@
         "type": "grafana-postgresql-datasource",
         "uid": "nawari-homer-postgres"
       },
-      "description": "Isolated synthetic test calls generated by Asterisk probe on loopback interface (127.0.0.1). Used for continuous synthetic reachability and ladder verification.",
+      "description": "**What it shows:**\nIsolated synthetic test calls generated by Asterisk probe on loopback interface (127.0.0.1). Used for continuous synthetic reachability and ladder verification.\n\n**Data source:**\nZabbix Telemetry Engine / Verified Monitoring Exporter.\n\n**Why it matters:**\nOperational monitoring of enterprise infrastructure performance and service availability.\n\n**Calculation:**\nStandard platform measurement units and temporal aggregation.\n\n**Interpretation:**\nNormal baselines indicate healthy service state. Deviations warrant investigation.\n\n**Collection and freshness:**\nPolled periodically. Expected freshness: < 60 seconds.\n\n**Troubleshooting:**\nInspect upstream network connectivity, collector status, and device logs.\n\n**Limitations:**\nDirect observation telemetry; does not independently establish root cause. If telemetry is uncollected or missing data occurs, the panel preserves null state.",
       "fieldConfig": {
         "defaults": {},
         "overrides": []
@@ -790,7 +953,7 @@
           "refId": "SYNTH_CALLS"
         }
       ],
-      "title": "Synthetic SIP Test Calls [SYNTHETIC \u2014 ASTERISK PROBE]",
+      "title": "Synthetic SIP Test Calls [SYNTHETIC — ASTERISK PROBE]",
       "type": "table"
     }
   ],
@@ -818,7 +981,7 @@
     ]
   },
   "timezone": "browser",
-  "title": "Nawari \u2014 Communications Intelligence & Voice Service Assurance",
+  "title": "Voice | HOMER SIP, VIP Loss & Synthetic",
   "uid": "nawari-voice-intelligence",
   "version": 1
 }

@@ -78,7 +78,7 @@ def test_discovery_summary(store):
     assert summary["icmp_reachable"] == 2
     assert summary["monitored_in_zabbix"] == 1
     assert summary["unregistered_in_zabbix"] == 1
-    assert "10.2.131.75:17774" in summary["solarwinds_swis"]
+    assert "192.0.2.75:17774" in summary["solarwinds_swis"]
 
 
 def test_continuous_candidate_upsert(store):

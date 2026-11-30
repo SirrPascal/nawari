@@ -76,7 +76,7 @@ class ParentStreamingSafetyAndConfigTests(unittest.TestCase):
         child_netdata_cfg.read(self.child_netdata)
         test_host = child_netdata_cfg.get("global", "hostname")
         self.assertEqual(test_host, "nawari-test-child")
-        self.assertNotEqual(test_host, "Pascals-MacBook-Pro.local")
+        self.assertNotEqual(test_host, "endpoint.local")
         self.assertNotEqual(test_host, "nawari-network-parent")
 
     # ================= NEGATIVE & SAFETY TESTS =================
