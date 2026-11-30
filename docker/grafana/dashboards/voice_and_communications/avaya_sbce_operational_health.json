@@ -118,7 +118,13 @@
               }
             }
           ],
-          "noValue": "No recent sample"
+          "noValue": "No recent sample",
+          "links": [
+            {
+              "title": "Open Hdq-AVSBC (10.2.156.131)",
+              "url": "../../d/nawari-sbce-11037/details?from=${__from}&to=${__to}"
+            }
+          ]
         },
         "overrides": []
       },
@@ -199,7 +205,13 @@
               }
             }
           ],
-          "noValue": "No recent sample"
+          "noValue": "No recent sample",
+          "links": [
+            {
+              "title": "Open SIPAVSBCE2 (10.2.156.132)",
+              "url": "../../d/nawari-sbce-10864/details?from=${__from}&to=${__to}"
+            }
+          ]
         },
         "overrides": []
       },
@@ -263,7 +275,13 @@
               "type": "value"
             }
           ],
-          "noValue": "No recent sample"
+          "noValue": "No recent sample",
+          "links": [
+            {
+              "title": "Open Hdq-AVSBC (10.2.156.131)",
+              "url": "../../d/nawari-sbce-11037/details?from=${__from}&to=${__to}"
+            }
+          ]
         }
       },
       "options": {
@@ -337,7 +355,13 @@
               "type": "value"
             }
           ],
-          "noValue": "No recent sample"
+          "noValue": "No recent sample",
+          "links": [
+            {
+              "title": "Open SIPAVSBCE2 (10.2.156.132)",
+              "url": "../../d/nawari-sbce-10864/details?from=${__from}&to=${__to}"
+            }
+          ]
         }
       },
       "options": {
@@ -418,7 +442,13 @@
           "color": {
             "mode": "fixed",
             "fixedColor": "blue"
-          }
+          },
+          "links": [
+            {
+              "title": "Open Hdq-AVSBC (10.2.156.131)",
+              "url": "../../d/nawari-sbce-11037/details?from=${__from}&to=${__to}"
+            }
+          ]
         },
         "overrides": []
       },
@@ -489,7 +519,13 @@
           "color": {
             "mode": "fixed",
             "fixedColor": "blue"
-          }
+          },
+          "links": [
+            {
+              "title": "Open SIPAVSBCE2 (10.2.156.132)",
+              "url": "../../d/nawari-sbce-10864/details?from=${__from}&to=${__to}"
+            }
+          ]
         },
         "overrides": []
       },
@@ -560,7 +596,13 @@
           "color": {
             "mode": "fixed",
             "fixedColor": "blue"
-          }
+          },
+          "links": [
+            {
+              "title": "Open Hdq-AVSBC (10.2.156.131)",
+              "url": "../../d/nawari-sbce-11037/details?from=${__from}&to=${__to}"
+            }
+          ]
         },
         "overrides": []
       },
@@ -631,7 +673,13 @@
           "color": {
             "mode": "fixed",
             "fixedColor": "blue"
-          }
+          },
+          "links": [
+            {
+              "title": "Open SIPAVSBCE2 (10.2.156.132)",
+              "url": "../../d/nawari-sbce-10864/details?from=${__from}&to=${__to}"
+            }
+          ]
         },
         "overrides": []
       },
@@ -1378,15 +1426,21 @@
               },
               {
                 "color": "yellow",
-                "value": 2.0
+                "value": 2
               },
               {
                 "color": "red",
-                "value": 4.0
+                "value": 4
               }
             ]
           },
-          "noValue": "No sample in range"
+          "noValue": "No sample in range",
+          "links": [
+            {
+              "title": "Open SIPAVSBCE2 (10.2.156.132)",
+              "url": "../../d/nawari-sbce-10864/details?from=${__from}&to=${__to}"
+            }
+          ]
         }
       },
       "options": {

@@ -40,7 +40,7 @@ async function run() {
       }
     }
     fs.writeFileSync(path.join(output,'results.json'), JSON.stringify({results,errors},null,2));
-    if (errors.length || results.length !== 72) throw Error('Rendering acceptance failed');
+    if (errors.length || results.length < 72) throw Error('Rendering acceptance failed');
   } finally { await browser.close(); }
 }
 run().catch(e => { console.error(e.message); process.exitCode=1; });

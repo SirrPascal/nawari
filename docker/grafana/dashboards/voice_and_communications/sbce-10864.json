@@ -1,0 +1,505 @@
+{
+  "uid": "nawari-sbce-10864",
+  "title": "SIPAVSBCE2 (10.2.156.132) · SBCE device details",
+  "schemaVersion": 39,
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "timezone": "utc",
+  "panels": [
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "SIPAVSBCE2 (10.2.156.132) · ICMP",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "description": "SIPAVSBCE2 (10.2.156.132) — Latest appliance ICMP check from Zabbix. A timeout means this probe received no ICMP reply. The HTTPS management probe reports a separate path. Relative dashboard ranges show the latest sample within five minutes.",
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "Voice / Session Border Controllers"
+          },
+          "host": {
+            "filter": "SIPAVSBCE2-10.2.156.132-SBC"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "SBCE Appliance Reachability"
+          },
+          "options": {
+            "showDisabledItems": false,
+            "disableDataAlignment": true,
+            "useZabbixValueMapping": false,
+            "useTrends": "false"
+          },
+          "mode": 0,
+          "refId": "A"
+        }
+      ],
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "index": 0,
+                  "text": "No ICMP reply",
+                  "color": "orange"
+                },
+                "1": {
+                  "index": 1,
+                  "text": "ICMP reply",
+                  "color": "green"
+                }
+              }
+            }
+          ],
+          "noValue": "No recent sample",
+          "links": []
+        },
+        "overrides": []
+      },
+      "timeFrom": "5m",
+      "hideTimeOverride": true
+    },
+    {
+      "gridPos": {
+        "x": 6,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "id": 20,
+      "title": "SIPAVSBCE2 (10.2.156.132) · HTTPS",
+      "type": "stat",
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers/"
+          },
+          "host": {
+            "filter": "SIPAVSBCE2-10.2.156.132-SBC"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/SBCE Management Interface Reachability/"
+          },
+          "options": {
+            "showDisabledItems": false,
+            "disableDataAlignment": true
+          },
+          "mode": 0,
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "options": {
+                "0": {
+                  "text": "HTTPS check failed",
+                  "color": "orange"
+                },
+                "1": {
+                  "text": "HTTPS responds",
+                  "color": "green"
+                }
+              },
+              "type": "value"
+            }
+          ],
+          "noValue": "No recent sample",
+          "links": []
+        }
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "description": "SIPAVSBCE2 (10.2.156.132) — Zabbix HTTPS probe to the management interface on port 443. Relative dashboard ranges show the latest sample within five minutes.",
+      "timeFrom": "5m",
+      "hideTimeOverride": true
+    },
+    {
+      "id": 14,
+      "type": "gauge",
+      "title": "SIPAVSBCE2 (10.2.156.132) · CPU",
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 6,
+        "h": 5
+      },
+      "description": "SIPAVSBCE2 (10.2.156.132) — CPU utilization percentage from the Zabbix SBCE item system.cpu.util. Use the trend tooltip for the observation time. The panel shows samples from the last five minutes with a relative dashboard range, or the selected interval with an absolute range.",
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "Voice / Session Border Controllers"
+          },
+          "host": {
+            "filter": "SIPAVSBCE2-10.2.156.132-SBC"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "Appliance CPU utilization"
+          },
+          "options": {
+            "showDisabledItems": false,
+            "disableDataAlignment": true,
+            "useZabbixValueMapping": false,
+            "useTrends": "false"
+          },
+          "mode": 0,
+          "refId": "A"
+        }
+      ],
+      "options": {
+        "orientation": "auto",
+        "showThresholdLabels": false,
+        "showThresholdMarkers": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "noValue": "No recent sample",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "links": []
+        },
+        "overrides": []
+      },
+      "timeFrom": "5m",
+      "hideTimeOverride": true
+    },
+    {
+      "gridPos": {
+        "x": 0,
+        "y": 9,
+        "w": 12,
+        "h": 8
+      },
+      "id": 6,
+      "title": "SIPAVSBCE2 (10.2.156.132) · CPU history",
+      "type": "timeseries",
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "Voice / Session Border Controllers"
+          },
+          "host": {
+            "filter": "SIPAVSBCE2-10.2.156.132-SBC"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "Appliance CPU utilization"
+          },
+          "options": {
+            "showDisabledItems": false,
+            "disableDataAlignment": true,
+            "useZabbixValueMapping": false,
+            "useTrends": "false"
+          },
+          "mode": 0,
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "max": 100,
+          "min": 0,
+          "custom": {
+            "drawStyle": "line"
+          },
+          "displayName": "${__field.labels.host} | ${__field.labels.item}",
+          "color": {
+            "mode": "palette-classic-by-name"
+          },
+          "noValue": "No sample in range",
+          "links": []
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:Hdq\\-AVSBC\\-10\\.2\\.156\\.131\\-SBC|Hdq\\-AVSBC)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Hdq-AVSBC (10.2.156.131) | ${__field.labels.item}"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:SIPAVSBCE2\\-10\\.2\\.156\\.132\\-SBC|SIPAVSBCE2)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "SIPAVSBCE2 (10.2.156.132) | ${__field.labels.item}"
+              }
+            ]
+          }
+        ]
+      },
+      "description": "CPU utilization percentage from each appliance with a Zabbix sample in the selected interval.",
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 15,
+      "type": "gauge",
+      "title": "SIPAVSBCE2 (10.2.156.132) · RAM",
+      "gridPos": {
+        "x": 12,
+        "y": 4,
+        "w": 6,
+        "h": 5
+      },
+      "description": "SIPAVSBCE2 (10.2.156.132) — Memory utilization percentage from Zabbix item vm.memory.util. The current SIPAVSBCE2 (10.2.156.132) calculation subtracts free memory, cache and buffers; historical accounting may differ. Use the trend tooltip for the observation time. The panel shows samples from the last five minutes with a relative dashboard range, or the selected interval with an absolute range.",
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "Voice / Session Border Controllers"
+          },
+          "host": {
+            "filter": "SIPAVSBCE2-10.2.156.132-SBC"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "Appliance memory utilization"
+          },
+          "options": {
+            "showDisabledItems": false,
+            "disableDataAlignment": true,
+            "useZabbixValueMapping": false,
+            "useTrends": "false"
+          },
+          "mode": 0,
+          "refId": "A"
+        }
+      ],
+      "options": {
+        "orientation": "auto",
+        "showThresholdLabels": false,
+        "showThresholdMarkers": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "noValue": "No recent sample",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "links": []
+        },
+        "overrides": []
+      },
+      "timeFrom": "5m",
+      "hideTimeOverride": true
+    },
+    {
+      "gridPos": {
+        "x": 12,
+        "y": 9,
+        "w": 12,
+        "h": 8
+      },
+      "id": 7,
+      "title": "SIPAVSBCE2 (10.2.156.132) · RAM history",
+      "type": "timeseries",
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "Voice / Session Border Controllers"
+          },
+          "host": {
+            "filter": "SIPAVSBCE2-10.2.156.132-SBC"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "Appliance memory utilization"
+          },
+          "options": {
+            "showDisabledItems": false,
+            "disableDataAlignment": true,
+            "useZabbixValueMapping": false,
+            "useTrends": "false"
+          },
+          "mode": 0,
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "max": 100,
+          "min": 0,
+          "custom": {
+            "drawStyle": "line"
+          },
+          "displayName": "${__field.labels.host} | ${__field.labels.item}",
+          "color": {
+            "mode": "palette-classic-by-name"
+          },
+          "noValue": "No sample in range",
+          "links": []
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:Hdq\\-AVSBC\\-10\\.2\\.156\\.131\\-SBC|Hdq\\-AVSBC)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Hdq-AVSBC (10.2.156.131) | ${__field.labels.item}"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[{, ])(?:SIPAVSBCE2\\-10\\.2\\.156\\.132\\-SBC|SIPAVSBCE2)(?=$|[ |,}])/i"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "SIPAVSBCE2 (10.2.156.132) | ${__field.labels.item}"
+              }
+            ]
+          }
+        ]
+      },
+      "description": "Memory utilization from each appliance. SIPAVSBCE2 (10.2.156.132) now excludes free memory, cache and buffers. Earlier history may use a different definition.",
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    }
+  ]
+}

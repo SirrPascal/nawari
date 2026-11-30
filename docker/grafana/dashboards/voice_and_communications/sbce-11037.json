@@ -1,0 +1,184 @@
+{
+  "uid": "nawari-sbce-11037",
+  "title": "Hdq-AVSBC (10.2.156.131) · SBCE device details",
+  "schemaVersion": 39,
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "timezone": "utc",
+  "panels": [
+    {
+      "id": 11,
+      "type": "stat",
+      "title": "Hdq-AVSBC (10.2.156.131) · ICMP",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "description": "Hdq-AVSBC (10.2.156.131) — Latest appliance ICMP check from Zabbix. A timeout means this probe received no ICMP reply. The HTTPS management probe reports a separate path. Relative dashboard ranges show the latest sample within five minutes.",
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "Voice / Session Border Controllers"
+          },
+          "host": {
+            "filter": "Hdq-AVSBC-10.2.156.131-SBC"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "SBCE Appliance Reachability"
+          },
+          "options": {
+            "showDisabledItems": false,
+            "disableDataAlignment": true,
+            "useZabbixValueMapping": false,
+            "useTrends": "false"
+          },
+          "mode": 0,
+          "refId": "A"
+        }
+      ],
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "index": 0,
+                  "text": "No ICMP reply",
+                  "color": "orange"
+                },
+                "1": {
+                  "index": 1,
+                  "text": "ICMP reply",
+                  "color": "green"
+                }
+              }
+            }
+          ],
+          "noValue": "No recent sample",
+          "links": []
+        },
+        "overrides": []
+      },
+      "timeFrom": "5m",
+      "hideTimeOverride": true
+    },
+    {
+      "gridPos": {
+        "x": 6,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "id": 4,
+      "title": "Hdq-AVSBC (10.2.156.131) · HTTPS",
+      "type": "stat",
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "PA67C5EADE9207728"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "PA67C5EADE9207728"
+          },
+          "group": {
+            "filter": "/Avaya Infrastructure|Voice Infrastructure|Voice \\/ Session Border Controllers/"
+          },
+          "host": {
+            "filter": "Hdq-AVSBC-10.2.156.131-SBC"
+          },
+          "application": {
+            "filter": ""
+          },
+          "item": {
+            "filter": "/SBCE Management Interface Reachability/"
+          },
+          "options": {
+            "showDisabledItems": false,
+            "disableDataAlignment": true
+          },
+          "mode": 0,
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "options": {
+                "0": {
+                  "text": "HTTPS check failed",
+                  "color": "orange"
+                },
+                "1": {
+                  "text": "HTTPS responds",
+                  "color": "green"
+                }
+              },
+              "type": "value"
+            }
+          ],
+          "noValue": "No recent sample",
+          "links": []
+        }
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "description": "Hdq-AVSBC (10.2.156.131) — Zabbix HTTPS probe to the secondary SBCE management interface on port 443. Relative dashboard ranges show the latest sample within five minutes.",
+      "timeFrom": "5m",
+      "hideTimeOverride": true
+    },
+    {
+      "id": 100,
+      "type": "text",
+      "title": "Resource collection coverage",
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 12,
+        "h": 4
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "The 30 November coverage check found configured CPU and RAM items without retained samples. HTTPS and ICMP each describe their own probe."
+      }
+    }
+  ]
+}
