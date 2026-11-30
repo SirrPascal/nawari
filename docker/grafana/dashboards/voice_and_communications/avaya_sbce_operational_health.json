@@ -51,7 +51,7 @@
       "gridPos": {
         "x": 0,
         "y": 0,
-        "w": 12,
+        "w": 6,
         "h": 4
       },
       "description": "Hdq-AVSBC (10.2.156.131) — Latest appliance ICMP check from Zabbix. A timeout means this probe received no ICMP reply. The HTTPS management probe reports a separate path. Relative dashboard ranges show the latest sample within five minutes.",
@@ -88,7 +88,7 @@
         }
       ],
       "options": {
-        "colorMode": "value",
+        "colorMode": "none",
         "graphMode": "none",
         "textMode": "value",
         "reduceOptions": {
@@ -97,6 +97,9 @@
           ],
           "fields": "",
           "values": false
+        },
+        "text": {
+          "valueSize": 22
         }
       },
       "fieldConfig": {
@@ -136,9 +139,9 @@
       "type": "stat",
       "title": "SIPAVSBCE2 (10.2.156.132) · ICMP",
       "gridPos": {
-        "x": 12,
+        "x": 6,
         "y": 0,
-        "w": 12,
+        "w": 6,
         "h": 4
       },
       "description": "SIPAVSBCE2 (10.2.156.132) — Latest appliance ICMP check from Zabbix. A timeout means this probe received no ICMP reply. The HTTPS management probe reports a separate path. Relative dashboard ranges show the latest sample within five minutes.",
@@ -175,7 +178,7 @@
         }
       ],
       "options": {
-        "colorMode": "value",
+        "colorMode": "none",
         "graphMode": "none",
         "textMode": "value",
         "reduceOptions": {
@@ -184,6 +187,9 @@
           ],
           "fields": "",
           "values": false
+        },
+        "text": {
+          "valueSize": 22
         }
       },
       "fieldConfig": {
@@ -220,9 +226,9 @@
     },
     {
       "gridPos": {
-        "x": 0,
-        "y": 4,
-        "w": 12,
+        "x": 12,
+        "y": 0,
+        "w": 6,
         "h": 4
       },
       "id": 4,
@@ -290,9 +296,12 @@
             "lastNotNull"
           ]
         },
-        "colorMode": "value",
+        "colorMode": "none",
         "graphMode": "none",
-        "textMode": "value"
+        "textMode": "value",
+        "text": {
+          "valueSize": 22
+        }
       },
       "description": "Hdq-AVSBC (10.2.156.131) — Zabbix HTTPS probe to the secondary SBCE management interface on port 443. Relative dashboard ranges show the latest sample within five minutes.",
       "timeFrom": "5m",
@@ -300,9 +309,9 @@
     },
     {
       "gridPos": {
-        "x": 12,
-        "y": 4,
-        "w": 12,
+        "x": 18,
+        "y": 0,
+        "w": 6,
         "h": 4
       },
       "id": 20,
@@ -370,9 +379,12 @@
             "lastNotNull"
           ]
         },
-        "colorMode": "value",
+        "colorMode": "none",
         "graphMode": "none",
-        "textMode": "value"
+        "textMode": "value",
+        "text": {
+          "valueSize": 22
+        }
       },
       "description": "SIPAVSBCE2 (10.2.156.132) — Zabbix HTTPS probe to the management interface on port 443. Relative dashboard ranges show the latest sample within five minutes.",
       "timeFrom": "5m",
@@ -384,8 +396,8 @@
       "title": "Hdq-AVSBC (10.2.156.131) · CPU",
       "gridPos": {
         "x": 0,
-        "y": 8,
-        "w": 12,
+        "y": 4,
+        "w": 6,
         "h": 5
       },
       "description": "Hdq-AVSBC (10.2.156.131) — CPU utilization percentage from the Zabbix SBCE item system.cpu.util. Use the trend tooltip for the observation time. The panel shows samples from the last five minutes with a relative dashboard range, or the selected interval with an absolute range.",
@@ -431,6 +443,9 @@
           ],
           "fields": "",
           "values": false
+        },
+        "text": {
+          "valueSize": 24
         }
       },
       "fieldConfig": {
@@ -460,9 +475,9 @@
       "type": "gauge",
       "title": "SIPAVSBCE2 (10.2.156.132) · CPU",
       "gridPos": {
-        "x": 12,
-        "y": 8,
-        "w": 12,
+        "x": 6,
+        "y": 4,
+        "w": 6,
         "h": 5
       },
       "description": "SIPAVSBCE2 (10.2.156.132) — CPU utilization percentage from the Zabbix SBCE item system.cpu.util. Use the trend tooltip for the observation time. The panel shows samples from the last five minutes with a relative dashboard range, or the selected interval with an absolute range.",
@@ -508,6 +523,9 @@
           ],
           "fields": "",
           "values": false
+        },
+        "text": {
+          "valueSize": 24
         }
       },
       "fieldConfig": {
@@ -537,9 +555,9 @@
       "type": "gauge",
       "title": "Hdq-AVSBC (10.2.156.131) · RAM",
       "gridPos": {
-        "x": 0,
-        "y": 13,
-        "w": 12,
+        "x": 12,
+        "y": 4,
+        "w": 6,
         "h": 5
       },
       "description": "Hdq-AVSBC (10.2.156.131) — Memory utilization percentage from Zabbix item vm.memory.util. The current SIPAVSBCE2 (10.2.156.132) calculation subtracts free memory, cache and buffers; historical accounting may differ. Use the trend tooltip for the observation time. The panel shows samples from the last five minutes with a relative dashboard range, or the selected interval with an absolute range.",
@@ -585,6 +603,9 @@
           ],
           "fields": "",
           "values": false
+        },
+        "text": {
+          "valueSize": 24
         }
       },
       "fieldConfig": {
@@ -614,9 +635,9 @@
       "type": "gauge",
       "title": "SIPAVSBCE2 (10.2.156.132) · RAM",
       "gridPos": {
-        "x": 12,
-        "y": 13,
-        "w": 12,
+        "x": 18,
+        "y": 4,
+        "w": 6,
         "h": 5
       },
       "description": "SIPAVSBCE2 (10.2.156.132) — Memory utilization percentage from Zabbix item vm.memory.util. The current SIPAVSBCE2 (10.2.156.132) calculation subtracts free memory, cache and buffers; historical accounting may differ. Use the trend tooltip for the observation time. The panel shows samples from the last five minutes with a relative dashboard range, or the selected interval with an absolute range.",
@@ -662,6 +683,9 @@
           ],
           "fields": "",
           "values": false
+        },
+        "text": {
+          "valueSize": 24
         }
       },
       "fieldConfig": {
@@ -697,8 +721,8 @@
       "description": "Number of unresolved Zabbix problems for the two SBCEs. The table below uses the same query.",
       "gridPos": {
         "x": 0,
-        "y": 18,
-        "w": 24,
+        "y": 9,
+        "w": 6,
         "h": 4
       },
       "options": {
@@ -710,6 +734,9 @@
             "lastNotNull"
           ],
           "values": false
+        },
+        "text": {
+          "valueSize": 22
         }
       },
       "fieldConfig": {
@@ -794,7 +821,7 @@
         "h": 5,
         "w": 24,
         "x": 0,
-        "y": 22
+        "y": 13
       },
       "description": "One row per appliance for the selected dashboard interval. The two rows use the same Zabbix appliance reachability check. Gaps mark periods without observations.",
       "datasource": {
@@ -925,7 +952,7 @@
       "type": "table",
       "gridPos": {
         "x": 0,
-        "y": 27,
+        "y": 18,
         "w": 24,
         "h": 8
       },
@@ -1187,7 +1214,7 @@
         "h": 8,
         "w": 24,
         "x": 0,
-        "y": 35
+        "y": 26
       },
       "targets": [
         {
@@ -1293,7 +1320,7 @@
         "h": 2,
         "w": 24,
         "x": 0,
-        "y": 43
+        "y": 34
       },
       "id": 1,
       "type": "text",
@@ -1307,9 +1334,9 @@
     {
       "gridPos": {
         "h": 4,
-        "w": 12,
-        "x": 0,
-        "y": 45
+        "w": 6,
+        "x": 6,
+        "y": 9
       },
       "id": 2,
       "title": "Hdq-AVEMS (10.2.156.38) · ICMP",
@@ -1368,6 +1395,9 @@
           "calcs": [
             "lastNotNull"
           ]
+        },
+        "text": {
+          "valueSize": 22
         }
       },
       "description": "**What it shows:**\nNetwork ICMP reachability to the Avaya SBCE Element Management System (EMS 10.2.156.38).\n\n**Data source:**\nZabbix `icmpping` on host Hdq-AVEMS (10.2.156.38).\n\n**Why it matters:**\nEMS is the central administration, provisioning, and licensing management plane for SBCE appliances.\n\n**Calculation:**\nBinary flag: 1 = Reachable, 0 = Unreachable.\n\n**Interpretation:**\n1 indicates EMS is reachable. 0 indicates management plane failure (calls continue via SBC data plane).\n\n**Collection and freshness:**\nPolled every 30 seconds.\n\n**Troubleshooting:**\nCheck EMS server VM status in hypervisor and management VLAN routing.\n\n**Limitations:**\nManagement plane reachability; does not impact active audio calls flowing through SBCE."
@@ -1375,9 +1405,9 @@
     {
       "gridPos": {
         "h": 4,
-        "w": 12,
+        "w": 6,
         "x": 12,
-        "y": 45
+        "y": 9
       },
       "id": 5,
       "title": "SIPAVSBCE2 (10.2.156.132) · 1m CPU Load",
@@ -1448,6 +1478,9 @@
           "calcs": [
             "lastNotNull"
           ]
+        },
+        "text": {
+          "valueSize": 22
         }
       },
       "description": "**What it shows:**\nPrimary SBCE 1-minute CPU load average per processor core.\n\n**Data source:**\nSNMPv3 `UCD-SNMP-MIB::laLoad.1` on SIPAVSBCE2 (10.2.156.132).\n\n**Why it matters:**\nMeasures compute workload on the SBC signaling and security processing engine.\n\n**Calculation:**\n1-minute load average normalized across CPU cores. Unit: Load average.\n\n**Interpretation:**\nNormal: 0.2 to 0.8. Values > 2.0 indicate high load; > 4.0 indicates processing queue backlog.\n\n**Collection and freshness:**\nPolled every 60 seconds.\n\n**Troubleshooting:**\nCheck active concurrent call count, TLS renegotiation rate, and DoS mitigation filters in SBCE.\n\n**Limitations:**\nOperating system load average; does not isolate crypto acceleration chip load."
@@ -1457,7 +1490,7 @@
         "h": 6,
         "w": 12,
         "x": 0,
-        "y": 49
+        "y": 36
       },
       "id": 6,
       "title": "SBCE CPU utilization history",
@@ -1578,7 +1611,7 @@
         "h": 6,
         "w": 12,
         "x": 12,
-        "y": 49
+        "y": 36
       },
       "id": 7,
       "title": "SBCE memory utilization history",
@@ -1696,10 +1729,10 @@
     },
     {
       "gridPos": {
-        "h": 5,
+        "h": 4,
         "w": 24,
         "x": 0,
-        "y": 55
+        "y": 42
       },
       "id": 8,
       "title": "SBCE Physical Interface Architecture & Operational Status",
@@ -1851,7 +1884,10 @@
             "lastNotNull"
           ]
         },
-        "orientation": "horizontal"
+        "orientation": "horizontal",
+        "text": {
+          "valueSize": 22
+        }
       },
       "description": "**What it shows:**\nOperational status of SBCE physical network interfaces (M1, M2, A1, B1).\n\n**Data source:**\nSNMPv3 `IF-MIB::ifOperStatus` on SIPAVSBCE2 (10.2.156.132).\n\n**Why it matters:**\nVerifies physical link state for management (M1), signaling/media internal (A1), and external trunks (B1).\n\n**Calculation:**\nInterface state: 1 = UP, 2 = DOWN.\n\n**Interpretation:**\nAll active operational interfaces must show UP (1). Any link down on A1/B1 drops call paths.\n\n**Collection and freshness:**\nPolled every 30 seconds.\n\n**Troubleshooting:**\nCheck physical cabling, SFP modules, and switchport status on connected core switches.\n\n**Limitations:**\nL2/L3 physical link state; does not verify SIP protocol handshakes across the link."
     },
@@ -1860,7 +1896,7 @@
         "h": 6,
         "w": 12,
         "x": 0,
-        "y": 60
+        "y": 46
       },
       "id": 9,
       "title": "Management Interface (M1) Traffic",
@@ -2018,7 +2054,7 @@
         "h": 6,
         "w": 12,
         "x": 12,
-        "y": 60
+        "y": 46
       },
       "id": 10,
       "title": "Signaling & Media Interface (A1) Traffic",
@@ -2174,7 +2210,7 @@
     {
       "gridPos": {
         "x": 0,
-        "y": 66,
+        "y": 52,
         "w": 24,
         "h": 6
       },
@@ -2274,7 +2310,7 @@
       "description": "Latest raw enterprise trap per device returned from Zabbix history for the selected interval. Receiver rejections require receiver diagnostics.",
       "gridPos": {
         "x": 0,
-        "y": 72,
+        "y": 58,
         "w": 24,
         "h": 7
       },

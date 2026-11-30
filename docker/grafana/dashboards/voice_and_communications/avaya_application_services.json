@@ -64,7 +64,7 @@
       "gridPos": {
         "x": 0,
         "y": 2,
-        "w": 12,
+        "w": 6,
         "h": 4
       },
       "id": 2,
@@ -124,15 +124,18 @@
           "calcs": [
             "lastNotNull"
           ]
+        },
+        "text": {
+          "valueSize": 22
         }
       },
       "description": "**What it shows:**\nICMP reachability and network availability of Avaya System Manager (SMGR 10.2.156.21).\n\n**Data source:**\nZabbix `icmpping` on host Hdq-AVSMGR (10.2.156.21).\n\n**Why it matters:**\nSMGR is the central administration, security certificate authority, and user database for the Aura architecture.\n\n**Calculation:**\nBinary flag: 1 = UP, 0 = DOWN.\n\n**Interpretation:**\n1 indicates SMGR host is reachable. 0 indicates management plane failure.\n\n**Collection and freshness:**\nPolled every 30 seconds.\n\n**Troubleshooting:**\nCheck SMGR VM state on VMware ESXi and core routing to management VLAN.\n\n**Limitations:**\nNetwork ping; does not verify SMGR JBoss web application health."
     },
     {
       "gridPos": {
-        "x": 12,
+        "x": 6,
         "y": 2,
-        "w": 12,
+        "w": 6,
         "h": 4
       },
       "id": 3,
@@ -192,15 +195,18 @@
           "calcs": [
             "lastNotNull"
           ]
+        },
+        "text": {
+          "valueSize": 22
         }
       },
       "description": "**What it shows:**\nICMP reachability and network availability of Avaya Aura Device Services (AADS 10.2.156.33).\n\n**Data source:**\nZabbix `icmpping` on host Hdq-AVAADS (10.2.156.33).\n\n**Why it matters:**\nAADS provides dynamic configuration, user authentication, and address book services for Avaya Workplace softphones.\n\n**Calculation:**\nBinary flag: 1 = UP, 0 = DOWN.\n\n**Interpretation:**\n1 indicates AADS is reachable. 0 prevents softphones from retrieving configuration profiles.\n\n**Collection and freshness:**\nPolled every 30 seconds.\n\n**Troubleshooting:**\nCheck AADS VM status in hypervisor and verify HTTPS certificate validity.\n\n**Limitations:**\nNetwork reachability; does not test OAuth user authentication."
     },
     {
       "gridPos": {
-        "x": 0,
-        "y": 6,
-        "w": 12,
+        "x": 12,
+        "y": 2,
+        "w": 6,
         "h": 4
       },
       "id": 4,
@@ -260,15 +266,18 @@
           "calcs": [
             "lastNotNull"
           ]
+        },
+        "text": {
+          "valueSize": 22
         }
       },
       "description": "**What it shows:**\nICMP reachability and network availability of Avaya Aura Web Gateway (AAWG 10.2.156.48).\n\n**Data source:**\nZabbix `icmpping` on host Hdq-AVAWG (10.2.156.48).\n\n**Why it matters:**\nAAWG enables WebRTC browser calling, audio/video conferencing transcoding, and mobility client gateway services.\n\n**Calculation:**\nBinary flag: 1 = UP, 0 = DOWN.\n\n**Interpretation:**\n1 indicates AAWG host is reachable. 0 disrupts WebRTC calling and mobile softphone media.\n\n**Collection and freshness:**\nPolled every 30 seconds.\n\n**Troubleshooting:**\nCheck AAWG hypervisor host and WebRTC media ports on connected firewall.\n\n**Limitations:**\nNetwork ping; does not verify WebRTC media transcoding sessions."
     },
     {
       "gridPos": {
-        "x": 12,
-        "y": 6,
-        "w": 12,
+        "x": 18,
+        "y": 2,
+        "w": 6,
         "h": 4
       },
       "id": 5,
@@ -328,6 +337,9 @@
           "calcs": [
             "lastNotNull"
           ]
+        },
+        "text": {
+          "valueSize": 22
         }
       },
       "description": "**What it shows:**\nICMP reachability and operational status of Avaya Breeze (10.2.156.51).\n\n**Data source:**\nZabbix `icmpping` on host Hdq-AVBRZ (10.2.156.51).\n\n**Why it matters:**\nAvaya Breeze hosts contextual collaboration snap-ins and automated customer engagement workflows.\n\n**Calculation:**\nBinary flag: 1 = UP, 0 = DOWN / OFFLINE.\n\n**Interpretation:**\nCurrent state is 0 (OFFLINE). Documented in Nawari registry as powered down by Avaya engineering.\n\n**Collection and freshness:**\nPolled every 30 seconds.\n\n**Troubleshooting:**\nNode is deliberately powered down in current infrastructure; power on VM if Breeze snap-ins are deployed.\n\n**Limitations:**\nNode is offline; telemetry reflects confirmed unreachability."
@@ -488,7 +500,7 @@
       "timeFrom": "5m",
       "gridPos": {
         "x": 0,
-        "y": 10,
+        "y": 6,
         "w": 12,
         "h": 6
       }
@@ -649,7 +661,7 @@
       "timeFrom": "5m",
       "gridPos": {
         "x": 12,
-        "y": 10,
+        "y": 6,
         "w": 12,
         "h": 6
       }
@@ -917,7 +929,7 @@
       ],
       "gridPos": {
         "x": 0,
-        "y": 16,
+        "y": 12,
         "w": 24,
         "h": 6
       }
@@ -927,7 +939,7 @@
         "h": 6,
         "w": 12,
         "x": 0,
-        "y": 22
+        "y": 18
       },
       "id": 6,
       "title": "Application Servers CPU Utilization (%)",
@@ -1077,7 +1089,7 @@
         "h": 6,
         "w": 12,
         "x": 12,
-        "y": 22
+        "y": 18
       },
       "id": 7,
       "title": "Application host active RAM history",
@@ -1225,7 +1237,7 @@
         "h": 6,
         "w": 12,
         "x": 0,
-        "y": 28
+        "y": 24
       },
       "id": 8,
       "title": "Root Filesystem Storage Consumption",
@@ -1373,7 +1385,7 @@
         "h": 6,
         "w": 12,
         "x": 12,
-        "y": 28
+        "y": 24
       },
       "id": 9,
       "title": "Application Management Traffic (eth0)",
@@ -1590,7 +1602,7 @@
         "h": 6,
         "w": 24,
         "x": 0,
-        "y": 34
+        "y": 30
       },
       "id": 10,
       "title": "Avaya system descriptions and Hdq-AVSMGR (10.2.156.21) alarms",

@@ -52,7 +52,7 @@
         }
       ],
       "options": {
-        "colorMode": "value",
+        "colorMode": "none",
         "graphMode": "none",
         "textMode": "value",
         "reduceOptions": {
@@ -157,7 +157,7 @@
             "lastNotNull"
           ]
         },
-        "colorMode": "value",
+        "colorMode": "none",
         "graphMode": "none",
         "textMode": "value"
       },

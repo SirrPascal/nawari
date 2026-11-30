@@ -5,6 +5,16 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1] / "docker/grafana/dashboards/voice_and_communications"
 
 
+def test_sbce_current_checks_share_compact_rows_with_neutral_missing_state():
+    model = json.loads((ROOT / "avaya_sbce_operational_health.json").read_text())
+    panels = {p["id"]: p for p in model["panels"]}
+    for ids in ((11, 3, 4, 20), (12, 14, 13, 15)):
+        cells = [panels[i]["gridPos"] for i in ids]
+        assert {g["w"] for g in cells} == {6}
+        assert len({g["y"] for g in cells}) == 1
+    assert panels[11]["options"]["colorMode"] == "none"
+
+
 def test_device_details_match_selected_identity_and_capabilities():
     source = json.loads((ROOT / "avaya_sbce_operational_health.json").read_text())
     for hostid, host, resources in [(11037, "Hdq-AVSBC-10.2.156.131-SBC", False),
