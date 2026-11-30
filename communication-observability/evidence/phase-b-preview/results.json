@@ -1,0 +1,709 @@
+{
+  "results": [
+    {
+      "uid": "nawari-avaya-apps",
+      "theme": "dark",
+      "width": 1280,
+      "height": 800,
+      "titleVisibleMs": 405,
+      "panelTitle": "Hdq-AVSMGR (10.2.156.21) · ICMP"
+    },
+    {
+      "uid": "nawari-avaya-apps",
+      "theme": "dark",
+      "width": 1440,
+      "height": 900,
+      "titleVisibleMs": 356,
+      "panelTitle": "Hdq-AVSMGR (10.2.156.21) · ICMP"
+    },
+    {
+      "uid": "nawari-avaya-apps",
+      "theme": "dark",
+      "width": 1920,
+      "height": 1080,
+      "titleVisibleMs": 365,
+      "panelTitle": "Hdq-AVSMGR (10.2.156.21) · ICMP"
+    },
+    {
+      "uid": "nawari-avaya-apps",
+      "theme": "dark",
+      "width": 2560,
+      "height": 1440,
+      "titleVisibleMs": 364,
+      "panelTitle": "Hdq-AVSMGR (10.2.156.21) · ICMP"
+    },
+    {
+      "uid": "nawari-avaya-apps",
+      "theme": "light",
+      "width": 1280,
+      "height": 800,
+      "titleVisibleMs": 331,
+      "panelTitle": "Hdq-AVSMGR (10.2.156.21) · ICMP"
+    },
+    {
+      "uid": "nawari-avaya-apps",
+      "theme": "light",
+      "width": 1440,
+      "height": 900,
+      "titleVisibleMs": 366,
+      "panelTitle": "Hdq-AVSMGR (10.2.156.21) · ICMP"
+    },
+    {
+      "uid": "nawari-avaya-apps",
+      "theme": "light",
+      "width": 1920,
+      "height": 1080,
+      "titleVisibleMs": 330,
+      "panelTitle": "Hdq-AVSMGR (10.2.156.21) · ICMP"
+    },
+    {
+      "uid": "nawari-avaya-apps",
+      "theme": "light",
+      "width": 2560,
+      "height": 1440,
+      "titleVisibleMs": 341,
+      "panelTitle": "Hdq-AVSMGR (10.2.156.21) · ICMP"
+    },
+    {
+      "uid": "nawari-cm-ha-ops",
+      "theme": "dark",
+      "width": 1280,
+      "height": 800,
+      "titleVisibleMs": 325,
+      "panelTitle": "Active CM Node"
+    },
+    {
+      "uid": "nawari-cm-ha-ops",
+      "theme": "dark",
+      "width": 1440,
+      "height": 900,
+      "titleVisibleMs": 361,
+      "panelTitle": "Active CM Node"
+    },
+    {
+      "uid": "nawari-cm-ha-ops",
+      "theme": "dark",
+      "width": 1920,
+      "height": 1080,
+      "titleVisibleMs": 371,
+      "panelTitle": "Active CM Node"
+    },
+    {
+      "uid": "nawari-cm-ha-ops",
+      "theme": "dark",
+      "width": 2560,
+      "height": 1440,
+      "titleVisibleMs": 387,
+      "panelTitle": "Active CM Node"
+    },
+    {
+      "uid": "nawari-cm-ha-ops",
+      "theme": "light",
+      "width": 1280,
+      "height": 800,
+      "titleVisibleMs": 341,
+      "panelTitle": "Active CM Node"
+    },
+    {
+      "uid": "nawari-cm-ha-ops",
+      "theme": "light",
+      "width": 1440,
+      "height": 900,
+      "titleVisibleMs": 386,
+      "panelTitle": "Active CM Node"
+    },
+    {
+      "uid": "nawari-cm-ha-ops",
+      "theme": "light",
+      "width": 1920,
+      "height": 1080,
+      "titleVisibleMs": 366,
+      "panelTitle": "Active CM Node"
+    },
+    {
+      "uid": "nawari-cm-ha-ops",
+      "theme": "light",
+      "width": 2560,
+      "height": 1440,
+      "titleVisibleMs": 338,
+      "panelTitle": "Active CM Node"
+    },
+    {
+      "uid": "nawari-avaya-fleet-overview",
+      "theme": "dark",
+      "width": 1280,
+      "height": 800,
+      "titleVisibleMs": 346,
+      "panelTitle": "CM-VIP (10.2.156.30) · Reachability"
+    },
+    {
+      "uid": "nawari-avaya-fleet-overview",
+      "theme": "dark",
+      "width": 1440,
+      "height": 900,
+      "titleVisibleMs": 369,
+      "panelTitle": "CM-VIP (10.2.156.30) · Reachability"
+    },
+    {
+      "uid": "nawari-avaya-fleet-overview",
+      "theme": "dark",
+      "width": 1920,
+      "height": 1080,
+      "titleVisibleMs": 382,
+      "panelTitle": "CM-VIP (10.2.156.30) · Reachability"
+    },
+    {
+      "uid": "nawari-avaya-fleet-overview",
+      "theme": "dark",
+      "width": 2560,
+      "height": 1440,
+      "titleVisibleMs": 372,
+      "panelTitle": "CM-VIP (10.2.156.30) · Reachability"
+    },
+    {
+      "uid": "nawari-avaya-fleet-overview",
+      "theme": "light",
+      "width": 1280,
+      "height": 800,
+      "titleVisibleMs": 335,
+      "panelTitle": "CM-VIP (10.2.156.30) · Reachability"
+    },
+    {
+      "uid": "nawari-avaya-fleet-overview",
+      "theme": "light",
+      "width": 1440,
+      "height": 900,
+      "titleVisibleMs": 363,
+      "panelTitle": "CM-VIP (10.2.156.30) · Reachability"
+    },
+    {
+      "uid": "nawari-avaya-fleet-overview",
+      "theme": "light",
+      "width": 1920,
+      "height": 1080,
+      "titleVisibleMs": 386,
+      "panelTitle": "CM-VIP (10.2.156.30) · Reachability"
+    },
+    {
+      "uid": "nawari-avaya-fleet-overview",
+      "theme": "light",
+      "width": 2560,
+      "height": 1440,
+      "titleVisibleMs": 402,
+      "panelTitle": "CM-VIP (10.2.156.30) · Reachability"
+    },
+    {
+      "uid": "nawari-sbce-health",
+      "theme": "dark",
+      "width": 1280,
+      "height": 800,
+      "titleVisibleMs": 279,
+      "panelTitle": "Hdq-AVSBC (10.2.156.131) · ICMP"
+    },
+    {
+      "uid": "nawari-sbce-health",
+      "theme": "dark",
+      "width": 1440,
+      "height": 900,
+      "titleVisibleMs": 356,
+      "panelTitle": "Hdq-AVSBC (10.2.156.131) · ICMP"
+    },
+    {
+      "uid": "nawari-sbce-health",
+      "theme": "dark",
+      "width": 1920,
+      "height": 1080,
+      "titleVisibleMs": 393,
+      "panelTitle": "Hdq-AVSBC (10.2.156.131) · ICMP"
+    },
+    {
+      "uid": "nawari-sbce-health",
+      "theme": "dark",
+      "width": 2560,
+      "height": 1440,
+      "titleVisibleMs": 359,
+      "panelTitle": "Hdq-AVSBC (10.2.156.131) · ICMP"
+    },
+    {
+      "uid": "nawari-sbce-health",
+      "theme": "light",
+      "width": 1280,
+      "height": 800,
+      "titleVisibleMs": 340,
+      "panelTitle": "Hdq-AVSBC (10.2.156.131) · ICMP"
+    },
+    {
+      "uid": "nawari-sbce-health",
+      "theme": "light",
+      "width": 1440,
+      "height": 900,
+      "titleVisibleMs": 352,
+      "panelTitle": "Hdq-AVSBC (10.2.156.131) · ICMP"
+    },
+    {
+      "uid": "nawari-sbce-health",
+      "theme": "light",
+      "width": 1920,
+      "height": 1080,
+      "titleVisibleMs": 346,
+      "panelTitle": "Hdq-AVSBC (10.2.156.131) · ICMP"
+    },
+    {
+      "uid": "nawari-sbce-health",
+      "theme": "light",
+      "width": 2560,
+      "height": 1440,
+      "titleVisibleMs": 431,
+      "panelTitle": "Hdq-AVSBC (10.2.156.131) · ICMP"
+    },
+    {
+      "uid": "nawari-voice-correlation",
+      "theme": "dark",
+      "width": 1280,
+      "height": 800,
+      "titleVisibleMs": 356,
+      "panelTitle": "Synthetic Call Outcome"
+    },
+    {
+      "uid": "nawari-voice-correlation",
+      "theme": "dark",
+      "width": 1440,
+      "height": 900,
+      "titleVisibleMs": 436,
+      "panelTitle": "Synthetic Call Outcome"
+    },
+    {
+      "uid": "nawari-voice-correlation",
+      "theme": "dark",
+      "width": 1920,
+      "height": 1080,
+      "titleVisibleMs": 353,
+      "panelTitle": "Synthetic Call Outcome"
+    },
+    {
+      "uid": "nawari-voice-correlation",
+      "theme": "dark",
+      "width": 2560,
+      "height": 1440,
+      "titleVisibleMs": 374,
+      "panelTitle": "Synthetic Call Outcome"
+    },
+    {
+      "uid": "nawari-voice-correlation",
+      "theme": "light",
+      "width": 1280,
+      "height": 800,
+      "titleVisibleMs": 359,
+      "panelTitle": "Synthetic Call Outcome"
+    },
+    {
+      "uid": "nawari-voice-correlation",
+      "theme": "light",
+      "width": 1440,
+      "height": 900,
+      "titleVisibleMs": 366,
+      "panelTitle": "Synthetic Call Outcome"
+    },
+    {
+      "uid": "nawari-voice-correlation",
+      "theme": "light",
+      "width": 1920,
+      "height": 1080,
+      "titleVisibleMs": 370,
+      "panelTitle": "Synthetic Call Outcome"
+    },
+    {
+      "uid": "nawari-voice-correlation",
+      "theme": "light",
+      "width": 2560,
+      "height": 1440,
+      "titleVisibleMs": 363,
+      "panelTitle": "Synthetic Call Outcome"
+    },
+    {
+      "uid": "nawari-voice-service-assurance",
+      "theme": "dark",
+      "width": 1280,
+      "height": 800,
+      "titleVisibleMs": 280,
+      "panelTitle": "Call Transaction Outcome"
+    },
+    {
+      "uid": "nawari-voice-service-assurance",
+      "theme": "dark",
+      "width": 1440,
+      "height": 900,
+      "titleVisibleMs": 355,
+      "panelTitle": "Call Transaction Outcome"
+    },
+    {
+      "uid": "nawari-voice-service-assurance",
+      "theme": "dark",
+      "width": 1920,
+      "height": 1080,
+      "titleVisibleMs": 373,
+      "panelTitle": "Call Transaction Outcome"
+    },
+    {
+      "uid": "nawari-voice-service-assurance",
+      "theme": "dark",
+      "width": 2560,
+      "height": 1440,
+      "titleVisibleMs": 350,
+      "panelTitle": "Call Transaction Outcome"
+    },
+    {
+      "uid": "nawari-voice-service-assurance",
+      "theme": "light",
+      "width": 1280,
+      "height": 800,
+      "titleVisibleMs": 340,
+      "panelTitle": "Call Transaction Outcome"
+    },
+    {
+      "uid": "nawari-voice-service-assurance",
+      "theme": "light",
+      "width": 1440,
+      "height": 900,
+      "titleVisibleMs": 356,
+      "panelTitle": "Call Transaction Outcome"
+    },
+    {
+      "uid": "nawari-voice-service-assurance",
+      "theme": "light",
+      "width": 1920,
+      "height": 1080,
+      "titleVisibleMs": 358,
+      "panelTitle": "Call Transaction Outcome"
+    },
+    {
+      "uid": "nawari-voice-service-assurance",
+      "theme": "light",
+      "width": 2560,
+      "height": 1440,
+      "titleVisibleMs": 367,
+      "panelTitle": "Call Transaction Outcome"
+    },
+    {
+      "uid": "nawari-comm-overview",
+      "theme": "dark",
+      "width": 1280,
+      "height": 800,
+      "titleVisibleMs": 344,
+      "panelTitle": "Avaya Core Telephony Platform Availability Grid [REAL — ZABBIX]"
+    },
+    {
+      "uid": "nawari-comm-overview",
+      "theme": "dark",
+      "width": 1440,
+      "height": 900,
+      "titleVisibleMs": 387,
+      "panelTitle": "Avaya Core Telephony Platform Availability Grid [REAL — ZABBIX]"
+    },
+    {
+      "uid": "nawari-comm-overview",
+      "theme": "dark",
+      "width": 1920,
+      "height": 1080,
+      "titleVisibleMs": 375,
+      "panelTitle": "Avaya Core Telephony Platform Availability Grid [REAL — ZABBIX]"
+    },
+    {
+      "uid": "nawari-comm-overview",
+      "theme": "dark",
+      "width": 2560,
+      "height": 1440,
+      "titleVisibleMs": 376,
+      "panelTitle": "Avaya Core Telephony Platform Availability Grid [REAL — ZABBIX]"
+    },
+    {
+      "uid": "nawari-comm-overview",
+      "theme": "light",
+      "width": 1280,
+      "height": 800,
+      "titleVisibleMs": 334,
+      "panelTitle": "Avaya Core Telephony Platform Availability Grid [REAL — ZABBIX]"
+    },
+    {
+      "uid": "nawari-comm-overview",
+      "theme": "light",
+      "width": 1440,
+      "height": 900,
+      "titleVisibleMs": 356,
+      "panelTitle": "Avaya Core Telephony Platform Availability Grid [REAL — ZABBIX]"
+    },
+    {
+      "uid": "nawari-comm-overview",
+      "theme": "light",
+      "width": 1920,
+      "height": 1080,
+      "titleVisibleMs": 359,
+      "panelTitle": "Avaya Core Telephony Platform Availability Grid [REAL — ZABBIX]"
+    },
+    {
+      "uid": "nawari-comm-overview",
+      "theme": "light",
+      "width": 2560,
+      "height": 1440,
+      "titleVisibleMs": 349,
+      "panelTitle": "Avaya Core Telephony Platform Availability Grid [REAL — ZABBIX]"
+    },
+    {
+      "uid": "nawari-voice-intelligence",
+      "theme": "dark",
+      "width": 1280,
+      "height": 800,
+      "titleVisibleMs": 340,
+      "panelTitle": "Synthetic Call Setup & Duration"
+    },
+    {
+      "uid": "nawari-voice-intelligence",
+      "theme": "dark",
+      "width": 1440,
+      "height": 900,
+      "titleVisibleMs": 369,
+      "panelTitle": "Synthetic Call Setup & Duration"
+    },
+    {
+      "uid": "nawari-voice-intelligence",
+      "theme": "dark",
+      "width": 1920,
+      "height": 1080,
+      "titleVisibleMs": 361,
+      "panelTitle": "Synthetic Call Setup & Duration"
+    },
+    {
+      "uid": "nawari-voice-intelligence",
+      "theme": "dark",
+      "width": 2560,
+      "height": 1440,
+      "titleVisibleMs": 363,
+      "panelTitle": "Synthetic Call Setup & Duration"
+    },
+    {
+      "uid": "nawari-voice-intelligence",
+      "theme": "light",
+      "width": 1280,
+      "height": 800,
+      "titleVisibleMs": 371,
+      "panelTitle": "Synthetic Call Setup & Duration"
+    },
+    {
+      "uid": "nawari-voice-intelligence",
+      "theme": "light",
+      "width": 1440,
+      "height": 900,
+      "titleVisibleMs": 345,
+      "panelTitle": "Synthetic Call Setup & Duration"
+    },
+    {
+      "uid": "nawari-voice-intelligence",
+      "theme": "light",
+      "width": 1920,
+      "height": 1080,
+      "titleVisibleMs": 388,
+      "panelTitle": "Synthetic Call Setup & Duration"
+    },
+    {
+      "uid": "nawari-voice-intelligence",
+      "theme": "light",
+      "width": 2560,
+      "height": 1440,
+      "titleVisibleMs": 352,
+      "panelTitle": "Synthetic Call Setup & Duration"
+    },
+    {
+      "uid": "nawari-sbce-10864",
+      "theme": "dark",
+      "width": 1280,
+      "height": 800,
+      "titleVisibleMs": 336,
+      "panelTitle": "SIPAVSBCE2 (10.2.156.132) · ICMP"
+    },
+    {
+      "uid": "nawari-sbce-10864",
+      "theme": "dark",
+      "width": 1440,
+      "height": 900,
+      "titleVisibleMs": 346,
+      "panelTitle": "SIPAVSBCE2 (10.2.156.132) · ICMP"
+    },
+    {
+      "uid": "nawari-sbce-10864",
+      "theme": "dark",
+      "width": 1920,
+      "height": 1080,
+      "titleVisibleMs": 358,
+      "panelTitle": "SIPAVSBCE2 (10.2.156.132) · ICMP"
+    },
+    {
+      "uid": "nawari-sbce-10864",
+      "theme": "dark",
+      "width": 2560,
+      "height": 1440,
+      "titleVisibleMs": 374,
+      "panelTitle": "SIPAVSBCE2 (10.2.156.132) · ICMP"
+    },
+    {
+      "uid": "nawari-sbce-10864",
+      "theme": "light",
+      "width": 1280,
+      "height": 800,
+      "titleVisibleMs": 331,
+      "panelTitle": "SIPAVSBCE2 (10.2.156.132) · ICMP"
+    },
+    {
+      "uid": "nawari-sbce-10864",
+      "theme": "light",
+      "width": 1440,
+      "height": 900,
+      "titleVisibleMs": 355,
+      "panelTitle": "SIPAVSBCE2 (10.2.156.132) · ICMP"
+    },
+    {
+      "uid": "nawari-sbce-10864",
+      "theme": "light",
+      "width": 1920,
+      "height": 1080,
+      "titleVisibleMs": 363,
+      "panelTitle": "SIPAVSBCE2 (10.2.156.132) · ICMP"
+    },
+    {
+      "uid": "nawari-sbce-10864",
+      "theme": "light",
+      "width": 2560,
+      "height": 1440,
+      "titleVisibleMs": 373,
+      "panelTitle": "SIPAVSBCE2 (10.2.156.132) · ICMP"
+    },
+    {
+      "uid": "nawari-sbce-11037",
+      "theme": "dark",
+      "width": 1280,
+      "height": 800,
+      "titleVisibleMs": 320,
+      "panelTitle": "Hdq-AVSBC (10.2.156.131) · ICMP"
+    },
+    {
+      "uid": "nawari-sbce-11037",
+      "theme": "dark",
+      "width": 1440,
+      "height": 900,
+      "titleVisibleMs": 345,
+      "panelTitle": "Hdq-AVSBC (10.2.156.131) · ICMP"
+    },
+    {
+      "uid": "nawari-sbce-11037",
+      "theme": "dark",
+      "width": 1920,
+      "height": 1080,
+      "titleVisibleMs": 365,
+      "panelTitle": "Hdq-AVSBC (10.2.156.131) · ICMP"
+    },
+    {
+      "uid": "nawari-sbce-11037",
+      "theme": "dark",
+      "width": 2560,
+      "height": 1440,
+      "titleVisibleMs": 345,
+      "panelTitle": "Hdq-AVSBC (10.2.156.131) · ICMP"
+    },
+    {
+      "uid": "nawari-sbce-11037",
+      "theme": "light",
+      "width": 1280,
+      "height": 800,
+      "titleVisibleMs": 345,
+      "panelTitle": "Hdq-AVSBC (10.2.156.131) · ICMP"
+    },
+    {
+      "uid": "nawari-sbce-11037",
+      "theme": "light",
+      "width": 1440,
+      "height": 900,
+      "titleVisibleMs": 371,
+      "panelTitle": "Hdq-AVSBC (10.2.156.131) · ICMP"
+    },
+    {
+      "uid": "nawari-sbce-11037",
+      "theme": "light",
+      "width": 1920,
+      "height": 1080,
+      "titleVisibleMs": 365,
+      "panelTitle": "Hdq-AVSBC (10.2.156.131) · ICMP"
+    },
+    {
+      "uid": "nawari-sbce-11037",
+      "theme": "light",
+      "width": 2560,
+      "height": 1440,
+      "titleVisibleMs": 360,
+      "panelTitle": "Hdq-AVSBC (10.2.156.131) · ICMP"
+    },
+    {
+      "uid": "nawari-avaya-resources",
+      "theme": "dark",
+      "width": 1280,
+      "height": 800,
+      "titleVisibleMs": 347,
+      "panelTitle": "CPU Utilization"
+    },
+    {
+      "uid": "nawari-avaya-resources",
+      "theme": "dark",
+      "width": 1440,
+      "height": 900,
+      "titleVisibleMs": 372,
+      "panelTitle": "CPU Utilization"
+    },
+    {
+      "uid": "nawari-avaya-resources",
+      "theme": "dark",
+      "width": 1920,
+      "height": 1080,
+      "titleVisibleMs": 359,
+      "panelTitle": "CPU Utilization"
+    },
+    {
+      "uid": "nawari-avaya-resources",
+      "theme": "dark",
+      "width": 2560,
+      "height": 1440,
+      "titleVisibleMs": 367,
+      "panelTitle": "CPU Utilization"
+    },
+    {
+      "uid": "nawari-avaya-resources",
+      "theme": "light",
+      "width": 1280,
+      "height": 800,
+      "titleVisibleMs": 381,
+      "panelTitle": "CPU Utilization"
+    },
+    {
+      "uid": "nawari-avaya-resources",
+      "theme": "light",
+      "width": 1440,
+      "height": 900,
+      "titleVisibleMs": 367,
+      "panelTitle": "CPU Utilization"
+    },
+    {
+      "uid": "nawari-avaya-resources",
+      "theme": "light",
+      "width": 1920,
+      "height": 1080,
+      "titleVisibleMs": 370,
+      "panelTitle": "CPU Utilization"
+    },
+    {
+      "uid": "nawari-avaya-resources",
+      "theme": "light",
+      "width": 2560,
+      "height": 1440,
+      "titleVisibleMs": 367,
+      "panelTitle": "CPU Utilization"
+    }
+  ],
+  "errors": []
+}

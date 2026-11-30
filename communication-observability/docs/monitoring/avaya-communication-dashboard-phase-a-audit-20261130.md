@@ -12,13 +12,19 @@
 
 ## Decision
 
-Phase B is **not ready for approval**. The deployed JSON is structurally valid and the
-Grafana, Zabbix, Loki and HOMER data sources report healthy connections, but the browser
-runtime does not render dashboard panels. All 72 required captures reached their target
-dashboard and showed dashboard navigation, but the panel canvas remained blank because
-Grafana failed to preload `grafana-lokiexplore-app`. The browser recorded a 404 while
-resolving `react/jsx-runtime` from that plugin. Layout, typography, contrast and click
-behavior therefore cannot yet receive visual acceptance.
+Phase B was **not ready for approval at the time of this audit**. The deployed JSON was
+structurally valid and the Grafana, Zabbix, Loki and HOMER data sources reported healthy
+connections, but the Phase A browser harness did not capture dashboard panels. All 72
+required captures reached their target dashboard and showed dashboard navigation. The
+same run recorded a `grafana-lokiexplore-app` preload 404 while resolving
+`react/jsx-runtime`.
+
+Subsequent reproduction with valid authentication showed that panels can render while the
+same plugin error is present. The original harness also selected the obsolete
+`[data-panelid]` DOM attribute. The Phase A evidence therefore establishes two concurrent
+defects—an incompatible optional plugin and an invalid render-detection selector—but does
+not establish that the plugin caused the blank captures. Layout, typography, contrast and
+click behavior remained unverified by this Phase A run.
 
 The audit also found no implemented device-specific drill-down contract, divergent source
 files sharing production UIDs, one HOMER table that ignores the selected time range, and
@@ -80,17 +86,19 @@ the other representation without allowing two divergent files to own one UID.
 
 ## Critical and high-priority findings
 
-### P0 — Browser rendering is globally blocked
+### P0 — Phase A browser acceptance harness is invalid
 
 Every required capture reached the correct dashboard URL and retained `from=now-24h` and
-`to=now`. The top-level dashboard links were visible, but no panel rendered. The repeated
-console failure was:
+`to=now`. The top-level dashboard links were visible, but the capture harness did not find
+panels using its selected DOM attribute. The repeated console failure was:
 
 `Could not load plugin ... grafana-lokiexplore-app ... react/jsx-runtime ... 404 Not Found`
 
-This is a Grafana frontend/plugin-loading defect, not evidence that the dashboards contain
-no data. Fix and retest this first. Light/dark contrast, dimensions, typography, scrolling,
-legend readability and click interactions remain **unverified**, not passed.
+The plugin failure is a real Grafana frontend defect, but later authenticated reproduction
+proved it was not sufficient to prevent panels from rendering. Update the selector,
+isolate or repair the optional plugin, and retest. Light/dark contrast, dimensions,
+typography, scrolling, legend readability and click interactions remain **unverified** by
+this Phase A evidence, not passed.
 
 ### P0 — Duplicate production UIDs have divergent source definitions
 
@@ -267,6 +275,7 @@ only be considered after the native approach is proven.
 
 ## Approval recommendation
 
-Approve Phase B only after the browser runtime renders panels again and the canonical source
-and device-identity contracts are accepted. The first implementation should be a narrow,
-testable device-navigation slice, not a simultaneous redesign of every dashboard.
+Approve Phase B only after a corrected browser harness verifies rendered panels and the
+canonical source and device-identity contracts are accepted. The first implementation
+should be a narrow, testable device-navigation slice, not a simultaneous redesign of every
+dashboard.
