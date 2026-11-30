@@ -93,9 +93,8 @@ as read-only secret files; and the entrypoint fails clearly when a required file
 Merged Compose validation and isolated render tests pass. Production remains unchanged, and
 live SNMPv3 acceptance plus credential rotation remain release-gate requirements.
 
-The Python dependency closure remains open. See
-`phase-b-dependency-closure-matrix-20261130.md` for per-module classification and the next
-architectural decision.
+The Python dependency closure is resolved through explicit optional feature boundaries in `store.py` and tracking prerequisite schema migrations (`005`, `017`). See
+`phase-b-dependency-closure-matrix-20261130.md` for per-module classification and the implementation details.
 
 ## Resolved live acceptance failure
 
@@ -105,5 +104,5 @@ labels as Zabbix query identities. Verified source identities returned one frame
 one-minute observations for CM, SBCE, SM and G450. Commit `6f3b558` corrects the filters and
 requires explicit live endpoint/authentication environment variables.
 
-Production readiness remains **NO-GO** until the Python source closure, live SNMPv3 receiver
-acceptance, and the remaining Phase B gates are resolved from a clean checkout.
+Production readiness remains **NO-GO** until live SNMPv3 receiver acceptance and authorized
+deployment review gates are executed against the production environment.

@@ -19,22 +19,9 @@ import uuid
 
 from .synthetic_measurement import result_fields
 from . import (
-    assurance,
-    cisco_access_audit,
-    cisco_compliance,
-    cisco_interface_telemetry,
     contracts,
-    event_time,
-    fault_localization,
     identity,
-    macbook_collector,
-    otel_engine,
-    platform_health,
-    resilience,
-    synthetic_runner,
     topology,
-    zabbix_connector,
-    zabbix_sync,
 )
 
 
@@ -203,19 +190,107 @@ class Store:
         self.clock = clock
         self.reconciler = identity.EndpointReconciler()
         self.topology_reconciler = topology.TopologyReconciler()
-        self.assurance = assurance.Assurance(self)
-        self.synthetic_engine = synthetic_runner.SyntheticTestEngine(self)
-        self.macbook_manager = macbook_collector.MacBookExperienceManager(self)
-        self.otel_pipeline = otel_engine.OpenTelemetryPipeline()
-        self.interface_telemetry = cisco_interface_telemetry.DeviceInterfaceManager(self)
-        self.platform_health = platform_health.PlatformHealthEngine(self)
-        self.resilience_engine = resilience.PlatformResilienceEngine(self)
-        self.fault_localization_engine = fault_localization.FaultLocalizationEngine()
+        self._assurance = None
+        self._synthetic_engine = None
+        self._macbook_manager = None
+        self._otel_pipeline = None
+        self._interface_telemetry = None
+        self._platform_health = None
+        self._resilience_engine = None
+        self._fault_localization_engine = None
         self.zabbix_worker = None
         self.zabbix_synthetics = None
         if migrate:
             self.db.migrate()
             self._reconcile_service_profiles()
+
+    @property
+    def assurance(self):
+        if self._assurance is None:
+            from . import assurance
+            self._assurance = assurance.Assurance(self)
+        return self._assurance
+
+    @assurance.setter
+    def assurance(self, value):
+        self._assurance = value
+
+    @property
+    def synthetic_engine(self):
+        if self._synthetic_engine is None:
+            from . import synthetic_runner
+            self._synthetic_engine = synthetic_runner.SyntheticTestEngine(self)
+        return self._synthetic_engine
+
+    @synthetic_engine.setter
+    def synthetic_engine(self, value):
+        self._synthetic_engine = value
+
+    @property
+    def macbook_manager(self):
+        if self._macbook_manager is None:
+            from . import macbook_collector
+            self._macbook_manager = macbook_collector.MacBookExperienceManager(self)
+        return self._macbook_manager
+
+    @macbook_manager.setter
+    def macbook_manager(self, value):
+        self._macbook_manager = value
+
+    @property
+    def otel_pipeline(self):
+        if self._otel_pipeline is None:
+            from . import otel_engine
+            self._otel_pipeline = otel_engine.OpenTelemetryPipeline()
+        return self._otel_pipeline
+
+    @otel_pipeline.setter
+    def otel_pipeline(self, value):
+        self._otel_pipeline = value
+
+    @property
+    def interface_telemetry(self):
+        if self._interface_telemetry is None:
+            from . import cisco_interface_telemetry
+            self._interface_telemetry = cisco_interface_telemetry.DeviceInterfaceManager(self)
+        return self._interface_telemetry
+
+    @interface_telemetry.setter
+    def interface_telemetry(self, value):
+        self._interface_telemetry = value
+
+    @property
+    def platform_health(self):
+        if self._platform_health is None:
+            from . import platform_health
+            self._platform_health = platform_health.PlatformHealthEngine(self)
+        return self._platform_health
+
+    @platform_health.setter
+    def platform_health(self, value):
+        self._platform_health = value
+
+    @property
+    def resilience_engine(self):
+        if self._resilience_engine is None:
+            from . import resilience
+            self._resilience_engine = resilience.PlatformResilienceEngine(self)
+        return self._resilience_engine
+
+    @resilience_engine.setter
+    def resilience_engine(self, value):
+        self._resilience_engine = value
+
+    @property
+    def fault_localization_engine(self):
+        if self._fault_localization_engine is None:
+            from . import fault_localization
+            self._fault_localization_engine = fault_localization.FaultLocalizationEngine()
+        return self._fault_localization_engine
+
+    @fault_localization_engine.setter
+    def fault_localization_engine(self, value):
+        self._fault_localization_engine = value
 
     def _reconcile_service_profiles(self):
         """Idempotently connect historical profiles to canonical service identities."""
@@ -1204,6 +1279,7 @@ class Store:
             return dev_id
 
     def init_zabbix_sync(self, url: str = None, token: str = None, tenant: str = "default", auto_start: bool = False, sync_interval_seconds: float = 60.0, **kwargs):
+        from . import zabbix_sync
         connector = self.get_zabbix_connector(url=url, token=token)
         self.zabbix_worker = zabbix_sync.ZabbixSyncWorker(self, connector, tenant=tenant, sync_interval_seconds=sync_interval_seconds)
         if auto_start:
@@ -1219,6 +1295,7 @@ class Store:
             token = os.environ.get("ZBX_API_TOKEN")
         if not token and os.environ.get("ZBX_API_TOKEN_FILE"):
             token = Path(os.environ["ZBX_API_TOKEN_FILE"]).read_text().strip()
+        from . import zabbix_connector
         return zabbix_connector.ZabbixConnector(url=url, token=token)
 
     def get_zabbix_synthetics(self, tenant: str = "default"):
@@ -1951,6 +2028,7 @@ class Store:
         contracts.identifier(endpoint_id)
         endpoint = self.get_endpoint(tenant, endpoint_id)
         if not endpoint:
+            from . import macbook_collector
             hw = macbook_collector.get_macbook_hardware_info()
             if endpoint_id in {"current", "me", "macbook"} or endpoint_id == hw.get("chassis_uuid"):
                 recon = self.reconcile_macbook_host(tenant)
@@ -1975,6 +2053,7 @@ class Store:
         contracts.identifier(endpoint_id)
         endpoint = self.get_endpoint(tenant, endpoint_id)
         if not endpoint:
+            from . import macbook_collector
             hw = macbook_collector.get_macbook_hardware_info()
             if endpoint_id in {"current", "me", "macbook"} or endpoint_id == hw.get("chassis_uuid"):
                 recon = self.reconcile_macbook_host(tenant)
@@ -2143,6 +2222,7 @@ class Store:
         endpoint = self.get_endpoint(tenant, endpoint_id)
         if not endpoint or not endpoint.get("chassis_uuid"):
             return False
+        from . import macbook_collector
         identity = macbook_collector.get_macbook_hardware_info()
         return endpoint["chassis_uuid"].lower() == (identity.get("chassis_uuid") or "").lower()
 
@@ -2656,6 +2736,7 @@ class Store:
             except (ValueError, TypeError):
                 severity = 2
 
+        from . import event_time
         source_at, timestamp_quality = event_time.source_time(alert_data)
         if source_at is not None and source_at > now + 300:
             timestamp_quality = "future_skew"
@@ -2684,20 +2765,50 @@ class Store:
                     "WHERE tenant=? AND (device_id=? OR management_ip=? OR name=? OR zabbix_hostid=?)",
                     (tenant, raw_entity_id, raw_entity_id, raw_entity_id, raw_entity_id),
                 )
+                if not dev:
+                    # Fallback lookup via extra Zabbix identifiers or canonical_device_identities
+                    alt_keys = [
+                        str(v).strip()
+                        for v in (
+                            alert_data.get("hostid"),
+                            alert_data.get("technical_host"),
+                            alert_data.get("management_ip"),
+                            alert_data.get("display_name"),
+                            raw_entity_id,
+                        )
+                        if v
+                    ]
+                    for k in alt_keys:
+                        dev = s.one(
+                            "SELECT device_id, site_id, device_role, name FROM network_devices "
+                            "WHERE tenant=? AND (device_id=? OR management_ip=? OR name=? OR zabbix_hostid=?)",
+                            (tenant, k, k, k, k),
+                        )
+                        if dev:
+                            break
                 if dev:
                     canonical_entity_id = dev["device_id"]
                 else:
-                    ep = s.one(
-                        "SELECT endpoint_id, primary_hostname FROM endpoint_registry "
-                        "WHERE tenant=? AND (endpoint_id=? OR primary_hostname=? OR mac_address=?)",
-                        (tenant, raw_entity_id, raw_entity_id, raw_entity_id),
+                    canon_rec = s.one(
+                        "SELECT canonical_id FROM canonical_device_identities "
+                        "WHERE canonical_id=? OR zabbix_host_id=? OR zabbix_technical_host=? "
+                        "OR zabbix_visible_name=? OR preferred_display_name=? OR primary_ip=? OR solarwinds_caption=?",
+                        (raw_entity_id, raw_entity_id, raw_entity_id, raw_entity_id, raw_entity_id, raw_entity_id, raw_entity_id),
                     )
-                    if ep:
-                        canonical_entity_id = ep["endpoint_id"]
-                        entity_type = "endpoint"
+                    if canon_rec:
+                        canonical_entity_id = canon_rec["canonical_id"]
                     else:
-                        canonical_entity_id = raw_entity_id
-                        is_provisional = True
+                        ep = s.one(
+                            "SELECT endpoint_id, primary_hostname FROM endpoint_registry "
+                            "WHERE tenant=? AND (endpoint_id=? OR primary_hostname=? OR mac_address=?)",
+                            (tenant, raw_entity_id, raw_entity_id, raw_entity_id),
+                        )
+                        if ep:
+                            canonical_entity_id = ep["endpoint_id"]
+                            entity_type = "endpoint"
+                        else:
+                            canonical_entity_id = raw_entity_id
+                            is_provisional = True
 
             # 2. Environment Isolation Guard
             is_lab_event = (
@@ -3236,6 +3347,7 @@ class Store:
                 "SELECT * FROM alert_source_events WHERE tenant=? ORDER BY ingested_at DESC LIMIT ? OFFSET ?",
                 (tenant, max(1, min(limit, 200)), max(0, offset)),
             )
+        from . import event_time
         for row in rows:
             source_at, quality = event_time.source_time(json.loads(row["raw_payload_json"]))
             if source_at is not None and source_at > row["ingested_at"] + 300:
@@ -3396,6 +3508,7 @@ class Store:
     def ingest_mac_table(self, tenant: str, device_id: str, entries: List[Any]):
         contracts.identifier(tenant)
         contracts.identifier(device_id)
+        from . import cisco_access_audit
         with self.db.transaction() as s:
             for entry in entries:
                 if isinstance(entry, dict):
@@ -3420,6 +3533,7 @@ class Store:
                 )
 
     def ingest_endpoint_l2_attachment(self, attachment: Any):
+        from . import cisco_access_audit
         if isinstance(attachment, dict):
             tenant = attachment["tenant"]
             ep_id = attachment["endpoint_id"]
@@ -3463,6 +3577,7 @@ class Store:
     def reconcile_endpoint_l2_attachment(self, tenant: str, endpoint_id: str) -> Optional[Dict[str, Any]]:
         contracts.identifier(tenant)
         contracts.identifier(endpoint_id)
+        from . import cisco_access_audit
 
         if endpoint_id in {"current", "me", "macbook"}:
             recon = self.reconcile_macbook_host(tenant)
@@ -3577,6 +3692,7 @@ class Store:
         contracts.identifier(tenant)
         contracts.identifier(device_id)
 
+        from . import cisco_compliance
         auditor = cisco_compliance.CiscoComplianceAuditor()
         findings, score = auditor.audit_device(tenant, device_id, running_config)
 
@@ -4276,6 +4392,7 @@ class Store:
                 "WHERE tenant=? AND ingested_at>=? ORDER BY ingested_at DESC LIMIT 100",
                 (tenant, now - 3600),
             )
+            from . import event_time
             for row in alert_lag_rows:
                 source_at, quality = event_time.source_time(json.loads(row["raw_payload_json"]))
                 if quality == "source_reported" and source_at <= row["ingested_at"]:
@@ -4397,6 +4514,7 @@ class Store:
         samples: List[Dict[str, Any]],
     ) -> int:
         contracts.identifier(tenant)
+        from . import cisco_interface_telemetry
         counter_samples = [
             cisco_interface_telemetry.InterfaceCounterSample(
                 tenant=tenant,
@@ -4588,6 +4706,7 @@ class Store:
             raise ValueError("no_source_path_evidence_available")
         if len(paths)>100:
             raise ValueError('path_evidence_limit')
+        from . import assurance, fault_localization
         engine = fault_localization.FaultLocalizationEngine()
         measured_paths = []
         for item in paths:
@@ -5138,3 +5257,107 @@ class Store:
         if not hasattr(self, "_alert_watchdog"):
             self._alert_watchdog = AlertWatchdog(self)
         return self._alert_watchdog
+
+    def get_email_service(self, config=None, transport=None):
+        from .enterprise_email import EnterpriseEmailService
+        if config is not None or transport is not None or not hasattr(self, "_email_service"):
+            svc = EnterpriseEmailService(self, config=config, transport=transport, clock=self.clock)
+            if config is None and transport is None:
+                self._email_service = svc
+            return svc
+        return self._email_service
+
+    def acknowledge_incident_with_audit(self, tenant: str, incident_id: str, actor: str, notes: str = "") -> Dict[str, Any]:
+        contracts.identifier(tenant)
+        now = self.clock()
+        esc = self.get_escalation_engine()
+        esc_res = esc.acknowledge_incident(incident_id, acknowledged_by=actor, notes=notes)
+        with self.db.transaction() as s:
+            existing = s.one("SELECT incident_id FROM persistent_incidents WHERE tenant=? AND incident_id=?", (tenant, incident_id))
+            if existing:
+                s.execute(
+                    "UPDATE persistent_incidents SET updated_at=? WHERE tenant=? AND incident_id=?",
+                    (now, tenant, incident_id),
+                )
+                tl_id = f"tl-{uuid.uuid4().hex[:12]}"
+                s.execute(
+                    "INSERT INTO incident_timeline(event_id, tenant, incident_id, event_time, event_type, description, data_json) "
+                    "VALUES (?, ?, ?, ?, 'incident_acknowledged', ?, ?)",
+                    (tl_id, tenant, incident_id, now, f"Acknowledged by {actor}", json.dumps({"actor": actor, "notes": notes})),
+                )
+        self.get_email_service().record_lifecycle_event(
+            tenant=tenant,
+            incident_id=incident_id,
+            event_type="acknowledged",
+            old_value="investigating",
+            new_value="acknowledged",
+            actor=actor,
+            notes=notes,
+        )
+        return {"status": "acknowledged", "incident_id": incident_id, "acknowledged_by": actor, "escalation": esc_res}
+
+    def resolve_incident_with_audit(self, tenant: str, incident_id: str, actor: str, notes: str = "") -> Dict[str, Any]:
+        contracts.identifier(tenant)
+        now = self.clock()
+        self.get_escalation_engine().resolve_escalation(incident_id)
+        with self.db.transaction() as s:
+            existing = s.one("SELECT * FROM persistent_incidents WHERE tenant=? AND incident_id=?", (tenant, incident_id))
+            old_state = existing["state"] if existing else "unknown"
+            if existing:
+                s.execute(
+                    "UPDATE persistent_incidents SET state='resolved', resolved_at=?, updated_at=? WHERE tenant=? AND incident_id=?",
+                    (now, now, tenant, incident_id),
+                )
+                tl_id = f"tl-{uuid.uuid4().hex[:12]}"
+                s.execute(
+                    "INSERT INTO incident_timeline(event_id, tenant, incident_id, event_time, event_type, description, data_json) "
+                    "VALUES (?, ?, ?, ?, 'incident_resolved', ?, ?)",
+                    (tl_id, tenant, incident_id, now, f"Resolved by {actor}", json.dumps({"actor": actor, "notes": notes})),
+                )
+        self.get_email_service().record_lifecycle_event(
+            tenant=tenant,
+            incident_id=incident_id,
+            event_type="recovered",
+            old_value=old_state,
+            new_value="resolved",
+            actor=actor,
+            notes=notes,
+        )
+        return {"status": "resolved", "incident_id": incident_id, "resolved_by": actor, "resolved_at": now}
+
+    def get_asset(self, tenant: str, asset_id: str):
+        from .asset_service import AssetService
+        if not hasattr(self, "_asset_service"):
+            self._asset_service = AssetService(self)
+        return self._asset_service.get_asset(tenant, asset_id)
+
+    def get_asset_health(self, tenant: str, asset_id: str):
+        from .asset_service import AssetService
+        if not hasattr(self, "_asset_service"):
+            self._asset_service = AssetService(self)
+        return self._asset_service.get_asset_health(tenant, asset_id)
+
+    def get_asset_dependencies(self, tenant: str, asset_id: str):
+        from .asset_service import AssetService
+        if not hasattr(self, "_asset_service"):
+            self._asset_service = AssetService(self)
+        return self._asset_service.get_asset_dependencies(tenant, asset_id)
+
+    def get_incident_evidence(self, tenant: str, incident_id: str):
+        from .asset_service import IncidentEvidenceService
+        if not hasattr(self, "_incident_evidence_service"):
+            self._incident_evidence_service = IncidentEvidenceService(self)
+        return self._incident_evidence_service.get_incident_evidence(tenant, incident_id)
+
+    def execute_diagnostic(self, tenant: str, request: dict, actor_id: str = "operator", actor_role: str = "operator"):
+        from .asset_service import DiagnosticService
+        if not hasattr(self, "_diagnostic_service"):
+            self._diagnostic_service = DiagnosticService(self)
+        return self._diagnostic_service.execute_diagnostic(tenant, request, actor_id=actor_id, actor_role=actor_role)
+
+    def get_collectors_health(self, tenant: str):
+        from .asset_service import CollectorHealthService
+        if not hasattr(self, "_collector_health_service"):
+            self._collector_health_service = CollectorHealthService(self)
+        return self._collector_health_service.get_collectors_health(tenant)
+

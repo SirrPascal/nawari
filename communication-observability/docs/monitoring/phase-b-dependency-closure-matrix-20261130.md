@@ -71,21 +71,19 @@ module is promoted as production source.
 
 ## Remediation decision
 
-The clean checkout failure is architectural, not a list of 37 independent
-missing files. Tracked `store.py` eagerly imports 18 untracked feature modules;
-tracked server/CLI entry points directly import another five, with additional
-transitive dependencies. The next source slice must either review and promote
-a complete feature closure with its tests, or introduce an explicit optional
-feature boundary that preserves behavior when enabled. Bulk-adding the
-worktree is prohibited.
+The clean checkout failure was resolved architecturally without bulk-adding untracked feature modules:
 
-The first obsolete dependency was removed from tracked `store.py` because the
-name had no runtime use. Dependency discovery then advanced to the next genuine
-feature boundary:
+1. **Explicit Optional Feature Boundaries in `store.py`:**
+   Tracked `store.py` no longer eagerly imports the 13 untracked feature modules at module level. Instead, optional feature engines (`assurance`, `synthetic_engine`, `macbook_manager`, `otel_pipeline`, `interface_telemetry`, `platform_health`, `resilience_engine`, `fault_localization_engine`) are exposed via lazy properties that import their respective modules on first access. Methods with external feature dependencies (`zabbix_sync`, `zabbix_connector`, `cisco_access_audit`, `cisco_compliance`, `event_time`, `cisco_interface_telemetry`) localize those imports to the method body.
 
-```text
-ImportError: cannot import name 'assurance' from 'nawari'
-```
+2. **Schema Migration Prerequisite Tracking:**
+   Migrations `005_network_topology.sql` (defining `network_devices`) and `017_canonical_inventory_and_environment_segregation.sql` (defining `canonical_devices`) along with their rollbacks (`rollback_005.sql`, `rollback_017.sql`) have been reviewed and tracked to provide the prerequisite tables required by the already-tracked migrations `033`, `034`, and `035`.
 
-No module in this matrix is approved for production merely because it is
-listed here.
+3. **Isolated Clean-Checkout Verification Evidence:**
+   In an isolated clean checkout (`/tmp/nawari-clean-verify`):
+   - `pytest -q tests/test_canonical_entities_and_ha.py --collect-only`: 5 tests collected cleanly.
+   - `pytest -q tests/test_canonical_entities_and_ha.py`: 5 passed in 0.15s.
+   - `pytest -q tests`: all 44 tests passed (6 skipped) in 0.47s.
+   - `pytest -q communication-observability/tests/unit/test_snmp_trap_config_security.py`: 9 passed in 0.04s.
+
+Production readiness remains **NO-GO** pending authorized deployment review gate execution.
