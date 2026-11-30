@@ -25,7 +25,7 @@ plugin, and the replacement Playwright check waits for a visible panel title.
 | Package | Status | Implemented evidence | Remaining work |
 | --- | --- | --- | --- |
 | B.1 rendering | Partial | 88 successful staging captures; zero browser errors; optional Explore app disabled in development | Repair or safely disable the plugin in the release environment and validate authenticated production rendering |
-| B.2 source ownership | Implemented, awaiting server verification | Development and production Compose mount the canonical root tree; rollout rejects duplicate UIDs and any noncanonical active mount | Reconcile legacy writers and verify the mount on the target server |
+| B.2 source ownership | Partial | Development and production Compose select the canonical root tree; rollout rejects duplicate UIDs and any noncanonical active mount | Reconcile legacy writers/copies and verify the mount on the target server |
 | B.3 historical accuracy | Complete in source | HOMER query is bounded by `$__timeFilter(create_date)` and `captureId = 'nawari-avtest-lab'`; behavior test excludes old and foreign rows | Validate against production HOMER after deployment |
 | B.4 device capability | Partial | All 14 known device targets and three service entities are now tracked; `.131` and `.132` model different verified resource capability | Revalidate live freshness for the 12 non-SBCE targets and resolve the Breeze source ID |
 | B.5 navigation | Partial | Communication Overview and SBCE status surfaces link to exact `.131` or `.132` modules and preserve the selected time range | Extend tested selection to the remaining device categories and interfaces where supported |
@@ -52,6 +52,8 @@ require either implementation or release-environment acceptance, followed by Pha
 | `b4e18fb` | Tracked the two provenance modules required by clean checkouts |
 | `6f3b558` | Corrected live Zabbix query identities and made live acceptance explicitly configured |
 | `79994f0` | Enforced the canonical dashboard tree in the production Compose and rollout path |
+| `831677f` | Established the 14-device and three-service coverage denominator |
+| `eb6517b` | Prevented referenced Cisco peer IPs from being promoted to log origins |
 
 ## Validation
 
@@ -67,24 +69,31 @@ require either implementation or release-environment acceptance, followed by Pha
 - The isolated preview intentionally had no Zabbix API token. It proves rendering and layout,
   not live metric accuracy or operational acceptance.
 
-The previous clean-checkout blockers are resolved. A detached checkout at `b4e18fb` passed
-all 39 deterministic root tests when the explicitly live Grafana acceptance file was
-excluded. The six live checks then passed against the read-only production endpoints after
-their four stale host/item filters were corrected. The default suite now reports 39 passed
-and six skipped; live checks require explicit endpoint and authentication environment
-variables and no longer embed a production address or credential.
+The original two missing modules were tracked and a detached checkout at `b4e18fb` passed
+39 deterministic tests. A newly refreshed checkout at `831677f`, however, exposed the next
+layer of the pre-existing dependency defect: tracked `store.py` eagerly imports 35 additional
+modules that exist only as untracked workspace files, and the first resolver version depended
+on untracked `cisco_discovery.py`. The resolver dependency is now replaced by the focused,
+tracked `cisco_interfaces.py`; the much larger Store dependency closure remains blocked
+pending module-by-module ownership, security and test review.
+
+The six read-only live checks passed after their four stale host/item filters were corrected.
+The dirty-workspace default suite at `eb6517b` reports 42 passed and six explicitly skipped
+live checks. This is diagnostic evidence, not clean-checkout functional completion. Live
+checks require explicit endpoint and authentication environment variables and no longer
+embed a production address or credential.
 
 ## Review
 
-The delegated Standards and Spec review agents could not run because the reviewer service
-reported a usage limit. A manual two-axis review found no additional defect in the focused
-slice after correcting the relative SBCE URLs:
+The two-axis review completed against `33045f3`.
 
-- **Standards:** focused behavior tests pass; Compose resolves; JSON parses; queries are
-  bounded; missing data is not coerced to zero; only scoped files were committed.
-- **Spec:** the first `.131`/`.132` capability and navigation slice is implemented, but
-  general-overview selection, fleet-wide capability coverage, the remaining sizing matrix,
-  interactions, live telemetry and production acceptance remain explicitly incomplete.
+- **Standards:** three hard findings and two design smells. The peer-IP attribution defect
+  is corrected in `eb6517b`. Clean production still references three untracked trap-receiver
+  files, current-HEAD clean-checkout evidence is red, and the two SBCE JSON definitions are
+  duplicated rather than generated from one capability model.
+- **Spec:** five findings. Fleet-wide contexts, complete SBCE capability sections, the full
+  coverage checklist, legacy writer reconciliation, all 31 panel remediations, interactions
+  and production acceptance remain incomplete. No clear scope creep was found.
 
 ## Architecture decisions
 
@@ -99,6 +108,9 @@ slice after correcting the relative SBCE URLs:
 ## Release blockers
 
 - Reconcile all writers that can recreate the six divergent UID definitions.
+- Resolve or remove the 35 untracked Store dependency modules after individual review.
+- Reconcile the three untracked production SNMP-trap files; the current base configuration
+  includes hard-coded community strings and must not be committed unchanged.
 - Complete individual navigation and isolated monitoring for the 12 non-SBCE device targets.
 - Complete the remaining audited panel remediations.
 - Back up active dashboards and record the running Grafana image, plugins, mounts and dirty state.

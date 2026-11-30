@@ -51,3 +51,29 @@ resource dashboard for resource-capable hosts and add device-type-specific conte
 G450, management-only and service profiles. Separate generated JSON is acceptable when
 Grafana cannot conditionally hide unsupported sections, but capability data—not copied panel
 definitions—must remain the maintained source.
+
+## Device acceptance checklist
+
+`Gap` means the limitation is shown honestly; it does not mean telemetry exists. `Pending`
+means the required individual behavior is not implemented or verified.
+
+| Device | Type | Sources | CPU | RAM | Historical | Interfaces | Telecom | Logs/events | Isolation | Range | Browser | Implementation | Validation/blocker |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Hdq-AVSBC (10.2.156.131) | SBCE | Zabbix | Gap | Gap | Gap | Gap | Gap | Trap evidence only | Passed | Passed | Passed | `49b6c39` | Add verified interfaces/incidents; diagnose SNMP samples |
+| SIPAVSBCE2 (10.2.156.132) | SBCE | Zabbix | Gauge | Gauge | CPU/RAM | Fresh, not in detail view | SIP/calls gap | Trap evidence only | Passed | Passed | Passed | `49b6c39` | Add interface/history and incident sections |
+| Hdq-AVSMGR (10.2.156.21) | System Manager | Zabbix | Available | Available | Available | Available | N/A | Stale/gap | Pending | Pending | Category only | Pending | Individual preselection required |
+| Hdq-AVSM1 (10.2.156.22) | Session Manager | Zabbix | Available | Available | Available | Available | SIP gap | Stale/gap | Pending | Pending | Category only | Pending | Individual preselection required |
+| DR-AVSM2 (10.2.156.24) | Session Manager | Zabbix | Available | Available | Available | Available | SIP gap | Stale/gap | Pending | Pending | Category only | Pending | Individual preselection required |
+| Hdq-AVAADS (10.2.156.33) | Application server | Zabbix | Available | Available | Available | Available | N/A | Gap | Pending | Pending | Category only | Pending | Individual preselection required |
+| Hdq-AVAWG (10.2.156.48) | Application server | Zabbix | Available | Available | Available | Available | N/A | Gap | Pending | Pending | Category only | Pending | Individual preselection required |
+| Hdq-AVBRZ (10.2.156.51) | Application server | Zabbix candidate | Gap | Gap | Gap | Unknown | N/A | Gap | Pending | Pending | Category only | Pending | Resolve source ID and collection state |
+| Hdq-AVEMS (10.2.156.38) | SBCE manager | Zabbix | N/A | N/A | Availability | N/A | N/A | Gap | Pending | Pending | Category only | Pending | Management-only context required |
+| DRv-AVG450-002 (10.2.156.50) | Media gateway | Zabbix | N/A | N/A | Availability/interface | Partial | SIP gap | Unverified | Pending | Pending | Category only | Pending | G450-specific context required |
+| Hdq-AVCM1 (10.2.156.26) | CM processor | Zabbix | N/A | N/A | Availability/role | N/A | HA role | Gap | Pending | Pending | Category only | Pending | Isolated CM-node context required |
+| Hdq-AVCM2 (10.2.156.27) | CM processor | Zabbix | N/A | N/A | Availability/role | N/A | HA role | Gap | Pending | Pending | Category only | Pending | Isolated CM-node context required |
+| DR-AVCM1 (10.2.156.28) | CM processor | Zabbix | N/A | N/A | Availability/role | N/A | HA role | Gap | Pending | Pending | Category only | Pending | Isolated CM-node context required |
+| CM-VIP (10.2.156.30) | CM virtual service | Zabbix | N/A | N/A | Availability/latency | N/A | SIP ports/H.323 | Gap | Pending | Pending | Category only | Pending | Keep service evidence distinct from processors |
+
+Monitoring source and capability claims above come from the dated Phase A sample audit. They
+must be refreshed before production acceptance. Mimir, Netdata and Loki are not listed for a
+device unless source identity and retained observations establish that device-specific path.
