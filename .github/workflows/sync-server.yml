@@ -1,0 +1,49 @@
+name: Sync verified main revision to monitoring server
+
+on:
+  workflow_run:
+    workflows: ["Nawari CI Validation (Stage A)"]
+    types: [completed]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nawari-server-sync
+  cancel-in-progress: false
+
+jobs:
+  stage-release:
+    if: >-
+      ${{ github.event.workflow_run.conclusion == 'success' &&
+          github.event.workflow_run.event == 'push' &&
+          github.event.workflow_run.head_branch == 'main' &&
+          github.event.workflow_run.head_repository.full_name == github.repository &&
+          vars.NAWARI_AUTO_SYNC_ENABLED == 'true' }}
+    runs-on: [self-hosted, linux, x64, nawari-prod]
+    environment: production-sync
+    timeout-minutes: 20
+    steps:
+      - name: Check out the exact CI revision
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          persist-credentials: false
+
+      - name: Verify exact CI revision and stage tracked source
+        env:
+          RELEASE_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$RELEASE_SHA"
+          git archive --format=tar --output="$RUNNER_TEMP/nawari-release.tar" "$RELEASE_SHA"
+          sudo -n /usr/local/bin/nawari-stage-release \
+            --sha "$RELEASE_SHA" \
+            --archive "$RUNNER_TEMP/nawari-release.tar"
+
+      - name: Record synchronization scope
+        env:
+          RELEASE_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          echo "Tracked source at $RELEASE_SHA was staged on mon-grafana01." >> "$GITHUB_STEP_SUMMARY"
+          echo "Service activation requires the component release gate and server telemetry checks." >> "$GITHUB_STEP_SUMMARY"
