@@ -24,6 +24,7 @@ NAVIGATION = [
     ("Devices", "/d/nawari-avaya-fleet-overview"),
     ("Telecommunications", "/d/nawari-cm-ha-ops"),
     ("Troubleshooting", "/d/nawari-voice-intelligence"),
+    ("Capability", "/d/nawari-avaya-capability-live"),
 ]
 NAVIGATION_UIDS = {
     "nawari-comm-overview",
@@ -37,6 +38,7 @@ NAVIGATION_UIDS = {
     "nawari-voice-intelligence",
     "nawari-sw-cisco-logs",
     "nawari-net-coverage",
+    "nawari-avaya-capability-live",
 }
 
 
@@ -193,15 +195,18 @@ def build_dashboard(profiles: dict) -> dict:
     filesystem_used = "/Root Filesystem Used Space$/"
 
     coverage_lines = [
-        f"| {d['display_name']} | {d['device_type']} | {', '.join(d['capabilities']) or 'No configured source'} | {d['monitoring_configuration']} |"
+        f"| {d['display_name']} | {d['device_type']} | "
+        f"[Open selected device](/d/nawari-communication-device-details/view?"
+        f"${{__url_time_range}}&var-device={quote(d['zabbix_host'], safe='')}) |"
         for d in devices
     ]
     coverage = "\n".join(
         [
-            "### Configured monitoring capability profile",
-            "This table describes configuration, not current health or freshness. Timestamped Zabbix panels above provide live evidence. Missing measurements remain missing; they are never converted to zero.",
-            "| Device | Type | Configured capabilities | Configuration |",
-            "| --- | --- | --- | --- |",
+            "### Monitoring capability",
+            "[Open the refreshed Avaya capability dashboard](/d/nawari-avaya-capability-live/view?${__url_time_range}). It displays the latest successful collection time, failures, freshness, coverage, and qualification for all 14 entities.",
+            "This list is navigation only. Use the timestamped live view for collection state; missing measurements remain missing.",
+            "| Device | Type | Detail |",
+            "| --- | --- | --- |",
             *coverage_lines,
         ]
     )

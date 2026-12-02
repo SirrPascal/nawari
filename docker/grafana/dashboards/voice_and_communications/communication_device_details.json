@@ -72,6 +72,17 @@
       "title": "Troubleshooting",
       "type": "link",
       "url": "/d/nawari-voice-intelligence"
+    },
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": true,
+      "keepTime": true,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Capability",
+      "type": "link",
+      "url": "/d/nawari-avaya-capability-live"
     }
   ],
   "panels": [
@@ -1308,7 +1319,7 @@
       },
       "options": {
         "mode": "markdown",
-        "content": "### Configured monitoring capability profile\nThis table describes configuration, not current health or freshness. Timestamped Zabbix panels above provide live evidence. Missing measurements remain missing; they are never converted to zero.\n| Device | Type | Configured capabilities | Configuration |\n| --- | --- | --- | --- |\n| Hdq-AVSBC (10.2.156.131) | SBCE | management, traps | partial |\n| SIPAVSBCE2 (10.2.156.132) | SBCE | availability, resources, interfaces, management, traps | configured |\n| Hdq-AVSMGR (10.2.156.21) | System Manager | availability, resources, storage, interfaces | configured |\n| Hdq-AVSM1 (10.2.156.22) | Session Manager | availability, resources, storage, interfaces, sip | configured |\n| DR-AVSM2 (10.2.156.24) | Session Manager | availability, resources, storage, interfaces, sip | configured |\n| Hdq-AVAADS (10.2.156.33) | Application server | availability, resources, storage, interfaces | configured |\n| Hdq-AVAWG (10.2.156.48) | Application server | availability, resources, storage, interfaces | configured |\n| Hdq-AVBRZ (10.2.156.51) | Application server | No configured source | not_configured |\n| Hdq-AVEMS (10.2.156.38) | SBCE manager | availability, management | configured |\n| DRv-AVG450-002 (10.2.156.50) | Media gateway | availability, interfaces | partial |\n| Hdq-AVCM1 (10.2.156.26) | Communication Manager | availability, ha_role | configured |\n| Hdq-AVCM2 (10.2.156.27) | Communication Manager | availability, ha_role | configured |\n| DR-AVCM1 (10.2.156.28) | Communication Manager | availability, ha_role | configured |\n| CM-VIP (10.2.156.30) | Virtual service | availability, management, sip, h323 | configured |"
+        "content": "### Monitoring capability\n[Open the refreshed Avaya capability dashboard](/d/nawari-avaya-capability-live/view?${__url_time_range}). It displays the latest successful collection time, failures, freshness, coverage, and qualification for all 14 entities.\nThis list is navigation only. Use the timestamped live view for collection state; missing measurements remain missing.\n| Device | Type | Detail |\n| --- | --- | --- |\n| Hdq-AVSBC (10.2.156.131) | SBCE | [Open selected device](/d/nawari-communication-device-details/view?${__url_time_range}&var-device=Hdq-AVSBC-10.2.156.131-SBC) |\n| SIPAVSBCE2 (10.2.156.132) | SBCE | [Open selected device](/d/nawari-communication-device-details/view?${__url_time_range}&var-device=SIPAVSBCE2-10.2.156.132-SBC) |\n| Hdq-AVSMGR (10.2.156.21) | System Manager | [Open selected device](/d/nawari-communication-device-details/view?${__url_time_range}&var-device=Hdq-AVSMGR) |\n| Hdq-AVSM1 (10.2.156.22) | Session Manager | [Open selected device](/d/nawari-communication-device-details/view?${__url_time_range}&var-device=Hdq-AVSM1) |\n| DR-AVSM2 (10.2.156.24) | Session Manager | [Open selected device](/d/nawari-communication-device-details/view?${__url_time_range}&var-device=DR-AVSM2) |\n| Hdq-AVAADS (10.2.156.33) | Application server | [Open selected device](/d/nawari-communication-device-details/view?${__url_time_range}&var-device=Hdq-AVAADS) |\n| Hdq-AVAWG (10.2.156.48) | Application server | [Open selected device](/d/nawari-communication-device-details/view?${__url_time_range}&var-device=Hdq-AVAWG) |\n| Hdq-AVBRZ (10.2.156.51) | Application server | [Open selected device](/d/nawari-communication-device-details/view?${__url_time_range}&var-device=Hdq-AVBRZ) |\n| Hdq-AVEMS (10.2.156.38) | SBCE manager | [Open selected device](/d/nawari-communication-device-details/view?${__url_time_range}&var-device=Avaya%20SBCE%20Element%20Management%20System%20%28EMS%29) |\n| DRv-AVG450-002 (10.2.156.50) | Media gateway | [Open selected device](/d/nawari-communication-device-details/view?${__url_time_range}&var-device=DRv-AVG450-002) |\n| Hdq-AVCM1 (10.2.156.26) | Communication Manager | [Open selected device](/d/nawari-communication-device-details/view?${__url_time_range}&var-device=Hdq-AVCM1) |\n| Hdq-AVCM2 (10.2.156.27) | Communication Manager | [Open selected device](/d/nawari-communication-device-details/view?${__url_time_range}&var-device=Hdq-AVCM2) |\n| DR-AVCM1 (10.2.156.28) | Communication Manager | [Open selected device](/d/nawari-communication-device-details/view?${__url_time_range}&var-device=DR-AVCM1) |\n| CM-VIP (10.2.156.30) | Virtual service | [Open selected device](/d/nawari-communication-device-details/view?${__url_time_range}&var-device=Avaya%20Communication%20Manager%20Virtual%20IP) |"
       }
     }
   ],
@@ -1326,7 +1337,7 @@
         "name": "device",
         "label": "Device",
         "type": "custom",
-        "query": "Hdq-AVSBC (10.2.156.131) : Hdq-AVSBC-10.2.156.131-SBC,SIPAVSBCE2 (10.2.156.132) : SIPAVSBCE2-10.2.156.132-SBC,Hdq-AVSMGR (10.2.156.21) : Hdq-AVSMGR,Hdq-AVSM1 (10.2.156.22) : Hdq-AVSM1,DR-AVSM2 (10.2.156.24) : DR-AVSM2,Hdq-AVAADS (10.2.156.33) : Hdq-AVAADS,Hdq-AVAWG (10.2.156.48) : Hdq-AVAWG,Hdq-AVBRZ (10.2.156.51) : __unconfigured_Hdq-AVBRZ_10.2.156.51__,Hdq-AVEMS (10.2.156.38) : Avaya SBCE Element Management System (EMS),DRv-AVG450-002 (10.2.156.50) : DRv-AVG450-002,Hdq-AVCM1 (10.2.156.26) : Hdq-AVCM1,Hdq-AVCM2 (10.2.156.27) : Hdq-AVCM2,DR-AVCM1 (10.2.156.28) : DR-AVCM1,CM-VIP (10.2.156.30) : Avaya Communication Manager Virtual IP",
+        "query": "Hdq-AVSBC (10.2.156.131) : Hdq-AVSBC-10.2.156.131-SBC,SIPAVSBCE2 (10.2.156.132) : SIPAVSBCE2-10.2.156.132-SBC,Hdq-AVSMGR (10.2.156.21) : Hdq-AVSMGR,Hdq-AVSM1 (10.2.156.22) : Hdq-AVSM1,DR-AVSM2 (10.2.156.24) : DR-AVSM2,Hdq-AVAADS (10.2.156.33) : Hdq-AVAADS,Hdq-AVAWG (10.2.156.48) : Hdq-AVAWG,Hdq-AVBRZ (10.2.156.51) : Hdq-AVBRZ,Hdq-AVEMS (10.2.156.38) : Avaya SBCE Element Management System (EMS),DRv-AVG450-002 (10.2.156.50) : DRv-AVG450-002,Hdq-AVCM1 (10.2.156.26) : Hdq-AVCM1,Hdq-AVCM2 (10.2.156.27) : Hdq-AVCM2,DR-AVCM1 (10.2.156.28) : DR-AVCM1,CM-VIP (10.2.156.30) : Avaya Communication Manager Virtual IP",
         "current": {
           "selected": true,
           "text": "Hdq-AVSBC (10.2.156.131)",
@@ -1371,7 +1382,7 @@
           {
             "selected": false,
             "text": "Hdq-AVBRZ (10.2.156.51)",
-            "value": "__unconfigured_Hdq-AVBRZ_10.2.156.51__"
+            "value": "Hdq-AVBRZ"
           },
           {
             "selected": false,

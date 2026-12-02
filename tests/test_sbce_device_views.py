@@ -45,8 +45,9 @@ def test_reusable_device_details_covers_all_14_canonical_devices() -> None:
     }
     coverage_panel, = [panel for panel in dashboard["panels"] if panel["id"] == 11]
     content = coverage_panel["options"]["content"]
-    assert "configuration, not current health or freshness" in content
-    assert "| Device | Type | Configured capabilities | Configuration |" in content
+    assert "nawari-avaya-capability-live" in content
+    assert "| Device | Type | Detail |" in content
+    assert "Configured capabilities | Configuration" not in content
 
 
 def test_device_details_queries_only_the_selected_device_and_preserves_missing_data() -> None:
