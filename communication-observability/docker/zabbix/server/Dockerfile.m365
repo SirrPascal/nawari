@@ -1,0 +1,6 @@
+ARG ZABBIX_SERVER_IMAGE=zabbix/zabbix-server-pgsql@sha256:b323b909f16e2d71ece3d6175f08acc6be0070fdcf9d39c23356ac62984134c4
+FROM ${ZABBIX_SERVER_IMAGE}
+USER root
+RUN apk add --no-cache ca-certificates python3
+COPY --chmod=0555 scripts/zabbix_graph_mail_sender.py /usr/lib/zabbix/alertscripts/zabbix_graph_mail_sender.py
+USER 1997:1995
