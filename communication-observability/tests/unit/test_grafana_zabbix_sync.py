@@ -205,7 +205,9 @@ def test_mixed_group_keeps_approved_recovery(tmp_path):
     adapter = sync(tmp_path / "sync.db")
     adapter.ingest({"alerts": [alert("fp-network", "firing")]})
     adapter.drain(lambda *_: None)
-    result = adapter.ingest({"alerts": [alert("unapproved", "firing"),
+    malformed = alert("unapproved", "firing")
+    malformed["fingerprint"] = ["unhashable"]
+    result = adapter.ingest({"alerts": [malformed,
                                         alert("fp-network", "resolved", end=END)]})
     assert result == {"accepted": 1, "rejected": 1}
     sent = []

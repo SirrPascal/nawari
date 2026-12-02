@@ -33,7 +33,7 @@ def _timestamp(value):
         raise ValueError("Invalid alert timestamp")
     try:
         parsed = datetime.fromisoformat(value)
-    except ValueError as exc:
+    except (ValueError, OverflowError) as exc:
         raise ValueError("Invalid alert timestamp") from exc
     if parsed.tzinfo is None:
         raise ValueError("Alert timestamp must include timezone")
@@ -180,7 +180,12 @@ class IncidentSync:
             raise ValueError("Invalid Grafana alert")
         labels = alert["labels"]
         fingerprint = alert.get("fingerprint")
-        key = (labels.get("nawari_rule_uid"), fingerprint)
+        rule_uid = labels.get("nawari_rule_uid")
+        if (not isinstance(rule_uid, str) or not rule_uid or len(rule_uid) > 128
+                or not isinstance(fingerprint, str) or not fingerprint
+                or len(fingerprint) > 128):
+            raise ValueError("Invalid Grafana rule or fingerprint")
+        key = (rule_uid, fingerprint)
         route = self.routes.get(key)
         if route is None:
             raise ValueError("Grafana alert stream is not approved")
