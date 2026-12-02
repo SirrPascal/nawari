@@ -1,0 +1,6 @@
+# Add this overlay after the approved base and production Compose files.
+# The systemd refresh service writes sanitized dashboard JSON to this directory.
+services:
+  grafana:
+    volumes:
+      - ${NAWARI_AVAYA_CAPABILITY_GRAFANA_DIR:?Capability dashboard directory required}:/var/lib/grafana/dashboards/avaya_capability_live:ro

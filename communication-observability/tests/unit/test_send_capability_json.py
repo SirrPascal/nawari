@@ -1,7 +1,9 @@
 """The JSON master receives only a fresh successful sanitized refresh."""
 
 import importlib.util
+import json
 from pathlib import Path
+import sys
 
 import pytest
 
@@ -103,3 +105,24 @@ def test_sender_success_without_processed_count_is_rejected():
         module.send(
             Sender(), lambda **kwargs: kwargs, "nawari-capability", summary(), now=1796227320
         )
+
+
+def test_refresh_summary_contract_matches_json_master_payload():
+    scripts = str(Path(__file__).resolve().parents[2] / "scripts")
+    sys.path.insert(0, scripts)
+    from avaya_capability_refresh import summarize
+
+    register = {
+        "observed_at_utc": "2026-12-02T16:00:00+00:00",
+        "devices": [{
+            "items": [{
+                "collection_mode": "polling",
+                "status": "COLLECTION FAILED",
+            }],
+        }],
+    }
+    generated = summarize(register, "2026-12-02T16:00:10+00:00", 125)
+    parsed = json.loads(module.payload(generated, now=1796227220))
+    assert parsed["polling_failed"] == 1
+    assert parsed["refresh_duration_ms"] == 125
+    assert "devices" not in parsed

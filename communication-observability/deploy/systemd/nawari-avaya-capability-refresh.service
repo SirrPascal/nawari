@@ -1,0 +1,22 @@
+[Unit]
+Description=Refresh Nawari Avaya monitoring capability dashboard
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=admin.comms
+WorkingDirectory=/opt/nawari/communication-observability/scripts
+EnvironmentFile=/etc/nawari/avaya-capability.env
+ExecStart=/usr/bin/python3 /opt/nawari/communication-observability/scripts/avaya_capability_refresh.py /opt/nawari/communication-observability/config/communication-device-profiles.json --state-dir /opt/nawari/runtime/avaya-capability/private --dashboard /opt/nawari/runtime/avaya-capability/grafana/avaya-capability.json --api ${NAWARI_ZABBIX_API_URL} --token-file ${NAWARI_ZABBIX_API_TOKEN_FILE}
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+ReadWritePaths=/opt/nawari/runtime/avaya-capability
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+MemoryMax=128M
+RuntimeMaxSec=120
+
+[Install]
+WantedBy=multi-user.target
