@@ -49,7 +49,9 @@ def test_action_readback_rejects_weakened_severity_and_reminder():
     for mutate in (
         lambda action: action["filter"]["conditions"][1].update(operator=6),
         lambda action: action["operations"][1].update(esc_step_from=3),
+        lambda action: action["operations"][0].update(esc_period="5m"),
         lambda action: action["operations"][1]["opconditions"][0].update(value="1"),
+        lambda action: action["operations"][0]["opmessage_usr"].append({"userid": "42"}),
         lambda action: action["recovery_operations"][0].update(operationtype=11),
         lambda action: action["update_operations"][0]["opmessage"].update(mediatypeid="0"),
     ):

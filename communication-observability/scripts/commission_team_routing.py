@@ -35,17 +35,19 @@ def one_by_name(api, method, name):
 def build_action(name, host_group_id, user_group_id, media_type_id, reminder):
     """Build one held action from the qualified incident contract."""
     problem_steps = [{"operationtype": 0, "esc_step_from": 1,
-                      "esc_step_to": 1, "opmessage": {
+                      "esc_step_to": 1, "esc_period": "0", "opmessage": {
                           "default_msg": 1, "mediatypeid": media_type_id},
-                      "opmessage_grp": [{"usrgrpid": user_group_id}]}]
+                      "opmessage_grp": [{"usrgrpid": user_group_id}],
+                      "opmessage_usr": []}]
     if reminder:
         problem_steps.append({"operationtype": 0, "esc_step_from": 2,
-                              "esc_step_to": 2, "evaltype": 1,
+                              "esc_step_to": 2, "esc_period": "0", "evaltype": 1,
                               "opconditions": [{"conditiontype": 14,
                                                 "operator": 0, "value": "0"}],
                               "opmessage": {"default_msg": 1,
                                             "mediatypeid": media_type_id},
-                              "opmessage_grp": [{"usrgrpid": user_group_id}]})
+                              "opmessage_grp": [{"usrgrpid": user_group_id}],
+                              "opmessage_usr": []})
     return {
         "name": name, "eventsource": 0, "status": 1,
         "esc_period": "30m", "pause_suppressed": 1,
@@ -60,11 +62,13 @@ def build_action(name, host_group_id, user_group_id, media_type_id, reminder):
         "recovery_operations": [{"operationtype": 0,
                                  "opmessage": {"default_msg": 1,
                                                "mediatypeid": media_type_id},
-                                 "opmessage_grp": [{"usrgrpid": user_group_id}]}],
+                                 "opmessage_grp": [{"usrgrpid": user_group_id}],
+                                 "opmessage_usr": []}],
         "update_operations": [{"operationtype": 0,
                                "opmessage": {"default_msg": 1,
                                              "mediatypeid": media_type_id},
-                               "opmessage_grp": [{"usrgrpid": user_group_id}]}],
+                               "opmessage_grp": [{"usrgrpid": user_group_id}],
+                               "opmessage_usr": []}],
     }
 
 
@@ -74,16 +78,19 @@ def verify_action(observed, desired):
         return tuple(str(condition.get(key, "")) for key in
                      ("conditiontype", "operator", "value", "value2"))
 
-    def operation_key(operation):
+    def operation_key(operation, kind):
         return (
             str(operation["operationtype"]),
-            str(operation.get("esc_step_from", "")),
-            str(operation.get("esc_step_to", "")),
+            str(operation.get("esc_step_from", "")) if kind == "operations" else "",
+            str(operation.get("esc_step_to", "")) if kind == "operations" else "",
+            str(operation.get("esc_period", "0")) if kind == "operations" else "",
             str(operation.get("evaltype", "")) if operation.get("opconditions") else "",
             tuple(sorted(condition_key(condition)
                          for condition in operation.get("opconditions", []))),
             tuple(sorted(str(recipient["usrgrpid"])
                          for recipient in operation.get("opmessage_grp", []))),
+            tuple(sorted(str(recipient["userid"])
+                         for recipient in operation.get("opmessage_usr", []))),
             str(operation["opmessage"]["mediatypeid"]),
             str(operation["opmessage"]["default_msg"]),
         )
@@ -94,8 +101,8 @@ def verify_action(observed, desired):
             or str(observed["filter"]["evaltype"]) != str(desired["filter"]["evaltype"])
             or {condition_key(c) for c in observed["filter"]["conditions"]}
             != {condition_key(c) for c in desired["filter"]["conditions"]}
-            or any(sorted(operation_key(op) for op in observed[key])
-                   != sorted(operation_key(op) for op in desired[key])
+            or any(sorted(operation_key(op, key) for op in observed[key])
+                   != sorted(operation_key(op, key) for op in desired[key])
                    for key in ("operations", "recovery_operations", "update_operations"))):
         raise RuntimeError("Action verification failed: " + desired["name"])
 
