@@ -86,3 +86,12 @@ Production notifications remain disabled. No CEP rule, JSON item, MCP server,
 APM service, maintenance period, or Zabbix dashboard was created in production
 by this assessment. The collection register is a repeatable source slice, not
 completed dashboard, vendor-capability, or alert acceptance.
+
+## Validation
+
+At source commit `495b6d2`, the isolated clean checkout reproduced the
+register byte for byte, passed the 33 focused capability and offline dashboard
+checks, passed the root CI workflow's safe communications unit gate and eight
+safe integration tests, and passed Ruff lint and format checks on the four new
+Python files. Browser rendering, vendor OID support, and live alert delivery
+remain separate acceptance gates.
