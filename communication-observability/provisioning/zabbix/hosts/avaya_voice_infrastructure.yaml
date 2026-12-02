@@ -4,6 +4,8 @@
 version: "1"
 
 host_groups:
+  - name: "Voice and Communications"
+    description: "Primary operational ownership for voice and communications"
   - name: "Voice / Session Border Controllers"
     description: "Avaya Aura Session Border Controllers (SBC) terminating enterprise SIP trunks"
   - name: "Voice Infrastructure"
@@ -26,6 +28,7 @@ hosts:
     description: "Avaya SBCE Appliance Node 1 (Hdq-AVSBC @ 10.2.156.131) - Production Monitored"
     status: 0 # Monitored
     groups:
+      - "Voice and Communications"
       - "Voice / Session Border Controllers"
       - "Voice Infrastructure"
       - "Edge SBC"
@@ -74,6 +77,7 @@ hosts:
     description: "Avaya SBCE Signaling / Appliance Node 2 (SIPAVSBCE2 @ 10.2.156.132) - Production Monitored"
     status: 0 # Monitored
     groups:
+      - "Voice and Communications"
       - "Voice / Session Border Controllers"
       - "Voice Infrastructure"
       - "Edge SBC"
@@ -122,6 +126,7 @@ hosts:
     description: "Core SIP routing engine and entity link manager - Pride Centre"
     status: 0 # Monitored
     groups:
+      - "Voice and Communications"
       - "Voice Infrastructure"
       - "Avaya Infrastructure"
     templates:
@@ -156,6 +161,7 @@ hosts:
     description: "Enterprise call control, dial plan engine and media statistics processor"
     status: 0 # Monitored
     groups:
+      - "Voice and Communications"
       - "Voice Infrastructure"
       - "Avaya Infrastructure"
     templates:
@@ -190,6 +196,7 @@ hosts:
     description: "TDM E1/ISDN voice gateway and local DSP media resource - Pride Centre"
     status: 0 # Monitored
     groups:
+      - "Voice and Communications"
       - "Voice Infrastructure"
       - "Avaya Infrastructure"
     templates:
@@ -224,6 +231,7 @@ hosts:
     description: "External carrier SIP trunk interconnect terminating at Pride Centre"
     status: 0 # Monitored
     groups:
+      - "Voice and Communications"
       - "Voice Infrastructure"
       - "SIP Carrier Trunks"
     templates:
@@ -250,6 +258,7 @@ hosts:
     description: "Call Management System and Verint Compliance Voice Recording platform"
     status: 0 # Monitored
     groups:
+      - "Voice and Communications"
       - "Voice Infrastructure"
       - "Communications Applications"
     templates:

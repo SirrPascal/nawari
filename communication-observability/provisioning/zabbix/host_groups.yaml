@@ -4,6 +4,12 @@
 version: "1"
 
 host_groups:
+  - name: "Network Infrastructure"
+    description: "Primary ownership for verified network devices and services"
+  - name: "Voice and Communications"
+    description: "Primary ownership for verified voice and communications services"
+  - name: "Monitoring Infrastructure"
+    description: "Primary ownership for Nawari monitoring-platform health"
   - name: "Core Network"
     description: "Core switches, routers, and gateway infrastructure"
   - name: "Voice Infrastructure"

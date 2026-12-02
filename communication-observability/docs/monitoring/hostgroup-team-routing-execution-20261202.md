@@ -1,0 +1,57 @@
+# Production host ownership and team routing, 2 December 2026
+
+## Applied state
+
+The user authorized production restructuring and specified that Pascal Gathungu is Super Admin and belongs to both teams. Network team members named were George Oyoo, Jonathan Mwai, and James Ngugi; Communications members named were Mercy Vaati, John Gacomo, and Robinson Wainaina. The user requested Zabbix accounts `ISNOC` and `ISCOMMS`. These names are a team roster, not evidence that individual Zabbix accounts or mobile devices exist.
+
+Before-state snapshots and a validated PostgreSQL custom dump are protected on `mon-grafana01` at `/opt/nawari/backups/hostgroup-restructure-20261202`. The dump passed `pg_restore --list`; `SHA256SUMS` verified it and the API snapshots. The repository has the non-secret [465-host ownership map](../../../network%20observability/inventory/hostgroup-restructure-20261202/ownership-before.csv) and [before](../../../network%20observability/inventory/hostgroup-restructure-20261202/hostgroups-before.csv) / [after](../../../network%20observability/inventory/hostgroup-restructure-20261202/hostgroups-after.csv) host-group inventories.
+
+| Ownership | Hosts | Enabled | Result |
+| --- | ---: | ---: | --- |
+| Network Infrastructure, ID 45 | 415 | 77 | New group populated. |
+| Voice and Communications, existing ID 39 | 27 | 17 | Five missing hosts added. |
+| Monitoring Infrastructure, ID 46 | 1 | 1 | Existing Zabbix server classified. |
+| Ownership pending | 22 | 4 | Nineteen disabled server/application hosts and three enabled endpoints retained in existing groups without team routing. |
+
+The 19 server/application hosts include directory, DNS, ISE, ERP, and other business applications, so ownership cannot be inferred from their historical `Network Devices` membership. The three endpoints stay in their endpoint groups. No host belongs to both team ownership groups. All 443 classified hosts have verified `domain` and `owner` tags. Existing site, vendor, role, inventory, and other tags were preserved. No unverified criticality or site tag was invented. Host IDs, enabled/disabled state, templates, interfaces, items, triggers, history, and trends were not recreated.
+
+| User group | Host rights | Members in production |
+| --- | --- | --- |
+| Network Operations, ID 18 | Read on Network Infrastructure only | `pascal.gathungu`, `ISNOC` |
+| Communications Operations, ID 19 | Read on Voice and Communications only | `pascal.gathungu`, `ISCOMMS` |
+| Observability Administrators, ID 20 | Read/write on the three ownership groups | Empty; standard Zabbix administrators group remains. |
+
+Pascal's account now has the standard Super Admin role, so his effective host access is unrestricted regardless of group rights. `ISNOC` and `ISCOMMS` use the `Nawari Team Operator` role (ID 7): Problems, Hosts, Latest data, Dashboards, acknowledge/comment, own-device management; API, modules, and other actions disabled. Both initial local passwords are held only in protected server files under `/home/admin.comms/.nawari/zabbix-mobile-credentials/` (mode 0600), and both logins succeeded. Shared team accounts do not provide per-person action attribution. Individual named team members were not provisioned because no individual account credentials or enrollment decisions were supplied.
+
+| Held trigger action | ID | Condition | Recipient | Media |
+| --- | ---: | --- | --- | --- |
+| Network Incident Notifications | 10 | Group 45 AND `nawari_notification=approved` | Group 18 | Native mobile push 104 |
+| Communications Incident Notifications | 11 | Group 39 AND `nawari_notification=approved` | Group 19 | Native mobile push 104 |
+| Monitoring Infrastructure Incidents | 12 | Group 46 AND `nawari_notification=approved` | Group 20 | Native mobile push 104 |
+
+All three actions have maintenance suppression, problem, recovery, and update operations and remain **disabled**. Network and Communications have a second step after 30 minutes only while unacknowledged. The older generic mobile action 9 is also disabled. The qualifying tag is not yet present on enabled-host triggers; it is a deliberate commissioning gate, not a claim that the baseline has approved those triggers. Zero trigger actions are enabled, zero active escalations were found, and no push or email was sent. There are 494 triggers on enabled hosts, no cross-domain multi-host trigger, and no host in both team ownership groups. Live Zabbix had no commissioned Microsoft Graph email media type at this inspection, so email was not added to the team actions.
+
+## Legacy dependency register
+
+No legacy group was deleted. Twenty-nine groups existed before and thirty-one after adding the two new ownership groups. The existing `Voice and Communications` group was reused. Deletion would break current references:
+
+- `Network Devices` appears in nine repository Grafana dashboard JSON files and the bulk/candidate onboarding paths. `Voice Infrastructure` appears in 39 dashboard JSON files, `Avaya Infrastructure` in 24, and `Voice / Session Border Controllers` in one. Current dashboard definitions and their served copies must be reconciled before these groups can be removed.
+- Discovery/autoregistration actions refer to `Linux servers` and both endpoint groups; two endpoint actions are enabled. Forty-seven host prototypes link to `Applications`, `Databases`, or `Virtual machines`. Existing service and audit user groups retain rights on several technical/legacy groups.
+- Empty groups such as `Edge SBC` still occur in provisioning host definitions and baseline dashboards. Other empty category groups occur in bulk onboarding. Removing them before updating the owning automation would allow recreation or break references.
+- `Zabbix servers` still owns the platform host; the new monitoring group was added without removing this health and dashboard reference. The 19 ambiguous server/application hosts retain `Servers and Infrastructure Services`; endpoints retain their discovery groups.
+
+The new ownership groups therefore define notification and RBAC boundaries while legacy groups remain compatibility references. `execute_zabbix_bulk_onboarding.py` and `onboard_candidates_to_zabbix.py` were inspected and patched in the local working tree to require verified `operational_owner` evidence and protected API tokens. They were already untracked historical files, are absent from `/opt/nawari`, and are not included in this controlled release. Their ownership, SQL safety, and future execution path must be resolved before they become authoritative automation.
+
+## Validation and rollback
+
+After the change, the API still returned 465 monitored-host objects: 99 enabled and 366 disabled. Items remained 43,417 and triggers 15,884. Zabbix server, web, Bridge, Grafana, and PostgreSQL containers remained healthy; communication ICMP samples continued to arrive in the upgraded database. The target action filters and recipients were read back through the API. Three mobile device records were observed under the original `Admin` account (two active, one unactivated); team account enrollment and actual push delivery remain untested.
+
+The [migration script](../../scripts/restructure_hostgroups.py) supports dry-run, apply, and rollback against the protected ownership map. Rollback removes only the newly added ownership memberships and verifies every original membership; it does not delete hosts, items, groups, or history. The fresh database dump provides a broader recovery point. Before rollback, disable the new team actions (already held), account for any later changes, and preserve post-change telemetry. Team routing and group rights can be removed through supported Zabbix APIs if needed.
+
+## Remaining acceptance
+
+1. Confirm owners for the 19 server/application hosts and decide whether the three endpoints belong to a separate operations domain.
+2. Enroll authorized devices for `ISNOC` and `ISCOMMS`, then validate effective UI visibility and actual mobile receipt, recovery, update, acknowledgement, and revocation with controlled test events. The current two active devices belong to `Admin`, not the team accounts.
+3. Qualify specific triggers using the historical baseline; add the approved tag only after reviewing each trigger's identity, freshness, thresholds, persistence, dependencies, and multi-host behavior. Keep actions disabled until the separate notification cutover is approved.
+4. Migrate live Grafana, provisioning, discovery, and integration references, then delete only groups proved unused. Review Grafana's shared datasource permissions separately from Zabbix RBAC.
+5. Commission Graph email media separately; no team email route was activated by this migration.
