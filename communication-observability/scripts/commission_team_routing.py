@@ -27,6 +27,41 @@ def one_by_name(api, method, name):
     return found[0] if found else None
 
 
+def build_action(name, host_group_id, user_group_id, media_type_id, reminder):
+    """Build one held action from the qualified incident contract."""
+    problem_steps = [{"operationtype": 0, "esc_step_from": 1,
+                      "esc_step_to": 1, "opmessage": {
+                          "default_msg": 1, "mediatypeid": media_type_id},
+                      "opmessage_grp": [{"usrgrpid": user_group_id}]}]
+    if reminder:
+        problem_steps.append({"operationtype": 0, "esc_step_from": 2,
+                              "esc_step_to": 2, "evaltype": 1,
+                              "opconditions": [{"conditiontype": 14,
+                                                "operator": 0, "value": "0"}],
+                              "opmessage": {"default_msg": 1,
+                                            "mediatypeid": media_type_id},
+                              "opmessage_grp": [{"usrgrpid": user_group_id}]})
+    return {
+        "name": name, "eventsource": 0, "status": 1,
+        "esc_period": "30m", "pause_suppressed": 1,
+        "pause_symptoms": 1, "notify_if_canceled": 0,
+        "filter": {"evaltype": 1, "conditions": [
+            {"conditiontype": 0, "operator": 0, "value": host_group_id},
+            {"conditiontype": 4, "operator": 5, "value": "4"},
+            {"conditiontype": 26, "operator": 0,
+             "value": "nawari_notification", "value2": "approved"},
+        ]},
+        "operations": problem_steps,
+        "recovery_operations": [{"operationtype": 0,
+                                 "opmessage": {"default_msg": 1,
+                                               "mediatypeid": media_type_id},
+                                 "opmessage_grp": [{"usrgrpid": user_group_id}]}],
+        "update_operations": [{"operationtype": 12,
+                               "opmessage": {"default_msg": 1,
+                                             "mediatypeid": media_type_id}}],
+    }
+
+
 def main(api):
     groups = {}
     for name in HOST_GROUPS:
@@ -63,37 +98,9 @@ def main(api):
         action = one_by_name(api, "action.get", name)
         if action and str(action["status"]) != "1":
             raise RuntimeError("Action unexpectedly enabled: " + name)
-        # The event tag is a commissioning gate: no unqualified trigger matches.
-        # The host group condition provides the operational ownership boundary.
-        problem_steps = [{"operationtype": 0, "esc_step_from": 1,
-                          "esc_step_to": 1, "opmessage": {
-                              "default_msg": 1,
-                              "mediatypeid": media["mediatypeid"]},
-                          "opmessage_grp": [{"usrgrpid": users[USER_GROUPS[index]]}]}]
-        if index < 2:
-            problem_steps.append({"operationtype": 0, "esc_step_from": 2,
-                                  "esc_step_to": 2, "evaltype": 1,
-                                  "opconditions": [{"conditiontype": 14,
-                                                    "operator": 0, "value": "0"}],
-                                  "opmessage": {"default_msg": 1,
-                                                "mediatypeid": media["mediatypeid"]},
-                                  "opmessage_grp": [{"usrgrpid": users[USER_GROUPS[index]]}]})
-        desired = {
-            "name": name, "eventsource": 0, "status": 1,
-            "esc_period": "30m", "pause_suppressed": 1,
-            "pause_symptoms": 1, "notify_if_canceled": 0,
-            "filter": {"evaltype": 1, "conditions": [
-                {"conditiontype": 0, "operator": 0,
-                 "value": groups[HOST_GROUPS[index]]},
-                {"conditiontype": 26, "operator": 0,
-                 "value": "nawari_notification", "value2": "approved"},
-            ]},
-            "operations": problem_steps,
-            "recovery_operations": [{"operationtype": 11,
-                                     "opmessage": {"default_msg": 1}}],
-            "update_operations": [{"operationtype": 12,
-                                   "opmessage": {"default_msg": 1}}],
-        }
+        desired = build_action(name, groups[HOST_GROUPS[index]],
+                               users[USER_GROUPS[index]], media["mediatypeid"],
+                               index < 2)
         if action:
             desired["actionid"] = action["actionid"]
             api.call("action.update", desired)
@@ -110,17 +117,22 @@ def main(api):
         conditions = {(c["conditiontype"], c["value"], c["value2"])
                       for c in observed["filter"]["conditions"]}
         expected = {("0", str(groups[HOST_GROUPS[index]]), ""),
+                    ("4", "4", ""),
                     ("26", "nawari_notification", "approved")}
         operations = observed["operations"]
         if (str(observed["status"]) != "1" or str(observed["eventsource"]) != "0"
                 or conditions != expected or str(observed["filter"]["evaltype"]) != "1"
-                or len(operations) != len(problem_steps)
+                or len(operations) != len(desired["operations"])
                 or any({recipient["usrgrpid"] for recipient in op.get("opmessage_grp", [])}
                        != {users[USER_GROUPS[index]]} or
                        str(op["opmessage"]["mediatypeid"]) != str(media["mediatypeid"])
                        for op in operations)
                 or len(observed["recovery_operations"]) != 1
-                or len(observed["update_operations"]) != 1):
+                or len(observed["update_operations"]) != 1
+                or any(str(op["opmessage"].get("mediatypeid"))
+                       != str(media["mediatypeid"])
+                       for op in observed["recovery_operations"]
+                       + observed["update_operations"])):
             raise RuntimeError("Action verification failed: " + name)
 
     enabled = api.call("action.get", {"output": ["actionid"],
