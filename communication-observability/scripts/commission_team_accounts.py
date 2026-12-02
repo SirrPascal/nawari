@@ -73,7 +73,7 @@ def main(api, directory):
 
     group_ids = {}
     for name in ("Network Operations", "Communications Operations",
-                 "Zabbix administrators"):
+                 "Observability Administrators", "Zabbix administrators"):
         group = one(api, "usergroup.get", name)
         if not group:
             raise RuntimeError("Missing user group: " + name)
@@ -88,7 +88,7 @@ def main(api, directory):
              "roleid": superadmin["roleid"],
              "usrgrps": [{"usrgrpid": group_ids[name]} for name in
                          ("Network Operations", "Communications Operations",
-                          "Zabbix administrators")]})
+                          "Observability Administrators", "Zabbix administrators")]})
 
     created = []
     for username, name, group in (

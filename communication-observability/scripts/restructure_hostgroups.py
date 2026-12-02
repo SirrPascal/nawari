@@ -23,8 +23,8 @@ def load_manifest(path):
         rows = list(csv.DictReader(stream))
     if len(rows) != 465 or len({row["hostid"] for row in rows}) != len(rows):
         raise RuntimeError("Unexpected host inventory size or duplicate ID")
-    expected = {"Network Infrastructure": 415, "Voice and Communications": 27,
-                "Monitoring Infrastructure": 1, "Ownership Pending": 22}
+    expected = {"Network Infrastructure": 418, "Voice and Communications": 27,
+                "Monitoring Infrastructure": 1, "Ownership Pending": 19}
     if dict(collections.Counter(row["target"] for row in rows)) != expected:
         raise RuntimeError("Ownership counts differ from reviewed inventory")
     return rows

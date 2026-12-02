@@ -4,24 +4,24 @@
 
 The user authorized production restructuring and specified that Pascal Gathungu is Super Admin and belongs to both teams. Network team members named were George Oyoo, Jonathan Mwai, and James Ngugi; Communications members named were Mercy Vaati, John Gacomo, and Robinson Wainaina. The user requested Zabbix accounts `ISNOC` and `ISCOMMS`. These names are a team roster, not evidence that individual Zabbix accounts or mobile devices exist.
 
-Before-state snapshots and a validated PostgreSQL custom dump are protected on `mon-grafana01` at `/opt/nawari/backups/hostgroup-restructure-20261202`. The dump passed `pg_restore --list`; `SHA256SUMS` verified it and the API snapshots. The repository has the non-secret [465-host ownership map](../../../network%20observability/inventory/hostgroup-restructure-20261202/ownership-before.csv) and [before](../../../network%20observability/inventory/hostgroup-restructure-20261202/hostgroups-before.csv) / [after](../../../network%20observability/inventory/hostgroup-restructure-20261202/hostgroups-after.csv) host-group inventories.
+Before-state snapshots and a validated PostgreSQL custom dump are protected on `mon-grafana01` at `/opt/nawari/backups/hostgroup-restructure-20261202`. The dump passed `pg_restore --list`; `SHA256SUMS` verified it and the API snapshots. The repository has the non-secret [original 465-host snapshot](../../../network%20observability/inventory/hostgroup-restructure-20261202/ownership-before.csv) and [approved ownership map](../../../network%20observability/inventory/hostgroup-restructure-20261202/ownership-approved.csv) and [before](../../../network%20observability/inventory/hostgroup-restructure-20261202/hostgroups-before.csv) / [final](../../../network%20observability/inventory/hostgroup-restructure-20261202/hostgroups-final.csv) host-group inventories.
 
 | Ownership | Hosts | Enabled | Result |
 | --- | ---: | ---: | --- |
-| Network Infrastructure, ID 45 | 415 | 77 | New group populated. |
+| Network Infrastructure, ID 45 | 418 | 80 | New group populated, including the three endpoints approved by the user. |
 | Voice and Communications, existing ID 39 | 27 | 17 | Five missing hosts added. |
 | Monitoring Infrastructure, ID 46 | 1 | 1 | Existing Zabbix server classified. |
-| Ownership pending | 22 | 4 | Nineteen disabled server/application hosts and three enabled endpoints retained in existing groups without team routing. |
+| Ownership pending | 19 | 0 | Nineteen disabled server/application hosts retained in existing groups without team routing, as directed by the user. |
 
-The 19 server/application hosts include directory, DNS, ISE, ERP, and other business applications, so ownership cannot be inferred from their historical `Network Devices` membership. The three endpoints stay in their endpoint groups. No host belongs to both team ownership groups. All 443 classified hosts have verified `domain` and `owner` tags. Existing site, vendor, role, inventory, and other tags were preserved. No unverified criticality or site tag was invented. Host IDs, enabled/disabled state, templates, interfaces, items, triggers, history, and trends were not recreated.
+The 19 server/application hosts include directory, DNS, ISE, ERP, and other business applications; the user directed that they remain unassigned. The three endpoints retain their discovery groups alongside Network Infrastructure. No host belongs to both team ownership groups. All 446 classified hosts have verified `domain` and `owner` tags. Existing site, vendor, role, inventory, and other tags were preserved. No unverified criticality or site tag was invented. Host IDs, enabled/disabled state, templates, interfaces, items, triggers, history, and trends were not recreated.
 
 | User group | Host rights | Members in production |
 | --- | --- | --- |
 | Network Operations, ID 18 | Read on Network Infrastructure only | `pascal.gathungu`, `ISNOC` |
 | Communications Operations, ID 19 | Read on Voice and Communications only | `pascal.gathungu`, `ISCOMMS` |
-| Observability Administrators, ID 20 | Read/write on the three ownership groups | Empty; standard Zabbix administrators group remains. |
+| Observability Administrators, ID 20 | Read/write on the three ownership groups | `pascal.gathungu`; standard Zabbix administrators group also remains. |
 
-Pascal's account now has the standard Super Admin role, so his effective host access is unrestricted regardless of group rights. `ISNOC` and `ISCOMMS` use the `Nawari Team Operator` role (ID 7): Problems, Hosts, Latest data, Dashboards, acknowledge/comment, own-device management; API, modules, and other actions disabled. Both initial local passwords are held only in protected server files under `/home/admin.comms/.nawari/zabbix-mobile-credentials/` (mode 0600), and both logins succeeded. Shared team accounts do not provide per-person action attribution. Individual named team members were not provisioned because no individual account credentials or enrollment decisions were supplied.
+Pascal's account now has the standard Super Admin role and belongs to both operations groups plus Observability Administrators, so his effective host access is unrestricted regardless of group rights. `ISNOC` and `ISCOMMS` use the `Nawari Team Operator` role (ID 7): Problems, Hosts, Latest data, Dashboards, acknowledge/comment, own-device management; API, modules, and other actions disabled. Both initial local passwords are held only in protected server files under `/home/admin.comms/.nawari/zabbix-mobile-credentials/` (mode 0600), and both logins succeeded. Shared team accounts do not provide per-person action attribution. Individual named team members were not provisioned because no individual account credentials or enrollment decisions were supplied.
 
 | Held trigger action | ID | Condition | Recipient | Media |
 | --- | ---: | --- | --- | --- |
@@ -46,12 +46,12 @@ The new ownership groups therefore define notification and RBAC boundaries while
 
 After the change, the API still returned 465 monitored-host objects: 99 enabled and 366 disabled. Items remained 43,417 and triggers 15,884. Zabbix server, web, Bridge, Grafana, and PostgreSQL containers remained healthy; communication and network ICMP samples continued to arrive in the upgraded database at 14:14–14:15 UTC. The target action filters and recipients were read back through the API. Three mobile device records were observed under the original `Admin` account (two active, one unactivated); team account enrollment and actual push delivery remain untested.
 
-The [migration script](../../scripts/restructure_hostgroups.py) supports dry-run, apply, and rollback against the protected ownership map. Rollback removes only the newly added ownership memberships and verifies every original membership; it does not delete hosts, items, groups, or history. The fresh database dump provides a broader recovery point. Before rollback, disable the new team actions (already held), account for any later changes, and preserve post-change telemetry. Team routing and group rights can be removed through supported Zabbix APIs if needed.
+The [migration script](../../scripts/restructure_hostgroups.py) supports dry-run, apply, and rollback against the approved ownership map. The protected original snapshot and its checksum remain unchanged; the approved map has a separate checksum. Rollback removes only the newly added ownership memberships and verifies every original membership; it does not delete hosts, items, groups, or history. The fresh database dump provides a broader recovery point. Before rollback, disable the new team actions (already held), account for any later changes, and preserve post-change telemetry. Team routing and group rights can be removed through supported Zabbix APIs if needed.
 
 ## Remaining acceptance
 
-1. Confirm owners for the 19 server/application hosts and decide whether the three endpoints belong to a separate operations domain.
-2. Enroll authorized devices for `ISNOC` and `ISCOMMS`, then validate effective UI visibility and actual mobile receipt, recovery, update, acknowledgement, and revocation with controlled test events. The current two active devices belong to `Admin`, not the team accounts.
+1. Keep the 19 server/application hosts unassigned until the user changes that decision. The three endpoints are now approved Network Operations assets.
+2. The user deferred phone enrollment. When ready, enroll authorized devices for `ISNOC` and `ISCOMMS`, then validate effective UI visibility and actual mobile receipt, recovery, update, acknowledgement, and revocation with controlled test events. The current two active devices belong to `Admin`, not the team accounts.
 3. Qualify specific triggers using the historical baseline; add the approved tag only after reviewing each trigger's identity, freshness, thresholds, persistence, dependencies, and multi-host behavior. Keep actions disabled until the separate notification cutover is approved.
 4. Migrate live Grafana, provisioning, discovery, and integration references, then delete only groups proved unused. Review Grafana's shared datasource permissions separately from Zabbix RBAC.
 5. Commission Graph email media separately; no team email route was activated by this migration.

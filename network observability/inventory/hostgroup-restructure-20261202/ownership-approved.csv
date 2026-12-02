@@ -1,0 +1,466 @@
+hostid,host,status,target,source_groups
+10859,cisco-switch-10.5.3.5,0,Network Infrastructure,Network Devices
+10887,nawari-dar_twn-airtel--10.119.1.1,1,Network Infrastructure,Firewalls and Perimeter Security;Network Devices
+10804,cisco-switch-10.2.33.6,0,Network Infrastructure,Network Devices;Network Switches
+10928,nawari-lagos_apt-airtel--10.17.50.1,1,Network Infrastructure,Firewalls and Perimeter Security;Network Devices
+10860,cisco-switch-10.99.0.2,0,Network Infrastructure,Network Devices;Network Switches
+11074,nawari-ap_hq_block-h_ap045-10.2.30.180,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+10966,nawari-hq_hanger2_l.wing_sw1-10.2.23.3,1,Network Infrastructure,Network Devices;Network Switches
+10820,cisco-switch-10.12.1.102,0,Network Infrastructure,Network Devices;Network Switches
+11004,nawari-occ-core-sw-10.15.1.2,1,Network Infrastructure,Network Devices;Network Switches
+11042,nawari-absa-pabx-10.12.1.251,1,Voice and Communications,Network Devices;Voice and Communications
+11113,nawari-kq_cargo_achl_f1_sales_ap141-10.14.30.135,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11150,nawari-kq_jkia_belts3-4-t1c_ap222-10.4.30.114,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11187,nawari-kq_nas_catering_ap216-10.5.30.131,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11224,nawari-ap_hq_commercial-store_ap033-10.2.30.168,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+10805,cisco-switch-10.2.33.8,0,Network Infrastructure,Network Devices;Network Switches
+10888,nawari-dd-jkia_lounges-197.254.103.86,1,Network Infrastructure,Firewalls and Perimeter Security;Network Devices
+11075,nawari-ap_hq_block-h_ap046-10.2.30.181,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+10929,nawari-ndola_town-paratus--10.76.1.1,1,Network Infrastructure,Firewalls and Perimeter Security;Network Devices
+10861,cisco-switch-10.99.0.240,0,Network Infrastructure,Network Devices;Network Switches
+10967,nawari-hq_hanger2_r.wing_sw1-10.2.23.5,1,Network Infrastructure,Network Devices;Network Switches
+11114,nawari-kq_cargo_achl_f1_sec-office_ap161-10.14.30.155,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+10858,cisco-switch-10.5.1.4,0,Network Infrastructure,Network Devices;Network Switches
+11005,nawari-t1a_core_mer-10.4.1.60,1,Network Infrastructure,Network Devices;Network Switches
+10821,cisco-switch-10.13.10.4,0,Network Infrastructure,Network Devices;Network Switches
+11043,nawari-jkia-pabx-10.4.10.251,1,Voice and Communications,Network Devices;Voice and Communications
+11151,nawari-kq_jkia_bridge-14_ap224-10.4.30.135,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11188,nawari-kq_nas_dry-stores_ap218-10.5.30.100,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11225,nawari-ap_hq_parking_ap068-10.2.30.225,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+10806,cisco-switch-10.2.35.6,0,Network Infrastructure,Network Devices;Network Switches
+10889,nawari-dubai-town-sales-office--10.133.0.254,1,Network Infrastructure,Firewalls and Perimeter Security;Network Devices
+10782,DESKTOP-2O6LHQ6,0,Network Infrastructure,Discovered endpoints;Discovered hosts;Nawari / Endpoints / Corporate
+10822,cisco-switch-10.13.12.4,0,Network Infrastructure,Network Devices;Network Switches
+11076,nawari-ap_hq_block-h_ap047-10.2.30.182,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+10930,nawari-zanzibar-apt-airtel--10.32.1.1,1,Network Infrastructure,Firewalls and Perimeter Security;Network Devices
+10862,cisco-switch-10.134.1.5,0,Network Infrastructure,Network Devices;Network Switches
+10857,cisco-switch-10.5.1.2,0,Network Infrastructure,Network Devices;Unclassified Infrastructure
+10968,nawari-hq_s.chain_1flr_rm109_sw2-10.2.16.5,1,Network Infrastructure,Network Devices;Network Switches
+11115,nawari-kq_cargo_achl_f2_ap146-10.14.30.140,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11006,nawari-dr-acc-n5k-01-10.2.129.141,1,Network Infrastructure,Network Devices;Network Switches
+11044,nawari-jnb-cto-avaya-sbce-10.84.1.14,1,Voice and Communications,Network Devices;Voice and Communications
+11152,nawari-kq_jkia_bridge-17_ap227-10.4.30.157,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11189,nawari-kq_pride_clinic_ap095-10.3.30.156,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11226,nawari-ap_hq_supply-chain_ap031-10.2.30.166,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+10890,nawari-entebbe_apt-airtel--10.17.40.1,1,Network Infrastructure,Firewalls and Perimeter Security;Network Devices
+10807,cisco-switch-10.2.37.4,0,Network Infrastructure,Network Devices;Network Switches
+11077,nawari-ap_hq_block-h_ap048-10.2.30.183,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+10823,cisco-switch-10.13.12.5,0,Network Infrastructure,Network Devices;Network Switches
+10931,nawari-blkb_s.farm_sw1-10.2.70.34,1,Network Infrastructure,Network Devices;Network Switches
+10863,net-device-10.2.5.1,0,Network Infrastructure,Network Devices;Network Switches
+10969,nawari-jkia_occ_1flr_lnmaintainance_sw3-10.15.11.7,1,Network Infrastructure,Network Devices;Network Switches
+11116,nawari-kq_cargo_achl_f2_ap147-10.14.30.141,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11007,nawari-dr-acc-n5k-02-10.2.129.142,1,Network Infrastructure,Network Devices;Network Switches
+11045,nawari-london-pabx-10.28.1.251,1,Voice and Communications,Network Devices;Voice and Communications
+10871,nawari-london_sales_office_fgt-10.28.1.100,1,Network Infrastructure,Firewalls and Perimeter Security;Network Devices
+11153,nawari-kq_jkia_bridge-19_ap226-10.4.30.118,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11190,nawari-kq_pride_clinic_ap096-10.3.30.157,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11227,nawari-ap_hqblckb_2ndflr_hof-10.2.30.136,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+10864,avaya-sbce-01,0,Voice and Communications,Avaya Infrastructure;Voice / Session Border Controllers
+10891,nawari-hahaya-airport-yas--10.116.1.1,1,Network Infrastructure,Firewalls and Perimeter Security;Network Devices
+11078,nawari-ap_hq_block-i_ap063-10.2.30.204,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+10808,cisco-switch-10.3.1.1,0,Network Infrastructure,Network Devices;Network Switches
+10932,nawari-blkb_s.farm_sw2-10.2.70.35,1,Network Infrastructure,Network Devices;Network Switches
+10824,cisco-switch-10.13.13.4,0,Network Infrastructure,Network Devices;Network Switches
+10970,nawari-jkia_t1a_sales_sw1-10.4.80.2,1,Network Infrastructure,Network Devices;Network Switches
+10872,nawari-abidjan-airport-mtn--10.148.1.1,1,Network Infrastructure,Firewalls and Perimeter Security;Network Devices
+11117,nawari-kq_cargo_achl_f2_ap148-10.14.30.142,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11008,nawari-dr-admin-n7k-01-10.2.129.144,1,Network Infrastructure,Network Devices;Network Switches
+11046,nawari-ard_web_on_cm-171.17.10.97,1,Voice and Communications,Network Devices;Voice and Communications
+11154,nawari-kq_jkia_checkincounters-t1a_ap105-10.4.30.132,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11191,nawari-kq_pride_clinic_ap097-10.3.30.158,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11228,nawari-ap_hqblckb_grnd_flr_isdev-10.2.30.251,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+10865,avaya-sm-01,0,Voice and Communications,Avaya Infrastructure;Voice Infrastructure;Voice and Communications
+10809,cisco-switch-10.3.2.13,0,Network Infrastructure,Network Devices;Network Switches
+10892,nawari-harare-town-mtn--10.48.1.1,1,Network Infrastructure,Firewalls and Perimeter Security;Network Devices
+11079,nawari-ap_hq_block-n_ap050-10.2.30.185,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+10873,nawari-accra-town-dd--10.124.1.1,1,Network Infrastructure,Firewalls and Perimeter Security;Network Devices
+10933,nawari-bp_7flr_itrm_sw3.kq.kenya-airways.com-10.12.1.103,1,Network Infrastructure,Network Devices;Network Switches
+10971,nawari-jkia_t1c_brs_sw2-10.4.34.5,1,Network Infrastructure,Network Devices;Network Switches
+11118,nawari-kq_cargo_achl_gr_ap137-10.14.30.131,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11009,nawari-kq_dc_tor_sw-10.2.70.46,1,Network Infrastructure,Network Devices;Network Switches
+11047,nawari-kqkaagw-10.4.62.2,1,Voice and Communications,Network Devices;Voice and Communications
+11155,nawari-kq_jkia_checkincounters-t1a_ap106-10.4.30.133,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11192,nawari-kq_pride_clinic_ap098-10.3.30.159,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11229,nawari-ap_hqblckb_grndflr_devsecops-10.2.30.250,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+10825,cisco-switch-10.14.1.30,0,Network Infrastructure,Network Devices;Network Switches
+10866,Hdq-AVCM-VIP,0,Voice and Communications,Avaya Infrastructure;Voice Infrastructure;Voice and Communications
+10893,nawari-harare_apt-mtn--10.25.1.1,1,Network Infrastructure,Firewalls and Perimeter Security;Network Devices
+11080,nawari-ap_hq_block-n_cmd-cntr_ap049-10.2.30.184,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+10826,cisco-switch-10.14.1.6,0,Network Infrastructure,Network Devices;Network Switches
+10934,nawari-cargo_achl_1flr_svrm_sw4-10.14.81.7,1,Network Infrastructure,Network Devices;Network Switches
+10810,cisco-switch-10.30.1.103,0,Network Infrastructure,Network Devices;Network Switches
+10972,nawari-jkia-pride_lounge-sw1-10.4.71.4,1,Network Infrastructure,Network Devices;Network Switches
+10874,nawari-accra_apt-dd--10.139.1.1,1,Network Infrastructure,Firewalls and Perimeter Security;Network Devices
+11119,nawari-kq_cargo_achl_gr_ap138-10.14.30.132,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11010,nawari-pdc-acc-n5k-01-10.2.129.13,1,Network Infrastructure,Network Devices;Network Switches
+11048,nawari-saf_signalling_sip_server_10.70.46.229-10.70.46.229,1,Voice and Communications,Network Devices;Voice and Communications
+11156,nawari-kq_jkia_clinic-t1a_ap121-10.4.30.143,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11193,nawari-kq_pride_cntre-1_f1_hr_ap073-10.3.30.134,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11230,nawari-kq_jkia_bay-11_ap184-10.4.30.174,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+10867,DRv-AVG450-002,0,Voice and Communications,Avaya Infrastructure;Voice Infrastructure;Voice and Communications
+10827,cisco-switch-10.15.11.4,0,Network Infrastructure,Network Devices;Network Switches
+10894,nawari-johannessburg-airport-ntt--10.82.1.1,1,Network Infrastructure,Firewalls and Perimeter Security;Network Devices
+10811,cisco-switch-10.30.11.10,0,Network Infrastructure,Network Devices;Network Switches
+11081,nawari-ap_hq_block-o_ap053-10.2.30.188,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+10875,nawari-addis-airport-ethiotel--10.114.1.1,1,Network Infrastructure,Firewalls and Perimeter Security;Network Devices
+10868,sip-trunk-carrier-01,0,Voice and Communications,SIP Carrier Trunks;Voice Infrastructure
+10935,nawari-cargo_achl_2ndflr_hub_sw3-10.14.82.4,1,Network Infrastructure,Network Devices;Network Switches
+10973,nawari-kigali_apt_office_sw-10.34.1.5,1,Network Infrastructure,Network Devices;Network Switches
+11120,nawari-kq_cargo_achl_gr_ap139-10.14.30.133,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11011,nawari-pdc-acc-n5k-02-10.2.129.14,1,Network Infrastructure,Network Devices;Network Switches
+11049,nawari-ap_blk-a_f3_brd-room_ap214-10.2.30.231,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11157,nawari-kq_jkia_gate-1_ap127-10.4.30.124,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11194,nawari-kq_pride_cntre-1_f1_hr_ap074-10.3.30.135,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11231,nawari-kq_jkia_bridge-21_ap223-10.4.30.128,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+10895,nawari-johannessburg-cargo-ntt--10.18.1.1,1,Network Infrastructure,Firewalls and Perimeter Security;Network Devices
+11082,nawari-ap_hq_block-o_ap054-10.2.30.189,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+10936,nawari-cargo_achl_courier_1flr_sw1.kenya-airway-10.14.84.4,1,Network Infrastructure,Network Devices;Network Switches
+10869,avaya-cms-01,0,Voice and Communications,Contact Centre;Recording Infrastructure
+10812,cisco-switch-10.4.18.5,0,Network Infrastructure,Network Devices;Network Switches
+10974,nawari-kq_dar_sw2-10.119.1.7,1,Network Infrastructure,Network Devices;Network Switches
+11121,nawari-kq_cargo_achl_outdoor_ap153-10.14.30.147,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+10876,nawari-addis-au-ethiotel--10.136.1.1,1,Network Infrastructure,Firewalls and Perimeter Security;Network Devices
+11012,nawari-pdc-admin-n7k-01-10.2.129.16,1,Network Infrastructure,Network Devices;Network Switches
+11050,nawari-ap_hq_block-a_f1_ap017-10.2.30.150,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11158,nawari-kq_jkia_gate-14-_ap171-10.4.30.161,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11195,nawari-kq_pride_cntre-1_f1_hr_ap075-10.3.30.136,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11232,nawari-kq_jkia_firestation_ap170-10.4.30.129,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+10916,nawari-mumbai-town-10.128.0.254,1,Network Infrastructure,Firewalls and Perimeter Security;Network Devices
+10828,cisco-switch-10.15.11.5,0,Network Infrastructure,Network Devices;Network Switches
+10896,nawari-johannessburg-town-dd--10.84.1.1,1,Network Infrastructure,Firewalls and Perimeter Security;Network Devices
+11083,nawari-ap_hq_commercial-store_ap034-10.2.30.169,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+10937,nawari-cargo_achl_load_control_1flr_sw1.kq.keny-10.14.83.4,1,Network Infrastructure,Network Devices;Network Switches
+10975,nawari-kq_mba_apt_cargo_2ndflr_sw1.kq.kenya-air-10.30.9.9,1,Network Infrastructure,Network Devices;Network Switches
+10870,nawari-voice-probe-01,0,Voice and Communications,Telephony
+10813,cisco-switch-10.4.18.6,0,Network Infrastructure,Network Devices;Network Switches
+11122,nawari-kq_cargo_achl_outdoor_ap154-10.14.30.148,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11013,nawari-comm-stores-gym_sw1-10.2.16.3,1,Network Infrastructure,Network Devices;Network Switches
+10877,nawari-addis-hilton-ethiotel--10.105.1.1,1,Network Infrastructure,Firewalls and Perimeter Security;Network Devices
+11051,nawari-ap_hq_block-a_f2_ap018-10.2.30.152,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11159,nawari-kq_jkia_gate-15_ap172-10.4.30.199,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11196,nawari-kq_pride_cntre-1_f1_hr_ap076-10.3.30.137,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11233,nawari-kq_jkia_juliet-1_ap191-10.4.30.170,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+10829,cisco-switch-10.15.11.6,0,Network Infrastructure,Network Devices;Network Switches
+10830,cisco-switch-10.15.11.8,0,Network Infrastructure,Network Devices;Network Switches
+10897,nawari-juba_apt-iptec--10.123.0.1,1,Network Infrastructure,Firewalls and Perimeter Security;Network Devices
+11084,nawari-ap_hq_hangar-1_ap055-10.2.30.190,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+10814,cisco-switch-10.4.61.2,0,Network Infrastructure,Network Devices;Network Switches
+10938,nawari-cargo_achl_sales_1flr_sw1-10.14.85.4,1,Network Infrastructure,Network Devices;Network Switches
+10878,nawari-antananarivo-_apt-airtel--10.127.1.1,1,Network Infrastructure,Firewalls and Perimeter Security;Network Devices
+10976,nawari-kq_mba_apt_cargo_sw01.kq.kenya-airways.c-10.30.9.10,1,Network Infrastructure,Network Devices;Network Switches
+11123,nawari-kq_cargo_achl_outdoor_ap155-10.14.30.29,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11014,nawari-dr-agg-n7k-01-10.2.129.145,1,Network Infrastructure,Network Devices;Network Switches
+11052,nawari-ap_hq_block-a_f2_ap019-10.2.30.153,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11160,nawari-kq_jkia_gate-16-21_ap173-10.4.30.163,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11197,nawari-kq_pride_cntre-1_f1_hr_ap077-10.3.30.138,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11234,nawari-kq_jkia_simba-t1a-staff_ap111-10.4.30.138,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+10849,cisco-switch-10.30.12.10,0,Network Infrastructure,Network Devices;Unclassified Infrastructure
+10831,cisco-switch-10.15.11.9,0,Network Infrastructure,Network Devices;Network Switches
+10898,nawari-kampala-town-roke--10.111.1.1,1,Network Infrastructure,Firewalls and Perimeter Security;Network Devices
+11085,nawari-ap_hq_hangar-2_ap0131-10.2.30.195,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+10815,cisco-switch-10.4.63.2,0,Network Infrastructure,Network Devices;Network Switches
+10939,nawari-cargo_achl-exports_sw1-10.14.86.7,1,Network Infrastructure,Network Devices;Network Switches
+10879,nawari-bujumbura-apt-cbinet--10.131.1.1,1,Network Infrastructure,Firewalls and Perimeter Security;Network Devices
+10977,nawari-kq_mba_apt_gse_sw01-10.30.8.10,1,Network Infrastructure,Network Devices;Network Switches
+11124,nawari-kq_cargo_achl_outdoor_ap156-10.14.30.27,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11015,nawari-hq_blka_dist_sw-10.2.70.37,1,Network Infrastructure,Network Devices;Network Switches
+11053,nawari-ap_hq_block-a_f2_ap020-10.2.30.154,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11161,nawari-kq_jkia_gate17-18_ap175-10.4.30.165,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11198,nawari-kq_pride_cntre-1_f1_hr_ap078-10.3.30.139,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11235,nawari-kq_pride_cntre-1_f2_ap085-10.3.30.146,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+10832,cisco-switch-10.2.10.5,0,Network Infrastructure,Network Devices;Network Switches
+10899,nawari-kigali-town-airtel--10.81.1.1,1,Network Infrastructure,Firewalls and Perimeter Security;Network Devices
+10816,cisco-switch-10.4.90.3,0,Network Infrastructure,Network Devices;Unclassified Infrastructure
+11086,nawari-ap_hq_hangar-2_ap0132-10.2.30.196,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+10880,nawari-bujumbura_twn-cbinet--10.22.1.1,1,Network Infrastructure,Firewalls and Perimeter Security;Network Devices
+10940,nawari-cargo_hub_achl_2flr_sw2.kq.kenya-airways-10.14.82.5,1,Network Infrastructure,Network Devices;Network Switches
+10978,nawari-kq_nlaapt_checkin_counters-sw-10.58.1.4,1,Network Infrastructure,Network Devices;Network Switches
+11125,nawari-kq_cargo_achl_outdoor_ap157-10.14.30.30,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11016,nawari-server_farm_dist_sw3-10.2.70.44,1,Network Infrastructure,Network Devices;Network Switches
+11054,nawari-ap_hq_block-a_f3_ap021-10.2.30.155,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11162,nawari-kq_jkia_gate19-20b_ap176-10.4.30.166,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11199,nawari-kq_pride_cntre-1_f1_hr_ap079-10.3.30.140,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11236,nawari-kq_mba_apt_wlc_01-controller-10.30.30.251,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11103,nawari-ap_hqblckb_1stflr_insurance-10.2.30.141,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+10833,cisco-switch-10.2.12.4,0,Network Infrastructure,Network Devices;Network Switches
+10900,nawari-kigali_airport-transafrica--10.34.1.1,1,Network Infrastructure,Firewalls and Perimeter Security;Network Devices
+10817,cisco-switch-10.5.1.6,0,Network Infrastructure,Network Devices;Routers and Routing
+11087,nawari-ap_hq_hangar-2_ap057-10.2.30.192,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+10881,nawari-cape_town-airport-ntt--10.53.1.1,1,Network Infrastructure,Firewalls and Perimeter Security;Network Devices
+10941,nawari-crewcentersw-10.4.70.1,1,Network Infrastructure,Network Devices;Network Switches
+10979,nawari-kq_pc_clinic_sw1-10.3.70.10,1,Network Infrastructure,Network Devices;Network Switches
+11126,nawari-kq_cargo_achl_outdoor_ap158-10.14.30.28,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11017,nawari-entebbe-apt_sw_10.17.40.4-10.17.40.4,1,Network Infrastructure,Network Devices;Network Switches
+11055,nawari-ap_hq_block-a_f3_ap023-10.2.30.157,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11163,nawari-kq_jkia_gate-20a_ap174-10.4.30.164,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11200,nawari-kq_pride_cntre-1_f2_ap080-10.3.30.141,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11237,nawari-smartzone1---safaricom-ruckus-controller-197.248.8.98,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+10818,cisco-switch-10.5.1.7,0,Network Infrastructure,Network Devices
+10834,cisco-switch-10.2.16.4,0,Network Infrastructure,Network Devices;Network Switches
+10901,nawari-kilimanjaro-airport-airtel--10.141.1.1,1,Network Infrastructure,Firewalls and Perimeter Security;Network Devices
+10882,nawari-cdg-apt--hubone-digital-technologies-10.9.10.1,1,Network Infrastructure,Firewalls and Perimeter Security;Network Devices
+11088,nawari-ap_hq_hangar-2_ap058-10.2.30.193,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+10942,nawari-dar_town_sw1-10.119.1.4,1,Network Infrastructure,Network Devices;Network Switches
+10980,nawari-ksm_apt_operations_sw1-10.99.0.10,1,Network Infrastructure,Network Devices;Network Switches
+11127,nawari-kq_cargo_achl_security_ap108-10.14.30.156,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11018,nawari-hdqsolarwinds.kq.kenya-airways.com-10.2.131.75,1,Ownership Pending,Network Devices;Servers and Infrastructure Services
+11056,nawari-ap_hq_block-a_f3_ap024-10.2.30.158,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11164,nawari-kq_jkia_gate-22_ap177-10.4.30.167,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11201,nawari-kq_pride_cntre-1_f2_ap081-10.3.30.142,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11238,nawari-smartzone2---safaricom-ruckus-controller-197.248.8.100,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+10835,cisco-switch-10.2.17.4,0,Network Infrastructure,Network Devices;Network Switches
+10902,nawari-kinshasa_apt-airtel--10.37.1.1,1,Network Infrastructure,Firewalls and Perimeter Security;Network Devices
+10819,cisco-switch-10.58.1.5,0,Network Infrastructure,Network Devices;Network Switches
+11089,nawari-ap_hq_hangar2_ap133-10.2.30.199,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+10883,nawari-dakar_airport-waw--10.108.1.1,1,Network Infrastructure,Firewalls and Perimeter Security;Network Devices
+10943,nawari-dc_server_sw-10.2.70.40,1,Network Infrastructure,Network Devices;Network Switches
+10981,nawari-mia_t2_line_mai-engnrng_sw1-10.30.10.10,1,Network Infrastructure,Network Devices;Network Switches
+11128,nawari-kq_cargo_achl_warehouse_ap150-10.14.30.144,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11019,nawari-ad-cldaddsvm001-vm-10.2.155.240,1,Ownership Pending,Network Devices;Servers and Infrastructure Services
+11057,nawari-ap_hq_block-a_f3_ap025-10.2.30.159,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11165,nawari-kq_jkia_gate-23-24_ap178-10.4.30.168,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11202,nawari-kq_pride_cntre-1_f2_ap082-10.3.30.143,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11239,avaya-smgr-01,0,Voice and Communications,Avaya Infrastructure;Voice Infrastructure;Voice and Communications
+10836,cisco-switch-10.2.18.2,0,Network Infrastructure,Network Devices;Network Switches
+10903,nawari-kinshasa_twn-airtel--10.63.1.1,1,Network Infrastructure,Firewalls and Perimeter Security;Network Devices
+10801,cisco-switch-10.2.15.4,0,Network Infrastructure,Network Devices;Network Switches
+11090,nawari-ap_hq_hangar-outdoor_ap066-10.2.30.216,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+10944,nawari-fih_twn_sw1-10.63.1.5,1,Network Infrastructure,Network Devices;Network Switches
+10884,nawari-dakar_town-mtn--10.104.0.1,1,Network Infrastructure,Firewalls and Perimeter Security;Network Devices
+10982,nawari-pass_services_sw1-10.4.91.2,1,Network Infrastructure,Network Devices;Network Switches
+11129,nawari-kq_cargo_achl_warehouse_ap151-10.14.30.145,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11020,nawari-ad-draddsvm001-vm-10.2.155.246,1,Ownership Pending,Network Devices;Servers and Infrastructure Services
+11058,nawari-ap_hq_block-a_grnd_ap011-10.2.30.148,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11166,nawari-kq_jkia_gates-2-3-3a_ap128-10.4.30.125,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11203,nawari-kq_pride_cntre-1_f2_ap083-10.3.30.144,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11240,avaya-sm-02,0,Voice and Communications,Avaya Infrastructure;Voice Infrastructure;Voice and Communications
+10802,cisco-switch-10.2.21.5,0,Network Infrastructure,Network Devices;Network Switches
+10904,nawari-kq_absa_plaza_fortigate-10.12.1.101,1,Network Infrastructure,Firewalls and Perimeter Security;Network Devices
+10837,cisco-switch-10.2.20.4,0,Network Infrastructure,Network Devices;Network Switches
+11091,nawari-ap_hq_hangar-outdoor_ap067-10.2.30.217,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+10945,nawari-hq_base_entrance_gate_sw.kenya-airways.c-10.2.33.9,1,Network Infrastructure,Network Devices;Network Switches
+10885,nawari-dar_apt-ttcl--10.118.1.1,1,Network Infrastructure,Firewalls and Perimeter Security;Network Devices
+10983,nawari-pc11_2nd_flr_svr_rm_sw5-10.3.13.4,1,Network Infrastructure,Network Devices;Network Switches
+11130,nawari-kq_cargo_achl_warehouse_ap152-10.14.30.146,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11021,nawari-ad-hdqaddhcp001-vm-10.2.1.236,1,Ownership Pending,Network Devices;Servers and Infrastructure Services
+11059,nawari-ap_hq_block-b_f1_legal_ap005-10.2.30.219,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11167,nawari-kq_jkia_hotel-6_ap197-10.4.30.187,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11204,nawari-kq_pride_cntre-1_f2_ap084-10.3.30.145,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11241,avaya-aads-01,0,Voice and Communications,Avaya Infrastructure;Voice Infrastructure;Voice and Communications
+10780,Pascals-Macbook.local,0,Network Infrastructure,Discovered endpoints;Nawari / Endpoints / Corporate
+10803,cisco-switch-10.2.33.5,0,Network Infrastructure,Network Devices;Network Switches
+10905,nawari-kq-fgt-dc-fw-01-10.2.131.1,1,Network Infrastructure,Firewalls and Perimeter Security;Network Devices
+11092,nawari-ap_hq_parking_ap064-10.2.30.212,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+10946,nawari-hq_blka_1flr_sw1-10.2.34.4,1,Network Infrastructure,Network Devices;Network Switches
+10838,cisco-switch-10.2.23.2,0,Network Infrastructure,Network Devices;Network Switches
+11131,nawari-kq_cargo_gse_f1_manager_ap166-10.5.30.101,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+10886,nawari-dar_cargo-dd--10.147.1.1,1,Network Infrastructure,Firewalls and Perimeter Security;Network Devices
+10984,nawari-pdc_emu_sw01.kq.kenya-airways.com-10.2.129.15,1,Network Infrastructure,Network Devices;Network Switches
+11022,nawari-ad-hdqaddhcp02-vm-10.2.1.246,1,Ownership Pending,Network Devices;Servers and Infrastructure Services
+11168,nawari-kq_jkia_hub-securitymanageroffice-t1a_ap-10.4.30.200,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11060,nawari-ap_hq_block-b_f2_ap010-10.2.30.253,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11205,nawari-kq_pride_cntre-1_f2_ap086-10.3.30.147,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11242,avaya-awg-01,0,Voice and Communications,Avaya Infrastructure;Voice Infrastructure;Voice and Communications
+10781,Pascals-MacBook-Pro.local,0,Network Infrastructure,Discovered endpoints;Nawari / Endpoints / Corporate
+10906,nawari-kq-kicc-fgt-10.21.1.1,1,Network Infrastructure,Firewalls and Perimeter Security;Network Devices
+10839,cisco-switch-10.2.23.4,0,Network Infrastructure,Network Devices;Network Switches
+11093,nawari-ap_hq_parking_ap065-10.2.30.224,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+10947,nawari-hq_blka_2flr_rmconference_sw1-10.2.35.5,1,Network Infrastructure,Network Devices;Network Switches
+10985,nawari-prde_dog_section_contsw-10.3.70.8,1,Network Infrastructure,Network Devices;Network Switches
+11132,nawari-kq_cargo_gse_gr_yard_ap167-10.5.30.102,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11023,nawari-ad-hdqaddsvm001-vm-10.2.155.236,1,Ownership Pending,Network Devices;Servers and Infrastructure Services
+11061,nawari-ap_hq_block-b_gr_service-desk_ap060-10.2.30.197,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11169,nawari-kq_jkia_hub-securitymanageroffice-t1a_ap-10.4.30.131,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11206,nawari-kq_pride_cntre-1_gr_ap069-10.3.30.130,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11243,avaya-brz-01,0,Voice and Communications,Avaya Infrastructure;Voice Infrastructure;Voice and Communications
+10840,cisco-switch-10.2.34.5,0,Network Infrastructure,Network Devices;Network Switches
+10907,nawari-kq-mba_apt_branch-firewall-10.30.1.105,1,Network Infrastructure,Firewalls and Perimeter Security;Network Devices
+11094,nawari-ap_hq_supply-chain_ap028-10.2.30.163,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+10948,nawari-hq_blka_2flr_rmconference_sw3.kq.kenya-a-10.2.35.4,1,Network Infrastructure,Network Devices;Network Switches
+10986,nawari-pride_11_1flr_sev.rm_sw1-10.3.11.4,1,Network Infrastructure,Network Devices;Network Switches
+11133,nawari-kq_cargo_kahl_manifest_ap160-10.14.30.154,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11024,nawari-dr-enabling-dns-10.2.131.72,1,Ownership Pending,Network Devices;Servers and Infrastructure Services
+11062,nawari-ap_hq_block-d_ap026-10.2.30.160,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11170,nawari-kq_jkia_lima-lima_ap118-10.4.30.145,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11207,nawari-kq_pride_cntre-1_gr_ap070-10.3.30.131,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11244,Hdq-AVCM1,0,Voice and Communications,Avaya Infrastructure;Voice Infrastructure;Voice and Communications
+10908,nawari-lagos_cargo-airtel--10.80.1.1,1,Network Infrastructure,Firewalls and Perimeter Security;Network Devices
+10841,cisco-switch-10.2.35.3,0,Network Infrastructure,Network Devices;Network Switches
+11095,nawari-ap_hq_supply-chain_ap029-10.2.30.164,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+10949,nawari-hq_blka_gnd_rm16_sw3-10.2.33.4,1,Network Infrastructure,Network Devices;Network Switches
+10987,nawari-pride_i_cbta_rm-sw1-10.3.4.2,1,Network Infrastructure,Network Devices;Network Switches
+11134,nawari-kq_cargo_kahl_security_ap159-10.14.30.153,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11025,nawari-dr-ise-server-10.2.131.12,1,Ownership Pending,Network Devices;Servers and Infrastructure Services
+11063,nawari-ap_hq_block-d_ap027-10.2.30.162,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11171,nawari-kq_jkia_lima-lima_ap119-10.4.30.146,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11208,nawari-kq_pride_cntre-1_gr_ap071-10.3.30.132,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11245,Hdq-AVCM2,0,Voice and Communications,Avaya Infrastructure;Voice Infrastructure;Voice and Communications
+10842,cisco-switch-10.2.39.5,0,Network Infrastructure,Network Devices;Network Switches
+10909,nawari-lilongwe_apt-airtel--10.51.1.1,1,Network Infrastructure,Firewalls and Perimeter Security;Network Devices
+10786,cisco-switch-10.20.1.220,0,Network Infrastructure,Network Devices;Network Switches
+11096,nawari-ap_hq_supply-chain_ap030-10.2.30.165,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+10950,nawari-hq_blkb_1flr_insurance_sw1-10.2.22.4,1,Network Infrastructure,Network Devices;Network Switches
+10988,nawari-pride_ii_gnd_sev.rm_sw1-10.3.12.4,1,Network Infrastructure,Network Devices;Network Switches
+11135,nawari-kq_cargo_uld_load-control_ap163-10.14.30.157,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11026,nawari-dr_nps_server-10.2.155.105,1,Ownership Pending,Network Devices;Servers and Infrastructure Services
+11064,nawari-ap_hq_block-e_ap035-10.2.30.170,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11172,nawari-kq_jkia_msafiri-t1d-staff_ap126-10.4.30.153,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11209,nawari-kq_pride_cntre-1_gr_ap072-10.3.30.133,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11246,Hdq-AVEMS,0,Voice and Communications,Avaya Infrastructure;Voice Infrastructure;Voice and Communications
+10910,nawari-livingstone-airport-airtel--10.150.0.1,1,Network Infrastructure,Firewalls and Perimeter Security;Network Devices
+10843,cisco-switch-10.2.5.5,0,Network Infrastructure,Network Devices;Network Switches
+11097,nawari-ap_hqblcka_1stflr_ap015-10.2.30.142,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+10951,nawari-hq_blkb_1flr_legal_boardrm_sw1-10.2.8.3,1,Network Infrastructure,Network Devices;Network Switches
+10787,cisco-switch-10.17.90.2,0,Network Infrastructure,Network Devices;Network Switches
+10989,nawari-pride1_1flr_ser.rm_sw1-10.3.2.8,1,Network Infrastructure,Network Devices;Network Switches
+11136,nawari-kq_cargo_uld_load-control_ap164-10.14.30.158,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11027,nawari-external-erp-vm-10.2.131.32,1,Ownership Pending,Network Devices;Servers and Infrastructure Services
+11065,nawari-ap_hq_block-e_ap036-10.2.30.171,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11173,nawari-kq_jkia_ramp-arival-belts-t1a_ap210-10.4.30.110,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11210,nawari-kq_pride_cntre-2_datacenter_ap094-10.3.30.155,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+10911,nawari-ltk-jkia-lounges-41.72.216.78,1,Network Infrastructure,Firewalls and Perimeter Security;Network Devices
+10844,cisco-switch-10.2.5.8,0,Network Infrastructure,Network Devices;Network Switches
+11098,nawari-ap_hqblcka_1stflr_ap016-10.2.30.143,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+10952,nawari-hq_blkb_1flr_legal_boardrm_sw2-10.2.8.2,1,Network Infrastructure,Network Devices;Network Switches
+10788,cisco-switch-10.11.1.2,0,Network Infrastructure,Network Devices;Network Switches
+10990,nawari-pride1_2flr_sev.rm_sw1.kq-10.3.3.4,1,Network Infrastructure,Network Devices;Network Switches
+11137,nawari-kq_cargo_uld_yard_ap165-10.14.30.41,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11028,nawari-hdq-nps-eap-server-10.2.130.19,1,Ownership Pending,Network Devices;Servers and Infrastructure Services
+11066,nawari-ap_hq_block-e_ap037-10.2.30.172,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11174,nawari-kq_jkia_ramp-belts5-6_ap209-10.4.30.113,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11211,nawari-kq_pride_cntre-2_f1_ap088-10.3.30.149,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+10789,cisco-switch-10.12.1.104,0,Network Infrastructure,Network Devices;Network Switches
+10912,nawari-lubumbashi_apt-airtel--10.134.1.1,1,Network Infrastructure,Firewalls and Perimeter Security;Network Devices
+10845,cisco-switch-10.2.8.4,0,Network Infrastructure,Network Devices;Network Switches
+11099,nawari-ap_hqblcka_grndflr_ap012-10.2.30.138,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+10953,nawari-hq_blkb_finance_sw3-10.2.10.6,1,Network Infrastructure,Network Devices;Network Switches
+10991,nawari-block_a_-rd_floor_sw2-10.2.37.5,1,Network Infrastructure,Network Devices;Network Switches
+11138,nawari-kq_hq_block-b_gr_cido_ap061-10.2.30.198,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11029,nawari-hq_nps_server-10.2.155.106,1,Ownership Pending,Network Devices;Servers and Infrastructure Services
+11067,nawari-ap_hq_block-g_ap038-10.2.30.173,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11175,nawari-kq_jkia_ramp-cabin-grooming_ap205-10.4.30.127,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11212,nawari-kq_pride_cntre-2_f2_ap091-10.3.30.152,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+10790,cisco-switch-10.13.1.2,0,Network Infrastructure,Network Devices;Network Switches
+10913,nawari-lusaka_airport-airtel--10.185.1.1,1,Network Infrastructure,Firewalls and Perimeter Security;Network Devices
+11100,nawari-ap_hqblcka_grndflr_ap013-10.2.30.139,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+10846,cisco-switch-10.20.30.2,0,Network Infrastructure,Network Devices
+10954,nawari-hq_blkb_gnd_scrty_sw1-10.2.24.4,1,Network Infrastructure,Network Devices;Network Switches
+10992,nawari-hq_blkb_gnd_sys_adm_sw5-10.2.5.7,1,Network Infrastructure,Network Devices;Network Switches
+11139,nawari-kq_jkia_bay-10_ap230-10.4.30.155,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11030,nawari-isafari-vm-10.2.155.23,1,Ownership Pending,Network Devices;Servers and Infrastructure Services
+11068,nawari-ap_hq_block-g_ap039-10.2.30.174,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11176,nawari-kq_jkia_ramp-crew-center_ap215-10.4.30.171,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11213,nawari-kq_pride_cntre-2_f2_ap092-10.3.30.153,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+10791,cisco-switch-10.13.11.4,0,Network Infrastructure,Network Devices;Network Switches
+10914,nawari-lusaka_town-airtel--10.29.1.1,1,Network Infrastructure,Firewalls and Perimeter Security;Network Devices
+10847,cisco-switch-10.3.10.1,0,Network Infrastructure,Network Devices;Network Switches
+11101,nawari-ap_hqblcka_grndflr_ap014-10.2.30.140,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+10955,nawari-hq_blkb_gnd_sys_adm_sw2-10.2.5.6,1,Network Infrastructure,Network Devices;Network Switches
+10993,nawari-kampala_twn_sw01-10.111.1.5,1,Network Infrastructure,Network Devices;Network Switches
+11140,nawari-kq_jkia_bay-16-ap187-10.4.30.115,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11031,nawari-ise---pride-dc-10.2.131.11,1,Ownership Pending,Network Devices;Servers and Infrastructure Services
+11069,nawari-ap_hq_block-g_ap040-10.2.30.175,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11177,nawari-kq_jkia_ramp-duty-free-office_ap129-10.4.30.121,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11214,nawari-kq_pride_cntre-2_f2_ap093-10.3.30.154,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+10848,cisco-switch-10.3.70.7,0,Network Infrastructure,Network Devices;Network Switches
+10915,nawari-monrovia-apt-mtn-liberia--10.56.1.1,1,Network Infrastructure,Firewalls and Perimeter Security;Network Devices
+11102,nawari-ap_hqblckb_1stflr_crm_ap004-10.2.30.137,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+10792,cisco-switch-10.14.1.10,0,Network Infrastructure,Network Devices
+10956,nawari-hq_blkb_gnd_sys_adm_sw3-10.2.5.12,1,Network Infrastructure,Network Devices;Network Switches
+10994,nawari-kqhq-blck_h_sw1.kenya-airways.com-10.2.18.4,1,Network Infrastructure,Network Devices;Network Switches
+11141,nawari-kq_jkia_bay-20_ap189-10.4.30.195,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11032,nawari-mayfly-vm-10.2.155.43,1,Ownership Pending,Network Devices;Servers and Infrastructure Services
+11070,nawari-ap_hq_block-g_ap041-10.2.30.176,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11178,nawari-kq_jkia_ramp-hub-implementers_ap208-10.4.30.196,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11215,nawari-kq_pride_cntre-2_f3_ap135-10.3.30.165,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+10793,cisco-switch-10.14.1.101,0,Network Infrastructure,Network Devices;Network Switches
+10957,nawari-hq_blkh_gnd_ser.rm_sw1.kq.kenya-airways.-10.2.18.6,1,Network Infrastructure,Network Devices;Network Switches
+10995,nawari-pride1_1flr_ser.rm_sw4-10.3.2.4,1,Network Infrastructure,Network Devices;Network Switches
+11142,nawari-kq_jkia_bay-3_ap180-10.4.30.116,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11033,nawari-myq-app-server-10.2.155.121,1,Ownership Pending,Network Devices;Servers and Infrastructure Services
+11071,nawari-ap_hq_block-g_ap042-10.2.30.177,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11179,nawari-kq_jkia_ramp-mgrs-office_ap207-10.4.30.198,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11216,nawari-kq_pride_cntre-2_gr_ap087-10.3.30.148,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+10850,cisco-switch-10.4.20.25,0,Network Infrastructure,Network Devices;Network Switches
+10917,nawari-nampula_apt-mtn--10.57.1.1,1,Network Infrastructure,Firewalls and Perimeter Security;Network Devices
+11104,nawari-ap_hqblckb_1stflr_tax_office-10.2.30.218,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+10958,nawari-hq_blkh_gnd_ser.rm_sw3-10.2.18.5,1,Network Infrastructure,Network Devices;Network Switches
+10996,nawari-pride1_1flr_ser.rm_sw5-10.3.2.10,1,Network Infrastructure,Network Devices;Network Switches
+11143,nawari-kq_jkia_bay-3-addition_ap219-10.4.30.190,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11034,nawari-oases-vm-10.2.155.51,1,Ownership Pending,Network Devices;Servers and Infrastructure Services
+11072,nawari-ap_hq_block-h_ap043-10.2.30.178,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11180,nawari-kq_jkia_ramp-security-office_ap202-10.4.30.169,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11217,nawari-kq_pride_complex-outdoor_ap099-10.3.30.160,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+10794,cisco-switch-10.14.1.16,0,Network Infrastructure,Network Devices;Network Switches
+10795,cisco-switch-10.14.1.32,0,Network Infrastructure,Network Devices;Network Switches
+10918,nawari-ndola-airport-paratus--10.58.1.1,1,Network Infrastructure,Firewalls and Perimeter Security;Network Devices
+11105,nawari-ap_hqblckb_2ndflr_ap008-10.2.30.144,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+10959,nawari-hq_blkn_1flr_command_rm_sw1.kq.kenya-air-10.2.39.4,1,Network Infrastructure,Network Devices;Network Switches
+10851,cisco-switch-10.4.21.5,0,Network Infrastructure,Network Devices;Network Switches
+10997,nawari-pride1_1flr_ser.rm_sw6.kenya-airways.com-10.3.2.12,1,Network Infrastructure,Network Devices;Network Switches
+11144,nawari-kq_jkia_bay-5_ap181-10.4.30.156,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11035,nawari-print-spooler-server-10.2.155.120,1,Ownership Pending,Network Devices;Servers and Infrastructure Services
+11073,nawari-ap_hq_block-h_ap044-10.2.30.179,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11181,nawari-kq_jkia_salesoffice-t1a_ap123-10.4.30.144,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11218,nawari-kq_pride_complex-outdoor_ap100-10.3.30.161,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+10796,cisco-switch-10.15.2.4,0,Network Infrastructure,Network Devices;Network Switches
+10919,nawari-new-york-airport-jfk--10.126.1.1,1,Network Infrastructure,Firewalls and Perimeter Security;Network Devices
+11106,nawari-ap_hqblckb_2ndflr_ap009-10.2.30.145,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+10960,nawari-hq_blkn_1flr_command_rm_sw2-10.2.39.7,1,Network Infrastructure,Network Devices;Network Switches
+10998,nawari-pride1_2flr_sev.rm_sw3-10.3.3.6,1,Network Infrastructure,Network Devices;Network Switches
+11145,nawari-kq_jkia_bay-6_ap229-10.4.30.140,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+10852,cisco-switch-10.4.23.5,0,Network Infrastructure,Network Devices;Network Switches
+11036,nawari-tm1-vm-10.2.155.56,1,Ownership Pending,Network Devices;Servers and Infrastructure Services
+11182,nawari-kq_jkia_servicedesklevel1-t1a_ap109-10.4.30.136,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11219,nawari-kq_pride_complex-outdoor_ap101-10.3.30.164,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+10920,nawari-pdcnbofgt002-10.2.144.1,1,Network Infrastructure,Firewalls and Perimeter Security;Network Devices
+11107,nawari-kq_cargo_achl_attic_a7-a8_ap232-10.14.30.162,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+10961,nawari-hq_blkn_1flr_command_rm_sw3.kq.kenya-air-10.2.39.3,1,Network Infrastructure,Network Devices;Network Switches
+10999,nawari-pride1_2flr_sev.rm_sw5-10.3.3.8,1,Network Infrastructure,Network Devices;Network Switches
+11146,nawari-kq_jkia_bay-7-addition_ap233-10.4.30.126,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+10853,cisco-switch-10.4.34.248,0,Network Infrastructure,Network Devices;Network Switches
+10797,cisco-switch-10.16.1.1,0,Network Infrastructure,Network Devices;Network Switches
+11183,nawari-kq_jkia_sort-areas_ap235-10.4.30.106,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11220,nawari-kq_jkia_hotel-2_ap195-10.4.30.148,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11037,nawari-avaya-sbce-10.2.156.131-10.2.156.131,0,Voice and Communications,Avaya Infrastructure;Voice / Session Border Controllers
+10921,nawari-rmt-ft-apt-ams-10.24.0.254,1,Network Infrastructure,Firewalls and Perimeter Security;Network Devices
+11108,nawari-kq_cargo_achl_attic_a9_ap217-10.14.30.163,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+10962,nawari-hq_blkn_1flr_command_rm_sw4.kq.kenya-air-10.2.39.6,1,Network Infrastructure,Network Devices;Network Switches
+11000,nawari-pride1_2flr_sev.rm_sw6-10.3.3.9,1,Network Infrastructure,Network Devices;Network Switches
+10798,cisco-switch-10.2.10.2,0,Network Infrastructure,Network Devices;Network Switches
+11147,nawari-kq_jkia_bay-8_ap221-10.4.30.139,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+10854,cisco-switch-10.4.60.2,0,Network Infrastructure,Network Devices;Network Switches
+11038,nawari-harare-pabx-10.48.1.251,1,Voice and Communications,Network Devices;Voice and Communications
+11184,nawari-kq_jkia_sort-areas_ap236-10.4.30.119,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11221,nawari-kq_jkia_t1e_ap234-10.4.30.141,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+10922,nawari-rmt-ft-apt-maputo-ntt--10.112.1.1,1,Network Infrastructure,Firewalls and Perimeter Security;Network Devices
+11109,nawari-kq_cargo_achl_f1_ap142-10.14.30.136,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+10963,nawari-hq_blkn_1flr_command_rm_sw5.kq.kenya-air-10.2.39.9,1,Network Infrastructure,Network Devices;Network Switches
+11001,nawari-hdq_block-a---b_6509-10.2.70.38,1,Network Infrastructure,Network Devices;Network Switches
+10799,cisco-switch-10.2.10.7,0,Network Infrastructure,Network Devices;Network Switches
+11148,nawari-kq_jkia_bay-8-addition_ap162-10.4.30.154,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+10855,cisco-switch-10.4.71.2,0,Network Infrastructure,Network Devices;Network Switches
+11185,nawari-kq_jkia_transferdesklevel2-t1a_ap110-10.4.30.137,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11222,nawari-ap_blkb_gr_is-networks_ap204-10.2.30.243,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11039,DR-AVCM1,0,Voice and Communications,Avaya Infrastructure;Voice Infrastructure;Voice and Communications
+10923,nawari-rmt-ft-twn-lilongwe-airtel--10.50.1.1,1,Network Infrastructure,Firewalls and Perimeter Security;Network Devices
+11110,nawari-kq_cargo_achl_f1_ap143-10.14.30.137,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+10964,nawari-hq_hanger1_l.wing_sw1-10.2.21.6,1,Network Infrastructure,Network Devices;Network Switches
+11002,nawari-hdqsw6640-10.2.70.30,1,Network Infrastructure,Network Devices;Network Switches
+11149,nawari-kq_jkia_bay-9_ap183-10.4.30.120,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11040,nawari-kinsasha-pabx-10.63.1.251,1,Voice and Communications,Network Devices;Voice and Communications
+10800,cisco-switch-10.2.14.4,0,Network Infrastructure,Network Devices;Network Switches
+10856,cisco-switch-10.4.92.2,0,Network Infrastructure,Network Devices;Unclassified Infrastructure
+11186,nawari-kq_jkia-belts-t1b_ap254-10.4.30.104,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+11223,nawari-ap_hq_commercial-store_ap032-10.2.30.167,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+10084,Zabbix server,0,Monitoring Infrastructure,Zabbix servers
+10924,nawari-seychelles-apt-airtel--10.74.1.1,1,Network Infrastructure,Firewalls and Perimeter Security;Network Devices
+11041,nawari-mba-pabx-10.30.1.251,1,Voice and Communications,Network Devices;Voice and Communications
+11003,nawari-kq_mba_apt_core_1-10.30.1.104,1,Network Infrastructure,Network Devices;Network Switches
+10925,nawari-zanzibar_town-airtel--10.33.1.1,1,Network Infrastructure,Firewalls and Perimeter Security;Network Devices
+11111,nawari-kq_cargo_achl_f1_ap144-10.14.30.138,1,Network Infrastructure,Network Devices;Wireless Infrastructure
+10926,nawari-abidjan_twn-mtn--10.55.1.1,1,Network Infrastructure,Firewalls and Perimeter Security;Network Devices
+10927,nawari-freetown-airport-ai-networks--10.143.1.1,1,Network Infrastructure,Firewalls and Perimeter Security;Network Devices
+10965,nawari-hq_hanger1_l.wing_sw2-10.2.21.4,1,Network Infrastructure,Network Devices;Network Switches
+11112,nawari-kq_cargo_achl_f1_sales_ap140-10.14.30.134,1,Network Infrastructure,Network Devices;Wireless Infrastructure
