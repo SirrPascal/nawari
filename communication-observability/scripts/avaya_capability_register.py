@@ -17,23 +17,15 @@ import re
 
 
 CAPABILITIES = {
-    "availability": re.compile(
-        r"\b(icmp|ping|reachability|service availability)\b", re.I
-    ),
-    "resources": re.compile(
-        r"\b(cpu|memory|load average|swap|uptime|sockets)\b", re.I
-    ),
+    "availability": re.compile(r"\b(icmp|ping|reachability|service availability)\b", re.I),
+    "resources": re.compile(r"\b(cpu|memory|load average|swap|uptime|sockets)\b", re.I),
     "storage": re.compile(r"\b(disk|filesystem|storage)\b", re.I),
     "interfaces": re.compile(
         r"\b(interface|traffic|gigabit port|port .* operational|errors|discards)\b",
         re.I,
     ),
-    "sip": re.compile(
-        r"\b(sip|h\.323|call|registration|trunk|codec|jitter|license)\b", re.I
-    ),
-    "ha_role": re.compile(
-        r"\b(ha |role|duplication|standby|failover|active owner)\b", re.I
-    ),
+    "sip": re.compile(r"\b(sip|h\.323|call|registration|trunk|codec|jitter|license)\b", re.I),
+    "ha_role": re.compile(r"\b(ha |role|duplication|standby|failover|active owner)\b", re.I),
     "management": re.compile(r"\b(https|management|snmp agent)\b", re.I),
 }
 EVENT_DRIVEN_TYPES = {"2", "17"}  # Zabbix trapper and SNMP trap.
@@ -45,15 +37,12 @@ def interval_seconds(delay: str) -> int | None:
     if not match:
         return None
     amount = int(match.group(1))
-    return amount * {"": 1, "s": 1, "m": 60, "h": 3600, "d": 86400}[
-        match.group(2)
-    ]
+    return amount * {"": 1, "s": 1, "m": 60, "h": 3600, "d": 86400}[match.group(2)]
 
 
 def classify_capabilities(item: dict) -> list[str]:
     result = [
-        name for name, pattern in CAPABILITIES.items()
-        if pattern.search(item.get("name", ""))
+        name for name, pattern in CAPABILITIES.items() if pattern.search(item.get("name", ""))
     ]
     if str(item.get("type")) == "17":
         result.append("traps")
@@ -87,8 +76,7 @@ def assess_item(item: dict, now: int, snmp_availability: str) -> dict:
         "expected_poll_seconds": None if event_driven else interval,
         "status": status,
         "last_success_utc": (
-            datetime.fromtimestamp(clock, timezone.utc).isoformat()
-            if clock else None
+            datetime.fromtimestamp(clock, timezone.utc).isoformat() if clock else None
         ),
         "vendor_support": "UNVERIFIED",
         "alert_readiness": "UNVERIFIED",
@@ -104,9 +92,7 @@ def build_register(profile: dict, snapshot: dict) -> dict:
     hosts_by_ip: dict[str, dict[str, dict]] = {}
     for host in snapshot["hosts"]:
         for interface in host.get("interfaces", []):
-            hosts_by_ip.setdefault(interface.get("ip", ""), {})[
-                str(host["hostid"])
-            ] = host
+            hosts_by_ip.setdefault(interface.get("ip", ""), {})[str(host["hostid"])] = host
     items_by_host: dict[str, list[dict]] = {}
     for item in snapshot["items"]:
         items_by_host.setdefault(str(item["hostid"]), []).append(item)
@@ -131,65 +117,60 @@ def build_register(profile: dict, snapshot: dict) -> dict:
         if not snmp:
             snmp_status = "NOT CONFIGURED"
         else:
-            snmp_status = {"1": "AVAILABLE", "2": "UNAVAILABLE"}.get(
-                availability, "UNKNOWN"
-            )
-        assessed = [
-            assess_item(item, now, availability)
-            for item in items_by_host.get(str(host["hostid"]), []) if
-            str(item.get("status")) == "0"
-        ] if host else []
-        configured = sorted({
-            capability for item in assessed
-            for capability in item["capabilities"]
-        })
+            snmp_status = {"1": "AVAILABLE", "2": "UNAVAILABLE"}.get(availability, "UNKNOWN")
+        assessed = (
+            [
+                assess_item(item, now, availability)
+                for item in items_by_host.get(str(host["hostid"]), [])
+                if str(item.get("status")) == "0"
+            ]
+            if host
+            else []
+        )
+        configured = sorted(
+            {capability for item in assessed for capability in item["capabilities"]}
+        )
         profile_caps = set(device.get("capabilities", []))
         counts = Counter(item["status"] for item in assessed)
-        polling = [item for item in assessed
-                   if item["collection_mode"] == "polling"]
-        fresh_polling = [item for item in polling
-                         if item["status"] == "COLLECTING"]
-        clocks = [
-            item["last_success_utc"] for item in assessed
-            if item["last_success_utc"]
-        ]
-        rows.append({
-            "source_id": source_id,
-            "observed_host_id": str(host["hostid"]) if host else None,
-            "display_name": device["display_name"],
-            "ip": device["ip"],
-            "device_type": device["device_type"],
-            "entity_kind": "virtual_service" if is_vip else "appliance",
-            "zabbix_host": host["host"] if host else None,
-            "configured_capabilities": configured,
-            "configured_classification_basis": "item_name_heuristic",
-            "profile_capabilities": sorted(profile_caps),
-            "configured_profile_drift": (
-                not set(configured) <= profile_caps
-                or bool(host and source_id != str(host["hostid"]))
-            ),
-            "supported_capabilities": [],
-            "support_status": "UNVERIFIED",
-            "snmp_interface": snmp_status,
-            "snmp_applicability": "NOT APPLICABLE" if is_vip else "UNVERIFIED",
-            "snmp_item_count": sum(
-                item["type"] == SNMP_TYPE for item in assessed
-            ),
-            "virtual_endpoint_snmp_mismatch": bool(
-                is_vip and any(item["type"] == SNMP_TYPE for item in assessed)
-            ),
-            "snmp_error_kind": snmp[0].get("error_kind") if snmp else None,
-            "collection": dict(sorted(counts.items())),
-            "polling_fresh": len(fresh_polling),
-            "polling_configured": len(polling),
-            "collection_coverage": (
-                round(len(fresh_polling) / len(polling), 3)
-                if polling else None
-            ),
-            "last_success_utc": max(clocks) if clocks else None,
-            "alert_readiness": "UNVERIFIED",
-            "items": assessed,
-        })
+        polling = [item for item in assessed if item["collection_mode"] == "polling"]
+        fresh_polling = [item for item in polling if item["status"] == "COLLECTING"]
+        clocks = [item["last_success_utc"] for item in assessed if item["last_success_utc"]]
+        rows.append(
+            {
+                "source_id": source_id,
+                "observed_host_id": str(host["hostid"]) if host else None,
+                "display_name": device["display_name"],
+                "ip": device["ip"],
+                "device_type": device["device_type"],
+                "entity_kind": "virtual_service" if is_vip else "appliance",
+                "zabbix_host": host["host"] if host else None,
+                "configured_capabilities": configured,
+                "configured_classification_basis": "item_name_heuristic",
+                "profile_capabilities": sorted(profile_caps),
+                "configured_profile_drift": (
+                    not set(configured) <= profile_caps
+                    or bool(host and source_id != str(host["hostid"]))
+                ),
+                "supported_capabilities": [],
+                "support_status": "UNVERIFIED",
+                "snmp_interface": snmp_status,
+                "snmp_applicability": "NOT APPLICABLE" if is_vip else "UNVERIFIED",
+                "snmp_item_count": sum(item["type"] == SNMP_TYPE for item in assessed),
+                "virtual_endpoint_snmp_mismatch": bool(
+                    is_vip and any(item["type"] == SNMP_TYPE for item in assessed)
+                ),
+                "snmp_error_kind": snmp[0].get("error_kind") if snmp else None,
+                "collection": dict(sorted(counts.items())),
+                "polling_fresh": len(fresh_polling),
+                "polling_configured": len(polling),
+                "collection_coverage": (
+                    round(len(fresh_polling) / len(polling), 3) if polling else None
+                ),
+                "last_success_utc": max(clocks) if clocks else None,
+                "alert_readiness": "UNVERIFIED",
+                "items": assessed,
+            }
+        )
     return {
         "observed_at_utc": observed.astimezone(timezone.utc).isoformat(),
         "source": "production Zabbix item and interface metadata",
