@@ -3583,7 +3583,7 @@
       ]
     },
     {
-      "source_id": null,
+      "source_id": "11243",
       "observed_host_id": "11243",
       "display_name": "Hdq-AVBRZ (10.2.156.51)",
       "ip": "10.2.156.51",
@@ -3597,7 +3597,10 @@
         "traps"
       ],
       "configured_classification_basis": "item_name_heuristic",
-      "profile_capabilities": [],
+      "profile_capabilities": [
+        "availability",
+        "management"
+      ],
       "configured_profile_drift": true,
       "supported_capabilities": [],
       "support_status": "UNVERIFIED",

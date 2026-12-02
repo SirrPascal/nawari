@@ -13,8 +13,10 @@ The snapshot can be refreshed on the server with the read-only
 protected Zabbix API configuration. The exporter was executed via standard
 input with a temporary copy of the non-secret committed profile; that
 temporary profile was removed afterward. No server application file changed.
-The generated file used the clean committed profile at `c32c75a`; the shared
-working tree also contains earlier uncommitted dashboard/profile edits.
+The snapshot retains its 2 December observation time. The register was
+regenerated on 3 December with the corrected BRZ identity in the committed
+profile. The shared working tree also contains earlier uncommitted
+dashboard/profile edits.
 
 ## Collection findings
 
@@ -27,7 +29,7 @@ working tree also contains earlier uncommitted dashboard/profile edits.
 | SM2 .24 | 19 / 19 | Available | SIP service evidence remains separate from host resource polling. |
 | AADS .33 | 21 / 21 | Available | Application health still needs source qualification. |
 | AWG .48 | 21 / 21 | Available | Verify byte and percentage storage semantics before deriving capacity alerts. |
-| BRZ .51 | 4 / 17 | Unavailable; timeout | The live Zabbix host is ID 11243. Thirteen enabled polling items failed, including resource checks. The committed static profile still says no host; its identity needs reconciliation before dashboard publication. |
+| BRZ .51 | 4 / 17 | Unavailable; timeout | The live Zabbix host is ID 11243. Thirteen enabled polling items failed, including resource checks. The committed static profile was corrected on 3 December; collection remains failed. |
 | EMS .38 | 6 / 6 | Unknown | Management reachability is collected; appliance management and alarm scope remain unverified. |
 | DR G450 .50 | 8 / 10 | Available | Two enabled items are in Zabbix item failure state; inspect exact errors and supported OIDs before changing templates. |
 | CM1 .26 | 3 / 3 | Unknown | Polled ICMP is fresh; role values are event-driven and require authoritative HA validation. |
