@@ -1,13 +1,18 @@
 # Avaya capability and Zabbix 8 implementation progress — 2 December 2026
 
 Production: `mon-grafana01` (10.2.1.58). The read-only item/interface snapshot was taken at
-16:26 UTC (19:26 Africa/Nairobi) using Zabbix 8.0.0 `host.get` and `item.get`.
+16:34 UTC (19:34 Africa/Nairobi) using Zabbix 8.0.0 `host.get` and `item.get`.
 The [sanitized snapshot](../../evidence/monitoring/20261202/avaya-item-state.json)
 contains item names, types, states, delays, and timestamps, but no item values,
 credentials, API tokens, or raw interface errors. The
 [generated register](../../evidence/monitoring/20261202/avaya-capability-register.json)
 covers all 14 scoped entities. Regenerate it with
 `scripts/avaya_capability_register.py PROFILE SNAPSHOT --output OUTPUT`.
+The snapshot can be refreshed on the server with the read-only
+`scripts/export_avaya_item_state.py PROFILE` exporter using the existing
+protected Zabbix API configuration. The exporter was executed via standard
+input with a temporary copy of the non-secret committed profile; that
+temporary profile was removed afterward. No server application file changed.
 The generated file used the clean committed profile at `c32c75a`; the shared
 working tree also contains earlier uncommitted dashboard/profile edits.
 

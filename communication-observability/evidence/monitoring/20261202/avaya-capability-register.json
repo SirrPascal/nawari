@@ -1,5 +1,5 @@
 {
-  "observed_at_utc": "2026-12-02T16:26:14.518760+00:00",
+  "observed_at_utc": "2026-12-02T16:34:38.210669+00:00",
   "source": "production Zabbix item and interface metadata",
   "devices": [
     {
@@ -40,7 +40,7 @@
       "polling_fresh": 2,
       "polling_configured": 10,
       "collection_coverage": 0.2,
-      "last_success_utc": "2026-12-02T16:25:57+00:00",
+      "last_success_utc": "2026-12-02T16:33:57+00:00",
       "alert_readiness": "UNVERIFIED",
       "items": [
         {
@@ -168,7 +168,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:25:38+00:00",
+          "last_success_utc": "2026-12-02T16:33:38+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -185,7 +185,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:25:57+00:00",
+          "last_success_utc": "2026-12-02T16:33:57+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -380,7 +380,7 @@
       "polling_fresh": 67,
       "polling_configured": 67,
       "collection_coverage": 1.0,
-      "last_success_utc": "2026-12-02T16:26:13+00:00",
+      "last_success_utc": "2026-12-02T16:34:13+00:00",
       "alert_readiness": "UNVERIFIED",
       "items": [
         {
@@ -394,7 +394,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:25:45+00:00",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -409,7 +409,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:25:45+00:00",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -424,7 +424,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:25:45+00:00",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -553,7 +553,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:25:45+00:00",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -570,7 +570,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:26:07+00:00",
+          "last_success_utc": "2026-12-02T16:34:07+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -585,7 +585,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:25:45+00:00",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -600,7 +600,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:25:45+00:00",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -615,7 +615,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:25:45+00:00",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -645,7 +645,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:25:45+00:00",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -660,7 +660,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:25:45+00:00",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -675,7 +675,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 300,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:22:45+00:00",
+          "last_success_utc": "2026-12-02T16:32:45+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -690,7 +690,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 300,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:22:45+00:00",
+          "last_success_utc": "2026-12-02T16:32:45+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -705,7 +705,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 300,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:22:45+00:00",
+          "last_success_utc": "2026-12-02T16:32:45+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -750,7 +750,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 300,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:22:45+00:00",
+          "last_success_utc": "2026-12-02T16:32:45+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -765,7 +765,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 300,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:22:45+00:00",
+          "last_success_utc": "2026-12-02T16:32:45+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -780,7 +780,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 300,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:22:45+00:00",
+          "last_success_utc": "2026-12-02T16:32:45+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -795,7 +795,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:25:45+00:00",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -810,7 +810,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:25:45+00:00",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -825,7 +825,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:25:45+00:00",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -840,7 +840,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:25:45+00:00",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -855,7 +855,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:25:45+00:00",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -870,7 +870,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:25:45+00:00",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -885,7 +885,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:25:45+00:00",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -900,7 +900,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:25:45+00:00",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -915,7 +915,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:25:45+00:00",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -930,7 +930,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:25:45+00:00",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -945,7 +945,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:25:45+00:00",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -960,7 +960,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:25:45+00:00",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -975,7 +975,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:25:45+00:00",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -990,7 +990,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:25:45+00:00",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -1005,7 +1005,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:25:45+00:00",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -1020,7 +1020,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:25:45+00:00",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -1035,7 +1035,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:25:45+00:00",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -1050,7 +1050,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:25:45+00:00",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -1065,7 +1065,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:25:45+00:00",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -1080,7 +1080,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:25:45+00:00",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -1095,7 +1095,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:25:45+00:00",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -1110,7 +1110,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:25:45+00:00",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -1125,7 +1125,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:25:45+00:00",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -1140,7 +1140,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:26:13+00:00",
+          "last_success_utc": "2026-12-02T16:34:13+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -1155,7 +1155,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:25:45+00:00",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -1170,7 +1170,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:25:45+00:00",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -1185,7 +1185,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:25:45+00:00",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -1200,7 +1200,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:25:45+00:00",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -1215,7 +1215,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:25:45+00:00",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -1230,7 +1230,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:25:45+00:00",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -1245,7 +1245,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:25:45+00:00",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -1260,7 +1260,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:25:45+00:00",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -1275,7 +1275,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:25:45+00:00",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -1290,7 +1290,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:25:45+00:00",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -1305,7 +1305,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:25:45+00:00",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -1320,7 +1320,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:25:45+00:00",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -1335,7 +1335,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:25:45+00:00",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -1350,7 +1350,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 300,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:22:45+00:00",
+          "last_success_utc": "2026-12-02T16:32:45+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -1365,7 +1365,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 300,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:22:45+00:00",
+          "last_success_utc": "2026-12-02T16:32:45+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -1380,7 +1380,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 300,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:22:45+00:00",
+          "last_success_utc": "2026-12-02T16:32:45+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -1395,7 +1395,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 300,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:22:45+00:00",
+          "last_success_utc": "2026-12-02T16:32:45+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -1410,7 +1410,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 300,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:22:45+00:00",
+          "last_success_utc": "2026-12-02T16:32:45+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -1425,7 +1425,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 300,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:22:45+00:00",
+          "last_success_utc": "2026-12-02T16:32:45+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -1440,7 +1440,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:25:45+00:00",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -1455,7 +1455,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:25:45+00:00",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -1470,7 +1470,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:25:45+00:00",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -1485,7 +1485,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:25:45+00:00",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -1500,7 +1500,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:25:45+00:00",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -1515,7 +1515,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:25:45+00:00",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -1530,7 +1530,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:25:45+00:00",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         }
@@ -1574,7 +1574,7 @@
       "polling_fresh": 21,
       "polling_configured": 21,
       "collection_coverage": 1.0,
-      "last_success_utc": "2026-12-02T16:26:13+00:00",
+      "last_success_utc": "2026-12-02T16:34:13+00:00",
       "alert_readiness": "UNVERIFIED",
       "items": [
         {
@@ -1588,7 +1588,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:26:00+00:00",
+          "last_success_utc": "2026-12-02T16:34:00+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -1601,7 +1601,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 120,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:25:00+00:00",
+          "last_success_utc": "2026-12-02T16:33:00+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -1616,7 +1616,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:26:00+00:00",
+          "last_success_utc": "2026-12-02T16:34:00+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -1631,7 +1631,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:26:00+00:00",
+          "last_success_utc": "2026-12-02T16:34:00+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -1646,7 +1646,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:26:00+00:00",
+          "last_success_utc": "2026-12-02T16:34:00+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -1661,7 +1661,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:26:00+00:00",
+          "last_success_utc": "2026-12-02T16:34:00+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -1676,7 +1676,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:26:00+00:00",
+          "last_success_utc": "2026-12-02T16:34:00+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -1691,7 +1691,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:26:00+00:00",
+          "last_success_utc": "2026-12-02T16:34:00+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -1706,7 +1706,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:26:00+00:00",
+          "last_success_utc": "2026-12-02T16:34:00+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -1758,7 +1758,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:26:00+00:00",
+          "last_success_utc": "2026-12-02T16:34:00+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -1786,7 +1786,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:26:00+00:00",
+          "last_success_utc": "2026-12-02T16:34:00+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -1801,7 +1801,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:26:13+00:00",
+          "last_success_utc": "2026-12-02T16:34:13+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -1846,7 +1846,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:26:00+00:00",
+          "last_success_utc": "2026-12-02T16:34:00+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -1861,7 +1861,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:26:00+00:00",
+          "last_success_utc": "2026-12-02T16:34:00+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -1876,7 +1876,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:26:00+00:00",
+          "last_success_utc": "2026-12-02T16:34:00+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -1891,7 +1891,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:26:00+00:00",
+          "last_success_utc": "2026-12-02T16:34:00+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -1906,7 +1906,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:25:41+00:00",
+          "last_success_utc": "2026-12-02T16:33:41+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         }
@@ -1951,7 +1951,7 @@
       "polling_fresh": 21,
       "polling_configured": 21,
       "collection_coverage": 1.0,
-      "last_success_utc": "2026-12-02T16:26:08+00:00",
+      "last_success_utc": "2026-12-02T16:34:37+00:00",
       "alert_readiness": "UNVERIFIED",
       "items": [
         {
@@ -1965,7 +1965,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:25:46+00:00",
+          "last_success_utc": "2026-12-02T16:33:46+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -1980,7 +1980,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:25:46+00:00",
+          "last_success_utc": "2026-12-02T16:33:46+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -1995,7 +1995,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:25:46+00:00",
+          "last_success_utc": "2026-12-02T16:33:46+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -2011,7 +2011,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 30,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:25:46+00:00",
+          "last_success_utc": "2026-12-02T16:34:16+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -2026,7 +2026,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:25:46+00:00",
+          "last_success_utc": "2026-12-02T16:33:46+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -2041,7 +2041,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:25:46+00:00",
+          "last_success_utc": "2026-12-02T16:33:46+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -2056,7 +2056,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:25:46+00:00",
+          "last_success_utc": "2026-12-02T16:33:46+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -2069,7 +2069,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 120,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:24:46+00:00",
+          "last_success_utc": "2026-12-02T16:32:46+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -2084,7 +2084,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:25:46+00:00",
+          "last_success_utc": "2026-12-02T16:33:46+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -2099,7 +2099,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:25:46+00:00",
+          "last_success_utc": "2026-12-02T16:33:46+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -2114,7 +2114,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:25:46+00:00",
+          "last_success_utc": "2026-12-02T16:33:46+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -2215,7 +2215,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:25:46+00:00",
+          "last_success_utc": "2026-12-02T16:33:46+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -2230,7 +2230,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:25:46+00:00",
+          "last_success_utc": "2026-12-02T16:33:46+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -2245,7 +2245,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:25:46+00:00",
+          "last_success_utc": "2026-12-02T16:33:46+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -2260,7 +2260,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:25:46+00:00",
+          "last_success_utc": "2026-12-02T16:33:46+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -2275,7 +2275,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 30,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:26:07+00:00",
+          "last_success_utc": "2026-12-02T16:34:37+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -2290,7 +2290,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:25:46+00:00",
+          "last_success_utc": "2026-12-02T16:33:46+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -2305,7 +2305,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 30,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:26:08+00:00",
+          "last_success_utc": "2026-12-02T16:34:08+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -2320,7 +2320,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:25:46+00:00",
+          "last_success_utc": "2026-12-02T16:33:46+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -2335,7 +2335,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:25:37+00:00",
+          "last_success_utc": "2026-12-02T16:34:37+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -2380,7 +2380,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:25:46+00:00",
+          "last_success_utc": "2026-12-02T16:33:46+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         }
@@ -2425,7 +2425,7 @@
       "polling_fresh": 19,
       "polling_configured": 19,
       "collection_coverage": 1.0,
-      "last_success_utc": "2026-12-02T16:26:11+00:00",
+      "last_success_utc": "2026-12-02T16:34:31+00:00",
       "alert_readiness": "UNVERIFIED",
       "items": [
         {
@@ -2439,7 +2439,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 30,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:26:10+00:00",
+          "last_success_utc": "2026-12-02T16:34:10+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -2454,7 +2454,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:26:01+00:00",
+          "last_success_utc": "2026-12-02T16:34:01+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -2469,7 +2469,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:26:01+00:00",
+          "last_success_utc": "2026-12-02T16:34:01+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -2484,7 +2484,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:26:01+00:00",
+          "last_success_utc": "2026-12-02T16:34:01+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -2497,7 +2497,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 120,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:25:01+00:00",
+          "last_success_utc": "2026-12-02T16:33:01+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -2512,7 +2512,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:26:01+00:00",
+          "last_success_utc": "2026-12-02T16:34:01+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -2527,7 +2527,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:26:01+00:00",
+          "last_success_utc": "2026-12-02T16:34:01+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -2542,7 +2542,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:26:01+00:00",
+          "last_success_utc": "2026-12-02T16:34:01+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -2557,7 +2557,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 30,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:26:11+00:00",
+          "last_success_utc": "2026-12-02T16:34:11+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -2572,7 +2572,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:26:01+00:00",
+          "last_success_utc": "2026-12-02T16:34:01+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -2587,7 +2587,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:26:01+00:00",
+          "last_success_utc": "2026-12-02T16:34:01+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -2688,7 +2688,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:26:01+00:00",
+          "last_success_utc": "2026-12-02T16:34:01+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -2703,7 +2703,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:26:01+00:00",
+          "last_success_utc": "2026-12-02T16:34:01+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -2718,7 +2718,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:26:01+00:00",
+          "last_success_utc": "2026-12-02T16:34:01+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -2733,7 +2733,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:26:01+00:00",
+          "last_success_utc": "2026-12-02T16:34:01+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -2748,7 +2748,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:26:01+00:00",
+          "last_success_utc": "2026-12-02T16:34:01+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -2794,7 +2794,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 30,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:26:01+00:00",
+          "last_success_utc": "2026-12-02T16:34:31+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -2809,7 +2809,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:26:01+00:00",
+          "last_success_utc": "2026-12-02T16:34:01+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -2824,7 +2824,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:25:26+00:00",
+          "last_success_utc": "2026-12-02T16:34:26+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         }
@@ -2868,7 +2868,7 @@
       "polling_fresh": 21,
       "polling_configured": 21,
       "collection_coverage": 1.0,
-      "last_success_utc": "2026-12-02T16:26:02+00:00",
+      "last_success_utc": "2026-12-02T16:34:02+00:00",
       "alert_readiness": "UNVERIFIED",
       "items": [
         {
@@ -2882,7 +2882,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:26:02+00:00",
+          "last_success_utc": "2026-12-02T16:34:02+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -2897,7 +2897,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:26:02+00:00",
+          "last_success_utc": "2026-12-02T16:34:02+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -2910,7 +2910,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 120,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:25:02+00:00",
+          "last_success_utc": "2026-12-02T16:33:02+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -2925,7 +2925,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:26:02+00:00",
+          "last_success_utc": "2026-12-02T16:34:02+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -2940,7 +2940,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:26:02+00:00",
+          "last_success_utc": "2026-12-02T16:34:02+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -2955,7 +2955,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:26:02+00:00",
+          "last_success_utc": "2026-12-02T16:34:02+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -2970,7 +2970,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:26:02+00:00",
+          "last_success_utc": "2026-12-02T16:34:02+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -2985,7 +2985,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:26:02+00:00",
+          "last_success_utc": "2026-12-02T16:34:02+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -3000,7 +3000,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:26:02+00:00",
+          "last_success_utc": "2026-12-02T16:34:02+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -3015,7 +3015,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:26:02+00:00",
+          "last_success_utc": "2026-12-02T16:34:02+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -3067,7 +3067,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:26:02+00:00",
+          "last_success_utc": "2026-12-02T16:34:02+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -3095,7 +3095,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:26:02+00:00",
+          "last_success_utc": "2026-12-02T16:34:02+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -3110,7 +3110,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:25:54+00:00",
+          "last_success_utc": "2026-12-02T16:33:54+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -3125,7 +3125,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:26:02+00:00",
+          "last_success_utc": "2026-12-02T16:34:02+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -3140,7 +3140,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:26:02+00:00",
+          "last_success_utc": "2026-12-02T16:34:02+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -3185,7 +3185,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:25:56+00:00",
+          "last_success_utc": "2026-12-02T16:33:56+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -3200,7 +3200,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:26:02+00:00",
+          "last_success_utc": "2026-12-02T16:34:02+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         }
@@ -3244,7 +3244,7 @@
       "polling_fresh": 21,
       "polling_configured": 21,
       "collection_coverage": 1.0,
-      "last_success_utc": "2026-12-02T16:26:11+00:00",
+      "last_success_utc": "2026-12-02T16:34:11+00:00",
       "alert_readiness": "UNVERIFIED",
       "items": [
         {
@@ -3258,7 +3258,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:26:03+00:00",
+          "last_success_utc": "2026-12-02T16:34:03+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -3273,7 +3273,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:26:03+00:00",
+          "last_success_utc": "2026-12-02T16:34:03+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -3286,7 +3286,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 120,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:25:03+00:00",
+          "last_success_utc": "2026-12-02T16:33:03+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -3301,7 +3301,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:26:03+00:00",
+          "last_success_utc": "2026-12-02T16:34:03+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -3316,7 +3316,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:26:03+00:00",
+          "last_success_utc": "2026-12-02T16:34:03+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -3331,7 +3331,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:26:03+00:00",
+          "last_success_utc": "2026-12-02T16:34:03+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -3346,7 +3346,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:26:03+00:00",
+          "last_success_utc": "2026-12-02T16:34:03+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -3361,7 +3361,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:26:03+00:00",
+          "last_success_utc": "2026-12-02T16:34:03+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -3376,7 +3376,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:26:03+00:00",
+          "last_success_utc": "2026-12-02T16:34:03+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -3428,7 +3428,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:26:03+00:00",
+          "last_success_utc": "2026-12-02T16:34:03+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -3456,7 +3456,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:26:03+00:00",
+          "last_success_utc": "2026-12-02T16:34:03+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -3471,7 +3471,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:26:09+00:00",
+          "last_success_utc": "2026-12-02T16:34:09+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -3486,7 +3486,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:26:03+00:00",
+          "last_success_utc": "2026-12-02T16:34:03+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -3501,7 +3501,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:26:11+00:00",
+          "last_success_utc": "2026-12-02T16:34:11+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -3516,7 +3516,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:26:03+00:00",
+          "last_success_utc": "2026-12-02T16:34:03+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -3561,7 +3561,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:26:03+00:00",
+          "last_success_utc": "2026-12-02T16:34:03+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -3576,7 +3576,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:26:03+00:00",
+          "last_success_utc": "2026-12-02T16:34:03+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         }
@@ -3614,7 +3614,7 @@
       "polling_fresh": 4,
       "polling_configured": 17,
       "collection_coverage": 0.235,
-      "last_success_utc": "2026-12-02T16:26:04+00:00",
+      "last_success_utc": "2026-12-02T16:34:24+00:00",
       "alert_readiness": "UNVERIFIED",
       "items": [
         {
@@ -3673,7 +3673,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:26:04+00:00",
+          "last_success_utc": "2026-12-02T16:34:04+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -3688,7 +3688,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:26:04+00:00",
+          "last_success_utc": "2026-12-02T16:34:04+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -3703,7 +3703,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:26:04+00:00",
+          "last_success_utc": "2026-12-02T16:34:04+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -3798,7 +3798,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:25:24+00:00",
+          "last_success_utc": "2026-12-02T16:34:24+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -3927,7 +3927,7 @@
       "polling_fresh": 6,
       "polling_configured": 6,
       "collection_coverage": 1.0,
-      "last_success_utc": "2026-12-02T16:26:10+00:00",
+      "last_success_utc": "2026-12-02T16:34:32+00:00",
       "alert_readiness": "UNVERIFIED",
       "items": [
         {
@@ -3956,7 +3956,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:26:10+00:00",
+          "last_success_utc": "2026-12-02T16:34:10+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -3971,7 +3971,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:26:10+00:00",
+          "last_success_utc": "2026-12-02T16:34:10+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -3986,7 +3986,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:26:10+00:00",
+          "last_success_utc": "2026-12-02T16:34:10+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -4016,7 +4016,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:25:28+00:00",
+          "last_success_utc": "2026-12-02T16:34:28+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -4031,7 +4031,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:25:32+00:00",
+          "last_success_utc": "2026-12-02T16:34:32+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -4046,7 +4046,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:25:29+00:00",
+          "last_success_utc": "2026-12-02T16:34:29+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         }
@@ -4087,7 +4087,7 @@
       "polling_fresh": 8,
       "polling_configured": 10,
       "collection_coverage": 0.8,
-      "last_success_utc": "2026-12-02T16:25:48+00:00",
+      "last_success_utc": "2026-12-02T16:33:48+00:00",
       "alert_readiness": "UNVERIFIED",
       "items": [
         {
@@ -4131,7 +4131,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:25:48+00:00",
+          "last_success_utc": "2026-12-02T16:33:48+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -4146,7 +4146,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:25:48+00:00",
+          "last_success_utc": "2026-12-02T16:33:48+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -4161,7 +4161,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:25:48+00:00",
+          "last_success_utc": "2026-12-02T16:33:48+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -4176,7 +4176,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:25:48+00:00",
+          "last_success_utc": "2026-12-02T16:33:48+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -4243,7 +4243,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:25:48+00:00",
+          "last_success_utc": "2026-12-02T16:33:48+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -4258,7 +4258,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:25:48+00:00",
+          "last_success_utc": "2026-12-02T16:33:48+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -4273,7 +4273,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:25:48+00:00",
+          "last_success_utc": "2026-12-02T16:33:48+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -4288,7 +4288,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:25:48+00:00",
+          "last_success_utc": "2026-12-02T16:33:48+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         }
@@ -4327,7 +4327,7 @@
       "polling_fresh": 3,
       "polling_configured": 3,
       "collection_coverage": 1.0,
-      "last_success_utc": "2026-12-02T16:26:05+00:00",
+      "last_success_utc": "2026-12-02T16:34:05+00:00",
       "alert_readiness": "UNVERIFIED",
       "items": [
         {
@@ -4341,7 +4341,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:26:05+00:00",
+          "last_success_utc": "2026-12-02T16:34:05+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -4356,7 +4356,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:26:05+00:00",
+          "last_success_utc": "2026-12-02T16:34:05+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -4371,7 +4371,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:26:05+00:00",
+          "last_success_utc": "2026-12-02T16:34:05+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -4386,7 +4386,7 @@
           "collection_mode": "event_driven",
           "expected_poll_seconds": null,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:26:02+00:00",
+          "last_success_utc": "2026-12-02T16:34:02+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -4401,7 +4401,7 @@
           "collection_mode": "event_driven",
           "expected_poll_seconds": null,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:26:02+00:00",
+          "last_success_utc": "2026-12-02T16:34:02+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -4446,7 +4446,7 @@
           "collection_mode": "event_driven",
           "expected_poll_seconds": null,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:26:02+00:00",
+          "last_success_utc": "2026-12-02T16:34:02+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         }
@@ -4485,7 +4485,7 @@
       "polling_fresh": 3,
       "polling_configured": 3,
       "collection_coverage": 1.0,
-      "last_success_utc": "2026-12-02T16:26:06+00:00",
+      "last_success_utc": "2026-12-02T16:34:06+00:00",
       "alert_readiness": "UNVERIFIED",
       "items": [
         {
@@ -4499,7 +4499,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:26:06+00:00",
+          "last_success_utc": "2026-12-02T16:34:06+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -4514,7 +4514,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:26:06+00:00",
+          "last_success_utc": "2026-12-02T16:34:06+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -4529,7 +4529,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:26:06+00:00",
+          "last_success_utc": "2026-12-02T16:34:06+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -4544,7 +4544,7 @@
           "collection_mode": "event_driven",
           "expected_poll_seconds": null,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:26:02+00:00",
+          "last_success_utc": "2026-12-02T16:34:02+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -4559,7 +4559,7 @@
           "collection_mode": "event_driven",
           "expected_poll_seconds": null,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:26:02+00:00",
+          "last_success_utc": "2026-12-02T16:34:02+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -4604,7 +4604,7 @@
           "collection_mode": "event_driven",
           "expected_poll_seconds": null,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:26:02+00:00",
+          "last_success_utc": "2026-12-02T16:34:02+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         }
@@ -4643,7 +4643,7 @@
       "polling_fresh": 3,
       "polling_configured": 3,
       "collection_coverage": 1.0,
-      "last_success_utc": "2026-12-02T16:26:02+00:00",
+      "last_success_utc": "2026-12-02T16:34:02+00:00",
       "alert_readiness": "UNVERIFIED",
       "items": [
         {
@@ -4672,7 +4672,7 @@
           "collection_mode": "event_driven",
           "expected_poll_seconds": null,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:26:02+00:00",
+          "last_success_utc": "2026-12-02T16:34:02+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -4687,7 +4687,7 @@
           "collection_mode": "event_driven",
           "expected_poll_seconds": null,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:26:02+00:00",
+          "last_success_utc": "2026-12-02T16:34:02+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -4702,7 +4702,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:25:40+00:00",
+          "last_success_utc": "2026-12-02T16:33:40+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -4717,7 +4717,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:25:40+00:00",
+          "last_success_utc": "2026-12-02T16:33:40+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -4732,7 +4732,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:25:40+00:00",
+          "last_success_utc": "2026-12-02T16:33:40+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         }
@@ -4776,7 +4776,7 @@
       "polling_fresh": 12,
       "polling_configured": 23,
       "collection_coverage": 0.522,
-      "last_success_utc": "2026-12-02T16:26:13+00:00",
+      "last_success_utc": "2026-12-02T16:34:30+00:00",
       "alert_readiness": "UNVERIFIED",
       "items": [
         {
@@ -4790,7 +4790,7 @@
           "collection_mode": "event_driven",
           "expected_poll_seconds": null,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:26:02+00:00",
+          "last_success_utc": "2026-12-02T16:34:02+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -4805,7 +4805,7 @@
           "collection_mode": "event_driven",
           "expected_poll_seconds": null,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:26:02+00:00",
+          "last_success_utc": "2026-12-02T16:34:02+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -4818,7 +4818,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 10,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:26:10+00:00",
+          "last_success_utc": "2026-12-02T16:34:30+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -4834,7 +4834,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 30,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:25:45+00:00",
+          "last_success_utc": "2026-12-02T16:34:15+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -4849,7 +4849,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:25:47+00:00",
+          "last_success_utc": "2026-12-02T16:33:47+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -4864,7 +4864,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:25:47+00:00",
+          "last_success_utc": "2026-12-02T16:33:47+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -4879,7 +4879,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:25:47+00:00",
+          "last_success_utc": "2026-12-02T16:33:47+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -5051,7 +5051,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 60,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:25:47+00:00",
+          "last_success_utc": "2026-12-02T16:33:47+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -5064,7 +5064,7 @@
           "collection_mode": "event_driven",
           "expected_poll_seconds": null,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:26:02+00:00",
+          "last_success_utc": "2026-12-02T16:34:02+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -5080,7 +5080,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 30,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:25:44+00:00",
+          "last_success_utc": "2026-12-02T16:34:14+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -5095,7 +5095,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 30,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:25:46+00:00",
+          "last_success_utc": "2026-12-02T16:34:16+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -5110,7 +5110,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 30,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:25:47+00:00",
+          "last_success_utc": "2026-12-02T16:34:17+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -5125,7 +5125,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 10,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:26:10+00:00",
+          "last_success_utc": "2026-12-02T16:34:30+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -5168,7 +5168,7 @@
           "collection_mode": "event_driven",
           "expected_poll_seconds": null,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:26:02+00:00",
+          "last_success_utc": "2026-12-02T16:34:02+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -5196,7 +5196,7 @@
           "collection_mode": "event_driven",
           "expected_poll_seconds": null,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:26:02+00:00",
+          "last_success_utc": "2026-12-02T16:34:02+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -5209,7 +5209,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 10,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:26:10+00:00",
+          "last_success_utc": "2026-12-02T16:34:30+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -5225,7 +5225,7 @@
           "collection_mode": "polling",
           "expected_poll_seconds": 30,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:26:13+00:00",
+          "last_success_utc": "2026-12-02T16:34:13+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         },
@@ -5240,7 +5240,7 @@
           "collection_mode": "event_driven",
           "expected_poll_seconds": null,
           "status": "COLLECTING",
-          "last_success_utc": "2026-12-02T16:26:02+00:00",
+          "last_success_utc": "2026-12-02T16:34:02+00:00",
           "vendor_support": "UNVERIFIED",
           "alert_readiness": "UNVERIFIED"
         }
