@@ -125,7 +125,7 @@
           "links": [
             {
               "title": "Open Hdq-AVSBC (10.2.156.131)",
-              "url": "/d/nawari-sbce-11037/details?from=${__from}&to=${__to}"
+              "url": "/d/nawari-communication-device-details/view?from=${__from}&to=${__to}&var-device=Hdq-AVSBC-10.2.156.131-SBC"
             }
           ]
         },
@@ -215,7 +215,7 @@
           "links": [
             {
               "title": "Open SIPAVSBCE2 (10.2.156.132)",
-              "url": "/d/nawari-sbce-10864/details?from=${__from}&to=${__to}"
+              "url": "/d/nawari-communication-device-details/view?from=${__from}&to=${__to}&var-device=SIPAVSBCE2-10.2.156.132-SBC"
             }
           ]
         },
@@ -285,7 +285,7 @@
           "links": [
             {
               "title": "Open Hdq-AVSBC (10.2.156.131)",
-              "url": "/d/nawari-sbce-11037/details?from=${__from}&to=${__to}"
+              "url": "/d/nawari-communication-device-details/view?from=${__from}&to=${__to}&var-device=Hdq-AVSBC-10.2.156.131-SBC"
             }
           ]
         }
@@ -368,7 +368,7 @@
           "links": [
             {
               "title": "Open SIPAVSBCE2 (10.2.156.132)",
-              "url": "/d/nawari-sbce-10864/details?from=${__from}&to=${__to}"
+              "url": "/d/nawari-communication-device-details/view?from=${__from}&to=${__to}&var-device=SIPAVSBCE2-10.2.156.132-SBC"
             }
           ]
         }
@@ -461,7 +461,7 @@
           "links": [
             {
               "title": "Open Hdq-AVSBC (10.2.156.131)",
-              "url": "/d/nawari-sbce-11037/details?from=${__from}&to=${__to}"
+              "url": "/d/nawari-communication-device-details/view?from=${__from}&to=${__to}&var-device=Hdq-AVSBC-10.2.156.131-SBC"
             }
           ]
         },
@@ -541,7 +541,7 @@
           "links": [
             {
               "title": "Open SIPAVSBCE2 (10.2.156.132)",
-              "url": "/d/nawari-sbce-10864/details?from=${__from}&to=${__to}"
+              "url": "/d/nawari-communication-device-details/view?from=${__from}&to=${__to}&var-device=SIPAVSBCE2-10.2.156.132-SBC"
             }
           ]
         },
@@ -621,7 +621,7 @@
           "links": [
             {
               "title": "Open Hdq-AVSBC (10.2.156.131)",
-              "url": "/d/nawari-sbce-11037/details?from=${__from}&to=${__to}"
+              "url": "/d/nawari-communication-device-details/view?from=${__from}&to=${__to}&var-device=Hdq-AVSBC-10.2.156.131-SBC"
             }
           ]
         },
@@ -701,7 +701,7 @@
           "links": [
             {
               "title": "Open SIPAVSBCE2 (10.2.156.132)",
-              "url": "/d/nawari-sbce-10864/details?from=${__from}&to=${__to}"
+              "url": "/d/nawari-communication-device-details/view?from=${__from}&to=${__to}&var-device=SIPAVSBCE2-10.2.156.132-SBC"
             }
           ]
         },
@@ -1468,7 +1468,7 @@
           "links": [
             {
               "title": "Open SIPAVSBCE2 (10.2.156.132)",
-              "url": "/d/nawari-sbce-10864/details?from=${__from}&to=${__to}"
+              "url": "/d/nawari-communication-device-details/view?from=${__from}&to=${__to}&var-device=SIPAVSBCE2-10.2.156.132-SBC"
             }
           ]
         }
