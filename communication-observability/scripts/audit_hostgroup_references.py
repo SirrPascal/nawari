@@ -1,24 +1,28 @@
 #!/usr/bin/env python3
-"""Export non-secret live references to each Zabbix host group.
+"""Export non-secret live host-group references before a deletion decision.
 
-The result is a conservative deletion gate: a zero in every column is
-necessary, but not sufficient, to delete a group. External clients may still
-depend on a name even when Zabbix itself has no stored reference.
+This is a conservative gate. External clients and historical source files need
+separate review even when every API/Grafana column is zero.
 """
 
 import argparse
 import csv
+import json
 from pathlib import Path
 
 from commission_zabbix_mobile import API, Zabbix, read_env
 
 
 def referenced_group_ids(value):
-    """Find explicit groupid fields in supported API responses."""
+    """Find explicit group IDs and group-selector widget values."""
     if isinstance(value, dict):
+        if str(value.get("name", "")).startswith("groupids") and "value" in value:
+            yield str(value["value"])
         for key, child in value.items():
             if key == "groupid":
                 yield str(child)
+            elif key == "groupids" and isinstance(child, list):
+                yield from (str(item) for item in child)
             else:
                 yield from referenced_group_ids(child)
     elif isinstance(value, list):
@@ -26,7 +30,14 @@ def referenced_group_ids(value):
             yield from referenced_group_ids(child)
 
 
-def main(api, dashboards, output):
+def collect_rows(api, dashboards):
+    if not dashboards.is_dir():
+        raise RuntimeError("Served Grafana dashboard directory is unavailable")
+    served = list(dashboards.rglob("*.json"))
+    if len(served) < 29:
+        raise RuntimeError("Served Grafana dashboard inventory is incomplete")
+    dashboard_texts = [path.read_text(errors="replace") for path in served]
+
     groups = api.call("hostgroup.get", {"output": ["groupid", "name", "flags"],
                                         "selectHosts": ["hostid"]})
     usergroups = api.call("usergroup.get", {"output": ["usrgrpid", "name"],
@@ -39,8 +50,18 @@ def main(api, dashboards, output):
     maintenance = api.call("maintenance.get", {"output": ["maintenanceid", "name"],
                                                 "selectGroups": ["groupid"]})
     scripts = api.call("script.get", {"output": ["scriptid", "name", "groupid"]})
-    served = list(dashboards.rglob("*.json"))
-    dashboard_texts = [path.read_text(errors="replace") for path in served]
+    other_methods = {
+        "network_maps": ("map.get", {"output": "extend", "selectSelements": "extend"}),
+        "native_dashboards": ("dashboard.get", {"output": "extend", "selectPages": "extend"}),
+        "scheduled_reports": ("report.get", {"output": "extend"}),
+        "services": ("service.get", {"output": "extend"}),
+        "event_correlations": ("correlation.get", {"output": "extend",
+                                                  "selectFilter": "extend"}),
+        "discovery_rules": ("drule.get", {"output": "extend",
+                                         "selectDChecks": "extend"}),
+    }
+    other = {name: api.call(method, params)
+             for name, (method, params) in other_methods.items()}
 
     rows = []
     for group in sorted(groups, key=lambda row: int(row["groupid"])):
@@ -61,7 +82,7 @@ def main(api, dashboards, output):
         maintenance_refs = sum(group_id in referenced_group_ids(item.get("groups", []))
                                for item in maintenance)
         script_refs = sum(str(script.get("groupid")) == group_id for script in scripts)
-        rows.append({
+        row = {
             "groupid": group_id,
             "name": group["name"],
             "host_count": len(group.get("hosts", [])),
@@ -72,14 +93,24 @@ def main(api, dashboards, output):
             "maintenance_refs": maintenance_refs,
             "script_refs": script_refs,
             "served_grafana_files": sum(group["name"] in text for text in dashboard_texts),
-        })
+        }
+        for name, objects in other.items():
+            row[name] = sum(group_id in referenced_group_ids(obj)
+                            or group["name"] in json.dumps(obj)
+                            for obj in objects)
+        rows.append(row)
+    return rows, len(served)
+
+
+def main(api, dashboards, output):
+    rows, served_count = collect_rows(api, dashboards)
     output.parent.mkdir(parents=True, exist_ok=True)
     with output.open("w", newline="") as stream:
         writer = csv.DictWriter(stream, fieldnames=rows[0], lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
     output.chmod(0o600)
-    print(f"Audited {len(rows)} host groups and {len(served)} served Grafana JSON files")
+    print(f"Audited {len(rows)} host groups and {served_count} served Grafana JSON files")
 
 
 if __name__ == "__main__":
