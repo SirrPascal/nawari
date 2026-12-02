@@ -1,0 +1,30 @@
+groupid,name,host_count,usergroup_rights,action_filters,discovery_group_ops,host_prototype_links,maintenance_refs,script_refs,served_grafana_files
+2,Linux servers,0,1,0,1,0,0,0,0
+4,Zabbix servers,1,1,0,0,0,0,0,0
+5,Discovered hosts,1,1,0,0,0,0,0,0
+6,Virtual machines,0,1,0,0,6,0,0,0
+7,Hypervisors,0,1,0,0,0,0,0,0
+19,Applications,0,1,0,0,28,0,0,0
+20,Databases,0,1,0,0,13,0,0,0
+22,Discovered endpoints,3,1,0,2,0,0,0,0
+23,Nawari / Endpoints / Corporate,3,1,0,2,0,0,0,0
+25,Network Devices,444,0,0,0,0,0,0,5
+26,Voice Infrastructure,13,2,0,0,0,0,0,10
+27,Avaya Infrastructure,14,2,0,0,0,0,0,10
+28,Edge SBC,0,1,0,0,0,0,0,0
+29,SIP Carrier Trunks,1,1,0,0,0,0,0,0
+30,Communications Applications,0,1,0,0,0,0,0,0
+31,Telephony,1,1,0,0,0,0,0,6
+32,Contact Centre,1,1,0,0,0,0,0,1
+33,Recording Infrastructure,1,1,0,0,0,0,0,0
+34,Network Switches,156,0,0,0,0,0,0,0
+35,Routers and Routing,1,0,0,0,0,0,0,0
+36,Firewalls and Perimeter Security,60,0,0,0,0,0,0,0
+37,Wireless Infrastructure,190,0,0,0,0,0,0,0
+38,WAN Circuits and Monitored Endpoints,0,0,0,0,0,0,0,0
+39,Voice and Communications,27,4,1,0,0,0,0,0
+40,Servers and Infrastructure Services,19,0,0,0,0,0,0,0
+43,Unclassified Infrastructure,4,0,0,0,0,0,0,0
+44,Voice / Session Border Controllers,2,2,0,0,0,0,0,1
+45,Network Infrastructure,418,2,1,0,0,0,0,0
+46,Monitoring Infrastructure,1,1,1,0,0,0,0,0

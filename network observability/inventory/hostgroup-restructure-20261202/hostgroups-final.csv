@@ -24,8 +24,6 @@ groupid,name,host_count,flags
 38,WAN Circuits and Monitored Endpoints,0,0
 39,Voice and Communications,27,0
 40,Servers and Infrastructure Services,19,0
-41,DNS and Network Security Services,0,0
-42,Cloud and External Applications,0,0
 43,Unclassified Infrastructure,4,0
 44,Voice / Session Border Controllers,2,0
 45,Network Infrastructure,418,0

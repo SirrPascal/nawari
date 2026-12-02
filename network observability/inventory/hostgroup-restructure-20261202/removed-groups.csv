@@ -1,0 +1,3 @@
+groupid,name,reason,rollback_backup
+41,DNS and Network Security Services,Empty; zero live Zabbix and served Grafana references,/opt/nawari/backups/hostgroup-restructure-20261202/before-legacy-delete.dump
+42,Cloud and External Applications,Empty; zero live Zabbix and served Grafana references,/opt/nawari/backups/hostgroup-restructure-20261202/before-legacy-delete.dump
