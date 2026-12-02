@@ -1,0 +1,44 @@
+{
+  "name": "Nawari CEP-001 connectivity recurrence pilot",
+  "description": "Isolated stage-only pilot. Marks three resolved connectivity problem events in 30 minutes for the same host and nawari_cep_stream. No suppression, closure of problems, severity change, or notification approval.",
+  "status": 1,
+  "stop": 0,
+  "sortorder": 900,
+  "window_type": 4,
+  "filter": {
+    "evaltype": 1,
+    "conditions": [
+      {
+        "type": 26,
+        "operator": 0,
+        "tag": "nawari_cep_pilot",
+        "tag_value": "connectivity"
+      }
+    ]
+  },
+  "window": {
+    "duration": "30m",
+    "capacity": 0,
+    "group_by_host_group": 0,
+    "group_by_host": 1,
+    "group_by_tags": 1,
+    "tags": "nawari_cep_stream",
+    "script": "var seen = {}; var resolved = 0; cep_get_events().forEach(function (event) { if (event.is_open || event.is_copied || seen[event.eventid]) { return; } seen[event.eventid] = true; resolved += 1; }); return resolved >= 3;"
+  },
+  "operations": [
+    {
+      "sortorder": 0,
+      "execute_when": 4,
+      "scope": 2,
+      "type": 12,
+      "tag": "nawari_cep_recurrence",
+      "tag_value": "three_resolved_in_30m"
+    },
+    {
+      "sortorder": 1,
+      "execute_when": 4,
+      "scope": 2,
+      "type": 18
+    }
+  ]
+}
