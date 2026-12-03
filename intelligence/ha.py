@@ -28,7 +28,9 @@ def classify_ha_group(
 
     observations = [*members, evidence]
     result["evidence_sources"] = list(
-        dict.fromkeys(str(item["source"]) for item in observations if item.get("source"))
+        dict.fromkeys(
+            str(item["source"]) for item in observations if item.get("source")
+        )
     )
     if any(
         not item.get("source")
@@ -56,7 +58,9 @@ def classify_ha_group(
     elif evidence.get("synchronized") is not True:
         result["reason"] = "synchronization_unverified"
     else:
-        active_id = next(member["id"] for member in members if member["role"] == "active")
+        active_id = next(
+            member["id"] for member in members if member["role"] == "active"
+        )
         previous = evidence.get("previous_active_id")
         if previous and previous != active_id:
             result.update(status="failover", reason="active_member_changed")

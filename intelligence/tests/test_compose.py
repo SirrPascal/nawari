@@ -2,7 +2,6 @@ from pathlib import Path
 
 import yaml
 
-
 COMPOSE = Path(__file__).resolve().parents[1] / "deploy/compose.yaml"
 
 
@@ -19,4 +18,6 @@ def test_candidate_is_isolated_and_cannot_contact_external_ai_by_default():
     assert services["open-webui"]["environment"]["ENABLE_OPENAI_API"] == "false"
     assert services["open-webui"]["environment"]["ENABLE_TOOL_SERVERS"] == "false"
     assert services["open-webui"]["environment"]["ENABLE_SIGNUP"] == "false"
-    assert all(service["mem_limit"] and service["cpus"] for service in services.values())
+    assert all(
+        service["mem_limit"] and service["cpus"] for service in services.values()
+    )
