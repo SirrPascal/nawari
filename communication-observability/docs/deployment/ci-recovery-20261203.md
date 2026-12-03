@@ -35,6 +35,21 @@ not operational acceptance of its components.
   paths fail closed; shared Compose changes require every component's review.
   It cannot activate a release.
 
+### Residual local worktree inventory
+
+The original development worktree still contains **787 untracked files absent
+from this branch** after the CI-dependent sources were recovered. This includes
+205 PNGs, 136 Markdown files, 125 JSON files, 107 Python files, 58 CSV files,
+37 YAML files, and smaller groups of Go, shell, PowerShell, and generated
+Windows binaries. Examples include a separate communications Windows collector,
+additional endpoint packaging, dashboards, Zabbix provisioning, inventory
+reports, screenshots, and test evidence. They were not bulk-added: several are
+generated artifacts or belong to unfinished workstreams, and none has passed
+the per-component provenance, secret, and acceptance review required here.
+They remain preserved in the original worktree for a subsequent bounded audit.
+Consequently this branch makes the **CI path reproducible** but does not yet
+establish a single complete authoritative repository for every local workstream.
+
 ## CI root causes and corrections
 
 | Job | Cause | Correction and local result |
@@ -131,6 +146,8 @@ this branch. That remains a production-readiness blocker, not a test pass.
 
 - Green GitHub Actions run and pull request review on the final head revision.
 - Reconciliation of the dirty production checkout and provisioned assets.
+- Classification and bounded integration of the 787 residual untracked local
+  files, particularly source, tests, dashboards, and monitoring configuration.
 - Audited component activator with per-component backups, health checks,
   concurrency protection, and restore/rollback evidence.
 - Explicit approval before enabling sync or any production activation.
