@@ -32,7 +32,7 @@ def load_manifest(path: Path = MANIFEST) -> dict[str, Any]:
 
 
 def plan(manifest: dict[str, Any], changed_paths: list[str]) -> dict[str, Any]:
-    """Choose longest matching source prefix; shared configs require all components."""
+    """Select every owning component; shared configs require all components."""
     components = {component["id"]: component for component in manifest["components"]}
     selected: dict[str, set[str]] = {}
     review_only: list[str] = []
@@ -46,20 +46,31 @@ def plan(manifest: dict[str, Any], changed_paths: list[str]) -> dict[str, Any]:
                 selected.setdefault(component_id, set()).add(path)
             continue
         matches = [
-            (len(prefix), component["id"])
+            component["id"]
             for component in manifest["components"]
             for prefix in component["source_paths"]
             if path.startswith(prefix)
         ]
         if matches:
-            longest = max(length for length, _ in matches)
-            for length, component_id in matches:
-                if length == longest:
-                    selected.setdefault(component_id, set()).add(path)
+            for component_id in matches:
+                selected.setdefault(component_id, set()).add(path)
         elif any(path.startswith(prefix) for prefix in manifest.get("review_only_paths", [])):
             review_only.append(path)
         else:
             unmapped.append(path)
+    dependency_checks: set[str] = set()
+    pending = [
+        dependency
+        for component_id in selected
+        for dependency in components[component_id]["depends_on"]
+    ]
+    while pending:
+        dependency = pending.pop()
+        if dependency in selected or dependency in dependency_checks:
+            continue
+        dependency_checks.add(dependency)
+        pending.extend(components[dependency]["depends_on"])
+
     return {
         "policy": "planning-only; no activation",
         "components": [
@@ -71,6 +82,7 @@ def plan(manifest: dict[str, Any], changed_paths: list[str]) -> dict[str, Any]:
             }
             for component_id, paths in sorted(selected.items())
         ],
+        "dependency_checks": sorted(dependency_checks),
         "review_only_paths": review_only,
         "unmapped_paths": unmapped,
     }

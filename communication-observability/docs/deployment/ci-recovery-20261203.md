@@ -30,8 +30,10 @@ not operational acceptance of its components.
   eleven components, source paths, dependencies, build/configuration needs,
   runtime services, health checks, deployment, rollback, and status. The
   [planner](../../scripts/deploy/plan_components.py) emits a deterministic,
-  planning-only change set. Unknown paths fail closed; shared Compose changes
-  require every component's review. It cannot activate a release.
+  planning-only change set. Every component that owns a changed source is
+  selected, and transitive dependencies are listed for health checks. Unknown
+  paths fail closed; shared Compose changes require every component's review.
+  It cannot activate a release.
 
 ## CI root causes and corrections
 
@@ -45,14 +47,15 @@ not operational acceptance of its components.
 
 The earlier ten-failure GitHub run was on the older runner branch. The first
 recovery [GitHub run](https://github.com/SirrPascal/nawari/actions/runs/47045850295)
-passed five of six jobs; ShellCheck stopped static analysis. The ShellCheck
-fix is pending a new GitHub run.
+passed five of six jobs; ShellCheck stopped static analysis. The next
+[GitHub run](https://github.com/SirrPascal/nawari/actions/runs/47046201645)
+passed all six jobs on `c0cd04e` before the final planner review correction.
 
 ## Validation evidence
 
 | Gate | Result |
 | --- | --- |
-| Python 3.13 offline unit selection | 514 tests, 0 failures, 0 errors on macOS before the new artifact-integrity test; targeted test passed afterward. |
+| Python 3.13 offline unit selection | 514 tests, 0 failures, 0 errors on macOS before the new artifact-integrity test; targeted test passed afterward. The GitHub job passed on `c0cd04e`. |
 | Disposable Linux Python 3.13 container, read-only source mount | 514 collected, 0 failures, 0 errors, 2 environment skips. |
 | Offline dashboard models | 24 passed. |
 | Safe communication integration selection | 8 passed. |
@@ -69,8 +72,8 @@ fix is pending a new GitHub run.
 
 The CI selection deliberately excludes live/physical commissioning suites.
 They must run only in their approved environment; this report does not claim
-their acceptance. Clean Linux Go/portal jobs and the actual GitHub run still
-require confirmation before a PR can be merged.
+their acceptance. The final planner correction and any PR merge still require
+successful GitHub checks on the final head revision.
 
 ## Runner and controller security review
 
@@ -126,9 +129,31 @@ this branch. That remains a production-readiness blocker, not a test pass.
 
 ## Remaining blockers
 
-- Green GitHub Actions run and pull request review for this candidate.
-- GitHub-hosted Linux platform, Go, and portal CI job evidence, including skipped tests.
+- Green GitHub Actions run and pull request review on the final head revision.
 - Reconciliation of the dirty production checkout and provisioned assets.
 - Audited component activator with per-component backups, health checks,
   concurrency protection, and restore/rollback evidence.
 - Explicit approval before enabling sync or any production activation.
+
+## Future Nawari Intelligence boundary
+
+Reserve a separate compute host for self-hosted Ollama and an open-weight
+tool-calling model. A Python orchestrator would call a restricted Zabbix MCP
+service through read-only methods, attach source IDs and observation times to
+every answer, and write internal audit events for requests, tool calls, and
+evidence references. Any remediation command requires a human review path
+outside that read-only service. This is an architecture boundary only: no
+AI/MCP runtime, credentials, network listener, or inference load is introduced
+by this recovery branch.
+
+## Review notes
+
+- **Standards:** No documented coding-standard breach found in the two-axis
+  review. The recovered `enterprise_email.py` and `EndpointDetailPage.tsx`
+  remain large, mixed-responsibility modules; refactoring is deferred until
+  baseline acceptance to avoid changing behavior during CI recovery.
+- **Specification:** The review found that a longest-prefix planner could omit
+  owners of shared runtime artifacts. The planner now selects every matching
+  owner and reports transitive dependencies. Component activation and tested
+  persistent-state rollback remain open requirements, so the production
+  decision stays NO-GO.

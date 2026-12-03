@@ -17,13 +17,17 @@ def test_manifest_sources_exist_and_dependencies_resolve():
             assert (module.ROOT / path).exists(), path
 
 
-def test_selective_plan_prefers_specific_owner_and_never_activates():
+def test_shared_runtime_source_selects_every_owner_without_activation():
     manifest = module.load_manifest()
     path = "communication-observability/services/voice/runner.py"
     result = module.plan(manifest, [path, path])
-    assert [component["id"] for component in result["components"]] == ["voice-homer"]
-    assert result["components"][0]["changed_paths"] == [path]
-    assert result["components"][0]["approval_required"] is True
+    assert [component["id"] for component in result["components"]] == [
+        "core-api-workers",
+        "voice-homer",
+    ]
+    assert all(component["changed_paths"] == [path] for component in result["components"])
+    assert all(component["approval_required"] for component in result["components"])
+    assert "zabbix-integration" in result["dependency_checks"]
     assert result["policy"] == "planning-only; no activation"
 
 
@@ -33,6 +37,27 @@ def test_shared_compose_requires_all_component_reviews():
     assert {component["id"] for component in result["components"]} == {
         component["id"] for component in manifest["components"]
     }
+
+
+def test_assurance_change_selects_shared_core_image_and_application_owner():
+    result = module.plan(
+        module.load_manifest(),
+        ["communication-observability/services/assurance/correlator.py"],
+    )
+    assert {component["id"] for component in result["components"]} == {
+        "application-observability",
+        "core-api-workers",
+    }
+
+
+def test_dependency_checks_include_transitive_services():
+    result = module.plan(module.load_manifest(), ["network observability/server/core/nginx.conf"])
+    assert {
+        "core-api-workers",
+        "investigation-portal",
+        "network-platform",
+        "database-migrations",
+    }.issubset(result["dependency_checks"])
 
 
 def test_unknown_or_unsafe_path_fails_closed():
