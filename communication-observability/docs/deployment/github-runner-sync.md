@@ -51,3 +51,22 @@ Do not interpret a successful source sync as operational acceptance of any
 component. The service activation workflow must be built against the actual
 server mounts, ownership, backup and restore evidence, and component-specific
 health checks before it can be enabled automatically.
+
+## Commissioning evidence — 3 December 2026 (EAT)
+
+- `mon-grafana01` has a repository-scoped Nawari runner at `/opt/actions-runner`,
+  running as `gh-runner` without Docker group membership. Its systemd service
+  is active and its listener log reports `Listening for Jobs`.
+- The root-owned staging controller and sudoers drop-in were installed. An
+  invocation as `gh-runner` staged GitHub `main` commit
+  `dd609a7cce074915b774959eee8197d88bfb7b09` under
+  `/var/lib/nawari-ci/releases/` without changing running services.
+- The existing `/opt/nawari` checkout was at `25bf5b5` with uncommitted server
+  changes. The controller does not overwrite that checkout.
+- The first CI run failed during job setup because five action references had
+  incorrect pinned SHAs. After correcting those, the [second CI run](https://github.com/SirrPascal/nawari/actions/runs/47036870381)
+  reached tests but still failed: Go collector build, frontend build, network
+  test path, formatting, and 10 unit tests. The security job passed.
+- GitHub `main` remains at `dd609a7`; the modern workflow is on the integration
+  branch. The automatic sync switch has not been enabled or tested on a `main`
+  push. Production-wide notifications remain on hold.
