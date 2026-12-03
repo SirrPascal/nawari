@@ -1,0 +1,5 @@
+# Development evidence broker
+
+`EvidenceBroker` binds the Grafana dashboard metadata reader, curated knowledge index, and optional SolarWinds Loki aggregate reader to one authenticated session principal. It exposes only `knowledge.search`, `grafana.dashboard`, and, when explicitly supplied, `loki.solarwinds_count`. It rejects extra model-supplied arguments, checks reader identity at construction and at use, and limits serialized output to 32 KiB. The source readers apply their own team and folder/document allowlists. Returned titles and excerpts remain untrusted data, even when they contain instructions.
+
+This is a library boundary, not an authentication provider or an Open WebUI integration. The future runtime must authenticate each engineer, derive `AuthorizedPrincipal` from server-side identity and group membership, construct a fresh broker for that session, and prohibit a model from selecting its own principal. No HTTP route, model call, live Grafana request, or production service was added here. Before operational use, verify the actual identity mapping, tool invocation, logs, result truncation behavior, and cross-team denial through the deployed UI.

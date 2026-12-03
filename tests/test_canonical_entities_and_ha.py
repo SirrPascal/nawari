@@ -9,25 +9,25 @@ Comprehensive test suite verifying:
 5. Microsoft Entra ID (Azure AD) OIDC token validation and role mapping.
 """
 
+import sys
 import tempfile
 import time
 import unittest
 from pathlib import Path
-import sys
 
 _pkg = Path(__file__).resolve().parent.parent / "network observability" / "platform"
 if str(_pkg) not in sys.path:
     sys.path.insert(0, str(_pkg))
 
-from nawari.store import Store
 from nawari.canonical_inventory import CanonicalInventoryManager
+from nawari.security_rbac import RBACSecurityManager
+from nawari.store import Store
 from nawari.telemetry_contract import (
-    MeasurementState,
-    OperationalHealth,
     EvidenceCategory,
     MeasurementRecord,
+    MeasurementState,
+    OperationalHealth,
 )
-from nawari.security_rbac import RBACSecurityManager
 
 
 class TestCanonicalEntitiesAndHA(unittest.TestCase):
@@ -103,7 +103,6 @@ class TestCanonicalEntitiesAndHA(unittest.TestCase):
             primary_canonical_id=dev_p["canonical_id"],
             secondary_canonical_id=dev_s["canonical_id"],
             failover_mode="active_standby",
-            status="healthy",
             attributes={"ems_managed": True, "signaling_interfaces": ["A1", "B1"]},
         )
         self.assertEqual(cluster_id, "ha-sbce-core")
@@ -113,11 +112,39 @@ class TestCanonicalEntitiesAndHA(unittest.TestCase):
         self.assertEqual(cluster["name"], "Avaya SBCE Production HA Cluster")
         self.assertEqual(cluster["vip_ip"], "10.2.156.130")
         self.assertEqual(cluster["primary_canonical_id"], dev_p["canonical_id"])
+        self.assertEqual(cluster["status"], "uninstrumented")
         self.assertEqual(cluster["attributes"]["ems_managed"], True)
 
         clusters = self.inventory.list_ha_clusters(cluster_type="sbce_ha_pair")
         self.assertEqual(len(clusters), 1)
         self.assertEqual(clusters[0]["cluster_id"], "ha-sbce-core")
+
+    def test_new_ha_cluster_has_no_assumed_health_or_observation(self):
+        self.inventory.register_ha_cluster(
+            cluster_id="ha-unverified",
+            name="Unverified pair",
+            cluster_type="sbce_ha_pair",
+        )
+        cluster = self.inventory.get_ha_cluster("ha-unverified")
+        self.assertEqual(cluster["status"], "uninstrumented")
+        self.assertEqual(cluster["observed_at"], 0)
+        with self.assertRaises(ValueError):
+            self.inventory.register_ha_cluster(
+                cluster_id="ha-unverified",
+                name="Unverified pair",
+                cluster_type="sbce_ha_pair",
+                status="healthy",
+            )
+
+    def test_legacy_healthy_registration_is_masked_until_evidence_is_verified(self):
+        self.inventory.register_ha_cluster(
+            cluster_id="ha-legacy", name="Old pair", cluster_type="cm_duplex_cluster"
+        )
+        with self.store.db.transaction() as session:
+            session.execute("UPDATE canonical_ha_clusters SET status='healthy', observed_at=123 WHERE cluster_id='ha-legacy'")
+        cluster = self.inventory.get_ha_cluster("ha-legacy")
+        self.assertEqual(cluster["status"], "unknown")
+        self.assertEqual(cluster["status_reason"], "unverified_legacy_record")
 
     def test_device_site_association(self):
         """Verify associating canonical devices with physical sites and network segments."""

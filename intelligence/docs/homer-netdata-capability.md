@@ -1,0 +1,13 @@
+# HOMER and Netdata diagnostic boundary
+
+**Evidence:** The [2 December 2026 production incident audit](../../communication-observability/docs/monitoring/unified-incident-production-audit-20261202.md) queried the running environment. HOMER PostgreSQL held 109,406 retained rows and 17,912 rows in the preceding 24 hours, all tagged `nawari-avtest-lab`; no approved production capture ID appeared. The three Grafana HOMER targets were table views, not qualified production alert rules. Those counts prove laboratory capture retention only. They cannot establish production SIP call volume, registration health, response-code distribution, or call setup failures.
+
+A HOMER AI tool remains disabled. Its commissioning requires an approved production capture source and stable capture ID, a read-only aggregate query that filters that ID and a bounded time range, and proof that raw SIP payloads, numbers, headers, credentials, and personal communication content cannot leave the data service. Until then, the assistant must answer production SIP questions with `production signaling uninstrumented` and may cite the lab data only when explicitly describing the lab.
+
+The same audit found the Netdata parent container running but no live Netdata Grafana datasource and no validated read-only Netdata metric query through its configured TLS path. A running container does not establish available CPU, memory, I/O, process, or pressure measurements. The Netdata AI tool remains disabled pending read-only chart inventory, TLS and team-scope validation, source timestamps, units, and a comparison with existing Nawari/Zabbix metrics to avoid duplicate claims.
+
+Read-only SSH to `mon-grafana01` timed out on **3 December 2026** during this follow-up, so these are the latest verified records available to this branch, not a fresh server measurement. No HOMER, Netdata, or monitoring configuration was changed.
+
+## Nawari API authorization boundary
+
+The development server's `/api/v1/inventory/canonical` and `/api/v1/topology/canonical-graph` GET handlers sit behind the common bearer-token check and an explicit admin-role gate. Their backing canonical inventory and topology queries filter by environment, but have no tenant or team ownership filter; an authenticated admin receives a global result. Incident and overview handlers accept a caller-supplied `tenant` query parameter, but the common GET guard rejects a tenant that differs from the authenticated tenant. Those routes still need an explicit, reviewed team-ownership contract before they can become Intelligence tools. A future adapter must derive tenant and team from authenticated server-side identity, never from model arguments. No Nawari API tool was exposed in this release.

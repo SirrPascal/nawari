@@ -1,0 +1,99 @@
+{
+  "documents": [
+    {
+      "source_id": "network-enterprise-architecture",
+      "path": "network observability/docs/enterprise-architecture.md",
+      "title": "Network enterprise architecture",
+      "version": "d7c796e",
+      "updated_at": "2026-11-30",
+      "owner": "Network Operations",
+      "classification": "internal",
+      "tags": [
+        "network",
+        "architecture",
+        "telemetry"
+      ],
+      "allowed_teams": [
+        "network",
+        "platform"
+      ],
+      "content_sha256": "4d9ca9669dca480a95f869c5bf7c410cebef7116a54764a044b9d573b35e3399"
+    },
+    {
+      "source_id": "ha-assurance-phase2",
+      "path": "network observability/docs/ha-assurance-phase2.md",
+      "title": "HA assurance phase 2",
+      "version": "5b5671f",
+      "updated_at": "2026-12-03",
+      "owner": "Nawari Platform",
+      "classification": "internal",
+      "tags": [
+        "ha",
+        "assurance",
+        "failover"
+      ],
+      "allowed_teams": [
+        "platform"
+      ],
+      "content_sha256": "61636b021aa9095e075758be0bb4f3e4540aa648630cab0a71b75b1870ad8477"
+    },
+    {
+      "source_id": "avaya-monitoring-coverage",
+      "path": "communication-observability/docs/monitoring/avaya-device-monitoring-coverage-20261130.md",
+      "title": "Avaya device monitoring coverage",
+      "version": "7de00f2",
+      "updated_at": "2026-11-30",
+      "owner": "Communications Operations",
+      "classification": "internal",
+      "tags": [
+        "avaya",
+        "communications",
+        "coverage"
+      ],
+      "allowed_teams": [
+        "communications",
+        "platform"
+      ],
+      "content_sha256": "ee679f471ea658e9dddf76026ca43d77ca32e87bf3e0db0fa251d45eb401859f"
+    },
+    {
+      "source_id": "avaya-capability-zabbix8",
+      "path": "communication-observability/docs/monitoring/avaya-capability-and-zabbix8-progress-20261202.md",
+      "title": "Avaya capability and Zabbix 8 progress",
+      "version": "9404511",
+      "updated_at": "2026-12-03",
+      "owner": "Communications Operations",
+      "classification": "internal",
+      "tags": [
+        "avaya",
+        "zabbix",
+        "capability"
+      ],
+      "allowed_teams": [
+        "communications",
+        "platform"
+      ],
+      "content_sha256": "5a327e7946b21e98c6fbfb05a7ece3ffd14d5bba49193f32a596b2078c92e9fa"
+    },
+    {
+      "source_id": "incident-notification-operations",
+      "path": "communication-observability/docs/operations/incident-and-notification-operations-guide.md",
+      "title": "Incident and notification operations",
+      "version": "b830226",
+      "updated_at": "2026-11-14",
+      "owner": "Nawari Platform",
+      "classification": "internal",
+      "tags": [
+        "incident",
+        "notification",
+        "governance"
+      ],
+      "allowed_teams": [
+        "network",
+        "communications",
+        "platform"
+      ],
+      "content_sha256": "81a78cf717ac199a062a4e4f0145b58623bb6dcf10470dbd945155360bdcde77"
+    }
+  ]
+}

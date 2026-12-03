@@ -9,7 +9,7 @@ CREATE TABLE IF NOT EXISTS canonical_ha_clusters (
     primary_canonical_id TEXT REFERENCES canonical_devices(canonical_id),
     secondary_canonical_id TEXT REFERENCES canonical_devices(canonical_id),
     failover_mode TEXT NOT NULL DEFAULT 'active_standby', -- active_standby, active_active, duplex
-    status TEXT NOT NULL DEFAULT 'healthy', -- healthy, degraded, split_brain, failed
+    status TEXT NOT NULL DEFAULT 'uninstrumented', -- inventory alone cannot prove HA health
     attributes_json TEXT DEFAULT '{}',
     observed_at DOUBLE PRECISION NOT NULL,
     created_at DOUBLE PRECISION NOT NULL,

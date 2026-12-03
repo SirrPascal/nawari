@@ -1,0 +1,36 @@
+# Combine with compose.yaml under one project only after release review.
+# Required variables fail closed until an approved host and certificate exist.
+services:
+  zabbix-mcp-server:
+    image: zabbix/zabbix-mcp-server@sha256:fd523e7d4fcc1021d5610df1edcb92adfb3ca6e427d99f8c68d1b070cc5ed762 # alpine-8.0.0, AMD64 manifest in index
+    platform: linux/amd64
+    profiles: [mcp-candidate]
+    restart: unless-stopped
+    environment:
+      ZBX_FRONTEND_URL: ${NAWARI_ZABBIX_API_URL:?HTTPS Zabbix API URL required}
+      ZBX_ALLOWEDIP: ${NAWARI_MCP_ALLOWED_IP:?Open WebUI container CIDR required}
+      ZBX_TLSACCEPT: cert
+      ZBX_TLSCERTFILE: /run/zabbix/mcp-tls/tls.crt
+      ZBX_TLSKEYFILE: /run/zabbix/mcp-tls/tls.key
+      ZBX_IGNOREURLCERTERRORS: "false"
+      ZBX_ALLOWTOOL_REGEXP_0: ^(hostgroup|host|trigger|problem|maintenance)_get$$
+      ZBX_DENYTOOL_REGEXP_1: .*
+      ZBX_MAX_RESPONSE_SIZE: 64K
+      ZBX_TIMEOUT: "10"
+      ZBX_LOGTYPE: console
+    volumes:
+      - ${NAWARI_MCP_TLS_DIR:?Protected certificate directory required}:/run/zabbix/mcp-tls:ro
+    networks: [intelligence_internal, mcp_egress]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 64
+    mem_limit: 256m
+    cpus: 0.25
+    logging:
+      driver: json-file
+      options: {max-size: 5m, max-file: "2"}
+
+networks:
+  intelligence_internal:
+    internal: true
+  mcp_egress: {}
