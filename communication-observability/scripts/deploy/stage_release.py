@@ -15,7 +15,7 @@ import tarfile
 import tempfile
 
 
-RELEASE_ROOT = Path("/opt/nawari/releases")
+RELEASE_ROOT = Path("/var/lib/nawari-ci/releases")
 MAX_ARCHIVE_BYTES = 500 * 1024 * 1024
 MAX_EXTRACTED_BYTES = 2 * 1024 * 1024 * 1024
 

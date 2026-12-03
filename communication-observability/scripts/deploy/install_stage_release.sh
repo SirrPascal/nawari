@@ -9,8 +9,8 @@ fi
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
-RUNNER_USER="nawari-runner"
-RUNNER_HOME="/home/${RUNNER_USER}/actions-runner"
+RUNNER_USER="gh-runner"
+RUNNER_HOME="/opt/actions-runner"
 SUDOERS_TARGET="/etc/sudoers.d/nawari-stage-release"
 
 id "${RUNNER_USER}" >/dev/null
@@ -18,7 +18,7 @@ if id -nG "${RUNNER_USER}" | grep -qw docker; then
     echo "Runner account must not belong to the docker group." >&2
     exit 1
 fi
-test -d "${RUNNER_HOME}/_work/_temp"
+test -d "${RUNNER_HOME}/_work"
 command -v visudo >/dev/null
 
 install -o root -g root -m 0750 \
