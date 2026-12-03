@@ -1,8 +1,9 @@
 # GitHub runner and automatic server source synchronization
 
 The `sync-server.yml` workflow stages **all tracked repository source** from a
-successful `main` push CI run on `mon-grafana01`. It uses the exact CI commit,
-preserves safe relative symlinks, and records its archive checksum in
+successful `main` push CI run on `mon-grafana01`. The root-owned controller
+fetches `main` from GitHub and verifies the exact CI commit is an ancestor. It
+preserves safe relative symlinks and records its archive checksum in
 `/var/lib/nawari-ci/releases/<40-character-commit>/.nawari-release.json`. It does not
 replace `/opt/nawari` or change running services. This distinction matters:
 Grafana provisioning, Zabbix API configuration, database migrations, container
@@ -17,9 +18,7 @@ disk space for versioned source archives and that `/opt/nawari` is backed up.
 1. The existing repository runner is registered as `mon-grafana01-nawari` in
    `/opt/actions-runner` under the dedicated `gh-runner` account. It must be
    installed as a service using its existing `svc.sh`. Confirm the GitHub runner
-   page shows it online. The work temporary path must be
-   `/opt/actions-runner/_work/_temp`; this exact path is restricted in sudoers.
-   Do not add `gh-runner` to the `docker` group.
+   page shows it online. Do not add `gh-runner` to the `docker` group.
 2. From an audited server checkout of the intended revision, install only the
    root-owned staging controller and validate its separate sudoers rule:
 

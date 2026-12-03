@@ -3,6 +3,7 @@
 import importlib.util
 from io import BytesIO
 from pathlib import Path
+import subprocess
 import tarfile
 
 import pytest
@@ -41,6 +42,29 @@ def test_stages_revision_and_safe_relative_dashboard_link(tmp_path: Path) -> Non
     assert (release / "docker/current.json").read_text() == "{}"
     assert (release / ".nawari-release.json").read_text().find('"activation": "not applied"') >= 0
     assert module.stage(bundle, SHA, tmp_path / "releases") == release
+
+
+def test_fetches_verified_main_commit_independent_of_runner_archive(tmp_path: Path) -> None:
+    source = tmp_path / "source"
+    subprocess.run(["git", "init", "-b", "main", str(source)], check=True, capture_output=True)
+    subprocess.run(
+        ["git", "-C", str(source), "config", "user.email", "test@example.invalid"],
+        check=True,
+    )
+    subprocess.run(["git", "-C", str(source), "config", "user.name", "Test"], check=True)
+    (source / "README.md").write_text("verified source\n")
+    subprocess.run(["git", "-C", str(source), "add", "README.md"], check=True)
+    subprocess.run(
+        ["git", "-C", str(source), "commit", "-m", "test"], check=True, capture_output=True
+    )
+    sha = subprocess.check_output(
+        ["git", "-C", str(source), "rev-parse", "HEAD"], text=True
+    ).strip()
+    state = tmp_path / "state"
+    release = module.fetch_and_stage(sha, state_root=state, repository_url=str(source))
+    assert (release / "README.md").read_text() == "verified source\n"
+    with pytest.raises(ValueError, match="not an ancestor"):
+        module.fetch_and_stage(SHA, state_root=state, repository_url=str(source))
 
 
 @pytest.mark.parametrize(
