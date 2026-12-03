@@ -25,6 +25,7 @@ def classify_ha_group(
         "status": "unknown",
         "reason": "insufficient_evidence",
         "evidence_sources": [],
+        "failover_event": None,
     }
     if members is None or members == []:
         result.update(status="uninstrumented", reason="no_member_evidence")
@@ -39,10 +40,13 @@ def classify_ha_group(
         return result
 
     member_ids = [member.get("id") for member in members]
-    if any(
-        not isinstance(member_id, str) or not member_id for member_id in member_ids
-    ) or len(set(member_ids)) != len(member_ids):
+    if any(not isinstance(member_id, str) or not member_id for member_id in member_ids) or len(
+        set(member_ids)
+    ) != len(member_ids):
         result["reason"] = "members_not_distinct"
+        return result
+    if any(member.get("identity_verified") is not True for member in members):
+        result["reason"] = "physical_identity_unverified"
         return result
 
     previous = evidence.get("previous_active")
@@ -54,20 +58,28 @@ def classify_ha_group(
 
     observations = [*members, evidence, *([previous] if previous is not None else [])]
     result["evidence_sources"] = list(
-        dict.fromkeys(
-            str(item["source"]) for item in observations if item.get("source")
-        )
+        dict.fromkeys(str(item["source"]) for item in observations if item.get("source"))
     )
-    if any(
-        not item.get("source")
-        or not isinstance(item.get("observed_at"), (int, float))
-        or not 0 <= now - item["observed_at"] <= max_age_seconds
-        for item in observations
-    ):
+
+    def is_fresh(item: Mapping[str, Any]) -> bool:
+        interval = item.get("expected_interval_seconds")
+        if interval is not None and (
+            not isinstance(interval, (int, float)) or interval <= 0 or interval > 3600
+        ):
+            return False
+        allowed_age = max(max_age_seconds, interval * 2.5) if interval else max_age_seconds
+        observed_at = item.get("observed_at")
+        return (
+            bool(item.get("source"))
+            and isinstance(observed_at, (int, float))
+            and 0 <= now - observed_at <= allowed_age
+        )
+
+    if any(not is_fresh(item) for item in observations):
         result["reason"] = "missing_or_stale_source_evidence"
         return result
 
-    current_times = [item["observed_at"] for item in [*members, evidence]]
+    current_times = [item["observed_at"] for item in members]
     if max(current_times) - min(current_times) > max_observation_skew_seconds:
         result["reason"] = "observations_not_simultaneous"
         return result
@@ -77,6 +89,15 @@ def classify_ha_group(
 
     reachability = [member.get("reachable") for member in members]
     roles = [member.get("role") for member in members]
+    if previous is not None and roles.count("active") == 1:
+        active_member = next(member for member in members if member.get("role") == "active")
+        if previous["id"] != active_member["id"]:
+            result["failover_event"] = {
+                "from_member_id": previous["id"],
+                "to_member_id": active_member["id"],
+                "observed_at": max(current_times),
+                "evidence_sources": [previous["source"], active_member["source"]],
+            }
     if evidence.get("service_available") is False or roles.count("active") > 1:
         result.update(status="critical", reason="service_failed_or_split_brain")
     elif reachability.count(False) == len(members):
@@ -92,11 +113,5 @@ def classify_ha_group(
     elif evidence.get("synchronized") is not True:
         result["reason"] = "synchronization_unverified"
     else:
-        active_id = next(
-            member["id"] for member in members if member["role"] == "active"
-        )
-        if previous is not None and previous["id"] != active_id:
-            result.update(status="failover", reason="active_member_changed")
-        else:
-            result.update(status="healthy", reason="roles_sync_and_service_verified")
+        result.update(status="healthy", reason="roles_sync_and_service_verified")
     return result

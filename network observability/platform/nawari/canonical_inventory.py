@@ -205,13 +205,18 @@ class CanonicalInventoryManager:
         primary_canonical_id: Optional[str] = None,
         secondary_canonical_id: Optional[str] = None,
         failover_mode: str = "active_standby",
-        status: str = "healthy",
+        status: str = "uninstrumented",
         attributes: Optional[Dict[str, Any]] = None,
         observed_at: Optional[float] = None,
     ) -> str:
         """Register or update a logical High Availability (HA) cluster (e.g. SBCE pair, CM Duplex)."""
+        if status not in {"uninstrumented", "unknown"}:
+            raise ValueError("HA health requires a separate evidence-backed assessment")
+        if observed_at is not None:
+            raise ValueError("HA observation time belongs to an evidence-backed assessment")
         now = time.time()
-        obs_at = observed_at or now
+        # Registration is inventory metadata; it is not a health observation.
+        obs_at = 0.0
         attr_json = json.dumps(attributes or {})
 
         with self.store.db.transaction() as session:
@@ -252,7 +257,16 @@ class CanonicalInventoryManager:
                 res["attributes"] = json.loads(res.get("attributes_json") or "{}")
             except Exception:
                 res["attributes"] = {}
-            return res
+            return self._safe_ha_record(res)
+
+    @staticmethod
+    def _safe_ha_record(record: Dict[str, Any]) -> Dict[str, Any]:
+        # Old inventory rows may contain an asserted status with no source
+        # observation. Keep the raw database untouched until migration approval.
+        if record.get("status") not in {"unknown", "uninstrumented"}:
+            record["status"] = "unknown"
+            record["status_reason"] = "unverified_legacy_record"
+        return record
 
     def list_ha_clusters(self, cluster_type: Optional[str] = None) -> List[Dict[str, Any]]:
         with self.store.db.transaction() as session:
@@ -268,7 +282,7 @@ class CanonicalInventoryManager:
                     item["attributes"] = json.loads(item.get("attributes_json") or "{}")
                 except Exception:
                     item["attributes"] = {}
-                result.append(item)
+                result.append(self._safe_ha_record(item))
             return result
 
     def associate_device_site(
