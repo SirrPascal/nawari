@@ -1,6 +1,5 @@
 """Unit tests for Action Execution Service, Idempotency & Circuit Breakers (Workstream 12D)."""
 
-import time
 import pytest
 from services.actions.action_framework import (
     ActionRegistry,

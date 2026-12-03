@@ -46,8 +46,12 @@ class AvayaSessionManagerModel:
 
     def evaluate_entity_health(self) -> dict[str, Any]:
         """Evaluate status of SIP entity links between Session Manager, SBCE, CM, and Carrier."""
-        down_links = [l for l in self.entity_links.values() if l.status != "UP"]
-        high_latency = [l for l in self.entity_links.values() if l.status == "UP" and l.latency_ms > 50.0]
+        down_links = [link for link in self.entity_links.values() if link.status != "UP"]
+        high_latency = [
+            link
+            for link in self.entity_links.values()
+            if link.status == "UP" and link.latency_ms > 50.0
+        ]
 
         severity = "HEALTHY"
         anomalies = []
@@ -55,7 +59,9 @@ class AvayaSessionManagerModel:
         if down_links:
             severity = "CRITICAL"
             for dl in down_links:
-                anomalies.append(f"SIP Entity Link Down: {dl.name} ({dl.peer_ip}) via {dl.protocol}")
+                anomalies.append(
+                    f"SIP Entity Link Down: {dl.name} ({dl.peer_ip}) via {dl.protocol}"
+                )
 
         if high_latency:
             if severity != "CRITICAL":
@@ -68,7 +74,9 @@ class AvayaSessionManagerModel:
             "total_links": len(self.entity_links),
             "down_links_count": len(down_links),
             "anomalies": anomalies,
-            "summary": "All Session Manager entity links nominal" if not anomalies else "; ".join(anomalies),
+            "summary": "All Session Manager entity links nominal"
+            if not anomalies
+            else "; ".join(anomalies),
         }
 
     @classmethod
@@ -84,7 +92,7 @@ class AvayaSessionManagerModel:
         """
         # 1. Station State Checks (CAT-5)
         if sip_code == 480:
-            user_unreg = bool(warning_header and "User not registered" in warning_header)
+            bool(warning_header and "User not registered" in warning_header)
             return {
                 "category": "STATION_STATE",
                 "is_trunk_failure": False,
@@ -142,4 +150,3 @@ class AvayaSessionManagerModel:
             "requires_noc_escalation": False,
             "recommended_action": "Investigate transaction logs",
         }
-

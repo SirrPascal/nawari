@@ -117,7 +117,8 @@ def test_sender_mailbox_is_explicit_and_rejects_group_list(monkeypatch, tmp_path
         sender["GraphMailer"](
             "dd74aad9-c569-463a-bc17-0ba25a8fa388",
             "a455aaa3-60f1-45e7-8aa9-3f07584250f4",
-            "fixture-secret", "one@example.test,two@example.test",
+            "fixture-secret",
+            "one@example.test,two@example.test",
         )
     secret = tmp_path / "secret"
     secret.write_text("fixture-secret\n")

@@ -16,6 +16,7 @@ from typing import Any, Dict, List, Optional
 
 class EndpointLifecycleState(str, Enum):
     """Authoritative state machine classification for employee laptops."""
+
     HEALTHY = "HEALTHY"
     DEGRADED = "DEGRADED"
     NETWORK_FAILURE = "NETWORK_FAILURE"
@@ -29,6 +30,7 @@ class EndpointLifecycleState(str, Enum):
 
 class CorporatePresenceState(str, Enum):
     """Presence state within Kenya Airways corporate enterprise network."""
+
     CORPORATE_CONFIRMED = "CORPORATE_CONFIRMED"
     CORPORATE_DEGRADED = "CORPORATE_DEGRADED"
     OFF_NET_REMOTE = "OFF_NET_REMOTE"
@@ -36,6 +38,7 @@ class CorporatePresenceState(str, Enum):
 
 class DiagnosticHypothesis(str, Enum):
     """Diagnostic root-cause hypothesis derived from multi-signal correlation."""
+
     LOCAL_ENDPOINT_ISSUE = "LOCAL_ENDPOINT_ISSUE"
     ACCESS_POINT_RF_ISSUE = "ACCESS_POINT_RF_ISSUE"
     VLAN_SWITCH_ISSUE = "VLAN_SWITCH_ISSUE"
@@ -49,6 +52,7 @@ class DiagnosticHypothesis(str, Enum):
 @dataclass
 class EndpointLifecycleEvent:
     """Operating system lifecycle event (Windows EventLog / macOS power logs)."""
+
     event_id: int
     source: str
     description: str
@@ -62,6 +66,7 @@ class EndpointLifecycleEvent:
 @dataclass
 class NetworkDiagnostics:
     """Network-level diagnostics measured directly on the endpoint."""
+
     adapter_name: str
     adapter_type: str  # "WIFI", "ETHERNET", "VPN"
     gateway_ip: str
@@ -84,6 +89,7 @@ class NetworkDiagnostics:
 @dataclass
 class EndpointTelemetrySnapshot:
     """Complete diagnostic snapshot collected from a single endpoint."""
+
     endpoint_id: str
     hostname: str
     os_type: str  # "windows", "darwin", "linux"
@@ -92,25 +98,28 @@ class EndpointTelemetrySnapshot:
     agent_version: str = "7.4.0"
     cpu_pct: float = 0.0
     memory_pct: float = 0.0
-    network: NetworkDiagnostics = field(default_factory=lambda: NetworkDiagnostics(
-        adapter_name="unknown",
-        adapter_type="WIFI",
-        gateway_ip="0.0.0.0",
-        gateway_reachable=False,
-        gateway_rtt_ms=0.0,
-        gateway_loss_pct=100.0,
-        dns_server_ip="0.0.0.0",
-        dns_domain="unknown",
-        dns_success=False,
-        dns_latency_ms=0.0,
-        internal_services_ok=False,
-    ))
+    network: NetworkDiagnostics = field(
+        default_factory=lambda: NetworkDiagnostics(
+            adapter_name="unknown",
+            adapter_type="WIFI",
+            gateway_ip="0.0.0.0",
+            gateway_reachable=False,
+            gateway_rtt_ms=0.0,
+            gateway_loss_pct=100.0,
+            dns_server_ip="0.0.0.0",
+            dns_domain="unknown",
+            dns_success=False,
+            dns_latency_ms=0.0,
+            internal_services_ok=False,
+        )
+    )
     lifecycle_events: List[EndpointLifecycleEvent] = field(default_factory=list)
 
 
 @dataclass
 class EndpointEvaluationResult:
     """Evaluated health, presence, and lifecycle status for an endpoint."""
+
     endpoint_id: str
     presence_state: CorporatePresenceState
     presence_confidence: float
@@ -124,6 +133,7 @@ class EndpointEvaluationResult:
 @dataclass
 class FleetCorrelationResult:
     """Fleet-wide aggregation, anomaly clustering, and diagnostic hypotheses."""
+
     evaluated_at: float = field(default_factory=time.time)
     total_endpoints: int = 0
     healthy_count: int = 0
@@ -136,4 +146,3 @@ class FleetCorrelationResult:
     agent_failure_count: int = 0
     evaluations: List[EndpointEvaluationResult] = field(default_factory=list)
     hypotheses: List[Dict[str, Any]] = field(default_factory=list)
-

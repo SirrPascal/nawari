@@ -6,7 +6,7 @@ Dispatches urgent SMS alerts for CRITICAL unacknowledged incidents with rate thr
 from __future__ import annotations
 
 import time
-from typing import Dict, Any, List, Optional
+from typing import Dict, Any, List
 
 from services.incidents.models import Incident, Severity
 from services.integrations.base_adapter import BaseEnterpriseAdapter, AdapterResult

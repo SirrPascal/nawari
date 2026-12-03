@@ -31,7 +31,9 @@ def store_token(token: str) -> None:
 
 def store_token_from_stdin() -> None:
     if sys.stdin.isatty():
-        raise RuntimeError("credential-store accepts the token through redirected standard input only")
+        raise RuntimeError(
+            "credential-store accepts the token through redirected standard input only"
+        )
     store_token(sys.stdin.read().strip())
 
 

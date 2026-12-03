@@ -18,28 +18,48 @@ NEXT = "2026-12-02T10:10:00Z"
 
 
 def alert(fingerprint, status, start=START, end=None, owner="network"):
-    return {"fingerprint": fingerprint, "status": status,
-            "startsAt": start, "endsAt": end or "0001-01-01T00:00:00Z",
-            "labels": {"nawari_rule_uid": "loki-pilot", "nawari_owner": owner}}
+    return {
+        "fingerprint": fingerprint,
+        "status": status,
+        "startsAt": start,
+        "endsAt": end or "0001-01-01T00:00:00Z",
+        "labels": {"nawari_rule_uid": "loki-pilot", "nawari_owner": owner},
+    }
 
 
 def sync(path):
-    return IncidentSync(path, "lab", [
-        Route("lab", "loki-pilot", "fp-network", "network", "801", "901"),
-        Route("lab", "loki-pilot", "fp-comms", "communications", "802", "902"),
-    ])
+    return IncidentSync(
+        path,
+        "lab",
+        [
+            Route("lab", "loki-pilot", "fp-network", "network", "801", "901"),
+            Route("lab", "loki-pilot", "fp-comms", "communications", "802", "902"),
+        ],
+    )
 
 
 def test_grouped_instances_have_independent_problem_and_recovery(tmp_path):
     adapter = sync(tmp_path / "sync.db")
-    adapter.ingest({"alerts": [alert("fp-network", "firing"),
-                               alert("fp-comms", "firing", owner="communications")]})
+    adapter.ingest(
+        {
+            "alerts": [
+                alert("fp-network", "firing"),
+                alert("fp-comms", "firing", owner="communications"),
+            ]
+        }
+    )
     sent = []
     assert adapter.drain(lambda item, value, *_: sent.append((item, value))) == 2
     assert sent == [("801", 1), ("802", 1)]
-    adapter.ingest({"status": "firing", "alerts": [
-        alert("fp-network", "resolved", end=END),
-        alert("fp-comms", "firing", owner="communications")]})
+    adapter.ingest(
+        {
+            "status": "firing",
+            "alerts": [
+                alert("fp-network", "resolved", end=END),
+                alert("fp-comms", "firing", owner="communications"),
+            ],
+        }
+    )
     assert adapter.drain(lambda item, value, *_: sent.append((item, value))) == 1
     assert sent[-1] == ("801", 0)
 
@@ -88,10 +108,11 @@ def test_history_push_rejects_per_item_failure_even_on_success_response():
     class API:
         def call(self, method, params):
             assert method == "history.push"
-            assert params == [{"itemid": "801", "value": 1,
-                               "clock": 1796205600, "ns": 17}]
-            return {"response": "success", "data": [
-                {"itemid": "801", "error": "Item is disabled."}]}
+            assert params == [{"itemid": "801", "value": 1, "clock": 1796205600, "ns": 17}]
+            return {
+                "response": "success",
+                "data": [{"itemid": "801", "error": "Item is disabled."}],
+            }
 
     with pytest.raises(RuntimeError, match="not accepted"):
         ZabbixHistoryPusher(API())("801", 1, 1796205600, 17)
@@ -101,11 +122,15 @@ def test_persistent_mapping_cannot_change_or_cross_environments(tmp_path):
     path = tmp_path / "sync.db"
     sync(path)
     with pytest.raises(ValueError, match="mapping changed"):
-        IncidentSync(path, "lab", [
-            Route("lab", "loki-pilot", "fp-network", "network", "999", "901")])
+        IncidentSync(
+            path, "lab", [Route("lab", "loki-pilot", "fp-network", "network", "999", "901")]
+        )
     with pytest.raises(ValueError, match="environment mismatch"):
-        IncidentSync(path, "production", [
-            Route("production", "loki-pilot", "fp-network", "network", "801", "901")])
+        IncidentSync(
+            path,
+            "production",
+            [Route("production", "loki-pilot", "fp-network", "network", "801", "901")],
+        )
 
 
 def test_state_file_is_private_and_symlink_is_refused(tmp_path):
@@ -147,14 +172,21 @@ def test_retired_route_cannot_reuse_persisted_item(tmp_path):
     path = tmp_path / "sync.db"
     sync(path)
     with pytest.raises(ValueError, match="item already assigned"):
-        IncidentSync(path, "lab", [
-            Route("lab", "loki-pilot", "new-fingerprint", "network", "801", "999")])
+        IncidentSync(
+            path, "lab", [Route("lab", "loki-pilot", "new-fingerprint", "network", "801", "999")]
+        )
 
 
 def test_one_failed_stream_does_not_block_other_stream(tmp_path):
     adapter = sync(tmp_path / "sync.db")
-    adapter.ingest({"alerts": [alert("fp-network", "firing"),
-                               alert("fp-comms", "firing", owner="communications")]})
+    adapter.ingest(
+        {
+            "alerts": [
+                alert("fp-network", "firing"),
+                alert("fp-comms", "firing", owner="communications"),
+            ]
+        }
+    )
     sent = []
 
     def push(item, value, *_):
@@ -172,8 +204,9 @@ def test_removed_route_with_pending_state_refuses_startup(tmp_path):
     adapter = sync(path)
     adapter.ingest({"alerts": [alert("fp-network", "firing")]})
     with pytest.raises(ValueError, match="retirement"):
-        IncidentSync(path, "lab", [
-            Route("lab", "loki-pilot", "fp-comms", "communications", "802", "902")])
+        IncidentSync(
+            path, "lab", [Route("lab", "loki-pilot", "fp-comms", "communications", "802", "902")]
+        )
 
 
 def test_multiple_pending_occurrences_keep_independent_evidence(tmp_path):
@@ -188,8 +221,9 @@ def test_multiple_pending_occurrences_keep_independent_evidence(tmp_path):
     adapter.drain(push)
     adapter.ingest({"alerts": [alert("fp-network", "firing", start=NEXT)]})
     adapter.ingest({"alerts": [alert("fp-network", "firing", start=later)]})
-    adapter.ingest({"alerts": [alert("fp-network", "resolved", start=later,
-                                   end="2026-12-02T10:25:00Z")]})
+    adapter.ingest(
+        {"alerts": [alert("fp-network", "resolved", start=later, end="2026-12-02T10:25:00Z")]}
+    )
     adapter.ingest({"alerts": [alert("fp-network", "resolved", end=END)]})
     adapter.drain(push)
     assert sent == [("801", 1), ("801", 0), ("801", 1)]
@@ -197,8 +231,11 @@ def test_multiple_pending_occurrences_keep_independent_evidence(tmp_path):
 
 def test_noncanonical_zabbix_ids_cannot_alias_another_route(tmp_path):
     with pytest.raises(ValueError, match="canonical"):
-        IncidentSync(tmp_path / "sync.db", "lab", [
-            Route("lab", "loki-pilot", "fp-network", "network", "0801", "901")])
+        IncidentSync(
+            tmp_path / "sync.db",
+            "lab",
+            [Route("lab", "loki-pilot", "fp-network", "network", "0801", "901")],
+        )
 
 
 def test_mixed_group_keeps_approved_recovery(tmp_path):
@@ -207,8 +244,7 @@ def test_mixed_group_keeps_approved_recovery(tmp_path):
     adapter.drain(lambda *_: None)
     malformed = alert("unapproved", "firing")
     malformed["fingerprint"] = ["unhashable"]
-    result = adapter.ingest({"alerts": [malformed,
-                                        alert("fp-network", "resolved", end=END)]})
+    result = adapter.ingest({"alerts": [malformed, alert("fp-network", "resolved", end=END)]})
     assert result == {"accepted": 1, "rejected": 1}
     sent = []
     adapter.drain(lambda item, value, *_: sent.append((item, value)))

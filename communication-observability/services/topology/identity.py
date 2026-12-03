@@ -143,4 +143,3 @@ class EvidentiaryScorer:
             level = ConfidenceLevel.UNKNOWN
 
         return score, level
-

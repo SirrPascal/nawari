@@ -14,6 +14,7 @@ from typing import Any, Callable, Dict, List, Optional
 
 class AlertSeverity(str, Enum):
     """Zabbix / Nawari operational severity tiers."""
+
     INFO = "INFO"
     WARNING = "WARNING"
     AVERAGE = "AVERAGE"
@@ -23,6 +24,7 @@ class AlertSeverity(str, Enum):
 
 class AlertState(str, Enum):
     """Operational lifecycle state of an alert instance."""
+
     PENDING = "PENDING"
     FIRING = "FIRING"
     SUPPRESSED = "SUPPRESSED"
@@ -32,6 +34,7 @@ class AlertState(str, Enum):
 
 class AlertEvidence(str, Enum):
     """Truth-in-telemetry evidence classification for alert rules."""
+
     VERIFIED_LIVE = "VERIFIED_LIVE"
     VERIFIED_INTEGRATION = "VERIFIED_INTEGRATION"
     CONFIGURED_UNVERIFIED = "CONFIGURED_UNVERIFIED"
@@ -45,6 +48,7 @@ class AlertEvidence(str, Enum):
 @dataclass
 class AlertRule:
     """Formal specification of an operational alert rule."""
+
     alert_id: str
     name: str
     component: str
@@ -71,6 +75,7 @@ class AlertRule:
 @dataclass
 class AlertInstance:
     """Active or resolved instance of an evaluated alert rule."""
+
     alert_id: str
     entity_id: str
     site_id: str

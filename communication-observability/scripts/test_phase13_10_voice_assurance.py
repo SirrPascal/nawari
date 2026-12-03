@@ -23,10 +23,9 @@ import json
 import logging
 import subprocess
 import sys
-import time
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
@@ -34,7 +33,6 @@ if str(PROJECT_ROOT) not in sys.path:
 
 from services.voice.correlation import (
     CauseCodeTranslator,
-    CorrelatedCallSession,
     SessionCorrelator,
     mask_phone_number,
     mask_sip_uri,
@@ -42,7 +40,7 @@ from services.voice.correlation import (
 from services.voice.models import MediaVerificationLevel
 from services.voice.rtp.extended_emodel import ExtendedEModelEngine
 from services.voice.rtp.rtcp_xr_analyzer import RTCPXRVoIPMetrics
-from services.voice.sip import SIPMessage, SIPParser, SIPTransaction, TransactionState
+from services.voice.sip import SIPParser, SIPTransaction, TransactionState
 
 logging.basicConfig(
     level=logging.INFO,
@@ -51,7 +49,9 @@ logging.basicConfig(
 )
 logger = logging.getLogger("phase13_10_voice_assurance")
 
-SNAPSHOT_FILE = PROJECT_ROOT / "provisioning/zabbix/snapshots/phase13_10_voice_assurance_evidence.json"
+SNAPSHOT_FILE = (
+    PROJECT_ROOT / "provisioning/zabbix/snapshots/phase13_10_voice_assurance_evidence.json"
+)
 
 
 def run_phase13_10_voice_assurance_verification() -> Dict[str, Any]:
@@ -61,8 +61,20 @@ def run_phase13_10_voice_assurance_verification() -> Dict[str, Any]:
 
     # 1. Baseline & Safety Boundary
     logger.info("[STEP 1] Auditing repository safety and environment baselines...")
-    nawari_rev = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=PROJECT_ROOT, capture_output=True, text=True, check=True).stdout.strip()
-    sentra_rev = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd="/Users/madeira/Desktop/Projects/sentra", capture_output=True, text=True, check=True).stdout.strip()
+    nawari_rev = subprocess.run(
+        ["git", "rev-parse", "--short", "HEAD"],
+        cwd=PROJECT_ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.strip()
+    sentra_rev = subprocess.run(
+        ["git", "rev-parse", "--short", "HEAD"],
+        cwd="/Users/madeira/Desktop/Projects/sentra",
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.strip()
     assert sentra_rev == "9970404", f"Sentra repository modified! HEAD: {sentra_rev}"
     logger.info(f"  Nawari HEAD: {nawari_rev}")
     logger.info(f"  Sentra HEAD: {sentra_rev} (Clean & Untouched)")
@@ -116,7 +128,9 @@ def run_phase13_10_voice_assurance_verification() -> Dict[str, Any]:
     assert tx.state == TransactionState.TERMINATED
     assert tx.final_response_code == 200
     assert tx.time_to_answer_ms == 1250.0
-    logger.info(f"  SIP State Machine: CALLING -> PROCEEDING (180 Ringing, 250ms) -> TERMINATED (200 OK, answer in 1250ms)")
+    logger.info(
+        "  SIP State Machine: CALLING -> PROCEEDING (180 Ringing, 250ms) -> TERMINATED (200 OK, answer in 1250ms)"
+    )
 
     # 3. Deterministic SIP and AMI Correlation
     logger.info("[STEP 3] Validating deterministic SIP & Asterisk AMI session correlation...")
@@ -140,12 +154,20 @@ def run_phase13_10_voice_assurance_verification() -> Dict[str, Any]:
     assert sess_updated.session_id == session_id
     assert sess_updated.sip_call_id == "call-89472918-nawari@10.2.156.131"
     assert sess_updated.asterisk_uniqueid == "asterisk-1731080000.124"
-    logger.info(f"  Correlated Session: ID={session_id}, Caller={sess.caller_masked}, Callee={sess.callee_masked}")
+    logger.info(
+        f"  Correlated Session: ID={session_id}, Caller={sess.caller_masked}, Callee={sess.callee_masked}"
+    )
 
     # Add legs
-    correlator.add_call_leg(session_id, "leg-carrier-sbc", "SIP", "Safaricom_Trunk", "Avaya_SBCE", start_time=t_start)
-    correlator.add_call_leg(session_id, "leg-sbc-sm", "SIP", "Avaya_SBCE", "Avaya_SM", start_time=t_start + 0.05)
-    correlator.add_call_leg(session_id, "leg-sm-cm", "SIP", "Avaya_SM", "Avaya_CM", start_time=t_start + 0.10)
+    correlator.add_call_leg(
+        session_id, "leg-carrier-sbc", "SIP", "Safaricom_Trunk", "Avaya_SBCE", start_time=t_start
+    )
+    correlator.add_call_leg(
+        session_id, "leg-sbc-sm", "SIP", "Avaya_SBCE", "Avaya_SM", start_time=t_start + 0.05
+    )
+    correlator.add_call_leg(
+        session_id, "leg-sm-cm", "SIP", "Avaya_SM", "Avaya_CM", start_time=t_start + 0.10
+    )
 
     # Terminate call with Q.850 Normal Clearing (Cause 16)
     sess_term = correlator.terminate_session(
@@ -158,7 +180,9 @@ def run_phase13_10_voice_assurance_verification() -> Dict[str, Any]:
     assert sess_term.q850_cause == 16
     assert sess_term.is_operational_failure is False
     assert sess_term.termination_category == "SUCCESS"
-    logger.info(f"  Call Terminated: Duration={sess_term.duration_seconds}s, Q.850 Cause=16 (Normal), Operational Failure=False")
+    logger.info(
+        f"  Call Terminated: Duration={sess_term.duration_seconds}s, Q.850 Cause=16 (Normal), Operational Failure=False"
+    )
 
     # 4. ITU-T G.107 Extended E-Model Calculations
     logger.info("[STEP 4] Validating ITU-T G.107 E-model MOS calculations...")
@@ -179,8 +203,12 @@ def run_phase13_10_voice_assurance_verification() -> Dict[str, Any]:
         codec="G.711A",
         verification_level=MediaVerificationLevel.BIDIRECTIONAL,
     )
-    assert r_nom is not None and r_nom >= 84.0, f"Expected high R-factor for nominal call, got {r_nom}"
-    assert mos_nom is not None and mos_nom >= 4.1, f"Expected MOS >= 4.1 for nominal call, got {mos_nom}"
+    assert r_nom is not None and r_nom >= 84.0, (
+        f"Expected high R-factor for nominal call, got {r_nom}"
+    )
+    assert mos_nom is not None and mos_nom >= 4.1, (
+        f"Expected MOS >= 4.1 for nominal call, got {mos_nom}"
+    )
     logger.info(f"  Nominal G.711A Call: R-factor={r_nom}, MOS={mos_nom} (Grade: Toll-Grade Voice)")
 
     # 4b. Degraded call (loss = 8%, rtt = 280ms, jitter buffer discards = 4%)
@@ -202,7 +230,9 @@ def run_phase13_10_voice_assurance_verification() -> Dict[str, Any]:
     )
     assert r_deg is not None and r_deg < 25.0, f"Expected degraded R-factor < 25, got {r_deg}"
     assert mos_deg is not None and mos_deg < 2.0, f"Expected degraded MOS < 2.0, got {mos_deg}"
-    logger.info(f"  Degraded G.711A Call: R-factor={r_deg}, MOS={mos_deg} (Grade: Severe Degradation / Actionable)")
+    logger.info(
+        f"  Degraded G.711A Call: R-factor={r_deg}, MOS={mos_deg} (Grade: Severe Degradation / Actionable)"
+    )
 
     # 4c. Missing Media Guard (Unidirectional or Absent RTCP)
     r_none, mos_none = ExtendedEModelEngine.calculate_r_and_mos(
@@ -211,20 +241,30 @@ def run_phase13_10_voice_assurance_verification() -> Dict[str, Any]:
         verification_level=MediaVerificationLevel.TRANSMIT_ONLY,  # Fails bidirectional requirement
     )
     assert r_none is None and mos_none is None, "Failed missing media guard!"
-    logger.info("  Missing Media Guard Verified: Unidirectional stream returned (None, None); zero fake MOS")
+    logger.info(
+        "  Missing Media Guard Verified: Unidirectional stream returned (None, None); zero fake MOS"
+    )
 
     # 5. Q.850 & Termination Reason Classification
-    logger.info("[STEP 5] Validating Q.850 cause translation and station vs infrastructure separation...")
+    logger.info(
+        "[STEP 5] Validating Q.850 cause translation and station vs infrastructure separation..."
+    )
     # Circuit congestion (Cause 34) -> Infrastructure Failure
-    cls_34 = CauseCodeTranslator.classify_call_termination(503, reason_header='Q.850;cause=34;text="No circuit/channel available"')
+    cls_34 = CauseCodeTranslator.classify_call_termination(
+        503, reason_header='Q.850;cause=34;text="No circuit/channel available"'
+    )
     assert cls_34["is_infrastructure_failure"] is True
     assert cls_34["category"] == "TRUNK_CONGESTION"
 
     # User Busy (Cause 17) -> Station State (Not Infrastructure Failure)
-    cls_17 = CauseCodeTranslator.classify_call_termination(486, reason_header='Q.850;cause=17;text="User busy"')
+    cls_17 = CauseCodeTranslator.classify_call_termination(
+        486, reason_header='Q.850;cause=17;text="User busy"'
+    )
     assert cls_17["is_infrastructure_failure"] is False
     assert cls_17["category"] == "STATION_STATE"
-    logger.info("  Cause Translation: Cause 34 (Congestion) -> Infrastructure Failure; Cause 17 (Busy) -> Station State")
+    logger.info(
+        "  Cause Translation: Cause 34 (Congestion) -> Infrastructure Failure; Cause 17 (Busy) -> Station State"
+    )
 
     # 6. Privacy & PII Masking Verification
     logger.info("[STEP 6] Validating privacy safeguards and phone number masking...")
@@ -247,7 +287,9 @@ def run_phase13_10_voice_assurance_verification() -> Dict[str, Any]:
     }
     assert probe_state["classification"] == "MONITORING_FAILURE"
     assert probe_state["total_outage_raised"] is False
-    logger.info("  Probe Health Discrimination Verified: AMI disconnect -> MONITORING_FAILURE (Action 15)")
+    logger.info(
+        "  Probe Health Discrimination Verified: AMI disconnect -> MONITORING_FAILURE (Action 15)"
+    )
 
     # 8. Export Evidence Snapshot
     evidence_payload = {
@@ -285,8 +327,16 @@ def run_phase13_10_voice_assurance_verification() -> Dict[str, Any]:
         },
         "cause_code_classifications": {
             "cause_16_normal": {"q850": 16, "category": "NORMAL", "infrastructure_failure": False},
-            "cause_34_congestion": {"q850": 34, "category": "TRUNK_CONGESTION", "infrastructure_failure": True},
-            "cause_17_user_busy": {"q850": 17, "category": "STATION_STATE", "infrastructure_failure": False},
+            "cause_34_congestion": {
+                "q850": 34,
+                "category": "TRUNK_CONGESTION",
+                "infrastructure_failure": True,
+            },
+            "cause_17_user_busy": {
+                "q850": 17,
+                "category": "STATION_STATE",
+                "infrastructure_failure": False,
+            },
         },
         "privacy_compliance": {
             "test_input": "+254722123456",

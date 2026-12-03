@@ -14,22 +14,31 @@ def test_team_action_requires_approval_and_high_severity_on_all_mobile_messages(
     action = build_action("Communications Incident Notifications", "39", "19", "104", True)
 
     assert action["status"] == 1
-    assert action["filter"] == {"evaltype": 1, "conditions": [
-        {"conditiontype": 0, "operator": 0, "value": "39"},
-        {"conditiontype": 4, "operator": 5, "value": "4"},
-        {"conditiontype": 26, "operator": 0,
-         "value": "nawari_notification", "value2": "approved"},
-    ]}
+    assert action["filter"] == {
+        "evaltype": 1,
+        "conditions": [
+            {"conditiontype": 0, "operator": 0, "value": "39"},
+            {"conditiontype": 4, "operator": 5, "value": "4"},
+            {
+                "conditiontype": 26,
+                "operator": 0,
+                "value": "nawari_notification",
+                "value2": "approved",
+            },
+        ],
+    }
     assert len(action["operations"]) == 2
-    for operation in (action["operations"] + action["recovery_operations"]
-                      + action["update_operations"]):
+    for operation in (
+        action["operations"] + action["recovery_operations"] + action["update_operations"]
+    ):
         assert operation["opmessage"]["mediatypeid"] == "104"
     assert action["recovery_operations"][0]["operationtype"] == 0
     assert action["recovery_operations"][0]["opmessage_grp"] == [{"usrgrpid": "19"}]
     assert action["update_operations"][0]["operationtype"] == 0
     assert action["update_operations"][0]["opmessage_grp"] == [{"usrgrpid": "19"}]
     assert action["operations"][1]["opconditions"] == [
-        {"conditiontype": 14, "operator": 0, "value": "0"}]
+        {"conditiontype": 14, "operator": 0, "value": "0"}
+    ]
 
 
 def test_commissioning_refuses_to_mutate_if_any_trigger_action_is_enabled():

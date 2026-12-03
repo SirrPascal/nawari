@@ -54,8 +54,12 @@ class SipOptionsProbe:
                 resolved_host = target_peer
 
         if simulate:
-            logger.info("Executing simulated SIP OPTIONS probe to %s:%s", resolved_host, resolved_port)
-            status_reason = "OK" if mock_status == 200 else ("Forbidden" if mock_status == 403 else "Response")
+            logger.info(
+                "Executing simulated SIP OPTIONS probe to %s:%s", resolved_host, resolved_port
+            )
+            status_reason = (
+                "OK" if mock_status == 200 else ("Forbidden" if mock_status == 403 else "Response")
+            )
             is_reachable = mock_status in {200, 403, 404, 484}
             res = SipOptionsResult(
                 target_host=resolved_host,

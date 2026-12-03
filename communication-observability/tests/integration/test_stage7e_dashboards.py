@@ -63,7 +63,9 @@ def test_01_dashboard_json_files_exist_and_valid():
         assert data.get("uid") == spec["uid"], f"UID mismatch in {spec['filename']}"
         assert data.get("title") == spec["title"], f"Title mismatch in {spec['filename']}"
         assert data.get("schemaVersion", 0) >= 39, f"schemaVersion too low in {spec['filename']}"
-        assert len(data.get("panels", [])) >= spec["min_panels"], f"Insufficient panels in {spec['filename']}"
+        assert len(data.get("panels", [])) >= spec["min_panels"], (
+            f"Insufficient panels in {spec['filename']}"
+        )
 
         tags = data.get("tags", [])
         for req_tag in spec["required_tags"]:
@@ -101,9 +103,10 @@ def test_03_copp_and_voice_boundary_notices():
         path_data = json.load(f)
 
     path_text_panels = [p for p in path_data.get("panels", []) if p.get("type") == "text"]
-    assert any("Control Plane Policing" in p.get("options", {}).get("content", "") for p in path_text_panels), (
-        "CoPP guard architectural explanation missing from network path analysis dashboard"
-    )
+    assert any(
+        "Control Plane Policing" in p.get("options", {}).get("content", "")
+        for p in path_text_panels
+    ), "CoPP guard architectural explanation missing from network path analysis dashboard"
 
     # Voice boundary notice in voice correlation
     voice_file = DASHBOARDS_DIR / "endpoint_voice_correlation.json"
@@ -111,7 +114,10 @@ def test_03_copp_and_voice_boundary_notices():
         voice_data = json.load(f)
 
     voice_text_panels = [p for p in voice_data.get("panels", []) if p.get("type") == "text"]
-    assert any("Domain Boundary Notice" in p.get("options", {}).get("content", "") for p in voice_text_panels), (
+    assert any(
+        "Domain Boundary Notice" in p.get("options", {}).get("content", "")
+        for p in voice_text_panels
+    ), (
         "Domain boundary notice distinguishing port 5061 reachability from media/SIP health missing from voice correlation dashboard"
     )
 
@@ -125,7 +131,9 @@ def test_04_live_grafana_provisioning(grafana_auth):
 
         try:
             with urllib.request.urlopen(req, timeout=5.0) as resp:
-                assert resp.status == 200, f"Expected HTTP 200 for dashboard {uid}, got {resp.status}"
+                assert resp.status == 200, (
+                    f"Expected HTTP 200 for dashboard {uid}, got {resp.status}"
+                )
                 body = json.loads(resp.read().decode("utf-8"))
                 dash = body.get("dashboard", {})
                 assert dash.get("uid") == uid, f"Reported UID mismatch for {uid}"
@@ -166,18 +174,27 @@ def test_06_panel_descriptions_coverage():
         for p in visual_panels:
             total_visual += 1
             desc = p.get("description", "").strip()
-            assert desc, f"Panel {p.get('id')} ({p.get('title')}) in {spec['filename']} is missing description"
+            assert desc, (
+                f"Panel {p.get('id')} ({p.get('title')}) in {spec['filename']} is missing description"
+            )
             assert len(desc) >= 30, (
                 f"Panel {p.get('id')} in {spec['filename']} has description that is too brief (<30 chars): '{desc}'"
             )
             # Avoid generic placeholders
-            assert not any(ph in desc.lower() for ph in ["shows network performance", "todo", "placeholder", "tbd"]), (
+            assert not any(
+                ph in desc.lower()
+                for ph in ["shows network performance", "todo", "placeholder", "tbd"]
+            ), (
                 f"Panel {p.get('id')} in {spec['filename']} contains generic description placeholder: '{desc}'"
             )
             total_described += 1
 
-    assert total_visual == 47, f"Expected 47 visual panels across all 4 dashboards, found {total_visual}"
-    assert total_described == total_visual, f"Expected 100% description coverage ({total_visual}/{total_visual})"
+    assert total_visual == 47, (
+        f"Expected 47 visual panels across all 4 dashboards, found {total_visual}"
+    )
+    assert total_described == total_visual, (
+        f"Expected 100% description coverage ({total_visual}/{total_visual})"
+    )
 
 
 def test_07_live_grafana_descriptions_rendered(grafana_auth):
@@ -196,6 +213,6 @@ def test_07_live_grafana_descriptions_rendered(grafana_auth):
 
             for p in visual_panels:
                 desc = p.get("description", "").strip()
-                assert desc, f"Provisioned panel {p.get('id')} in Grafana dashboard {uid} lost its description"
-
-
+                assert desc, (
+                    f"Provisioned panel {p.get('id')} in Grafana dashboard {uid} lost its description"
+                )

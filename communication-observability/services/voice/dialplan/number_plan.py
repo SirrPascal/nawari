@@ -5,17 +5,17 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 from enum import Enum
-from typing import Any, Optional
+from typing import Optional
 
 
 class ExtensionCategory(str, Enum):
-    PRIDE_CENTRE_HQ = "PRIDE_CENTRE_HQ"          # 1000-1999: Headquarters, IT, NOC
-    JKIA_TERMINAL_1A = "JKIA_TERMINAL_1A"        # 2000-2999: Airport Terminal 1A, Gates, Check-in
-    FLIGHT_OPERATIONS = "FLIGHT_OPERATIONS"      # 3000-3999: Flight Dispatch, Crew, OCC
-    REGIONAL_OUTSTATIONS = "REGIONAL_OUTSTATIONS"# 4000-4999: Mombasa, Kisumu, Eldoret
-    EXTERNAL_NATIONAL = "EXTERNAL_NATIONAL"      # Kenyan national mobile / fixed (+254)
-    EXTERNAL_INTERNATIONAL = "EXTERNAL_INTERNATIONAL" # International numbers
-    EMERGENCY = "EMERGENCY"                      # 999, 112, 911 (Protected)
+    PRIDE_CENTRE_HQ = "PRIDE_CENTRE_HQ"  # 1000-1999: Headquarters, IT, NOC
+    JKIA_TERMINAL_1A = "JKIA_TERMINAL_1A"  # 2000-2999: Airport Terminal 1A, Gates, Check-in
+    FLIGHT_OPERATIONS = "FLIGHT_OPERATIONS"  # 3000-3999: Flight Dispatch, Crew, OCC
+    REGIONAL_OUTSTATIONS = "REGIONAL_OUTSTATIONS"  # 4000-4999: Mombasa, Kisumu, Eldoret
+    EXTERNAL_NATIONAL = "EXTERNAL_NATIONAL"  # Kenyan national mobile / fixed (+254)
+    EXTERNAL_INTERNATIONAL = "EXTERNAL_INTERNATIONAL"  # International numbers
+    EMERGENCY = "EMERGENCY"  # 999, 112, 911 (Protected)
     INVALID = "INVALID"
 
 
@@ -53,7 +53,9 @@ class KQNumberClassifier:
     def classify(cls, number: str) -> NumberPlanInfo:
         """Classify dialed number into enterprise categories."""
         if not number:
-            return NumberPlanInfo("", "", ExtensionCategory.INVALID, "Empty number", False, False, None)
+            return NumberPlanInfo(
+                "", "", ExtensionCategory.INVALID, "Empty number", False, False, None
+            )
 
         clean = cls.normalize_number(number)
 
@@ -158,4 +160,3 @@ class KQNumberClassifier:
             is_allowlisted_test=False,
             operator=None,
         )
-

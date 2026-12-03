@@ -33,11 +33,15 @@ def _eval_neq(target: Any):
 
 
 def _eval_bool_false(val: Any, ctx: Dict[str, Any]) -> bool:
-    return val is not None and (val is False or val == 0 or val == "0" or str(val).upper() in ("DOWN", "OFFLINE"))
+    return val is not None and (
+        val is False or val == 0 or val == "0" or str(val).upper() in ("DOWN", "OFFLINE")
+    )
 
 
 def _eval_bool_true(val: Any, ctx: Dict[str, Any]) -> bool:
-    return val is not None and (val is True or val == 1 or val == "1" or str(val).upper() in ("UP", "ONLINE"))
+    return val is not None and (
+        val is True or val == 1 or val == "1" or str(val).upper() in ("UP", "ONLINE")
+    )
 
 
 COMMUNICATION_ALERT_RULES: List[AlertRule] = [
@@ -164,7 +168,6 @@ COMMUNICATION_ALERT_RULES: List[AlertRule] = [
         runbook="Check Nawari edge collector process and Zabbix trapper daemon on monitoring host.",
         evidence_class=AlertEvidence.VERIFIED_INTEGRATION,
     ),
-
     # =========================================================================
     # B. Avaya Session Manager (ASM) 8.1 Alerts
     # =========================================================================
@@ -305,7 +308,6 @@ COMMUNICATION_ALERT_RULES: List[AlertRule] = [
         runbook="Check cron/exporter job polling SMGR/ASM management API.",
         evidence_class=AlertEvidence.CONFIGURED_UNVERIFIED,
     ),
-
     # =========================================================================
     # C. Avaya Communication Manager (CM) 8.1 Alerts
     # =========================================================================
@@ -376,7 +378,11 @@ COMMUNICATION_ALERT_RULES: List[AlertRule] = [
         description="Completed call volume dropped by > 50% compared to historical baseline during peak operational hours.",
         severity=AlertSeverity.HIGH,
         metric_key="avaya.cm.call_rate.completed",
-        evaluator=lambda val, ctx: ctx.get("is_peak_hour", False) and val is not None and float(val) < float(ctx.get("expected_min_calls", 50)),
+        evaluator=lambda val, ctx: (
+            ctx.get("is_peak_hour", False)
+            and val is not None
+            and float(val) < float(ctx.get("expected_min_calls", 50))
+        ),
         trigger_expression="avaya.cm.call_rate.completed < expected_min during peak",
         recovery_expression="avaya.cm.call_rate.completed >= expected_min",
         evaluation_interval_seconds=300,
@@ -399,7 +405,6 @@ COMMUNICATION_ALERT_RULES: List[AlertRule] = [
         runbook="Verify CM SNMP service status and confirm IP Voice Stats Summary is enabled in SAT.",
         evidence_class=AlertEvidence.VERIFIED_INTEGRATION,
     ),
-
     # =========================================================================
     # D. Avaya G450 Media Gateway Alerts
     # =========================================================================
@@ -493,7 +498,6 @@ COMMUNICATION_ALERT_RULES: List[AlertRule] = [
         runbook="Verify SNMP community / SNMPv3 credentials and check edge firewall ACLs.",
         evidence_class=AlertEvidence.VERIFIED_INTEGRATION,
     ),
-
     # =========================================================================
     # E. SIP Trunks & External Connectivity Alerts
     # =========================================================================
@@ -588,7 +592,6 @@ COMMUNICATION_ALERT_RULES: List[AlertRule] = [
         runbook="Emergency certificate replacement required before TLS mutual authentication breaks.",
         evidence_class=AlertEvidence.CONFIGURED_UNVERIFIED,
     ),
-
     # =========================================================================
     # F. Synthetic Voice Testing Alerts
     # =========================================================================
@@ -688,7 +691,6 @@ COMMUNICATION_ALERT_RULES: List[AlertRule] = [
         evidence_class=AlertEvidence.SYNTHETIC,
         is_synthetic=True,
     ),
-
     # =========================================================================
     # G. CMS & WFO/Recording Platform Alerts (Configured Unverified)
     # =========================================================================
@@ -753,4 +755,3 @@ COMMUNICATION_ALERT_RULES: List[AlertRule] = [
         evidence_class=AlertEvidence.CONFIGURED_UNVERIFIED,
     ),
 ]
-

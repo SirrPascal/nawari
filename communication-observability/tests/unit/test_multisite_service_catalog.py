@@ -1,12 +1,8 @@
 """Unit tests for Nawari Aviation Business Service Catalogue and SLI/SLO Engine (Workstream 13B)."""
 
-import pytest
 from services.multisite.service_catalog import (
     BusinessService,
-    DependencyLogic,
-    MultiDimensionalSLIResult,
     ServiceCatalog,
-    ServiceComponentDependency,
     ServiceScope,
     ServiceTier,
     SLIEvaluationEngine,
@@ -45,9 +41,30 @@ def test_canonical_service_catalog_and_dag_integrity():
 
 def test_dependency_cycle_detection():
     catalog = ServiceCatalog(auto_seed=False)
-    s1 = BusinessService("SVC-A", "Service A", ServiceTier.TIER_1_MISSION_CRITICAL, ServiceScope.GLOBAL, "Desc A", parent_services=["SVC-B"])
-    s2 = BusinessService("SVC-B", "Service B", ServiceTier.TIER_1_MISSION_CRITICAL, ServiceScope.GLOBAL, "Desc B", parent_services=["SVC-C"])
-    s3 = BusinessService("SVC-C", "Service C", ServiceTier.TIER_1_MISSION_CRITICAL, ServiceScope.GLOBAL, "Desc C", parent_services=["SVC-A"])
+    s1 = BusinessService(
+        "SVC-A",
+        "Service A",
+        ServiceTier.TIER_1_MISSION_CRITICAL,
+        ServiceScope.GLOBAL,
+        "Desc A",
+        parent_services=["SVC-B"],
+    )
+    s2 = BusinessService(
+        "SVC-B",
+        "Service B",
+        ServiceTier.TIER_1_MISSION_CRITICAL,
+        ServiceScope.GLOBAL,
+        "Desc B",
+        parent_services=["SVC-C"],
+    )
+    s3 = BusinessService(
+        "SVC-C",
+        "Service C",
+        ServiceTier.TIER_1_MISSION_CRITICAL,
+        ServiceScope.GLOBAL,
+        "Desc C",
+        parent_services=["SVC-A"],
+    )
     catalog.register_service(s1)
     catalog.register_service(s2)
     catalog.register_service(s3)
@@ -59,7 +76,7 @@ def test_dependency_cycle_detection():
 
 def test_critical_mandatory_dependency_failure_cannot_be_hidden():
     """Verify that a service with a failed mandatory dependency drops immediately to CRITICAL_DOWN.
-    
+
     It must NOT appear healthy simply because multiple non-critical components are up.
     """
     catalog = ServiceCatalog(auto_seed=True)
@@ -167,16 +184,34 @@ def test_multidimensional_sli_and_coverage():
     engine.register_slo(spec)
 
     # Record 43,000 minutes of healthy, performing intervals
-    engine.record_interval("SVC-DCS-GLOBAL", duration_minutes=43000.0, health_index=1.0, is_available=True, is_performance_met=True)
-    
+    engine.record_interval(
+        "SVC-DCS-GLOBAL",
+        duration_minutes=43000.0,
+        health_index=1.0,
+        is_available=True,
+        is_performance_met=True,
+    )
+
     # Record 100 minutes of high latency (performance degraded but available)
-    engine.record_interval("SVC-DCS-GLOBAL", duration_minutes=100.0, health_index=0.80, is_available=True, is_performance_met=False)
+    engine.record_interval(
+        "SVC-DCS-GLOBAL",
+        duration_minutes=100.0,
+        health_index=0.80,
+        is_available=True,
+        is_performance_met=False,
+    )
 
     # Record 50 minutes of unknown/missing telemetry
-    engine.record_interval("SVC-DCS-GLOBAL", duration_minutes=50.0, health_index=0.0, is_available=False, is_unknown=True)
+    engine.record_interval(
+        "SVC-DCS-GLOBAL",
+        duration_minutes=50.0,
+        health_index=0.0,
+        is_available=False,
+        is_unknown=True,
+    )
 
     res = engine.evaluate_sli("SVC-DCS-GLOBAL")
-    
+
     # Availability SLI vs Performance SLI distinction:
     assert res.availability_sli > res.performance_sli
     assert res.quality_sli <= res.availability_sli

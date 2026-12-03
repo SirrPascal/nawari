@@ -14,13 +14,11 @@ from __future__ import annotations
 
 import logging
 import time
-from typing import Any, Callable, Dict, List, Optional, Set, Tuple
+from typing import Any, Callable, Dict, List, Optional, Set
 
 from services.alerting.models import (
-    AlertEvidence,
     AlertInstance,
     AlertRule,
-    AlertSeverity,
     AlertState,
 )
 from services.alerting.communication_alert_catalogue import COMMUNICATION_ALERT_RULES
@@ -39,7 +37,9 @@ class CommunicationAlertEngine:
         notification_handler: Optional[Callable[[AlertInstance, str], None]] = None,
         cooldown_seconds: float = 900.0,
     ) -> None:
-        self.rules: Dict[str, AlertRule] = {r.alert_id: r for r in (rules or COMMUNICATION_ALERT_RULES)}
+        self.rules: Dict[str, AlertRule] = {
+            r.alert_id: r for r in (rules or COMMUNICATION_ALERT_RULES)
+        }
         self.active_instances: Dict[str, AlertInstance] = {}
         self.resolved_instances: Dict[str, AlertInstance] = {}
         self.notification_handler = notification_handler
@@ -88,7 +88,9 @@ class CommunicationAlertEngine:
                 try:
                     is_triggered = rule.evaluator(val, ctx)
                 except Exception as e:
-                    logger.warning("Error evaluating rule %s on %s: %s", rule.alert_id, entity_id, e)
+                    logger.warning(
+                        "Error evaluating rule %s on %s: %s", rule.alert_id, entity_id, e
+                    )
 
             if is_triggered:
                 # Triggered path
@@ -105,9 +107,13 @@ class CommunicationAlertEngine:
                         nominal_recovery_cycles=0,
                         required_recovery_cycles=3,
                         suppressed=self.is_suppressed(entity_id),
-                        suppression_reason="Maintenance window" if self.is_suppressed(entity_id) else None,
+                        suppression_reason="Maintenance window"
+                        if self.is_suppressed(entity_id)
+                        else None,
                     )
-                    instance.history.append({"state": AlertState.PENDING.value, "time": now, "val": val})
+                    instance.history.append(
+                        {"state": AlertState.PENDING.value, "time": now, "val": val}
+                    )
                     self.active_instances[fingerprint] = instance
 
                 else:
@@ -121,20 +127,28 @@ class CommunicationAlertEngine:
                         if (now - instance.first_observed_at) >= rule.pending_duration_seconds:
                             instance.current_state = AlertState.FIRING
                             instance.firing_started_at = now
-                            instance.history.append({"state": AlertState.FIRING.value, "time": now, "val": val})
+                            instance.history.append(
+                                {"state": AlertState.FIRING.value, "time": now, "val": val}
+                            )
                             self._trigger_notification(instance, rule, "NEW_ALERT", now)
 
                     elif instance.current_state in (AlertState.FIRING, AlertState.RECOVERING):
                         instance.current_state = AlertState.FIRING
                         # Check cooldown / repeat notification
-                        if instance.last_notification_sent_at and (now - instance.last_notification_sent_at) >= self.cooldown_seconds:
+                        if (
+                            instance.last_notification_sent_at
+                            and (now - instance.last_notification_sent_at) >= self.cooldown_seconds
+                        ):
                             self._trigger_notification(instance, rule, "REPEAT_REMINDER", now)
 
                 firing_or_updated.append(instance)
 
             else:
                 # Metric is nominal or missing
-                if instance is not None and instance.current_state in (AlertState.FIRING, AlertState.RECOVERING):
+                if instance is not None and instance.current_state in (
+                    AlertState.FIRING,
+                    AlertState.RECOVERING,
+                ):
                     # Strict Evidence Rule: Missing or None telemetry CANNOT count toward nominal recovery!
                     if val is not None:
                         instance.nominal_recovery_cycles += 1
@@ -146,7 +160,9 @@ class CommunicationAlertEngine:
                             # Fully resolved
                             instance.current_state = AlertState.RESOLVED
                             instance.resolved_at = now
-                            instance.history.append({"state": AlertState.RESOLVED.value, "time": now, "val": val})
+                            instance.history.append(
+                                {"state": AlertState.RESOLVED.value, "time": now, "val": val}
+                            )
                             self._trigger_notification(instance, rule, "RECOVERY", now)
                             self.resolved_instances[fingerprint] = instance
                             del self.active_instances[fingerprint]

@@ -82,7 +82,7 @@ class EnrollmentManager:
             ip_obj = ipaddress.ip_address(client_ip)
             if ip_obj.is_loopback:
                 return "LOCAL_DEVELOPMENT"
-            
+
             # Kenya Airways Production Subnets (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16)
             if ip_obj.is_private:
                 return "PHYSICAL_PRODUCTION"
@@ -112,16 +112,22 @@ class EnrollmentManager:
         # Validate CIDR restriction if present
         if token_meta.allowed_cidrs:
             client_ip_obj = ipaddress.ip_address(client_ip)
-            if not any(client_ip_obj in ipaddress.ip_network(cidr) for cidr in token_meta.allowed_cidrs):
-                raise EnrollmentError(f"Client IP {client_ip} is outside allowed provisioning subnets.")
+            if not any(
+                client_ip_obj in ipaddress.ip_network(cidr) for cidr in token_meta.allowed_cidrs
+            ):
+                raise EnrollmentError(
+                    f"Client IP {client_ip} is outside allowed provisioning subnets."
+                )
 
         # 2. Generate Identity & Credentials
         endpoint_id = requested_endpoint_id or str(uuid.uuid4())
         raw_secret_token = f"nawari-agent-{secrets.token_urlsafe(32)}"
-        
+
         # Hash secret token with HMAC
-        secret_hash = hmac.new(self._secret, raw_secret_token.encode("utf-8"), hashlib.sha256).hexdigest()
-        
+        secret_hash = hmac.new(
+            self._secret, raw_secret_token.encode("utf-8"), hashlib.sha256
+        ).hexdigest()
+
         # 3. Determine Authoritative Provenance Server-Side
         authoritative_provenance = self.determine_provenance(client_ip)
 
@@ -161,7 +167,9 @@ class EnrollmentManager:
         if time.time() > cred.expires_at:
             return False
 
-        expected_hash = hmac.new(self._secret, secret_token.encode("utf-8"), hashlib.sha256).hexdigest()
+        expected_hash = hmac.new(
+            self._secret, secret_token.encode("utf-8"), hashlib.sha256
+        ).hexdigest()
         return secrets.compare_digest(expected_hash, cred.secret_hash)
 
     def revoke_endpoint(self, endpoint_id: str, reason: str, actor: str) -> bool:
@@ -190,12 +198,16 @@ class EnrollmentManager:
         Invalidates previous token and extends expiration by 90 days.
         """
         if not self.validate_endpoint_token(endpoint_id, current_secret_token):
-            raise EnrollmentError("Cannot rotate credentials: invalid current token or endpoint revoked/expired.")
+            raise EnrollmentError(
+                "Cannot rotate credentials: invalid current token or endpoint revoked/expired."
+            )
 
         cred = self._registered_endpoints[endpoint_id]
         now = time.time()
         new_secret_token = f"nawari-agent-{secrets.token_urlsafe(32)}"
-        new_secret_hash = hmac.new(self._secret, new_secret_token.encode("utf-8"), hashlib.sha256).hexdigest()
+        new_secret_hash = hmac.new(
+            self._secret, new_secret_token.encode("utf-8"), hashlib.sha256
+        ).hexdigest()
 
         cred.secret_hash = new_secret_hash
         cred.issued_at = now

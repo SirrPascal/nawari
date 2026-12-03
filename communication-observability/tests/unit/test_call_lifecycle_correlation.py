@@ -2,11 +2,9 @@
 
 from __future__ import annotations
 
-import pytest
 
 from services.voice.correlation import (
     CauseCodeTranslator,
-    CorrelatedCallSession,
     SessionCorrelator,
     mask_phone_number,
     mask_sip_uri,
@@ -120,8 +118,12 @@ def test_multi_leg_session_correlation():
     assert sess3.session_id == sess1.session_id
 
     # 4. Add call legs
-    correlator.add_call_leg(sess1.session_id, "leg-1", "AMI", "Asterisk", "Asterisk-Channel", start_time=1000.0)
-    correlator.add_call_leg(sess1.session_id, "leg-2", "SIP", "Asterisk", "Avaya-SBCE", start_time=1000.05)
+    correlator.add_call_leg(
+        sess1.session_id, "leg-1", "AMI", "Asterisk", "Asterisk-Channel", start_time=1000.0
+    )
+    correlator.add_call_leg(
+        sess1.session_id, "leg-2", "SIP", "Asterisk", "Avaya-SBCE", start_time=1000.05
+    )
 
     # 5. Terminate session
     sess_term = correlator.terminate_session(
@@ -134,4 +136,3 @@ def test_multi_leg_session_correlation():
     assert sess_term.is_operational_failure is False
     assert len(sess_term.legs) == 2
     assert sess_term.legs[0].status == "TERMINATED"
-

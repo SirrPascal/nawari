@@ -29,7 +29,9 @@ def run_service_dispatcher() -> int:
     class NawariEndpointService(win32serviceutil.ServiceFramework):
         _svc_name_ = "NawariEndpointAgent"
         _svc_display_name_ = "Nawari Endpoint Agent"
-        _svc_description_ = "Network digital user-experience diagnostics and secure telemetry delivery."
+        _svc_description_ = (
+            "Network digital user-experience diagnostics and secure telemetry delivery."
+        )
 
         def __init__(self, args: Any) -> None:
             super().__init__(args)

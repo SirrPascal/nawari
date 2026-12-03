@@ -20,9 +20,16 @@ from services.integrations.m365_email_provider import M365Config, M365EmailProvi
 
 def main():
     parser = argparse.ArgumentParser(description="Test Microsoft 365 Email Alert Integration")
-    parser.add_argument("--check-only", action="store_true", help="Test socket and STARTTLS without sending mail")
+    parser.add_argument(
+        "--check-only", action="store_true", help="Test socket and STARTTLS without sending mail"
+    )
     parser.add_argument("--to", type=str, help="Destination recipient email address")
-    parser.add_argument("--mock", action="store_true", default=True, help="Simulate send without hitting production SMTP server")
+    parser.add_argument(
+        "--mock",
+        action="store_true",
+        default=True,
+        help="Simulate send without hitting production SMTP server",
+    )
     args = parser.parse_args()
 
     config = M365Config.from_env()
@@ -57,7 +64,9 @@ def main():
         "fingerprint": "sbce-001-test-fprint",
     }
 
-    print(f"[TEST] Rendering and dispatching sample operational alert to {recipient} (mock={args.mock})...")
+    print(
+        f"[TEST] Rendering and dispatching sample operational alert to {recipient} (mock={args.mock})..."
+    )
     ok = provider.send_notification("NEW_ALERT", test_alert, [recipient], mock_transport=args.mock)
     if ok:
         print("[SUCCESS] Operational notification processed and recorded successfully.")
@@ -68,4 +77,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-

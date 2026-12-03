@@ -31,7 +31,9 @@ class IncidentDeduplicator:
         fault_entity_id: str,
         site_id: str,
     ) -> str:
-        raw_key = f"{root_cause_domain.value}|{fault_entity_id.strip().lower()}|{site_id.strip().upper()}"
+        raw_key = (
+            f"{root_cause_domain.value}|{fault_entity_id.strip().lower()}|{site_id.strip().upper()}"
+        )
         return hashlib.sha256(raw_key.encode("utf-8")).hexdigest()
 
     def process_symptom(
@@ -64,7 +66,13 @@ class IncidentDeduplicator:
                 existing.updated_at = now
 
             # Escalate severity if new symptom is higher
-            severity_order = [Severity.INFO, Severity.LOW, Severity.MEDIUM, Severity.HIGH, Severity.CRITICAL]
+            severity_order = [
+                Severity.INFO,
+                Severity.LOW,
+                Severity.MEDIUM,
+                Severity.HIGH,
+                Severity.CRITICAL,
+            ]
             if severity_order.index(severity) > severity_order.index(existing.severity):
                 existing.severity = severity
 
@@ -87,7 +95,8 @@ class IncidentDeduplicator:
             status=IncidentStage.CREATED,
             created_at=now,
             updated_at=now,
-            deep_link=deep_link or f"https://mon-grafana01.kenya-airways.com/d/nawari-incidents?var-inc={incident_id}",
+            deep_link=deep_link
+            or f"https://mon-grafana01.kenya-airways.com/d/nawari-incidents?var-inc={incident_id}",
         )
         if evidence:
             inc.add_evidence(evidence)

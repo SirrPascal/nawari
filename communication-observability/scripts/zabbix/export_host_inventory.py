@@ -21,14 +21,13 @@ import urllib.request
 import urllib.error
 from typing import Any, Dict, List
 
-API_URL = os.getenv(
-    "ZBX_API_URL", "http://127.0.0.1:8080/api_jsonrpc.php"
-)  # type: str
+API_URL = os.getenv("ZBX_API_URL", "http://127.0.0.1:8080/api_jsonrpc.php")  # type: str
 API_TOKEN = os.getenv("ZBX_API_TOKEN")  # type: str | None
 
 if not API_TOKEN:
     sys.stderr.write("Error: ZBX_API_TOKEN environment variable is missing\n")
     sys.exit(1)
+
 
 # Helper to issue a JSON‑RPC request
 # Zabbix 6.4+ requires the API token in the Authorization header, not the body.
@@ -62,6 +61,7 @@ def json_rpc(method: str, params: Dict[str, Any]) -> Any:
         sys.stderr.write(f"Zabbix API error {err.get('code')}: {err.get('data')}\n")
         sys.exit(1)
     return resp_data.get("result")
+
 
 # 1️⃣ Retrieve all hosts with the required details
 hosts = json_rpc(
@@ -162,4 +162,3 @@ with open(csv_path, "w", newline="", encoding="utf-8") as cf:
         writer.writerow(row)
 
 print(f"Export completed: {len(rows)} rows written to CSV and JSON files.")
-

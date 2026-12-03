@@ -1,6 +1,5 @@
 """Unit tests for Remediation Playbooks & Rollback Preconditions (Workstreams 12C & 12E)."""
 
-import pytest
 from services.actions.action_framework import (
     ActionRiskTier,
     ActionState,
@@ -102,4 +101,3 @@ def test_synthetic_reverification_playbook():
     assert res["mos"] >= 3.80
     post_ok, _ = SyntheticReverificationPlaybook.check_postconditions(ctx)
     assert post_ok is True
-

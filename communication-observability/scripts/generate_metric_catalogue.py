@@ -29,21 +29,22 @@ DOMAIN_CONFIGS = [
         "domain": "Network Observability",
         "folder_name": "Nawari / Network Observability",
         "folder_uid": "nawari-network-obs",
-        "dir": NET_DIR
+        "dir": NET_DIR,
     },
     {
         "domain": "Communication Observability",
         "folder_name": "Nawari / Communication Observability",
         "folder_uid": "nawari-comm-obs",
-        "dir": COMM_DIR
-    }
+        "dir": COMM_DIR,
+    },
 ]
+
 
 def classify_panel_telemetry(dashboard_name, panel):
     title = panel.get("title", "")
     desc = panel.get("description", "")
     targets = panel.get("targets", [])
-    ptype = panel.get("type", "")
+    panel.get("type", "")
 
     # Extract metric keys
     keys = []
@@ -126,8 +127,9 @@ def classify_panel_telemetry(dashboard_name, panel):
         "unit": unit,
         "refresh_interval": interval,
         "freshness_guarantee": freshness,
-        "operational_limitations": limits
+        "operational_limitations": limits,
     }
+
 
 def main():
     catalogue = {
@@ -137,10 +139,10 @@ def main():
         "integrity_standards": {
             "null_handling_policy": "Preserve as NULL / Gaps (spanNulls: False). Coercing NULL to zero is strictly forbidden.",
             "voice_telemetry_isolation": "Synthetic Asterisk calls must be visibly tagged [SYNTHETIC — ASTERISK]. Signaling reachability (SIP OPTIONS) must never be conflated with voice audio quality. Real-call MOS must be reported as NOT INSTRUMENTED unless validated RFC 3611 RTCP-XR or E-Model is active.",
-            "avaya_cm_polling_constraint": "Avaya CM IP voice stats MIB tables must not be polled faster than 1 hour (3600s)."
+            "avaya_cm_polling_constraint": "Avaya CM IP voice stats MIB tables must not be polled faster than 1 hour (3600s).",
         },
         "domains": [],
-        "dashboards": []
+        "dashboards": [],
     }
 
     net_count = len(list(DOMAIN_CONFIGS[0]["dir"].glob("*.json")))
@@ -177,7 +179,7 @@ def main():
         "---",
         "",
         "## 2. Domain & Dashboard Inventory",
-        ""
+        "",
     ]
 
     total_vis_panels = 0
@@ -194,7 +196,7 @@ def main():
             "folder_name": folder_name,
             "folder_uid": folder_uid,
             "dashboard_count": len(dash_files),
-            "dashboards": []
+            "dashboards": [],
         }
 
         markdown_lines.append(f"### Domain: {domain_name}")
@@ -222,7 +224,7 @@ def main():
                 "folder": folder_name,
                 "file_path": str(df.relative_to(ROOT_DIR)),
                 "panels_count": len(vis_panels),
-                "panels": []
+                "panels": [],
             }
 
             for p in vis_panels:
@@ -239,14 +241,18 @@ def main():
                     "description": desc,
                     "datasource_type": p.get("datasource", {}).get("type", "zabbix"),
                     **telem,
-                    "null_handling": "spanNulls: False (nulls preserved as gaps, never coerced to 0)"
+                    "null_handling": "spanNulls: False (nulls preserved as gaps, never coerced to 0)",
                 }
                 dash_entry["panels"].append(panel_entry)
 
             dom_entry["dashboards"].append(uid)
             catalogue["dashboards"].append(dash_entry)
 
-            short_desc = vis_panels[0].get("description", "")[:80] + "..." if vis_panels else "Infrastructure telemetry"
+            short_desc = (
+                vis_panels[0].get("description", "")[:80] + "..."
+                if vis_panels
+                else "Infrastructure telemetry"
+            )
             markdown_lines.append(f"| **{title}** | `{uid}` | {len(vis_panels)} | {short_desc} |")
 
         markdown_lines.append("")
@@ -274,12 +280,16 @@ def main():
         markdown_lines.append(f"- **Path:** `{dash['file_path']}`")
         markdown_lines.append(f"- **Visualization Panels:** {dash['panels_count']}")
         markdown_lines.append("")
-        markdown_lines.append("| ID | Panel Title | Type | Provenance | Telemetry Source | Unit | Freshness |")
+        markdown_lines.append(
+            "| ID | Panel Title | Type | Provenance | Telemetry Source | Unit | Freshness |"
+        )
         markdown_lines.append("| :---: | :--- | :---: | :--- | :--- | :---: | :---: |")
 
         for pan in dash["panels"]:
             prov_badge = f"`{pan['provenance_type']}`"
-            markdown_lines.append(f"| {pan['panel_id']} | **{pan['panel_title']}** | `{pan['panel_type']}` | {prov_badge} | {pan['telemetry_source'][:45]} | `{pan['unit']}` | {pan['freshness_guarantee']} |")
+            markdown_lines.append(
+                f"| {pan['panel_id']} | **{pan['panel_title']}** | `{pan['panel_type']}` | {prov_badge} | {pan['telemetry_source'][:45]} | `{pan['unit']}` | {pan['freshness_guarantee']} |"
+            )
 
         markdown_lines.append("")
 
@@ -288,6 +298,7 @@ def main():
     with open(md_path, "w") as f:
         f.write("\n".join(markdown_lines))
     print(f"Wrote dashboard inventory to {md_path}")
+
 
 if __name__ == "__main__":
     main()

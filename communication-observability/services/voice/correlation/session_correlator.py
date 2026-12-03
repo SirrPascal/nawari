@@ -72,7 +72,7 @@ class CorrelatedCallSession:
             "diagnostic_summary": self.diagnostic_summary,
             "is_operational_failure": self.is_operational_failure,
             "total_legs": len(self.legs),
-            "legs": [l.to_dict() for l in self.legs],
+            "legs": [leg.to_dict() for leg in self.legs],
         }
 
 
@@ -81,9 +81,9 @@ class SessionCorrelator:
 
     def __init__(self) -> None:
         self.sessions: dict[str, CorrelatedCallSession] = {}
-        self._sip_map: dict[str, str] = {}       # sip_call_id -> session_id
-        self._ami_map: dict[str, str] = {}       # asterisk_uniqueid -> session_id
-        self._avaya_map: dict[str, str] = {}     # avaya_session_id -> session_id
+        self._sip_map: dict[str, str] = {}  # sip_call_id -> session_id
+        self._ami_map: dict[str, str] = {}  # asterisk_uniqueid -> session_id
+        self._avaya_map: dict[str, str] = {}  # avaya_session_id -> session_id
 
     def get_or_create_session(
         self,
@@ -201,4 +201,3 @@ class SessionCorrelator:
                 leg.status = "TERMINATED"
 
         return sess
-

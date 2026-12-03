@@ -7,7 +7,7 @@ import random
 import socket
 import struct
 import time
-from typing import Any, Dict, List, Optional, Tuple
+from typing import List, Optional, Tuple
 
 from services.endpoint.models import DnsProbeTelemetry, DnsResolutionStatus
 
@@ -35,7 +35,9 @@ class DnsProbe:
         "SRV": 33,
     }
 
-    def __init__(self, default_resolver: Optional[str] = None, timeout_seconds: float = 3.0) -> None:
+    def __init__(
+        self, default_resolver: Optional[str] = None, timeout_seconds: float = 3.0
+    ) -> None:
         self.default_resolver = default_resolver
         self.timeout_seconds = timeout_seconds
 
@@ -72,7 +74,9 @@ class DnsProbe:
         # If a specific resolver is provided, attempt pure RFC 1035 UDP query first
         if resolver_ip and resolver_ip not in ("127.0.0.1", "localhost", "::1"):
             try:
-                status, records, err = self._query_rfc1035(query_name, record_type, resolver_ip, timeout)
+                status, records, err = self._query_rfc1035(
+                    query_name, record_type, resolver_ip, timeout
+                )
                 elapsed_ms = (time.perf_counter() - t_start) * 1000.0
                 return DnsProbeTelemetry(
                     query_name=query_name,
@@ -188,7 +192,9 @@ class DnsProbe:
             # Fallback to DNS over TCP (RFC 1035 4.2.2)
             return self._query_dns_over_tcp(query_id, packet, resolver_ip, timeout, record_type)
 
-        return self._evaluate_response(resp_flags, resp_data, self.QTYPE_MAP.get(record_type, 1), ancount)
+        return self._evaluate_response(
+            resp_flags, resp_data, self.QTYPE_MAP.get(record_type, 1), ancount
+        )
 
     def _query_dns_over_tcp(
         self, query_id: int, packet: bytes, resolver_ip: str, timeout: float, record_type: str
@@ -203,7 +209,11 @@ class DnsProbe:
             # Read 2-byte response length
             len_bytes = sock.recv(2)
             if len(len_bytes) < 2:
-                return DnsResolutionStatus.ERROR, [], "TCP DNS response connection closed prematurely"
+                return (
+                    DnsResolutionStatus.ERROR,
+                    [],
+                    "TCP DNS response connection closed prematurely",
+                )
             resp_len = struct.unpack(">H", len_bytes)[0]
             resp_data = bytearray()
             while len(resp_data) < resp_len:
@@ -222,7 +232,9 @@ class DnsProbe:
             return DnsResolutionStatus.ERROR, [], "Truncated TCP DNS response header"
 
         _, resp_flags, _, ancount, _, _ = struct.unpack(">HHHHHH", resp_data[:12])
-        return self._evaluate_response(resp_flags, bytes(resp_data), self.QTYPE_MAP.get(record_type, 1), ancount)
+        return self._evaluate_response(
+            resp_flags, bytes(resp_data), self.QTYPE_MAP.get(record_type, 1), ancount
+        )
 
     def _evaluate_response(
         self, resp_flags: int, resp_data: bytes, target_qtype: int, ancount: int
@@ -238,7 +250,11 @@ class DnsProbe:
             return DnsResolutionStatus.ERROR, [], f"DNS error RCODE={rcode}"
 
         if ancount == 0:
-            return DnsResolutionStatus.NOERROR_EMPTY, [], "Query succeeded but returned no answer records"
+            return (
+                DnsResolutionStatus.NOERROR_EMPTY,
+                [],
+                "Query succeeded but returned no answer records",
+            )
 
         records = self._parse_answers(resp_data, target_qtype, ancount)
         if not records:

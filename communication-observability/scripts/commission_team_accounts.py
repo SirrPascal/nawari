@@ -28,8 +28,13 @@ def password_file(directory, username):
     password = "".join(secrets.choice(alphabet) for _ in range(40))
     fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
     try:
-        os.write(fd, (f"Zabbix username: {username}\nInitial password: {password}\n"
-                      "Change it after first sign-in.\n").encode())
+        os.write(
+            fd,
+            (
+                f"Zabbix username: {username}\nInitial password: {password}\n"
+                "Change it after first sign-in.\n"
+            ).encode(),
+        )
         os.fsync(fd)
     finally:
         os.close(fd)
@@ -39,41 +44,69 @@ def password_file(directory, username):
 def main(api, directory):
     role = one(api, "role.get", "Nawari Team Operator")
     if not role:
-        role_id = api.call("role.create", {"name": "Nawari Team Operator",
-            "type": 1, "rules": {"ui.default_access": 0,
-                "api.access": 0, "modules.default_access": 0,
-                "actions.default_access": 0,
-                "devices.access": 1, "devices.actions.default_access": 0,
-                "devices.actions": [{"name": "manage_own", "status": 1}]}})["roleids"][0]
+        role_id = api.call(
+            "role.create",
+            {
+                "name": "Nawari Team Operator",
+                "type": 1,
+                "rules": {
+                    "ui.default_access": 0,
+                    "api.access": 0,
+                    "modules.default_access": 0,
+                    "actions.default_access": 0,
+                    "devices.access": 1,
+                    "devices.actions.default_access": 0,
+                    "devices.actions": [{"name": "manage_own", "status": 1}],
+                },
+            },
+        )["roleids"][0]
     else:
         role_id = role["roleid"]
-        consumers = api.call("user.get", {"output": ["username"],
-                                           "filter": {"roleid": role_id}})
+        consumers = api.call("user.get", {"output": ["username"], "filter": {"roleid": role_id}})
         if any(user["username"] not in {"ISNOC", "ISCOMMS"} for user in consumers):
             raise RuntimeError("Team role is shared with an unexpected user")
-    rules = api.call("role.get", {"roleids": [role_id], "output": "extend",
-                                  "selectRules": "extend"})[0]["rules"]
-    allowed_ui = {"monitoring.dashboard", "monitoring.problems",
-                  "monitoring.hosts", "monitoring.latest_data"}
+    rules = api.call(
+        "role.get", {"roleids": [role_id], "output": "extend", "selectRules": "extend"}
+    )[0]["rules"]
+    allowed_ui = {
+        "monitoring.dashboard",
+        "monitoring.problems",
+        "monitoring.hosts",
+        "monitoring.latest_data",
+    }
     allowed_actions = {"acknowledge_problems", "add_problem_comments"}
-    api.call("role.update", {"roleid": role_id, "rules": {
-        "ui.default_access": 0,
-        "ui": [{"name": row["name"], "status": int(row["name"] in allowed_ui)}
-               for row in rules["ui"]],
-        "modules.default_access": 0,
-        "modules": [{"moduleid": row["moduleid"], "status": 0}
-                    for row in rules["modules"]],
-        "api.access": 0, "actions.default_access": 0,
-        "actions": [{"name": row["name"],
-                     "status": int(row["name"] in allowed_actions)}
-                    for row in rules["actions"]],
-        "devices.access": 1, "devices.actions.default_access": 0,
-        "devices.actions": [{"name": "manage_own", "status": 1}],
-    }})
+    api.call(
+        "role.update",
+        {
+            "roleid": role_id,
+            "rules": {
+                "ui.default_access": 0,
+                "ui": [
+                    {"name": row["name"], "status": int(row["name"] in allowed_ui)}
+                    for row in rules["ui"]
+                ],
+                "modules.default_access": 0,
+                "modules": [{"moduleid": row["moduleid"], "status": 0} for row in rules["modules"]],
+                "api.access": 0,
+                "actions.default_access": 0,
+                "actions": [
+                    {"name": row["name"], "status": int(row["name"] in allowed_actions)}
+                    for row in rules["actions"]
+                ],
+                "devices.access": 1,
+                "devices.actions.default_access": 0,
+                "devices.actions": [{"name": "manage_own", "status": 1}],
+            },
+        },
+    )
 
     group_ids = {}
-    for name in ("Network Operations", "Communications Operations",
-                 "Observability Administrators", "Zabbix administrators"):
+    for name in (
+        "Network Operations",
+        "Communications Operations",
+        "Observability Administrators",
+        "Zabbix administrators",
+    ):
         group = one(api, "usergroup.get", name)
         if not group:
             raise RuntimeError("Missing user group: " + name)
@@ -84,11 +117,22 @@ def main(api, directory):
     pascal = one(api, "user.get", "pascal.gathungu", "username")
     if not pascal:
         raise RuntimeError("Pascal account missing")
-    api.call("user.update", {"userid": pascal["userid"],
-             "roleid": superadmin["roleid"],
-             "usrgrps": [{"usrgrpid": group_ids[name]} for name in
-                         ("Network Operations", "Communications Operations",
-                          "Observability Administrators", "Zabbix administrators")]})
+    api.call(
+        "user.update",
+        {
+            "userid": pascal["userid"],
+            "roleid": superadmin["roleid"],
+            "usrgrps": [
+                {"usrgrpid": group_ids[name]}
+                for name in (
+                    "Network Operations",
+                    "Communications Operations",
+                    "Observability Administrators",
+                    "Zabbix administrators",
+                )
+            ],
+        },
+    )
 
     created = []
     for username, name, group in (
@@ -97,25 +141,44 @@ def main(api, directory):
     ):
         existing = one(api, "user.get", username, "username")
         if existing:
-            details = api.call("user.get", {"userids": [existing["userid"]],
-                                             "output": ["userid", "roleid"],
-                                             "selectUsrgrps": ["usrgrpid"]})[0]
+            details = api.call(
+                "user.get",
+                {
+                    "userids": [existing["userid"]],
+                    "output": ["userid", "roleid"],
+                    "selectUsrgrps": ["usrgrpid"],
+                },
+            )[0]
             actual_groups = {group["usrgrpid"] for group in details["usrgrps"]}
-            if str(details["roleid"]) != str(role_id) or actual_groups != {
-                group_ids[group]
-            }:
+            if str(details["roleid"]) != str(role_id) or actual_groups != {group_ids[group]}:
                 raise RuntimeError("Existing team account has unexpected access: " + username)
             continue
         password = password_file(directory, username)
-        api.call("user.create", {"username": username, "name": name,
-                 "passwd": password, "roleid": role_id,
-                 "usrgrps": [{"usrgrpid": group_ids[group]}]})
+        api.call(
+            "user.create",
+            {
+                "username": username,
+                "name": name,
+                "passwd": password,
+                "roleid": role_id,
+                "usrgrps": [{"usrgrpid": group_ids[group]}],
+            },
+        )
         created.append(username)
 
-    print(json.dumps({"team_roleid": role_id, "pascal_roleid": superadmin["roleid"],
-                      "team_groupids": {name: group_ids[name] for name in
-                                        ("Network Operations", "Communications Operations")},
-                      "accounts_created": created}))
+    print(
+        json.dumps(
+            {
+                "team_roleid": role_id,
+                "pascal_roleid": superadmin["roleid"],
+                "team_groupids": {
+                    name: group_ids[name]
+                    for name in ("Network Operations", "Communications Operations")
+                },
+                "accounts_created": created,
+            }
+        )
+    )
 
 
 if __name__ == "__main__":
@@ -125,5 +188,4 @@ if __name__ == "__main__":
     parser.add_argument("--handoff-dir", type=Path, required=True)
     args = parser.parse_args()
     env = read_env(args.env)
-    main(Zabbix(args.api, env["ZBX_API_USER"], env["ZBX_API_PASSWORD"]),
-         args.handoff_dir)
+    main(Zabbix(args.api, env["ZBX_API_USER"], env["ZBX_API_PASSWORD"]), args.handoff_dir)

@@ -6,14 +6,12 @@ Intelligent Diagnosis with Supporting and Contradicting Evidence.
 """
 
 import time
-import pytest
 from services.analytics.anomaly_detector import (
     AnomalySeverity,
     StatisticalAnomalyDetector,
 )
 from services.analytics.dynamic_baselines import DiurnalBaselineProfiler
 from services.analytics.intelligent_diagnosis import (
-    EvidencePolarity,
     IntelligentDiagnosisEngine,
 )
 from services.analytics.model_governance import (
@@ -22,13 +20,9 @@ from services.analytics.model_governance import (
 )
 from services.analytics.predictive_degradation import (
     TimeToExhaustionForecaster,
-    VoiceMOSDegradationTracker,
 )
 from services.analytics.telemetry_foundation import (
-    DomainType,
     FeatureExtractor,
-    TelemetryObservation,
-    TelemetryProvenance,
 )
 
 
@@ -44,7 +38,6 @@ def test_end_to_end_predictive_assurance_pipeline():
     iface_name = "TenGigabitEthernet1/1/1"
     switch_entity = f"{switch_id}::{iface_name}"
     sbce_id = "sbce-jkia-pri"
-    trunk_entity = "voice_trunk::primary_safaricom"
 
     t_base = 1794124800.0  # Mon 08:00 UTC (Hour 8, Weekday)
 
@@ -182,4 +175,3 @@ def test_end_to_end_predictive_assurance_pipeline():
     # 9. Performance & Execution Speed Check
     elapsed_seconds = time.time() - start_time
     assert elapsed_seconds < 1.0  # Entire pipeline test executes in < 1 second!
-

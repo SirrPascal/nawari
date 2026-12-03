@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 from enum import Enum
 from typing import Any, Optional
 
-from services.voice.sip.parser import SIPMessage, SIPMessageType, SIPMethod
+from services.voice.sip.parser import SIPMessage, SIPMessageType
 
 
 class TransactionState(str, Enum):
@@ -123,4 +123,3 @@ class SIPTransaction:
             "retransmissions_count": self.retransmissions_count,
             "total_messages": len(self.messages),
         }
-

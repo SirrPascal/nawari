@@ -12,7 +12,6 @@ from typing import Any
 from services.topology.change_detector import TopologyChangeDetector
 from services.topology.dependency import DependencyEngine
 from services.topology.graph import TopologyGraph
-from services.topology.models import Device, Interface, Layer2Link
 
 logger = logging.getLogger("nawari.topology.api")
 
@@ -60,7 +59,9 @@ class TopologyAPI:
             src = params.get("source", [None])[0]
             dst = params.get("destination", [None])[0]
             if not src or not dst:
-                return HTTPStatus.BAD_REQUEST, {"error": "Parameters 'source' and 'destination' are required"}
+                return HTTPStatus.BAD_REQUEST, {
+                    "error": "Parameters 'source' and 'destination' are required"
+                }
 
             src_dev = self.graph.get_device(src) or self.graph.find_device_by_ip(src)
             dst_dev = self.graph.get_device(dst) or self.graph.find_device_by_ip(dst)
@@ -71,7 +72,9 @@ class TopologyAPI:
                 return HTTPStatus.NOT_FOUND, {"error": f"Destination device '{dst}' not found"}
 
             path_nodes = self.graph.find_path(src_dev.device_id, dst_dev.device_id)
-            nodes = [self.graph.devices[did].to_dict() for did in path_nodes if did in self.graph.devices]
+            nodes = [
+                self.graph.devices[did].to_dict() for did in path_nodes if did in self.graph.devices
+            ]
 
             return HTTPStatus.OK, {
                 "source": src_dev.device_id,
@@ -87,7 +90,9 @@ class TopologyAPI:
             if_id = params.get("interface_id", [None])[0]
 
             if not dev_id and not if_id:
-                return HTTPStatus.BAD_REQUEST, {"error": "Must provide either 'device_id' or 'interface_id'"}
+                return HTTPStatus.BAD_REQUEST, {
+                    "error": "Must provide either 'device_id' or 'interface_id'"
+                }
 
             if if_id:
                 try:

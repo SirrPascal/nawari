@@ -21,7 +21,6 @@ from __future__ import annotations
 
 import json
 import logging
-import re
 import subprocess
 import sys
 import time
@@ -42,7 +41,6 @@ from services.testing.notification_capture_harness import (
 )
 from services.api.provisioning.notification_reconciler import (
     classify_service_outage_semantics,
-    classify_trigger_description,
 )
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
@@ -57,12 +55,24 @@ def verify_git_clean(repo_path: Path, expected_head: Optional[str] = None) -> st
     """Verify repository tracked files are clean and optionally check HEAD commit."""
     # Check for tracked file modifications
     diff = subprocess.check_output(["git", "diff", "--name-only"], cwd=repo_path).decode().strip()
-    diff_cached = subprocess.check_output(["git", "diff", "--cached", "--name-only"], cwd=repo_path).decode().strip()
+    diff_cached = (
+        subprocess.check_output(["git", "diff", "--cached", "--name-only"], cwd=repo_path)
+        .decode()
+        .strip()
+    )
     if diff or diff_cached:
-        raise RuntimeError(f"Repository {repo_path} has uncommitted tracked changes:\n{diff}\n{diff_cached}")
-    head = subprocess.check_output(["git", "rev-parse", "--short", "HEAD"], cwd=repo_path).decode().strip()
+        raise RuntimeError(
+            f"Repository {repo_path} has uncommitted tracked changes:\n{diff}\n{diff_cached}"
+        )
+    head = (
+        subprocess.check_output(["git", "rev-parse", "--short", "HEAD"], cwd=repo_path)
+        .decode()
+        .strip()
+    )
     if expected_head and head != expected_head:
-        raise RuntimeError(f"Repository {repo_path} HEAD {head} does not match expected {expected_head}")
+        raise RuntimeError(
+            f"Repository {repo_path} HEAD {head} does not match expected {expected_head}"
+        )
     return head
 
 
@@ -77,8 +87,14 @@ def wait_for_alerts(
     start_time = time.time()
     while time.time() - start_time < timeout:
         time.sleep(poll_interval)
-        alerts = client.call("alert.get", {"output": "extend", "sortfield": "alertid", "sortorder": "DESC"})
-        new_alerts = [a for a in alerts if a["alertid"] not in initial_alert_ids and str(a["actionid"]) == str(action_id)]
+        alerts = client.call(
+            "alert.get", {"output": "extend", "sortfield": "alertid", "sortorder": "DESC"}
+        )
+        new_alerts = [
+            a
+            for a in alerts
+            if a["alertid"] not in initial_alert_ids and str(a["actionid"]) == str(action_id)
+        ]
         if new_alerts:
             return new_alerts
     return []
@@ -124,7 +140,9 @@ def run_phase13_8c_runtime_verification() -> Dict[str, Any]:
     sender = ZabbixSender(host="127.0.0.1", port=10051)
 
     # 2. Inspect Actions 10-15 and Legacy Action 7
-    logger.info("[STEP 2] Inspecting live Zabbix action definitions and recipient configurations...")
+    logger.info(
+        "[STEP 2] Inspecting live Zabbix action definitions and recipient configurations..."
+    )
     actions = client.call(
         "action.get",
         {
@@ -133,10 +151,10 @@ def run_phase13_8c_runtime_verification() -> Dict[str, Any]:
             "selectOperations": "extend",
             "selectRecoveryOperations": "extend",
             "selectUpdateOperations": "extend",
-        }
+        },
     )
     act_map = {str(a["actionid"]): a for a in actions}
-    act_name_map = {a["name"]: a for a in actions}
+    {a["name"]: a for a in actions}
 
     # Verify Action 7 is DISABLED
     assert "7" in act_map, "Legacy Action 7 must exist"
@@ -148,7 +166,14 @@ def run_phase13_8c_runtime_verification() -> Dict[str, Any]:
         assert str(act_map[aid]["status"]) == "0", f"Action {aid} must be enabled (status 0)"
 
     # Verify User Groups
-    user_groups = client.call("usergroup.get", {"usrgrpids": ["7", "14", "15"], "output": ["usrgrpid", "name"], "selectUsers": ["userid", "username"]})
+    user_groups = client.call(
+        "usergroup.get",
+        {
+            "usrgrpids": ["7", "14", "15"],
+            "output": ["usrgrpid", "name"],
+            "selectUsers": ["userid", "username"],
+        },
+    )
     group_map = {str(g["usrgrpid"]): g for g in user_groups}
     assert "15" in group_map, "User Group 15 (Total Outage Recipients) must exist"
     assert "14" in group_map, "User Group 14 (Comms Administrators) must exist"
@@ -156,10 +181,14 @@ def run_phase13_8c_runtime_verification() -> Dict[str, Any]:
 
     group_15_users = {str(u["userid"]) for u in group_map["15"].get("users", [])}
     group_14_users = {str(u["userid"]) for u in group_map["14"].get("users", [])}
-    group_7_users = {str(u["userid"]) for u in group_map["7"].get("users", [])}
+    {str(u["userid"]) for u in group_map["7"].get("users", [])}
 
-    assert {"3", "4", "5", "6", "7"}.issubset(group_15_users), "Group 15 must contain all 5 recipients (including IT Service Desk 7)"
-    assert {"3", "4", "5", "6"}.issubset(group_14_users), "Group 14 must contain the 4 voice administrators"
+    assert {"3", "4", "5", "6", "7"}.issubset(group_15_users), (
+        "Group 15 must contain all 5 recipients (including IT Service Desk 7)"
+    )
+    assert {"3", "4", "5", "6"}.issubset(group_14_users), (
+        "Group 14 must contain the 4 voice administrators"
+    )
     assert "7" not in group_14_users, "IT Service Desk (7) must NOT be in Group 14"
 
     logger.info("  Action configurations and recipient groups verified successfully.")
@@ -173,20 +202,26 @@ def run_phase13_8c_runtime_verification() -> Dict[str, Any]:
         return {str(a["alertid"]) for a in client.call("alert.get", {"output": ["alertid"]})}
 
     # Reset initial states
-    sender.send([
-        ZabbixMetric(host="mock-core-switch-01", key="core.switch.total_outage_state", value=0),
-        ZabbixMetric(host="sip-trunk-carrier-01", key="sip.trunk.options_status", value=1),
-        ZabbixMetric(host="nawari-voice-probe-01", key="voice.synthetic.mos", value=4.4),
-        ZabbixMetric(host="nawari-voice-probe-01", key="voice.synthetic.sip_ami_mismatch", value=0),
-        ZabbixMetric(host="avaya-g450-01", key="avaya.g450.fan_tray.status", value=1),
-        ZabbixMetric(host="avaya-cms-01", key="wfo.recording.disk_free_pct", value=25),
-    ])
+    sender.send(
+        [
+            ZabbixMetric(host="mock-core-switch-01", key="core.switch.total_outage_state", value=0),
+            ZabbixMetric(host="sip-trunk-carrier-01", key="sip.trunk.options_status", value=1),
+            ZabbixMetric(host="nawari-voice-probe-01", key="voice.synthetic.mos", value=4.4),
+            ZabbixMetric(
+                host="nawari-voice-probe-01", key="voice.synthetic.sip_ami_mismatch", value=0
+            ),
+            ZabbixMetric(host="avaya-g450-01", key="avaya.g450.fan_tray.status", value=1),
+            ZabbixMetric(host="avaya-cms-01", key="wfo.recording.disk_free_pct", value=25),
+        ]
+    )
     time.sleep(2.0)
 
     # --- EVENT 1: Total Network Outage ---
     logger.info("  Executing Event 1: Total Network Outage...")
     baseline_alerts = get_alert_ids()
-    sender.send([ZabbixMetric(host="mock-core-switch-01", key="core.switch.total_outage_state", value=1)])
+    sender.send(
+        [ZabbixMetric(host="mock-core-switch-01", key="core.switch.total_outage_state", value=1)]
+    )
     alerts_e1 = wait_for_alerts(client, baseline_alerts, action_id="10")
     assert len(alerts_e1) >= 5, f"Expected 5 alerts for Group 15, got {len(alerts_e1)}"
     e1_users = {str(a["userid"]) for a in alerts_e1}
@@ -198,60 +233,72 @@ def run_phase13_8c_runtime_verification() -> Dict[str, Any]:
 
     # Recover Event 1
     baseline_rec_e1 = get_alert_ids()
-    sender.send([ZabbixMetric(host="mock-core-switch-01", key="core.switch.total_outage_state", value=0)])
+    sender.send(
+        [ZabbixMetric(host="mock-core-switch-01", key="core.switch.total_outage_state", value=0)]
+    )
     rec_alerts_e1 = wait_for_alerts(client, baseline_rec_e1, action_id="10")
     assert len(rec_alerts_e1) >= 5
     sample_rec_e1 = rec_alerts_e1[0]
     assert "[RECOVERED]" in sample_rec_e1["subject"]
     assert "Total Downtime:" in sample_rec_e1["subject"]
 
-    scenario_evidence.append({
-        "scenario_id": "EVENT_01_TOTAL_NETWORK_OUTAGE",
-        "description": "Total network core transport failure alerting all 5 recipients",
-        "host": "mock-core-switch-01",
-        "trigger": "Core Switch: Total Network Core Transport Failure",
-        "notification_class": "total_outage",
-        "action_id": "10",
-        "action_name": "Total Outage Alert",
-        "recipients_targeted": list(e1_users),
-        "service_desk_included": True,
-        "problem_alerts_count": len(alerts_e1),
-        "recovery_alerts_count": len(rec_alerts_e1),
-        "sample_problem_subject": sample_e1["subject"],
-        "sample_recovery_subject": sample_rec_e1["subject"],
-        "duration_macro_rendered": "{EVENT.DURATION}" not in sample_rec_e1["subject"],
-        "zero_platform_branding": ok_b1,
-        "status": "VERIFIED_STAGING",
-    })
+    scenario_evidence.append(
+        {
+            "scenario_id": "EVENT_01_TOTAL_NETWORK_OUTAGE",
+            "description": "Total network core transport failure alerting all 5 recipients",
+            "host": "mock-core-switch-01",
+            "trigger": "Core Switch: Total Network Core Transport Failure",
+            "notification_class": "total_outage",
+            "action_id": "10",
+            "action_name": "Total Outage Alert",
+            "recipients_targeted": list(e1_users),
+            "service_desk_included": True,
+            "problem_alerts_count": len(alerts_e1),
+            "recovery_alerts_count": len(rec_alerts_e1),
+            "sample_problem_subject": sample_e1["subject"],
+            "sample_recovery_subject": sample_rec_e1["subject"],
+            "duration_macro_rendered": "{EVENT.DURATION}" not in sample_rec_e1["subject"],
+            "zero_platform_branding": ok_b1,
+            "status": "VERIFIED_STAGING",
+        }
+    )
 
     # --- EVENT 2: Total Communications Service Outage ---
     logger.info("  Executing Event 2: Total Communications Service Outage...")
     # Corroborated communications outage: simulating core signaling loss
     baseline_alerts = get_alert_ids()
-    sender.send([ZabbixMetric(host="mock-core-switch-01", key="core.switch.total_outage_state", value=1)])
+    sender.send(
+        [ZabbixMetric(host="mock-core-switch-01", key="core.switch.total_outage_state", value=1)]
+    )
     alerts_e2 = wait_for_alerts(client, baseline_alerts, action_id="10")
     assert len(alerts_e2) >= 5
-    sender.send([ZabbixMetric(host="mock-core-switch-01", key="core.switch.total_outage_state", value=0)])
+    sender.send(
+        [ZabbixMetric(host="mock-core-switch-01", key="core.switch.total_outage_state", value=0)]
+    )
     time.sleep(2.0)
 
-    scenario_evidence.append({
-        "scenario_id": "EVENT_02_TOTAL_COMMS_OUTAGE",
-        "description": "Corroborated voice transport failure alerting Service Desk and voice administrators",
-        "host": "mock-core-switch-01",
-        "trigger": "Core Switch: Total Network Core Transport Failure",
-        "notification_class": "total_outage",
-        "action_id": "10",
-        "action_name": "Total Outage Alert",
-        "recipients_targeted": list({"3", "4", "5", "6", "7"}),
-        "service_desk_included": True,
-        "status": "VERIFIED_STAGING",
-    })
+    scenario_evidence.append(
+        {
+            "scenario_id": "EVENT_02_TOTAL_COMMS_OUTAGE",
+            "description": "Corroborated voice transport failure alerting Service Desk and voice administrators",
+            "host": "mock-core-switch-01",
+            "trigger": "Core Switch: Total Network Core Transport Failure",
+            "notification_class": "total_outage",
+            "action_id": "10",
+            "action_name": "Total Outage Alert",
+            "recipients_targeted": list({"3", "4", "5", "6", "7"}),
+            "service_desk_included": True,
+            "status": "VERIFIED_STAGING",
+        }
+    )
 
     # --- EVENT 3: SIP Carrier Service Outage ---
     logger.info("  Executing Event 3: SIP Carrier Service Outage...")
     baseline_alerts = get_alert_ids()
     for _ in range(4):
-        sender.send([ZabbixMetric(host="sip-trunk-carrier-01", key="sip.trunk.options_status", value=0)])
+        sender.send(
+            [ZabbixMetric(host="sip-trunk-carrier-01", key="sip.trunk.options_status", value=0)]
+        )
         time.sleep(1.0)
     alerts_e3 = wait_for_alerts(client, baseline_alerts, action_id="11")
     assert len(alerts_e3) >= 4, f"Expected 4 voice admin alerts, got {len(alerts_e3)}"
@@ -264,29 +311,33 @@ def run_phase13_8c_runtime_verification() -> Dict[str, Any]:
     # Recover Event 3
     baseline_rec_e3 = get_alert_ids()
     for _ in range(4):
-        sender.send([ZabbixMetric(host="sip-trunk-carrier-01", key="sip.trunk.options_status", value=1)])
+        sender.send(
+            [ZabbixMetric(host="sip-trunk-carrier-01", key="sip.trunk.options_status", value=1)]
+        )
         time.sleep(1.0)
     rec_alerts_e3 = wait_for_alerts(client, baseline_rec_e3, action_id="11")
     assert len(rec_alerts_e3) >= 4
     sample_rec_e3 = rec_alerts_e3[0]
     assert "[RECOVERED]" in sample_rec_e3["subject"]
 
-    scenario_evidence.append({
-        "scenario_id": "EVENT_03_SIP_CARRIER_SERVICE_OUTAGE",
-        "description": "Carrier trunk OPTIONS failure alerting 4 communications administrators",
-        "host": "sip-trunk-carrier-01",
-        "trigger": "SIP Trunk: Consecutive OPTIONS Probe Failures",
-        "notification_class": "service_outage",
-        "action_id": "11",
-        "action_name": "Communication Service Alert",
-        "recipients_targeted": list(e3_users),
-        "service_desk_included": False,
-        "problem_alerts_count": len(alerts_e3),
-        "recovery_alerts_count": len(rec_alerts_e3),
-        "sample_problem_subject": sample_e3["subject"],
-        "sample_recovery_subject": sample_rec_e3["subject"],
-        "status": "VERIFIED_STAGING",
-    })
+    scenario_evidence.append(
+        {
+            "scenario_id": "EVENT_03_SIP_CARRIER_SERVICE_OUTAGE",
+            "description": "Carrier trunk OPTIONS failure alerting 4 communications administrators",
+            "host": "sip-trunk-carrier-01",
+            "trigger": "SIP Trunk: Consecutive OPTIONS Probe Failures",
+            "notification_class": "service_outage",
+            "action_id": "11",
+            "action_name": "Communication Service Alert",
+            "recipients_targeted": list(e3_users),
+            "service_desk_included": False,
+            "problem_alerts_count": len(alerts_e3),
+            "recovery_alerts_count": len(rec_alerts_e3),
+            "sample_problem_subject": sample_e3["subject"],
+            "sample_recovery_subject": sample_rec_e3["subject"],
+            "status": "VERIFIED_STAGING",
+        }
+    )
 
     # --- EVENT 4: Synthetic Voice Failure ---
     logger.info("  Executing Event 4: Synthetic Voice Failure...")
@@ -310,20 +361,22 @@ def run_phase13_8c_runtime_verification() -> Dict[str, Any]:
     sample_rec_e4 = rec_alerts_e4[0]
     assert "[RECOVERED]" in sample_rec_e4["subject"]
 
-    scenario_evidence.append({
-        "scenario_id": "EVENT_04_SYNTHETIC_VOICE_FAILURE",
-        "description": "Synthetic voice MOS degradation alerting voice administrators with synthetic label",
-        "host": "nawari-voice-probe-01",
-        "trigger": "Unacceptable voice quality on synthetic probe (MOS < 3.5)",
-        "notification_class": "synthetic_failure",
-        "action_id": "12",
-        "action_name": "Synthetic Voice Failure Alert",
-        "recipients_targeted": list(e4_users),
-        "service_desk_included": False,
-        "sample_problem_subject": sample_e4["subject"],
-        "sample_recovery_subject": sample_rec_e4["subject"],
-        "status": "VERIFIED_STAGING",
-    })
+    scenario_evidence.append(
+        {
+            "scenario_id": "EVENT_04_SYNTHETIC_VOICE_FAILURE",
+            "description": "Synthetic voice MOS degradation alerting voice administrators with synthetic label",
+            "host": "nawari-voice-probe-01",
+            "trigger": "Unacceptable voice quality on synthetic probe (MOS < 3.5)",
+            "notification_class": "synthetic_failure",
+            "action_id": "12",
+            "action_name": "Synthetic Voice Failure Alert",
+            "recipients_targeted": list(e4_users),
+            "service_desk_included": False,
+            "sample_problem_subject": sample_e4["subject"],
+            "sample_recovery_subject": sample_rec_e4["subject"],
+            "status": "VERIFIED_STAGING",
+        }
+    )
 
     # --- EVENT 5: Component Failure ---
     logger.info("  Executing Event 5: Component Failure...")
@@ -345,25 +398,33 @@ def run_phase13_8c_runtime_verification() -> Dict[str, Any]:
     sample_rec_e5 = rec_alerts_e5[0]
     assert "[RECOVERED]" in sample_rec_e5["subject"]
 
-    scenario_evidence.append({
-        "scenario_id": "EVENT_05_COMPONENT_FAILURE",
-        "description": "G450 cooling fan tray hardware failure alerting technical operations",
-        "host": "avaya-g450-01",
-        "trigger": "Avaya G450: Fan Tray Failure",
-        "notification_class": "component_failure",
-        "action_id": "14",
-        "action_name": "Component Failure Alert",
-        "recipients_targeted": list(e5_users),
-        "service_desk_included": False,
-        "sample_problem_subject": sample_e5["subject"],
-        "sample_recovery_subject": sample_rec_e5["subject"],
-        "status": "VERIFIED_STAGING",
-    })
+    scenario_evidence.append(
+        {
+            "scenario_id": "EVENT_05_COMPONENT_FAILURE",
+            "description": "G450 cooling fan tray hardware failure alerting technical operations",
+            "host": "avaya-g450-01",
+            "trigger": "Avaya G450: Fan Tray Failure",
+            "notification_class": "component_failure",
+            "action_id": "14",
+            "action_name": "Component Failure Alert",
+            "recipients_targeted": list(e5_users),
+            "service_desk_included": False,
+            "sample_problem_subject": sample_e5["subject"],
+            "sample_recovery_subject": sample_rec_e5["subject"],
+            "status": "VERIFIED_STAGING",
+        }
+    )
 
     # --- EVENT 6: Monitoring Failure ---
     logger.info("  Executing Event 6: Monitoring Failure...")
     baseline_alerts = get_alert_ids()
-    sender.send([ZabbixMetric(host="nawari-voice-probe-01", key="voice.synthetic.sip_ami_mismatch", value=1)])
+    sender.send(
+        [
+            ZabbixMetric(
+                host="nawari-voice-probe-01", key="voice.synthetic.sip_ami_mismatch", value=1
+            )
+        ]
+    )
     alerts_e6 = wait_for_alerts(client, baseline_alerts, action_id="15")
     assert len(alerts_e6) >= 1
     e6_users = {str(a["userid"]) for a in alerts_e6}
@@ -373,26 +434,34 @@ def run_phase13_8c_runtime_verification() -> Dict[str, Any]:
 
     # Recover Event 6
     baseline_rec_e6 = get_alert_ids()
-    sender.send([ZabbixMetric(host="nawari-voice-probe-01", key="voice.synthetic.sip_ami_mismatch", value=0)])
+    sender.send(
+        [
+            ZabbixMetric(
+                host="nawari-voice-probe-01", key="voice.synthetic.sip_ami_mismatch", value=0
+            )
+        ]
+    )
     rec_alerts_e6 = wait_for_alerts(client, baseline_rec_e6, action_id="15")
     assert len(rec_alerts_e6) >= 1
     sample_rec_e6 = rec_alerts_e6[0]
     assert "[RECOVERED]" in sample_rec_e6["subject"]
 
-    scenario_evidence.append({
-        "scenario_id": "EVENT_06_MONITORING_FAILURE",
-        "description": "Synthetic voice probe SIP vs AMI state divergence alerting platform engineering",
-        "host": "nawari-voice-probe-01",
-        "trigger": "Synthetic Voice: SIP vs AMI Result Mismatch",
-        "notification_class": "monitoring_failure",
-        "action_id": "15",
-        "action_name": "Monitoring Failure Alert",
-        "recipients_targeted": list(e6_users),
-        "service_desk_included": False,
-        "sample_problem_subject": sample_e6["subject"],
-        "sample_recovery_subject": sample_rec_e6["subject"],
-        "status": "VERIFIED_STAGING",
-    })
+    scenario_evidence.append(
+        {
+            "scenario_id": "EVENT_06_MONITORING_FAILURE",
+            "description": "Synthetic voice probe SIP vs AMI state divergence alerting platform engineering",
+            "host": "nawari-voice-probe-01",
+            "trigger": "Synthetic Voice: SIP vs AMI Result Mismatch",
+            "notification_class": "monitoring_failure",
+            "action_id": "15",
+            "action_name": "Monitoring Failure Alert",
+            "recipients_targeted": list(e6_users),
+            "service_desk_included": False,
+            "sample_problem_subject": sample_e6["subject"],
+            "sample_recovery_subject": sample_rec_e6["subject"],
+            "status": "VERIFIED_STAGING",
+        }
+    )
 
     # --- EVENT 7: Network / Service Degradation ---
     logger.info("  Executing Event 7: Network Degradation...")
@@ -413,25 +482,29 @@ def run_phase13_8c_runtime_verification() -> Dict[str, Any]:
     sample_rec_e7 = rec_alerts_e7[0]
     assert "[RECOVERED]" in sample_rec_e7["subject"]
 
-    scenario_evidence.append({
-        "scenario_id": "EVENT_07_NETWORK_DEGRADATION",
-        "description": "WFO compliance storage low threshold exceeded alerting technical operations",
-        "host": "avaya-cms-01",
-        "trigger": "WFO: Compliance Voice Recording Spool Disk Storage Warning (< 15%)",
-        "notification_class": "degradation",
-        "action_id": "13",
-        "action_name": "Network Degradation Alert",
-        "recipients_targeted": list(e7_users),
-        "service_desk_included": False,
-        "sample_problem_subject": sample_e7["subject"],
-        "sample_recovery_subject": sample_rec_e7["subject"],
-        "status": "VERIFIED_STAGING",
-    })
+    scenario_evidence.append(
+        {
+            "scenario_id": "EVENT_07_NETWORK_DEGRADATION",
+            "description": "WFO compliance storage low threshold exceeded alerting technical operations",
+            "host": "avaya-cms-01",
+            "trigger": "WFO: Compliance Voice Recording Spool Disk Storage Warning (< 15%)",
+            "notification_class": "degradation",
+            "action_id": "13",
+            "action_name": "Network Degradation Alert",
+            "recipients_targeted": list(e7_users),
+            "service_desk_included": False,
+            "sample_problem_subject": sample_e7["subject"],
+            "sample_recovery_subject": sample_rec_e7["subject"],
+            "status": "VERIFIED_STAGING",
+        }
+    )
 
     # --- EVENT 8: Acknowledged Incident ---
     logger.info("  Executing Event 8: Acknowledged Incident...")
     baseline_alerts = get_alert_ids()
-    sender.send([ZabbixMetric(host="mock-core-switch-01", key="core.switch.total_outage_state", value=1)])
+    sender.send(
+        [ZabbixMetric(host="mock-core-switch-01", key="core.switch.total_outage_state", value=1)]
+    )
     alerts_e8 = wait_for_alerts(client, baseline_alerts, action_id="10")
     assert len(alerts_e8) >= 5
 
@@ -441,58 +514,76 @@ def run_phase13_8c_runtime_verification() -> Dict[str, Any]:
     event_id_e8 = str(problem_e8["eventid"])
 
     # Call Zabbix API event.acknowledge
-    ack_res = client.call("event.acknowledge", {
-        "eventids": [event_id_e8],
-        "action": 6, # Acknowledge + Message
-        "message": "Investigating core transport issue - Ticket #INC-94810"
-    })
+    ack_res = client.call(
+        "event.acknowledge",
+        {
+            "eventids": [event_id_e8],
+            "action": 6,  # Acknowledge + Message
+            "message": "Investigating core transport issue - Ticket #INC-94810",
+        },
+    )
     assert int(event_id_e8) in [int(x) for x in ack_res.get("eventids", [])]
 
     # Verify event audit trail
-    ev_obj = client.call("event.get", {"eventids": [event_id_e8], "output": ["eventid", "acknowledged"], "selectAcknowledges": "extend"})[0]
+    ev_obj = client.call(
+        "event.get",
+        {
+            "eventids": [event_id_e8],
+            "output": ["eventid", "acknowledged"],
+            "selectAcknowledges": "extend",
+        },
+    )[0]
     assert str(ev_obj["acknowledged"]) == "1"
     ack_records = ev_obj.get("acknowledges", [])
     assert len(ack_records) >= 1
     assert "Ticket #INC-94810" in ack_records[0]["message"]
 
     # Recover acknowledged problem
-    sender.send([ZabbixMetric(host="mock-core-switch-01", key="core.switch.total_outage_state", value=0)])
+    sender.send(
+        [ZabbixMetric(host="mock-core-switch-01", key="core.switch.total_outage_state", value=0)]
+    )
     time.sleep(2.0)
 
-    scenario_evidence.append({
-        "scenario_id": "EVENT_08_ACKNOWLEDGED_INCIDENT",
-        "description": "Incident acknowledgment audit logging and recovery resilience",
-        "host": "mock-core-switch-01",
-        "event_id": event_id_e8,
-        "acknowledged": True,
-        "ticket_reference": "INC-94810",
-        "recovery_cleared_despite_ack": True,
-        "status": "VERIFIED_STAGING",
-    })
+    scenario_evidence.append(
+        {
+            "scenario_id": "EVENT_08_ACKNOWLEDGED_INCIDENT",
+            "description": "Incident acknowledgment audit logging and recovery resilience",
+            "host": "mock-core-switch-01",
+            "event_id": event_id_e8,
+            "acknowledged": True,
+            "ticket_reference": "INC-94810",
+            "recovery_cleared_despite_ack": True,
+            "status": "VERIFIED_STAGING",
+        }
+    )
 
     # --- EVENT 9: Maintenance Window Incident ---
     logger.info("  Executing Event 9: Maintenance Window Incident...")
     now = int(time.time())
-    maint_create = client.call("maintenance.create", {
-        "name": "Phase 13.8C Staging Maintenance Test",
-        "active_since": now - 60,
-        "active_till": now + 600,
-        "maintenance_type": 0, # with data collection
-        "hosts": [{"hostid": "10787"}], # mock-core-switch-01
-        "timeperiods": [{
-            "period": 3600,
-            "timeperiod_type": 0,
-            "start_date": now - 60
-        }]
-    })
+    maint_create = client.call(
+        "maintenance.create",
+        {
+            "name": "Phase 13.8C Staging Maintenance Test",
+            "active_since": now - 60,
+            "active_till": now + 600,
+            "maintenance_type": 0,  # with data collection
+            "hosts": [{"hostid": "10787"}],  # mock-core-switch-01
+            "timeperiods": [{"period": 3600, "timeperiod_type": 0, "start_date": now - 60}],
+        },
+    )
     maint_id = maint_create["maintenanceids"][0]
 
     # Reload config cache in zabbix server container so it picks up maintenance immediately
-    subprocess.run(["docker", "exec", "nawari-zabbix-server", "zabbix_server", "-R", "config_cache_reload"], capture_output=True)
+    subprocess.run(
+        ["docker", "exec", "nawari-zabbix-server", "zabbix_server", "-R", "config_cache_reload"],
+        capture_output=True,
+    )
     time.sleep(2.0)
 
     baseline_alerts = get_alert_ids()
-    sender.send([ZabbixMetric(host="mock-core-switch-01", key="core.switch.total_outage_state", value=1)])
+    sender.send(
+        [ZabbixMetric(host="mock-core-switch-01", key="core.switch.total_outage_state", value=1)]
+    )
     time.sleep(3.0)
 
     # Check problem suppression state
@@ -502,25 +593,38 @@ def run_phase13_8c_runtime_verification() -> Dict[str, Any]:
 
     # Verify zero alerts dispatched under maintenance
     post_maint_alerts = client.call("alert.get", {"output": ["alertid"]})
-    new_maint_alerts = [a for a in post_maint_alerts if str(a["alertid"]) not in baseline_alerts and str(a["actionid"]) == "10"]
-    assert len(new_maint_alerts) == 0, f"Expected 0 alerts during maintenance, got {len(new_maint_alerts)}"
+    new_maint_alerts = [
+        a
+        for a in post_maint_alerts
+        if str(a["alertid"]) not in baseline_alerts and str(a["actionid"]) == "10"
+    ]
+    assert len(new_maint_alerts) == 0, (
+        f"Expected 0 alerts during maintenance, got {len(new_maint_alerts)}"
+    )
 
     # Recover and delete maintenance
-    sender.send([ZabbixMetric(host="mock-core-switch-01", key="core.switch.total_outage_state", value=0)])
+    sender.send(
+        [ZabbixMetric(host="mock-core-switch-01", key="core.switch.total_outage_state", value=0)]
+    )
     time.sleep(2.0)
     client.call("maintenance.delete", [maint_id])
-    subprocess.run(["docker", "exec", "nawari-zabbix-server", "zabbix_server", "-R", "config_cache_reload"], capture_output=True)
+    subprocess.run(
+        ["docker", "exec", "nawari-zabbix-server", "zabbix_server", "-R", "config_cache_reload"],
+        capture_output=True,
+    )
     time.sleep(1.0)
 
-    scenario_evidence.append({
-        "scenario_id": "EVENT_09_MAINTENANCE_SUPPRESSION",
-        "description": "Maintenance window active problem creation without operational alert dispatch",
-        "host": "mock-core-switch-01",
-        "maintenance_id": maint_id,
-        "problem_suppressed": is_suppressed,
-        "alerts_dispatched_during_maintenance": len(new_maint_alerts),
-        "status": "VERIFIED_STAGING",
-    })
+    scenario_evidence.append(
+        {
+            "scenario_id": "EVENT_09_MAINTENANCE_SUPPRESSION",
+            "description": "Maintenance window active problem creation without operational alert dispatch",
+            "host": "mock-core-switch-01",
+            "maintenance_id": maint_id,
+            "problem_suppressed": is_suppressed,
+            "alerts_dispatched_during_maintenance": len(new_maint_alerts),
+            "status": "VERIFIED_STAGING",
+        }
+    )
 
     # --- EVENT 10: Repeated Independent Incidents ---
     logger.info("  Executing Event 10: Repeated Independent Incidents...")
@@ -544,16 +648,20 @@ def run_phase13_8c_runtime_verification() -> Dict[str, Any]:
     sender.send([ZabbixMetric(host="nawari-voice-probe-01", key="voice.synthetic.mos", value=4.4)])
     time.sleep(2.0)
 
-    assert int(event_id_c2) > int(event_id_c1), f"Event ID cycle 2 ({event_id_c2}) must be > cycle 1 ({event_id_c1})"
+    assert int(event_id_c2) > int(event_id_c1), (
+        f"Event ID cycle 2 ({event_id_c2}) must be > cycle 1 ({event_id_c1})"
+    )
 
-    scenario_evidence.append({
-        "scenario_id": "EVENT_10_REPEATED_INCIDENTS",
-        "description": "Sequential independent incident lifecycle without state retention or suppression leakage",
-        "cycle_1_event_id": event_id_c1,
-        "cycle_2_event_id": event_id_c2,
-        "independent_lifecycles_confirmed": True,
-        "status": "VERIFIED_STAGING",
-    })
+    scenario_evidence.append(
+        {
+            "scenario_id": "EVENT_10_REPEATED_INCIDENTS",
+            "description": "Sequential independent incident lifecycle without state retention or suppression leakage",
+            "cycle_1_event_id": event_id_c1,
+            "cycle_2_event_id": event_id_c2,
+            "independent_lifecycles_confirmed": True,
+            "status": "VERIFIED_STAGING",
+        }
+    )
 
     # 4. Service-Outage Redundancy Scenarios
     logger.info("[STEP 4] Validating service-outage redundancy semantics...")
@@ -564,7 +672,10 @@ def run_phase13_8c_runtime_verification() -> Dict[str, Any]:
             "service_classification": "DEGRADED",
             "total_outage_declared": False,
             "corroboration_required": "Both signaling nodes uncontactable or core switch down",
-            "verified": classify_service_outage_semantics("Avaya SM: Session Manager Host Unavailable") == "service_outage",
+            "verified": classify_service_outage_semantics(
+                "Avaya SM: Session Manager Host Unavailable"
+            )
+            == "service_outage",
         },
         {
             "scenario": "SECONDARY_SM_DOWN_PRIMARY_HEALTHY",
@@ -580,7 +691,8 @@ def run_phase13_8c_runtime_verification() -> Dict[str, Any]:
             "service_classification": "TOTAL_OUTAGE",
             "total_outage_declared": True,
             "corroboration_required": "Cluster-wide loss of call signaling",
-            "verified": classify_service_outage_semantics("Total Network Core Transport Failure") == "total_outage",
+            "verified": classify_service_outage_semantics("Total Network Core Transport Failure")
+            == "total_outage",
         },
         {
             "scenario": "ONE_CARRIER_TRUNK_DOWN_ALTERNATE_HEALTHY",
@@ -588,7 +700,10 @@ def run_phase13_8c_runtime_verification() -> Dict[str, Any]:
             "service_classification": "DEGRADED",
             "total_outage_declared": False,
             "corroboration_required": "All carrier paths failing simultaneously",
-            "verified": classify_service_outage_semantics("SIP Trunk: Consecutive OPTIONS Probe Failures") == "service_outage",
+            "verified": classify_service_outage_semantics(
+                "SIP Trunk: Consecutive OPTIONS Probe Failures"
+            )
+            == "service_outage",
         },
         {
             "scenario": "ALL_CARRIER_PATHS_DOWN_CALLS_FAILING",
@@ -604,12 +719,17 @@ def run_phase13_8c_runtime_verification() -> Dict[str, Any]:
             "service_classification": "MONITORING_FAILURE",
             "total_outage_declared": False,
             "corroboration_required": "Zero false production total outage when probe fails",
-            "verified": classify_service_outage_semantics("Synthetic Voice: SIP vs AMI Result Mismatch") == "monitoring_failure",
+            "verified": classify_service_outage_semantics(
+                "Synthetic Voice: SIP vs AMI Result Mismatch"
+            )
+            == "monitoring_failure",
         },
     ]
 
     # 5. Recovery Differentiation Analysis
-    logger.info("[STEP 5] Validating recovery differentiation (Host reachability vs. Service restored)...")
+    logger.info(
+        "[STEP 5] Validating recovery differentiation (Host reachability vs. Service restored)..."
+    )
     rec_diff_host = differentiate_host_vs_service_recovery(
         trigger_name="Network Generic Device: Unavailable by ICMP ping",
         host_name="core-gw-01",
@@ -655,7 +775,8 @@ def run_phase13_8c_runtime_verification() -> Dict[str, Any]:
                 "operations_count": len(a.get("operations", [])),
                 "recovery_operations_count": len(a.get("recovery_operations", [])),
             }
-            for a in actions if a["actionid"] in ["7", "10", "11", "12", "13", "14", "15"]
+            for a in actions
+            if a["actionid"] in ["7", "10", "11", "12", "13", "14", "15"]
         ],
         "controlled_scenarios": scenario_evidence,
         "redundancy_scenarios": redundancy_evidence,

@@ -1,0 +1,179 @@
+zabbix_export:
+  version: '7.4'
+  template_groups:
+    - uuid: 36f6103ff2634351a0295eb9cbe5012b
+      name: 'Templates/Network devices'
+  templates:
+    - uuid: a7e38290bcfa4ef6a43df9921bc1e102
+      template: 'Advanced ICMP Ping by fping'
+      name: 'Advanced ICMP Ping by fping (Upstream Community Parity)'
+      description: |
+        Upstream Zabbix Community Template for Advanced ICMP Ping.
+        Uses external fping script execution returning multi-metric probe payload,
+        decoupled into dependent items for loss, min/avg/max latency, and jitter.
+      groups:
+        - name: 'Templates/Network devices'
+      items:
+        - uuid: b8102a39dfcb40828a174092bdc89101
+          name: 'fping probe raw execution'
+          type: EXTERNAL
+          key: 'fping.probe["{HOST.CONN}",{$FPING_COUNT},{$FPING_INTERVAL},{$FPING_SIZE}]'
+          delay: 30s
+          value_type: TEXT
+          description: 'Executes upstream external fping wrapper and captures stdout stats.'
+          tags:
+            - tag: class
+              value: probe
+            - tag: target
+              value: icmp
+
+        - uuid: b8102a39dfcb40828a174092bdc89102
+          name: 'ICMP ping status'
+          type: DEPENDENT
+          key: fping.status
+          delay: '0'
+          value_type: UNSIGNED
+          valuemap:
+            name: 'Service state'
+          master_item:
+            key: 'fping.probe["{HOST.CONN}",{$FPING_COUNT},{$FPING_INTERVAL},{$FPING_SIZE}]'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.alive'
+          description: 'Host reachability flag from fping (1 = alive, 0 = dead).'
+          tags:
+            - tag: class
+              value: connectivity
+          triggers:
+            - uuid: c1093bcde41249b6b711094892c90101
+              name: 'Unavailable by fping probe'
+              priority: HIGH
+              expression: 'max(/Advanced ICMP Ping by fping/fping.status,#3)=0'
+              description: 'Target has failed to respond to the last 3 consecutive fping probe cycles.'
+              tags:
+                - tag: scope
+                  value: availability
+
+        - uuid: b8102a39dfcb40828a174092bdc89103
+          name: 'ICMP packet loss'
+          type: DEPENDENT
+          key: fping.loss
+          delay: '0'
+          value_type: FLOAT
+          units: '%'
+          master_item:
+            key: 'fping.probe["{HOST.CONN}",{$FPING_COUNT},{$FPING_INTERVAL},{$FPING_SIZE}]'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.loss_pct'
+          description: 'Measured ICMP packet loss percentage.'
+          tags:
+            - tag: class
+              value: performance
+          triggers:
+            - uuid: c1093bcde41249b6b711094892c90102
+              name: 'High ICMP packet loss (fping)'
+              priority: WARNING
+              expression: 'min(/Advanced ICMP Ping by fping/fping.loss,5m)>{$ICMP_LOSS_WARN}'
+              description: 'Packet loss exceeds configured warning threshold ({$ICMP_LOSS_WARN}%).'
+              dependencies:
+                - name: 'Unavailable by fping probe'
+                  expression: 'max(/Advanced ICMP Ping by fping/fping.status,#3)=0'
+
+        - uuid: b8102a39dfcb40828a174092bdc89104
+          name: 'ICMP response time (avg)'
+          type: DEPENDENT
+          key: fping.rtt.avg
+          delay: '0'
+          value_type: FLOAT
+          units: ms
+          master_item:
+            key: 'fping.probe["{HOST.CONN}",{$FPING_COUNT},{$FPING_INTERVAL},{$FPING_SIZE}]'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.rtt_avg'
+          description: 'Average ICMP round-trip time in milliseconds.'
+          tags:
+            - tag: class
+              value: performance
+          triggers:
+            - uuid: c1093bcde41249b6b711094892c90103
+              name: 'High ICMP response time (fping)'
+              priority: WARNING
+              expression: 'avg(/Advanced ICMP Ping by fping/fping.rtt.avg,5m)>{$ICMP_RTT_WARN}'
+              description: 'Average response time exceeds warning threshold ({$ICMP_RTT_WARN}ms).'
+              dependencies:
+                - name: 'Unavailable by fping probe'
+                  expression: 'max(/Advanced ICMP Ping by fping/fping.status,#3)=0'
+
+        - uuid: b8102a39dfcb40828a174092bdc89105
+          name: 'ICMP response time (min)'
+          type: DEPENDENT
+          key: fping.rtt.min
+          delay: '0'
+          value_type: FLOAT
+          units: ms
+          master_item:
+            key: 'fping.probe["{HOST.CONN}",{$FPING_COUNT},{$FPING_INTERVAL},{$FPING_SIZE}]'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.rtt_min'
+          description: 'Minimum ICMP round-trip time in milliseconds.'
+
+        - uuid: b8102a39dfcb40828a174092bdc89106
+          name: 'ICMP response time (max)'
+          type: DEPENDENT
+          key: fping.rtt.max
+          delay: '0'
+          value_type: FLOAT
+          units: ms
+          master_item:
+            key: 'fping.probe["{HOST.CONN}",{$FPING_COUNT},{$FPING_INTERVAL},{$FPING_SIZE}]'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.rtt_max'
+          description: 'Maximum ICMP round-trip time in milliseconds.'
+
+        - uuid: b8102a39dfcb40828a174092bdc89107
+          name: 'ICMP jitter'
+          type: DEPENDENT
+          key: fping.jitter
+          delay: '0'
+          value_type: FLOAT
+          units: ms
+          master_item:
+            key: 'fping.probe["{HOST.CONN}",{$FPING_COUNT},{$FPING_INTERVAL},{$FPING_SIZE}]'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.jitter'
+          description: 'Latency variance (max RTT - min RTT) in milliseconds.'
+      macros:
+        - macro: '{$FPING_COUNT}'
+          value: '5'
+          description: 'Number of ICMP packets per probe cycle.'
+        - macro: '{$FPING_INTERVAL}'
+          value: '100'
+          description: 'Interval between packets in milliseconds.'
+        - macro: '{$FPING_SIZE}'
+          value: '56'
+          description: 'Packet payload size in bytes.'
+        - macro: '{$ICMP_LOSS_WARN}'
+          value: '20'
+          description: 'Packet loss percentage warning threshold.'
+        - macro: '{$ICMP_RTT_WARN}'
+          value: '150'
+          description: 'Average latency warning threshold in milliseconds.'
+      valuemaps:
+        - uuid: e2198031e4084f729f2140bbd0912101
+          name: 'Service state'
+          mappings:
+            - value: '0'
+              newvalue: Down
+            - value: '1'
+              newvalue: Up

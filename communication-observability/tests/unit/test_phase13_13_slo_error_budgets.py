@@ -4,7 +4,6 @@ Comprehensive unit test suite for Phase 13.13:
 SLI, SLO & Error Budget Multi-Burn-Rate Alerting.
 """
 
-import pytest
 from services.assurance.slo_burn_rate_engine import (
     BurnRateAlertLevel,
     SloBurnRateEngine,
@@ -32,7 +31,13 @@ def test_multidimensional_sli_pristine():
     """Verify pristine telemetry achieves 100% across Availability, Performance, and Quality."""
     evaluator = SLIEvaluationEngine()
     evaluator.register_slo(SLOSpecification("SVC-SIP-CARRIER", target_slo_percent=99.99))
-    evaluator.record_interval("SVC-SIP-CARRIER", duration_minutes=500.0, health_index=1.0, is_available=True, is_performance_met=True)
+    evaluator.record_interval(
+        "SVC-SIP-CARRIER",
+        duration_minutes=500.0,
+        health_index=1.0,
+        is_available=True,
+        is_performance_met=True,
+    )
 
     res = evaluator.evaluate_sli("SVC-SIP-CARRIER")
     assert res.availability_sli == 100.0
@@ -47,8 +52,12 @@ def test_missing_telemetry_penalizes_availability():
     evaluator = SLIEvaluationEngine()
     evaluator.register_slo(SLOSpecification("SVC-SIP-CARRIER", target_slo_percent=99.99))
     # 400 min good, 100 min missing/unknown
-    evaluator.record_interval("SVC-SIP-CARRIER", duration_minutes=400.0, health_index=1.0, is_available=True)
-    evaluator.record_interval("SVC-SIP-CARRIER", duration_minutes=100.0, health_index=0.0, is_unknown=True)
+    evaluator.record_interval(
+        "SVC-SIP-CARRIER", duration_minutes=400.0, health_index=1.0, is_available=True
+    )
+    evaluator.record_interval(
+        "SVC-SIP-CARRIER", duration_minutes=100.0, health_index=0.0, is_unknown=True
+    )
 
     res = evaluator.evaluate_sli("SVC-SIP-CARRIER")
     assert res.unknown_minutes == 100.0
@@ -61,7 +70,9 @@ def test_coverage_deficit_flagging():
     evaluator = SLIEvaluationEngine()
     evaluator.register_slo(SLOSpecification("SVC-SIP-CARRIER", target_slo_percent=99.99))
     # 60 min good, 40 min missing -> 60% coverage
-    evaluator.record_interval("SVC-SIP-CARRIER", duration_minutes=60.0, health_index=1.0, is_available=True)
+    evaluator.record_interval(
+        "SVC-SIP-CARRIER", duration_minutes=60.0, health_index=1.0, is_available=True
+    )
     evaluator.record_interval("SVC-SIP-CARRIER", duration_minutes=40.0, is_unknown=True)
 
     burn_engine = SloBurnRateEngine(sli_engine=evaluator)
@@ -74,7 +85,9 @@ def test_14_4x_burn_rate_critical_page():
     """Verify short window high burn rate triggers CRITICAL_PAGE alert."""
     evaluator = SLIEvaluationEngine()
     burn_engine = SloBurnRateEngine(sli_engine=evaluator)
-    evaluator.record_interval("SVC-SIP-CARRIER", duration_minutes=1000.0, health_index=1.0, is_available=True)
+    evaluator.record_interval(
+        "SVC-SIP-CARRIER", duration_minutes=1000.0, health_index=1.0, is_available=True
+    )
 
     # 1.0 min outage in 1h on 99.99% service = 166.7x burn rate
     alerts = burn_engine.evaluate_burn_rate_alerts(
@@ -91,7 +104,9 @@ def test_6_0x_burn_rate_warning_ticket():
     """Verify medium window sustained burn rate triggers WARNING_TICKET alert."""
     evaluator = SLIEvaluationEngine()
     burn_engine = SloBurnRateEngine(sli_engine=evaluator)
-    evaluator.record_interval("SVC-IVR-SELFSERVICE", duration_minutes=1000.0, health_index=1.0, is_available=True)
+    evaluator.record_interval(
+        "SVC-IVR-SELFSERVICE", duration_minutes=1000.0, health_index=1.0, is_available=True
+    )
 
     # 5.0 min outage in 6h on 99.80% service = 6.94x burn rate
     alerts = burn_engine.evaluate_burn_rate_alerts(
@@ -108,7 +123,9 @@ def test_nominal_quiescent_burn_rate():
     """Verify 0 burn rate alerts on zero outage minutes."""
     evaluator = SLIEvaluationEngine()
     burn_engine = SloBurnRateEngine(sli_engine=evaluator)
-    evaluator.record_interval("SVC-CORP-TELEPHONY", duration_minutes=1000.0, health_index=1.0, is_available=True)
+    evaluator.record_interval(
+        "SVC-CORP-TELEPHONY", duration_minutes=1000.0, health_index=1.0, is_available=True
+    )
 
     alerts = burn_engine.evaluate_burn_rate_alerts(
         service_id="SVC-CORP-TELEPHONY",
@@ -122,7 +139,9 @@ def test_time_to_exhaustion_calculation():
     """Verify time to exhaustion is positively calculated when burning budget."""
     evaluator = SLIEvaluationEngine()
     burn_engine = SloBurnRateEngine(sli_engine=evaluator)
-    evaluator.record_interval("SVC-SIP-CARRIER", duration_minutes=1000.0, health_index=1.0, is_available=True)
+    evaluator.record_interval(
+        "SVC-SIP-CARRIER", duration_minutes=1000.0, health_index=1.0, is_available=True
+    )
 
     alerts = burn_engine.evaluate_burn_rate_alerts(
         service_id="SVC-SIP-CARRIER",
@@ -137,8 +156,12 @@ def test_scheduled_maintenance_exclusion():
     """Verify scheduled maintenance minutes are tracked separately and excluded from outage minutes."""
     evaluator = SLIEvaluationEngine()
     evaluator.register_slo(SLOSpecification("SVC-WAN-CONNECTIVITY", target_slo_percent=99.95))
-    evaluator.record_interval("SVC-WAN-CONNECTIVITY", duration_minutes=120.0, health_index=0.0, in_maintenance=True)
-    evaluator.record_interval("SVC-WAN-CONNECTIVITY", duration_minutes=880.0, health_index=1.0, is_available=True)
+    evaluator.record_interval(
+        "SVC-WAN-CONNECTIVITY", duration_minutes=120.0, health_index=0.0, in_maintenance=True
+    )
+    evaluator.record_interval(
+        "SVC-WAN-CONNECTIVITY", duration_minutes=880.0, health_index=1.0, is_available=True
+    )
 
     res = evaluator.evaluate_sli("SVC-WAN-CONNECTIVITY")
     assert res.scheduled_maintenance_minutes == 120.0
@@ -149,4 +172,3 @@ def test_scheduled_maintenance_exclusion():
 def test_replay_telemetry_isolation():
     """Verify replayed telemetry classification strictly prevents live health establishment."""
     assert TelemetryQuality.REPLAYED.value == "REPLAYED"
-

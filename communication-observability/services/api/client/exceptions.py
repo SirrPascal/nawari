@@ -5,21 +5,25 @@ from typing import Any, Optional
 
 class ZabbixError(Exception):
     """Base exception for all Zabbix-related errors."""
+
     pass
 
 
 class ZabbixConnectionError(ZabbixError):
     """Raised when connection to Zabbix API cannot be established."""
+
     pass
 
 
 class ZabbixTimeoutError(ZabbixConnectionError):
     """Raised when request to Zabbix API times out."""
+
     pass
 
 
 class ZabbixAuthError(ZabbixError):
     """Raised when authentication with Zabbix API fails."""
+
     pass
 
 
@@ -36,10 +40,11 @@ class ZabbixAPIError(ZabbixError):
 
 class ZabbixNotFoundError(ZabbixAPIError):
     """Raised when a requested Zabbix entity is not found."""
+
     pass
 
 
 class ZabbixValidationError(ZabbixAPIError):
     """Raised when Zabbix rejects parameters due to validation failure."""
-    pass
 
+    pass

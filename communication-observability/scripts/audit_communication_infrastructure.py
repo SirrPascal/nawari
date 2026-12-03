@@ -22,10 +22,8 @@ import argparse
 import json
 import socket
 import subprocess
-import sys
 from datetime import datetime, timezone
-from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List
 
 COMM_TARGETS = [
     {
@@ -152,7 +150,7 @@ def test_tcp_port(ip: str, port: int, timeout: float = 1.0) -> bool:
 
 def test_icmp_ping(ip: str, timeout_sec: int = 1) -> bool:
     """Perform single-packet ICMP ping check."""
-    cmd = ["ping", "-c", "1", "-W", str(timeout_sec * 1000), ip]
+    ["ping", "-c", "1", "-W", str(timeout_sec * 1000), ip]
     # On macOS / BSD ping uses -W in milliseconds or -t for timeout
     try:
         res = subprocess.run(["ping", "-c", "1", "-t", str(timeout_sec), ip], capture_output=True)
@@ -162,7 +160,9 @@ def test_icmp_ping(ip: str, timeout_sec: int = 1) -> bool:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Audit Kenya Airways Communication Telemetry Reachability")
+    parser = argparse.ArgumentParser(
+        description="Audit Kenya Airways Communication Telemetry Reachability"
+    )
     parser.add_argument("--json", action="store_true", help="Output audit results as JSON")
     args = parser.parse_args()
 
@@ -200,22 +200,28 @@ def main() -> None:
             port_results.append({**p, "open": p_ok})
 
         status = "VERIFIED_LIVE" if ping_ok else "BLOCKED_L3_ROUTE"
-        results.append({
-            "name": target["name"],
-            "ip": target["ip"],
-            "category": target["category"],
-            "status": status,
-            "ping": ping_ok,
-            "ports": port_results,
-            "responsible": target["responsible"],
-            "prerequisite": target["prereq"],
-        })
+        results.append(
+            {
+                "name": target["name"],
+                "ip": target["ip"],
+                "category": target["category"],
+                "status": status,
+                "ping": ping_ok,
+                "ports": port_results,
+                "responsible": target["responsible"],
+                "prerequisite": target["prereq"],
+            }
+        )
 
         print(f"Target: {target['name']} ({target['ip']})")
         print(f"  Category:      {target['category']}")
-        print(f"  L3 Reachable:  {'YES' if ping_ok else 'NO (Requires L3 static route / IPsec tunnel)'}")
+        print(
+            f"  L3 Reachable:  {'YES' if ping_ok else 'NO (Requires L3 static route / IPsec tunnel)'}"
+        )
         for pr in port_results:
-            print(f"  Port {pr['protocol']} {pr['port']:<5} ({pr['service']}): {'OPEN' if pr['open'] else 'BLOCKED'}")
+            print(
+                f"  Port {pr['protocol']} {pr['port']:<5} ({pr['service']}): {'OPEN' if pr['open'] else 'BLOCKED'}"
+            )
         print(f"  Action Owner:  {target['responsible']}")
         print(f"  Prerequisite:  {target['prereq']}")
         print("-" * 80)
@@ -228,4 +234,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-

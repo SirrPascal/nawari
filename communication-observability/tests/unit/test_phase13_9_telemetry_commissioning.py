@@ -20,14 +20,14 @@ Validates:
 from __future__ import annotations
 
 import json
-import os
 import subprocess
 from pathlib import Path
-import pytest
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 SENTRA_ROOT = Path("/Users/madeira/Desktop/Projects/sentra")
-SNAPSHOT_FILE = PROJECT_ROOT / "provisioning/zabbix/snapshots/phase13_9_telemetry_commissioning_evidence.json"
+SNAPSHOT_FILE = (
+    PROJECT_ROOT / "provisioning/zabbix/snapshots/phase13_9_telemetry_commissioning_evidence.json"
+)
 
 
 def test_01_environment_safety_and_baseline():
@@ -39,7 +39,9 @@ def test_01_environment_safety_and_baseline():
         text=True,
         check=True,
     )
-    assert res_sentra.stdout.strip() == "9970404", f"Sentra repository modified! HEAD: {res_sentra.stdout.strip()}"
+    assert res_sentra.stdout.strip() == "9970404", (
+        f"Sentra repository modified! HEAD: {res_sentra.stdout.strip()}"
+    )
 
     res_status = subprocess.run(
         ["git", "status", "--porcelain"],
@@ -54,9 +56,19 @@ def test_01_environment_safety_and_baseline():
 def test_02_direct_snmpv2c_queries():
     """Verify direct SNMPv2c query against representative mock agent."""
     cmd = [
-        "docker", "exec", "nawari-mock-snmp",
-        "snmpget", "-v2c", "-c", "public", "-t", "1", "-r", "1",
-        "127.0.0.1:161", ".1.3.6.1.2.1.1.1.0"
+        "docker",
+        "exec",
+        "nawari-mock-snmp",
+        "snmpget",
+        "-v2c",
+        "-c",
+        "public",
+        "-t",
+        "1",
+        "-r",
+        "1",
+        "127.0.0.1:161",
+        ".1.3.6.1.2.1.1.1.0",
     ]
     res = subprocess.run(cmd, capture_output=True, text=True, timeout=5)
     assert res.returncode == 0, f"SNMPv2c query failed: {res.stderr}"
@@ -67,16 +79,29 @@ def test_02_direct_snmpv2c_queries():
 def test_03_direct_snmpv3_authpriv_queries():
     """Verify direct SNMPv3 authPriv query using SHA-256 and AES encryption."""
     cmd = [
-        "docker", "exec", "nawari-mock-snmp",
-        "snmpget", "-v3",
-        "-u", "Admin_sha256",
-        "-l", "authPriv",
-        "-a", "SHA-256",
-        "-A", "sbce_secret_auth_pass",
-        "-x", "AES",
-        "-X", "sbce_secret_priv_pass",
-        "-t", "1", "-r", "1",
-        "127.0.0.1:161", ".1.3.6.1.2.1.1.1.0"
+        "docker",
+        "exec",
+        "nawari-mock-snmp",
+        "snmpget",
+        "-v3",
+        "-u",
+        "Admin_sha256",
+        "-l",
+        "authPriv",
+        "-a",
+        "SHA-256",
+        "-A",
+        "sbce_secret_auth_pass",
+        "-x",
+        "AES",
+        "-X",
+        "sbce_secret_priv_pass",
+        "-t",
+        "1",
+        "-r",
+        "1",
+        "127.0.0.1:161",
+        ".1.3.6.1.2.1.1.1.0",
     ]
     res = subprocess.run(cmd, capture_output=True, text=True, timeout=5)
     assert res.returncode == 0, f"SNMPv3 authPriv query failed: {res.stderr}"
@@ -87,13 +112,23 @@ def test_03_direct_snmpv3_authpriv_queries():
 def test_04_interface_64bit_hc_counters_and_rate_math():
     """Verify 64-bit HC counters exist and throughput rate calculation logic."""
     cmd = [
-        "docker", "exec", "nawari-mock-snmp",
-        "snmpwalk", "-v2c", "-c", "public", "-t", "1", "-r", "1",
-        "127.0.0.1:161", ".1.3.6.1.2.1.31.1.1.1.6"
+        "docker",
+        "exec",
+        "nawari-mock-snmp",
+        "snmpwalk",
+        "-v2c",
+        "-c",
+        "public",
+        "-t",
+        "1",
+        "-r",
+        "1",
+        "127.0.0.1:161",
+        ".1.3.6.1.2.1.31.1.1.1.6",
     ]
     res = subprocess.run(cmd, capture_output=True, text=True, timeout=5)
     assert res.returncode == 0
-    lines = [l for l in res.stdout.splitlines() if "Counter64:" in l]
+    lines = [line for line in res.stdout.splitlines() if "Counter64:" in line]
     assert len(lines) >= 10, f"Expected at least 10 64-bit interface counters, got {len(lines)}"
 
     # Rate math verification: (delta_octets * 8) / elapsed_seconds = bps
@@ -138,10 +173,14 @@ def test_06_production_target_reachability_classification():
         data = json.load(f)
 
     targets = data.get("production_target_reachability", [])
-    assert len(targets) >= 10, f"Expected at least 10 audited production targets, got {len(targets)}"
+    assert len(targets) >= 10, (
+        f"Expected at least 10 audited production targets, got {len(targets)}"
+    )
 
     blocked_targets = [t for t in targets if t["connectivity_status"] == "BLOCKED_ACCESS"]
-    assert len(blocked_targets) >= 8, f"Expected at least 8 off-net blocked targets, got {len(blocked_targets)}"
+    assert len(blocked_targets) >= 8, (
+        f"Expected at least 8 off-net blocked targets, got {len(blocked_targets)}"
+    )
 
     for b in blocked_targets:
         assert "BLOCKED_ACCESS" in b["connectivity_status"]
@@ -169,8 +208,12 @@ def test_07_gated_metrics_isolation():
         desc = tr["description"].lower()
         expr = tr["expression"].lower()
         for token in gated_tokens:
-            assert token not in desc, f"Found active trigger for gated metric token '{token}': {tr['description']}"
-            assert token not in expr, f"Found active expression for gated metric token '{token}': {tr['expression']}"
+            assert token not in desc, (
+                f"Found active trigger for gated metric token '{token}': {tr['description']}"
+            )
+            assert token not in expr, (
+                f"Found active expression for gated metric token '{token}': {tr['expression']}"
+            )
 
 
 def test_08_avaya_cm_mib_semantic_compliance():
@@ -181,7 +224,13 @@ def test_08_avaya_cm_mib_semantic_compliance():
     client = ZabbixClient(ZabbixSettings())
     client.connect()
 
-    hosts = client.call("host.get", {"filter": {"host": "avaya-cm-01"}, "selectItems": ["itemid", "name", "key_", "snmp_oid", "delay"]})
+    hosts = client.call(
+        "host.get",
+        {
+            "filter": {"host": "avaya-cm-01"},
+            "selectItems": ["itemid", "name", "key_", "snmp_oid", "delay"],
+        },
+    )
     assert len(hosts) == 1
     cm_items = hosts[0].get("items", [])
 
@@ -205,12 +254,17 @@ def test_09_g450_discrete_thermal_event_model():
     client = ZabbixClient(ZabbixSettings())
     client.connect()
 
-    hosts = client.call("host.get", {"filter": {"host": "avaya-g450-01"}, "selectItems": ["itemid", "name", "key_", "type"]})
+    hosts = client.call(
+        "host.get",
+        {"filter": {"host": "avaya-g450-01"}, "selectItems": ["itemid", "name", "key_", "type"]},
+    )
     assert len(hosts) == 1
     items = hosts[0].get("items", [])
-    
+
     # Confirm no analog temperature item exists
-    temp_analog = [i for i in items if "temperature.celsius" in i["key_"] or "temperature.val" in i["key_"]]
+    temp_analog = [
+        i for i in items if "temperature.celsius" in i["key_"] or "temperature.val" in i["key_"]
+    ]
     assert len(temp_analog) == 0, "Discovered illegal analog temperature gauge on G450!"
 
 
@@ -227,4 +281,3 @@ def test_10_evidence_manifest_integrity():
     assert "telemetry_status_distribution" in meta
     assert "snmp_query_evidence" in data
     assert "production_target_reachability" in data
-

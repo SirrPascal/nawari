@@ -172,4 +172,3 @@ def test_voice_incident_when_physical_path_is_nominal(voice_network_topology: To
     assert res["has_topological_root_cause"] is False
     assert res["confidence"] == 0.75
     assert "nominal" in res["diagnostic"]
-

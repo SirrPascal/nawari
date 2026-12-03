@@ -6,7 +6,7 @@ Enriches network and endpoint assets with enterprise location, criticality, and 
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Dict, Any, Optional
+from typing import Dict, Any
 
 from services.integrations.base_adapter import BaseEnterpriseAdapter, AdapterResult
 
@@ -89,4 +89,6 @@ class CMDBAdapter(BaseEnterpriseAdapter):
                 "criticality": "TIER_3_OFFICE",
             }
 
-        return self.execute_with_resilience("get_asset_metadata", _do_lookup, idempotency_key=idempotency_key)
+        return self.execute_with_resilience(
+            "get_asset_metadata", _do_lookup, idempotency_key=idempotency_key
+        )

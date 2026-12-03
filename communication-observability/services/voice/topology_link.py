@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Any, Optional
+from typing import Any
 
 from services.topology.graph import TopologyGraph
 from services.topology.models import TopologyChange
@@ -85,4 +85,3 @@ class VoiceTopologyLink:
             "correlated_changes": [],
             "diagnostic": "All physical transit links and switch ports on call path are nominal; root cause is likely station state or carrier trunk.",
         }
-

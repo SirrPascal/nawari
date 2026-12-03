@@ -177,4 +177,3 @@ class Host:
     def __post_init__(self):
         if not self.name:
             self.name = self.host
-

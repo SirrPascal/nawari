@@ -237,7 +237,9 @@ def test_dashboard_operational_query_rendering_scenarios():
     assert e["is_error"] is False
 
     # 3. Stale State
-    s = simulate_grafana_query_rendering(panel, DashboardOperationalState.STALE, {"telemetry_age_seconds": 420})
+    s = simulate_grafana_query_rendering(
+        panel, DashboardOperationalState.STALE, {"telemetry_age_seconds": 420}
+    )
     assert s["status_color"] == "dark-orange"
     assert "STALE" in s["display_value"]
     assert s["alert_level"] == "WARNING"
@@ -249,18 +251,24 @@ def test_dashboard_operational_query_rendering_scenarios():
     assert u["display_value"] == "DATASOURCE_UNAVAILABLE"
 
     # 5. Active P1 Incident
-    p = simulate_grafana_query_rendering(panel, DashboardOperationalState.ACTIVE_P1, {"p1_count": 2, "service": "SVC-DCS-GLOBAL"})
+    p = simulate_grafana_query_rendering(
+        panel, DashboardOperationalState.ACTIVE_P1, {"p1_count": 2, "service": "SVC-DCS-GLOBAL"}
+    )
     assert p["status_color"] == "super-dark-red"
     assert p["alert_level"] == "CRITICAL"
     assert "ACTIVE P1" in p["display_value"]
 
     # 6. DLQ Backlog
-    d = simulate_grafana_query_rendering(panel, DashboardOperationalState.DLQ_BACKLOG, {"dlq_count": 2500})
+    d = simulate_grafana_query_rendering(
+        panel, DashboardOperationalState.DLQ_BACKLOG, {"dlq_count": 2500}
+    )
     assert d["status_color"] == "dark-orange"
     assert d["alert_level"] == "HIGH"
     assert "2500 DLQ RECORDS" in d["display_value"]
 
     # 7. Pending Approval State
-    a = simulate_grafana_query_rendering(panel, DashboardOperationalState.PENDING_APPROVAL, {"action_id": "ACT-WAN-FAILOVER-01"})
+    a = simulate_grafana_query_rendering(
+        panel, DashboardOperationalState.PENDING_APPROVAL, {"action_id": "ACT-WAN-FAILOVER-01"}
+    )
     assert a["status_color"] == "semi-dark-blue"
     assert "APPROVAL REQUIRED" in a["display_value"]

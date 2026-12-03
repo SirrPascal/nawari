@@ -3,8 +3,7 @@
 from __future__ import annotations
 
 import logging
-import socket
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, Optional
 
 from services.endpoint.models import PathTelemetry
 from services.endpoint.os_platform import get_platform_adapter
@@ -114,4 +113,3 @@ class ParisTraceroute:
         while s >> 16:
             s = (s & 0xFFFF) + (s >> 16)
         return ~s & 0xFFFF
-

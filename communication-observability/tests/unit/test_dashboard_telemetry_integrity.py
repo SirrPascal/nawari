@@ -15,7 +15,6 @@ Automated test suite for Nawari Dashboard Telemetry Integrity and Domain Separat
 
 import json
 from pathlib import Path
-import pytest
 import yaml
 
 ROOT_DIR = Path(__file__).resolve().parent.parent.parent
@@ -40,7 +39,7 @@ EXPECTED_NETWORK_DASHBOARDS = {
     "nawari_incident_operations.json",
     "nawari_service_catalog_sla.json",
     "nawari_controlled_operations.json",
-    "nawari_predictive_intelligence.json"
+    "nawari_predictive_intelligence.json",
 }
 
 EXPECTED_COMM_DASHBOARDS = {
@@ -54,7 +53,7 @@ EXPECTED_COMM_DASHBOARDS = {
     "nawari_sip_trunks_signaling.json",
     "nawari-voice-service-assurance.json",
     "nawari_voice_intelligence.json",
-    "endpoint_voice_correlation.json"
+    "endpoint_voice_correlation.json",
 }
 
 
@@ -68,15 +67,22 @@ def test_domain_folder_structure_and_provisioning():
     assert len(providers) == 2, "Must declare exactly 2 Grafana dashboard providers"
 
     prov_map = {p["folderUid"]: p for p in providers}
-    assert "nawari-network-obs" in prov_map, "Network Observability provider must have UID nawari-network-obs"
-    assert "nawari-comm-obs" in prov_map, "Communication Observability provider must have UID nawari-comm-obs"
+    assert "nawari-network-obs" in prov_map, (
+        "Network Observability provider must have UID nawari-network-obs"
+    )
+    assert "nawari-comm-obs" in prov_map, (
+        "Communication Observability provider must have UID nawari-comm-obs"
+    )
 
     net_prov = prov_map["nawari-network-obs"]
     assert net_prov["folder"] == "Nawari / Network Observability"
     assert "network_observability" in net_prov["options"]["path"]
 
     comm_prov = prov_map["nawari-comm-obs"]
-    assert comm_prov["folder"] in ["Nawari / Communication Observability", "Voice & Communications Observability"]
+    assert comm_prov["folder"] in [
+        "Nawari / Communication Observability",
+        "Voice & Communications Observability",
+    ]
     assert "communication_observability" in comm_prov["options"]["path"]
 
     # Verify physical directories and files
@@ -84,10 +90,14 @@ def test_domain_folder_structure_and_provisioning():
     assert COMM_OBS_DIR.is_dir()
 
     actual_net_files = {p.name for p in NETWORK_OBS_DIR.glob("*.json")}
-    assert actual_net_files == EXPECTED_NETWORK_DASHBOARDS, f"Mismatch in network dashboards: {actual_net_files ^ EXPECTED_NETWORK_DASHBOARDS}"
+    assert actual_net_files == EXPECTED_NETWORK_DASHBOARDS, (
+        f"Mismatch in network dashboards: {actual_net_files ^ EXPECTED_NETWORK_DASHBOARDS}"
+    )
 
     actual_comm_files = {p.name for p in COMM_OBS_DIR.glob("*.json")}
-    assert actual_comm_files == EXPECTED_COMM_DASHBOARDS, f"Mismatch in communication dashboards: {actual_comm_files ^ EXPECTED_COMM_DASHBOARDS}"
+    assert actual_comm_files == EXPECTED_COMM_DASHBOARDS, (
+        f"Mismatch in communication dashboards: {actual_comm_files ^ EXPECTED_COMM_DASHBOARDS}"
+    )
 
     # Verify root symlinks for backwards compatibility
     for fname in EXPECTED_NETWORK_DASHBOARDS | EXPECTED_COMM_DASHBOARDS:
@@ -118,8 +128,12 @@ def test_mandatory_panel_descriptions_100_percent_coverage():
             if not desc or len(desc.strip()) < 15:
                 missing_descriptions.append(f"{dash_path.name} -> ID {p.get('id')} ({title})")
 
-    assert total_vis_panels in (201, 205, 207), f"Expected 201, 205, or 207 visualization panels, got {total_vis_panels}"
-    assert len(missing_descriptions) == 0, f"Missing descriptions on {len(missing_descriptions)} panels: {missing_descriptions}"
+    assert total_vis_panels in (201, 205, 207), (
+        f"Expected 201, 205, or 207 visualization panels, got {total_vis_panels}"
+    )
+    assert len(missing_descriptions) == 0, (
+        f"Missing descriptions on {len(missing_descriptions)} panels: {missing_descriptions}"
+    )
 
 
 def test_telemetry_integrity_and_null_preservation():
@@ -137,13 +151,17 @@ def test_telemetry_integrity_and_null_preservation():
 
             # Check legacy nullPointMode
             if p.get("nullPointMode") == "null as zero":
-                violations.append(f"{dash_path.name} -> ID {p.get('id')}: nullPointMode is 'null as zero'")
+                violations.append(
+                    f"{dash_path.name} -> ID {p.get('id')}: nullPointMode is 'null as zero'"
+                )
 
             # Check transformations that replace null with 0
             for t in p.get("transformations", []):
                 t_str = json.dumps(t).lower()
                 if "null" in t_str and "0" in t_str:
-                    violations.append(f"{dash_path.name} -> ID {p.get('id')}: transformation converts null to zero: {t}")
+                    violations.append(
+                        f"{dash_path.name} -> ID {p.get('id')}: transformation converts null to zero: {t}"
+                    )
 
     assert len(violations) == 0, f"Found null-as-zero violations: {violations}"
 
@@ -162,8 +180,12 @@ def test_communication_signaling_vs_media_separation():
     assert 11 in panels, "Panel 11 (SIP Trunk Registration Status) must exist"
     p11 = panels[11]
     assert "[REAL — ZABBIX]" in p11["title"]
-    assert "layer-5" in p11["description"].lower() or "reachability only" in p11["description"].lower()
-    assert "not guarantee" in p11["description"].lower() or "not prove" in p11["description"].lower()
+    assert (
+        "layer-5" in p11["description"].lower() or "reachability only" in p11["description"].lower()
+    )
+    assert (
+        "not guarantee" in p11["description"].lower() or "not prove" in p11["description"].lower()
+    )
 
     # 2. Panel 14: Real-call MOS uninstrumented indicator
     assert 14 in panels, "Panel 14 (Real-Call MOS) must exist"
@@ -207,8 +229,14 @@ def test_avaya_cm_zabbix_template_safety_constraints():
     for item in items:
         delay = item.get("delay", "")
         # For Avaya CM IP Voice statistics and alarms, delay must be at least 1h or 3600s
-        if "avCmMeas" in item.get("snmp_oid", "") or "avCmAlarms" in item.get("snmp_oid", "") or "Voice Hourly Stats" in str(item.get("tags", [])):
-            assert delay in ("1h", "3600s", "3600"), f"IP Voice Item {item.get('name')} delay '{delay}' violates >= 1h polling limit"
+        if (
+            "avCmMeas" in item.get("snmp_oid", "")
+            or "avCmAlarms" in item.get("snmp_oid", "")
+            or "Voice Hourly Stats" in str(item.get("tags", []))
+        ):
+            assert delay in ("1h", "3600s", "3600"), (
+                f"IP Voice Item {item.get('name')} delay '{delay}' violates >= 1h polling limit"
+            )
 
     desc = cm_tmpl.get("description", "")
     assert "avCmMeasIpVoStatHrData" in desc or "avCmMeasIpVoStatSumDataLstHrTable" in desc
@@ -252,7 +280,7 @@ def test_machine_readable_metric_catalogue_validity():
                 "APPLICATION_DERIVED",
                 "CORRELATED_ANALYTICS",
                 "PREDICTIVE_STATISTICAL",
-                "SERVICE_ASSURANCE_SLI"
+                "SERVICE_ASSURANCE_SLI",
             )
             assert "spanNulls: False" in p.get("null_handling")
 
@@ -264,8 +292,12 @@ def test_sip_production_positive_filtering():
         v_data = json.load(f)
     p10 = next(p for p in v_data.get("panels", []) if p.get("id") == 10)
     sql10 = p10["targets"][0]["rawSql"]
-    assert "nawari-avaya-sbce-prod" in sql10, "Panel 10 must positively require nawari-avaya-sbce-prod"
-    assert "nawari-avaya-span-prod" in sql10, "Panel 10 must positively require nawari-avaya-span-prod"
+    assert "nawari-avaya-sbce-prod" in sql10, (
+        "Panel 10 must positively require nawari-avaya-sbce-prod"
+    )
+    assert "nawari-avaya-span-prod" in sql10, (
+        "Panel 10 must positively require nawari-avaya-span-prod"
+    )
     assert "10.2.156.%" in sql10, "Panel 10 must require voice subnet IP range"
     assert "!= 'nawari-avtest-lab'" not in sql10, "Panel 10 must NOT rely on negative exclusion"
 
@@ -274,15 +306,21 @@ def test_sip_production_positive_filtering():
         t_data = json.load(f)
     p14 = next(p for p in t_data.get("panels", []) if p.get("id") == 14)
     sql14 = p14["targets"][0]["rawSql"]
-    assert "nawari-avaya-sbce-prod" in sql14, "Panel 14 must positively require nawari-avaya-sbce-prod"
-    assert "nawari-avaya-span-prod" in sql14, "Panel 14 must positively require nawari-avaya-span-prod"
+    assert "nawari-avaya-sbce-prod" in sql14, (
+        "Panel 14 must positively require nawari-avaya-sbce-prod"
+    )
+    assert "nawari-avaya-span-prod" in sql14, (
+        "Panel 14 must positively require nawari-avaya-span-prod"
+    )
     assert "10.2.156.%" in sql14, "Panel 14 must require voice subnet IP range"
     assert "!= 'nawari-avtest-lab'" not in sql14, "Panel 14 must NOT rely on negative exclusion"
 
 
 def test_solarwinds_syslog_volume_panel_integrity():
     """Verify SolarWinds log dashboard has distinct 1h and 24h volume panels and never conflates them."""
-    sw_dash_path = ROOT_DIR.parent / "network observability/dashboards/solarwinds_cisco_logs_events.json"
+    sw_dash_path = (
+        ROOT_DIR.parent / "network observability/dashboards/solarwinds_cisco_logs_events.json"
+    )
     with open(sw_dash_path) as f:
         sw_data = json.load(f)
 

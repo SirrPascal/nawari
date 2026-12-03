@@ -69,16 +69,20 @@ class GatewayRequestHandler(BaseHTTPRequestHandler):
             stats = self.gateway.get_stats()
             self._send_json_response(HTTPStatus.OK, stats)
         else:
-            self._send_json_response(HTTPStatus.NOT_FOUND, {"error": f"Endpoint not found: {self.path}"})
+            self._send_json_response(
+                HTTPStatus.NOT_FOUND, {"error": f"Endpoint not found: {self.path}"}
+            )
 
     def do_POST(self) -> None:
         """Route POST requests: /api/v1/telemetry and /api/v1/telemetry/replay."""
         # 0. Backpressure / Congestion Guard (Workstream 8F)
         if self.gateway.is_congested():
-            body = json.dumps({
-                "error": "Gateway ingestion queue is backpressured; spool telemetry locally and retry",
-                "retry_after": self.gateway.config.retry_after_seconds,
-            }).encode("utf-8")
+            body = json.dumps(
+                {
+                    "error": "Gateway ingestion queue is backpressured; spool telemetry locally and retry",
+                    "retry_after": self.gateway.config.retry_after_seconds,
+                }
+            ).encode("utf-8")
             self.send_response(HTTPStatus.TOO_MANY_REQUESTS)
             self.send_header("Content-Type", "application/json")
             self.send_header("Retry-After", str(self.gateway.config.retry_after_seconds))
@@ -99,17 +103,23 @@ class GatewayRequestHandler(BaseHTTPRequestHandler):
         try:
             content_length = int(self.headers.get("Content-Length", "0"))
         except ValueError:
-            self._send_json_response(HTTPStatus.BAD_REQUEST, {"error": "Invalid Content-Length header"})
+            self._send_json_response(
+                HTTPStatus.BAD_REQUEST, {"error": "Invalid Content-Length header"}
+            )
             return
 
         if content_length < 0:
-            self._send_json_response(HTTPStatus.BAD_REQUEST, {"error": "Invalid Content-Length header"})
+            self._send_json_response(
+                HTTPStatus.BAD_REQUEST, {"error": "Invalid Content-Length header"}
+            )
             return
 
         if content_length > self.gateway.config.max_payload_bytes:
             self._send_json_response(
                 HTTPStatus.REQUEST_ENTITY_TOO_LARGE,
-                {"error": f"Payload size exceeds maximum limit of {self.gateway.config.max_payload_bytes} bytes"},
+                {
+                    "error": f"Payload size exceeds maximum limit of {self.gateway.config.max_payload_bytes} bytes"
+                },
             )
             return
 
@@ -123,7 +133,9 @@ class GatewayRequestHandler(BaseHTTPRequestHandler):
             elif self.path == "/api/v1/telemetry/replay":
                 self._handle_replay_post(body)
             else:
-                self._send_json_response(HTTPStatus.NOT_FOUND, {"error": f"Endpoint not found: {self.path}"})
+                self._send_json_response(
+                    HTTPStatus.NOT_FOUND, {"error": f"Endpoint not found: {self.path}"}
+                )
         finally:
             self.gateway.decrement_queue_depth()
 
@@ -133,7 +145,9 @@ class GatewayRequestHandler(BaseHTTPRequestHandler):
             identifier = record_id(payload)
             report = self._decode_report(payload)
         except (AttributeError, KeyError, TypeError, ValueError, OverflowError):
-            self._send_json_response(HTTPStatus.BAD_REQUEST, {"error": "Malformed telemetry report"})
+            self._send_json_response(
+                HTTPStatus.BAD_REQUEST, {"error": "Malformed telemetry report"}
+            )
             return
 
         error = self._validation_error(report, replay=False)
@@ -174,13 +188,21 @@ class GatewayRequestHandler(BaseHTTPRequestHandler):
             config.environment == TelemetricEnvironment.MOCK_SIMULATED
             and report.metadata.environment == TelemetricEnvironment.PHYSICAL_PRODUCTION
         ):
-            return HTTPStatus.FORBIDDEN, "Anti-spoofing guard: production provenance is not allowed."
+            return (
+                HTTPStatus.FORBIDDEN,
+                "Anti-spoofing guard: production provenance is not allowed.",
+            )
         if report.metadata.agent_version not in config.allowed_agent_versions:
             return HTTPStatus.BAD_REQUEST, "Unsupported agent version."
         if config.enforce_replay_guard:
             age = time.time() - report.metadata.timestamp_ns / 1e9
-            if age < -config.max_clock_skew_seconds or (not replay and age > config.max_clock_skew_seconds):
-                return HTTPStatus.BAD_REQUEST, "Replay/Timestamp guard: acquisition timestamp exceeds allowed clock skew."
+            if age < -config.max_clock_skew_seconds or (
+                not replay and age > config.max_clock_skew_seconds
+            ):
+                return (
+                    HTTPStatus.BAD_REQUEST,
+                    "Replay/Timestamp guard: acquisition timestamp exceeds allowed clock skew.",
+                )
         return None
 
     def _handle_replay_post(self, body: bytes) -> None:
@@ -188,7 +210,11 @@ class GatewayRequestHandler(BaseHTTPRequestHandler):
             payload = json.loads(body)
             reports = payload.get("reports") if isinstance(payload, dict) else payload
             version = payload.get("receipt_version") if isinstance(payload, dict) else None
-            if not isinstance(reports, list) or not reports or (version is not None and version != RECEIPT_VERSION):
+            if (
+                not isinstance(reports, list)
+                or not reports
+                or (version is not None and version != RECEIPT_VERSION)
+            ):
                 raise ValueError("Invalid batch or receipt version")
         except (TypeError, ValueError):
             self._send_json_response(HTTPStatus.BAD_REQUEST, {"error": "Malformed replay batch"})
@@ -211,14 +237,18 @@ class GatewayRequestHandler(BaseHTTPRequestHandler):
                 if self._validation_error(report, replay=True):
                     receipts[identifier] = REJECTED
                 else:
-                    receipts[identifier], _ = self.gateway.deliver_report(identifier, report, received_at)
+                    receipts[identifier], _ = self.gateway.deliver_report(
+                        identifier, report, received_at
+                    )
             if receipts[identifier] == TARGET_ACCEPTED:
                 replayed_count += 1
 
         # Count-only clients can safely delete their prefix only when the entire batch succeeds.
         all_accepted = replayed_count == len(reports)
         self._send_json_response(
-            HTTPStatus.OK if version == RECEIPT_VERSION or all_accepted else HTTPStatus.SERVICE_UNAVAILABLE,
+            HTTPStatus.OK
+            if version == RECEIPT_VERSION or all_accepted
+            else HTTPStatus.SERVICE_UNAVAILABLE,
             {
                 "status": "ACCEPTED" if all_accepted else "INCOMPLETE",
                 "receipt_version": RECEIPT_VERSION,
@@ -242,7 +272,9 @@ class IngestionGatewayServer:
             host=self.config.zabbix_server_host,
             port=self.config.zabbix_server_port,
         )
-        self._receipts = DeliveryReceipts(self.config.receipt_db_path, self.config.max_delivery_receipts)
+        self._receipts = DeliveryReceipts(
+            self.config.receipt_db_path, self.config.max_delivery_receipts
+        )
         self._httpd: Optional[ThreadingHTTPServer] = None
         self._thread: Optional[threading.Thread] = None
         self._start_time: float = 0.0

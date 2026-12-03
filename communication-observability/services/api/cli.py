@@ -9,10 +9,7 @@ from services.api.config import get_settings
 from services.api.provisioning.reconciler import Reconciler
 from services.api.provisioning.schema import load_desired_state_from_dir
 
-logging.basicConfig(
-    level=logging.INFO,
-    format="%(asctime)s [%(levelname)s] %(name)s: %(message)s"
-)
+logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(name)s: %(message)s")
 logger = logging.getLogger("nawari.cli")
 
 
@@ -74,7 +71,7 @@ def cmd_apply(args) -> int:
         client.connect()
         state = load_desired_state_from_dir(settings.provisioning_dir)
         reconciler = Reconciler(client)
-        
+
         # Pass 1: Apply changes
         report1 = reconciler.apply(state)
         print("\n" + report1.render_text() + "\n")
@@ -98,8 +95,7 @@ def cmd_apply(args) -> int:
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        prog="nawari",
-        description="Nawari Observability & Configuration Engine"
+        prog="nawari", description="Nawari Observability & Configuration Engine"
     )
     subparsers = parser.add_subparsers(dest="command", required=True)
 
@@ -124,4 +120,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-

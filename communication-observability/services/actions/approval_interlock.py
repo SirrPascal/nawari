@@ -11,9 +11,8 @@ import hashlib
 import hmac
 import time
 import uuid
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from enum import Enum
-from typing import Optional
 
 from services.actions.action_framework import ActionRiskTier, ActionState, OperationalAction
 
@@ -75,7 +74,9 @@ class ApprovalInterlockEngine:
         nonce: str,
         expires_at: float,
     ) -> str:
-        msg = f"{action_id}:{incident_id}:{playbook_name}:{playbook_version}:{target_entity}:{parameters_hash}:{operator_id}:{role}:{nonce}:{expires_at}".encode("utf-8")
+        msg = f"{action_id}:{incident_id}:{playbook_name}:{playbook_version}:{target_entity}:{parameters_hash}:{operator_id}:{role}:{nonce}:{expires_at}".encode(
+            "utf-8"
+        )
         return hmac.new(self.secret, msg, hashlib.sha256).hexdigest()
 
     def issue_token(
@@ -181,7 +182,9 @@ class ApprovalInterlockEngine:
         if action.risk_tier == ActionRiskTier.LOW_RISK:
             self._consume_token(token)
             action.approver_ids.append(token.operator_id)
-            action.transition_to(ActionState.APPROVED, f"Approved by {token.operator_id} ({token.role.value})")
+            action.transition_to(
+                ActionState.APPROVED, f"Approved by {token.operator_id} ({token.role.value})"
+            )
             return True, "AUTHORIZED"
 
         elif action.risk_tier == ActionRiskTier.MODERATE_RISK:
@@ -193,21 +196,32 @@ class ApprovalInterlockEngine:
                 OperatorRole.CHIEF_INFORMATION_OFFICER,
             }
             if token.role not in permitted_roles:
-                return False, f"ROLE_UNAUTHORIZED_FOR_MODERATE_RISK: requires NOC_LEAD or higher, got {token.role.value}"
+                return (
+                    False,
+                    f"ROLE_UNAUTHORIZED_FOR_MODERATE_RISK: requires NOC_LEAD or higher, got {token.role.value}",
+                )
 
             self._consume_token(token)
             action.approver_ids.append(token.operator_id)
-            action.transition_to(ActionState.APPROVED, f"Approved by {token.operator_id} ({token.role.value})")
+            action.transition_to(
+                ActionState.APPROVED, f"Approved by {token.operator_id} ({token.role.value})"
+            )
             return True, "AUTHORIZED"
 
         elif action.risk_tier == ActionRiskTier.HIGH_RISK:
             # High-risk requires Two-Person Rule: Proposer cannot approve own mutation!
             if token.operator_id == action.proposer_id:
-                return False, "TWO_PERSON_RULE_VIOLATION: proposer cannot approve own high-risk mutation"
+                return (
+                    False,
+                    "TWO_PERSON_RULE_VIOLATION: proposer cannot approve own high-risk mutation",
+                )
 
             # Check if this operator has already approved this action (same operator approves twice rejected!)
             if token.operator_id in action.approver_ids:
-                return False, "SAME_OPERATOR_APPROVES_TWICE: high-risk action requires two distinct authenticated identities"
+                return (
+                    False,
+                    "SAME_OPERATOR_APPROVES_TWICE: high-risk action requires two distinct authenticated identities",
+                )
 
             permitted_roles = {
                 OperatorRole.NOC_MANAGER,
@@ -215,7 +229,10 @@ class ApprovalInterlockEngine:
                 OperatorRole.CHIEF_INFORMATION_OFFICER,
             }
             if token.role not in permitted_roles:
-                return False, f"ROLE_UNAUTHORIZED_FOR_HIGH_RISK: requires NOC_MANAGER or Telecom Head, got {token.role.value}"
+                return (
+                    False,
+                    f"ROLE_UNAUTHORIZED_FOR_HIGH_RISK: requires NOC_MANAGER or Telecom Head, got {token.role.value}",
+                )
 
             self._consume_token(token)
             action.approver_ids.append(token.operator_id)

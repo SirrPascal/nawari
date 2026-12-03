@@ -1,6 +1,5 @@
 """Desired-state schema and YAML parser for Nawari monitoring declarations."""
 
-import os
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Optional

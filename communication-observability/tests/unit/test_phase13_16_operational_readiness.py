@@ -7,7 +7,6 @@ Operational Readiness & Production Handover.
 import json
 import subprocess
 from pathlib import Path
-import pytest
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 SNAPSHOTS_DIR = PROJECT_ROOT / "provisioning/zabbix/snapshots"
@@ -37,9 +36,21 @@ def test_handover_all_snapshots_exist():
 
 def test_sentra_isolation_clean_main():
     """Verify Sentra repository is completely isolated and clean on main at commit 9970404."""
-    rev = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=SENTRA_ROOT, capture_output=True, text=True, check=True).stdout.strip()
+    rev = subprocess.run(
+        ["git", "rev-parse", "--short", "HEAD"],
+        cwd=SENTRA_ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.strip()
     assert rev == "9970404"
-    status = subprocess.run(["git", "status", "--porcelain"], cwd=SENTRA_ROOT, capture_output=True, text=True, check=True).stdout.strip()
+    status = subprocess.run(
+        ["git", "status", "--porcelain"],
+        cwd=SENTRA_ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.strip()
     assert status == "", f"Sentra repository has uncommitted modifications: {status}"
 
 

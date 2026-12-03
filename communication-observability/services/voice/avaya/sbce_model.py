@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass
 from typing import Any
 
 
@@ -100,7 +100,9 @@ class AvayaSBCEModel:
 
         # TLS Errors
         if st.tls_handshake_errors > 5:
-            anomalies.append(f"SIP TLS Handshake Errors Elevated: {st.tls_handshake_errors} failures")
+            anomalies.append(
+                f"SIP TLS Handshake Errors Elevated: {st.tls_handshake_errors} failures"
+            )
             if severity == "HEALTHY":
                 severity = "WARNING"
 
@@ -110,4 +112,3 @@ class AvayaSBCEModel:
             "anomalies": anomalies,
             "summary": "Avaya SBCE operational nominal" if not anomalies else "; ".join(anomalies),
         }
-

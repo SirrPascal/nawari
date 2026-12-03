@@ -12,7 +12,7 @@ from dataclasses import dataclass, field
 from enum import Enum
 from typing import Any, Optional
 
-from services.analytics.anomaly_detector import AnomalySeverity, StatisticalAnomalyResult
+from services.analytics.anomaly_detector import StatisticalAnomalyResult
 from services.analytics.dynamic_baselines import DiurnalBaselineProfiler
 
 
@@ -51,9 +51,15 @@ class AuditTrailRecord:
             "timestamp": self.timestamp,
             "entity_id": self.entity_id,
             "metric_name": self.metric_name,
-            "current_value": round(self.current_value, 4) if self.current_value is not None else None,
-            "baseline_value": round(self.baseline_value, 4) if self.baseline_value is not None else None,
-            "threshold_value": round(self.threshold_value, 4) if self.threshold_value is not None else None,
+            "current_value": round(self.current_value, 4)
+            if self.current_value is not None
+            else None,
+            "baseline_value": round(self.baseline_value, 4)
+            if self.baseline_value is not None
+            else None,
+            "threshold_value": round(self.threshold_value, 4)
+            if self.threshold_value is not None
+            else None,
             "consecutive_cycles": self.consecutive_cycles,
             "reason": self.reason,
             "metadata": self.metadata,
@@ -178,7 +184,9 @@ class ModelGovernanceEngine:
             )
         return is_active
 
-    def record_prediction_error(self, entity_id: str, metric_name: str, actual: float, expected: float) -> None:
+    def record_prediction_error(
+        self, entity_id: str, metric_name: str, actual: float, expected: float
+    ) -> None:
         """Tracks forecast error to detect concept drift."""
         key = (entity_id, metric_name)
         if key not in self._tracking_signals:
@@ -235,7 +243,8 @@ class ModelGovernanceEngine:
     def trigger_baseline_reset(self, entity_id: str, metric_name: Optional[str] = None) -> None:
         """Resets baseline state for an entity (e.g. after authorized network reconfiguration)."""
         keys_to_del = [
-            k for k in self.profiler._stores.keys()
+            k
+            for k in self.profiler._stores.keys()
             if k[0] == entity_id and (metric_name is None or k[1] == metric_name)
         ]
         for k in keys_to_del:
@@ -247,4 +256,3 @@ class ModelGovernanceEngine:
             metric_name=metric_name or "ALL",
             reason="Baseline state cleared; retraining cycle initiated",
         )
-

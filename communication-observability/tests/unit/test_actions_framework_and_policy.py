@@ -1,8 +1,6 @@
 """Unit tests for Action Framework, Policy Boundaries & Production Deny Rules (Workstream 12A)."""
 
-import pytest
 from services.actions.action_framework import (
-    ActionRegistry,
     ActionRiskTier,
     ActionState,
     AutomationPolicyEngine,
@@ -73,7 +71,9 @@ def test_change_freeze_blocks_mutations_but_allows_diagnostics():
         incident_id="INC-2004",
         hypothesis_id="HYP-3004",
     )
-    is_perm_diag, msg_diag = AutomationPolicyEngine.evaluate_policy(action_diag, is_change_freeze=True)
+    is_perm_diag, msg_diag = AutomationPolicyEngine.evaluate_policy(
+        action_diag, is_change_freeze=True
+    )
     assert is_perm_diag is True
     assert msg_diag == "PRE_AUTHORIZED_AUTOMATED"
     assert action_diag.state == ActionState.APPROVED
@@ -95,4 +95,3 @@ def test_high_blast_radius_blocked_for_automated_actions():
     assert is_permitted is False
     assert msg == "PROHIBITED_HIGH_BLAST_RADIUS"
     assert action.state == ActionState.BLOCKED
-

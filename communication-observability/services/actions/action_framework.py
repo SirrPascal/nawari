@@ -16,9 +16,13 @@ from typing import Any, Optional
 
 
 class ActionRiskTier(str, Enum):
-    LOW_RISK = "LOW_RISK"            # Diagnostic probes, synthetic calls, telemetry sync (Automated)
-    MODERATE_RISK = "MODERATE_RISK"  # Monitoring restart, probe tuning, endpoint self-repair (Single approval)
-    HIGH_RISK = "HIGH_RISK"          # Route shift, interface toggle, carrier trunk failover (Two-person rule)
+    LOW_RISK = "LOW_RISK"  # Diagnostic probes, synthetic calls, telemetry sync (Automated)
+    MODERATE_RISK = (
+        "MODERATE_RISK"  # Monitoring restart, probe tuning, endpoint self-repair (Single approval)
+    )
+    HIGH_RISK = (
+        "HIGH_RISK"  # Route shift, interface toggle, carrier trunk failover (Two-person rule)
+    )
 
 
 class ActionState(str, Enum):
@@ -204,12 +208,18 @@ class AutomationPolicyEngine:
         """
         # 1. Hard Production Target Deny Check
         if simulation_mode and cls.is_production_denied(action.target_entity):
-            action.transition_to(ActionState.BLOCKED, f"Hard deny: target '{action.target_entity}' is a production device blocked under simulation mode")
+            action.transition_to(
+                ActionState.BLOCKED,
+                f"Hard deny: target '{action.target_entity}' is a production device blocked under simulation mode",
+            )
             return False, "HARD_PRODUCTION_DENY"
 
         # 2. Allowlisted Entity Check
         if not cls.is_target_allowlisted(action.target_entity):
-            action.transition_to(ActionState.BLOCKED, f"Target '{action.target_entity}' is outside operational allowlist")
+            action.transition_to(
+                ActionState.BLOCKED,
+                f"Target '{action.target_entity}' is outside operational allowlist",
+            )
             return False, "TARGET_OUTSIDE_ALLOWLIST"
 
         # 3. Change Freeze Policy: All non-diagnostic mutations are blocked
@@ -220,19 +230,28 @@ class AutomationPolicyEngine:
         # 4. Blast Radius Enforcement
         if blast_radius_nodes > cls.MAX_AUTO_BLAST_RADIUS_NODES:
             if action.risk_tier == ActionRiskTier.LOW_RISK:
-                action.transition_to(ActionState.BLOCKED, f"Blast radius {blast_radius_nodes} exceeds automated limit {cls.MAX_AUTO_BLAST_RADIUS_NODES}")
+                action.transition_to(
+                    ActionState.BLOCKED,
+                    f"Blast radius {blast_radius_nodes} exceeds automated limit {cls.MAX_AUTO_BLAST_RADIUS_NODES}",
+                )
                 return False, "PROHIBITED_HIGH_BLAST_RADIUS"
 
         # 5. High-Risk Change Window Enforcement
         if action.risk_tier == ActionRiskTier.HIGH_RISK and not is_in_change_window:
-            action.transition_to(ActionState.BLOCKED, "High-risk action attempted outside approved Change Window")
+            action.transition_to(
+                ActionState.BLOCKED, "High-risk action attempted outside approved Change Window"
+            )
             return False, "PROHIBITED_OUTSIDE_CHANGE_WINDOW"
 
         # 6. Low-Risk: Pre-authorized by policy
         if action.risk_tier == ActionRiskTier.LOW_RISK:
-            action.transition_to(ActionState.APPROVED, "Pre-authorized by Low-Risk automated policy")
+            action.transition_to(
+                ActionState.APPROVED, "Pre-authorized by Low-Risk automated policy"
+            )
             return True, "PRE_AUTHORIZED_AUTOMATED"
 
         # 7. Moderate & High-Risk: Requires explicit operator approval
-        action.transition_to(ActionState.PENDING_APPROVAL, f"Awaiting operator approval for {action.risk_tier.value}")
+        action.transition_to(
+            ActionState.PENDING_APPROVAL, f"Awaiting operator approval for {action.risk_tier.value}"
+        )
         return True, "APPROVAL_REQUIRED"

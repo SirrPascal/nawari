@@ -6,7 +6,7 @@ Dispatches formatted incident alerts via SMTP with STARTTLS and secret masking.
 from __future__ import annotations
 
 import re
-from typing import Dict, Any, List, Optional
+from typing import Dict, Any, List
 
 from services.incidents.models import Incident
 from services.integrations.base_adapter import BaseEnterpriseAdapter, AdapterResult
@@ -70,4 +70,6 @@ class EmailAdapter(BaseEnterpriseAdapter):
             self.sent_emails.append(msg_record)
             return msg_record
 
-        return self.execute_with_resilience("send_incident_alert", _do_send, idempotency_key=idempotency_key)
+        return self.execute_with_resilience(
+            "send_incident_alert", _do_send, idempotency_key=idempotency_key
+        )

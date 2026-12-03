@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 import struct
-from typing import List, Optional
+from typing import List
 
 from services.endpoint.path.models import MplsLabelEntry
 
@@ -93,4 +93,3 @@ class MplsLabelParser:
                 continue
 
         return entries
-

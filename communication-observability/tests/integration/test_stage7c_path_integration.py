@@ -9,9 +9,7 @@ Validates:
 
 import asyncio
 import tempfile
-from pathlib import Path
 
-import pytest
 
 from services.endpoint.config import AgentConfig, TargetPolicy
 from services.endpoint.models import HopResponseStatus, ServiceProtocol, TelemetricEnvironment
@@ -35,6 +33,7 @@ def test_stage7c_live_darwin_adapter_path_trace():
 
 def test_stage7c_live_paris_traceroute():
     """Verify live ParisTraceroute execution and PathTelemetry analysis."""
+
     async def _test():
         tracer = ParisTraceroute(default_max_hops=3, default_timeout_seconds=1.0)
         res = await tracer.trace(target_id="loopback-test", destination_ip="127.0.0.1")
@@ -54,6 +53,7 @@ def test_stage7c_live_paris_traceroute():
 
 def test_stage7c_live_runner_end_to_end_with_path_traces():
     """Verify EndpointAgentRunner executes path traces and persists them to local spooler."""
+
     async def _test():
         with tempfile.TemporaryDirectory() as tmpdir:
             config = AgentConfig(
@@ -111,6 +111,7 @@ def test_stage7c_live_runner_end_to_end_with_path_traces():
 
 def test_stage7c_route_stability_across_sequential_runs():
     """Verify route hash remains stable and has_route_changed is False when path is consistent."""
+
     async def _test():
         with tempfile.TemporaryDirectory() as tmpdir:
             config = AgentConfig(
@@ -141,4 +142,3 @@ def test_stage7c_route_stability_across_sequential_runs():
             assert trace2.path_hash == trace1.path_hash
 
     asyncio.run(_test())
-

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 from enum import Enum
 from typing import Any
@@ -53,4 +53,3 @@ class TopologyChange:
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> TopologyChange:
         return cls(**data)
-

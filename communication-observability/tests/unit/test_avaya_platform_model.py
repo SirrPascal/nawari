@@ -2,12 +2,10 @@
 
 from __future__ import annotations
 
-import pytest
 
 from services.voice.avaya import (
     AvayaSBCEModel,
     AvayaSessionManagerModel,
-    SBCEStatus,
 )
 
 
@@ -102,4 +100,3 @@ def test_station_vs_trunk_outage_distinction():
     assert res_404["category"] == "DIALPLAN_DEFECT"
     assert res_404["is_trunk_failure"] is False
     assert res_404["requires_noc_escalation"] is True
-

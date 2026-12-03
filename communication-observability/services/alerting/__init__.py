@@ -1,4 +1,5 @@
 """Nawari Alerting Framework Package."""
+
 from services.alerting.models import (
     AlertEvidence,
     AlertInstance,
@@ -14,4 +15,3 @@ __all__ = [
     "AlertSeverity",
     "AlertState",
 ]
-

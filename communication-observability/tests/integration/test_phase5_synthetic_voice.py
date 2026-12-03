@@ -74,7 +74,6 @@ def test_04_synthetic_call_echo_1001(voice_runner, voice_settings):
     assert res.signaling.hangup_cause in {0, 16}  # Normal clearing or channel teardown
 
 
-
 def test_05_synthetic_call_fast_answer_1002(voice_runner, voice_settings):
     """Execute synthetic call to loopback 1002 (Fast Answer & Disconnect)."""
     time.sleep(voice_settings.cooldown_seconds + 0.5)
@@ -107,7 +106,6 @@ def test_07_synthetic_call_congestion_simulation_1004(voice_runner, voice_settin
     assert res.outcome == CallOutcome.CONGESTION
     assert res.signaling.sip_status_code == 503
     assert res.signaling.hangup_cause in {0, 34}
-
 
 
 def test_08_safety_gate_rejects_emergency_and_unallowlisted(voice_runner):
@@ -146,4 +144,3 @@ def test_10_missing_rtcp_reports_unknown(voice_runner, voice_settings):
     assert not res.media.is_valid
     assert res.media.mos_score is None
     assert res.media.r_factor is None
-

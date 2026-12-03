@@ -15,9 +15,7 @@ import time
 from pathlib import Path
 from typing import Any, Dict, List
 import yaml
-import pytest
 
-from services.assurance.models import RootCauseDomain
 from services.assurance.zabbix_problem_consumer import (
     CompositeServiceIncident,
     IngestedZabbixProblem,
@@ -121,15 +119,22 @@ def test_01_zabbix_template_trigger_conformance_across_all_subsystems():
     assert any("SIP Trunk: TLS Certificate Expiration" in n for n in trigger_names)
 
     # Synthetic Voice triggers
-    assert any("Synthetic voice test failed" in n or "Synthetic Voice: Call Setup Timeout" in n for n in trigger_names)
+    assert any(
+        "Synthetic voice test failed" in n or "Synthetic Voice: Call Setup Timeout" in n
+        for n in trigger_names
+    )
     assert any("Synthetic Voice: SIP vs AMI Result Mismatch" in n for n in trigger_names)
     assert any("Synthetic Voice: Connected Duration Below Criterion" in n for n in trigger_names)
     assert any("Synthetic Voice: Consecutive Test Failures" in n for n in trigger_names)
 
     # CMS / WFO triggers
     assert any("Avaya CMS: Queue Service Level Degradation" in n for n in trigger_names)
-    assert any("WFO: Compliance Voice Recording Pipeline Health Failure" in n for n in trigger_names)
-    assert any("WFO: Compliance Voice Recording Spool Disk Storage Warning" in n for n in trigger_names)
+    assert any(
+        "WFO: Compliance Voice Recording Pipeline Health Failure" in n for n in trigger_names
+    )
+    assert any(
+        "WFO: Compliance Voice Recording Spool Disk Storage Warning" in n for n in trigger_names
+    )
 
 
 def test_02_zabbix_media_type_and_action_provisioning_validity():
@@ -153,7 +158,9 @@ def test_02_zabbix_media_type_and_action_provisioning_validity():
     assert mt.get("smtp_security") == "STARTTLS"
     assert mt.get("smtp_verify_peer") in (True, "YES")
     assert mt.get("smtp_verify_host") in (True, "YES")
-    assert mt.get("status") == "DISABLED"  # Must remain safely disabled until user supplies credentials
+    assert (
+        mt.get("status") == "DISABLED"
+    )  # Must remain safely disabled until user supplies credentials
     assert mt.get("username") == ""  # Never hardcode secrets
     assert mt.get("password") == ""
 
@@ -189,11 +196,19 @@ def test_03_zabbix_m365_oauth_alertscript_safe_unconfigured_behavior():
     script_path = SCRIPTS_DIR / "zabbix_m365_oauth_sender.py"
     assert script_path.is_file(), "AlertScript must exist"
 
-    cmd = [sys.executable, str(script_path), "noc-duty@kenya-airways.com", "Test Subject", "Test Body"]
+    cmd = [
+        sys.executable,
+        str(script_path),
+        "noc-duty@kenya-airways.com",
+        "Test Subject",
+        "Test Body",
+    ]
     proc = subprocess.run(cmd, capture_output=True, text=True)
 
     assert proc.returncode == 0
-    assert "not yet configured" in proc.stderr.lower() or "not yet configured" in proc.stdout.lower()
+    assert (
+        "not yet configured" in proc.stderr.lower() or "not yet configured" in proc.stdout.lower()
+    )
 
 
 def test_04_zabbix_problem_consumer_idempotency_and_event_ingestion():
@@ -251,7 +266,9 @@ def test_05_composite_service_incident_correlation_and_root_cause():
     dispatched_notifications = []
 
     def mock_notifier(incident: CompositeServiceIncident, event_type: str):
-        dispatched_notifications.append((incident.service_id, incident.root_cause_candidate, event_type))
+        dispatched_notifications.append(
+            (incident.service_id, incident.root_cause_candidate, event_type)
+        )
 
     consumer = ZabbixProblemConsumer(
         zabbix_client=None,
@@ -423,8 +440,6 @@ def test_10_notification_reconciler_idempotency_and_group_resolution():
     """Verify NotificationReconciler executes idempotently against mock or live client."""
     from services.api.provisioning.notification_reconciler import (
         ADMIN_USER_GROUP,
-        ACTION_NAME,
-        DESIGNATED_ADMINISTRATORS,
         NotificationReconciler,
     )
 
@@ -508,4 +523,3 @@ def test_10_notification_reconciler_idempotency_and_group_resolution():
     assert res2["recipients_count"] == 4
     assert len(mock_client.users) == 4
     assert len(mock_client.actions) == 1
-

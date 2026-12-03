@@ -11,7 +11,6 @@ from services.voice.models import SyntheticCallRequest
 from services.voice.safety import (
     CallSafetyManager,
     CircuitBreakerError,
-    CircuitBreakerState,
     SafetyViolationError,
 )
 
@@ -44,9 +43,7 @@ def test_emergency_numbers_strictly_blocked(temp_safety_manager):
 def test_destination_allowlist_enforcement(temp_safety_manager):
     """Verify that non-allowlisted numbers are rejected."""
     # Allowlisted
-    temp_safety_manager.validate_request(
-        SyntheticCallRequest(target="1001")
-    )
+    temp_safety_manager.validate_request(SyntheticCallRequest(target="1001"))
     # Record green Stage 1 OPTIONS status to satisfy staging prerequisite for live call
     temp_safety_manager.record_options_status("avaya-sbce-primary", is_reachable=True)
     temp_safety_manager.validate_request(
@@ -134,4 +131,3 @@ def test_concurrency_lock(temp_safety_manager):
             with temp_safety_manager.concurrency_lock():
                 pass
         assert "concurrency limit" in str(exc_info.value).lower()
-

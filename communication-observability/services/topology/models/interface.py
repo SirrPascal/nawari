@@ -62,4 +62,3 @@ class Interface:
         if "is_operational" in clean_data:
             del clean_data["is_operational"]
         return cls(**clean_data)
-

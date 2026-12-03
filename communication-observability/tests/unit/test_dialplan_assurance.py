@@ -105,4 +105,3 @@ def test_safety_gate_enforcement():
     # Unallowlisted external number blocked for synthetic testing
     with pytest.raises(ValueError, match="SAFETY VIOLATION: Destination"):
         RoutingAssuranceEngine.enforce_safety_gate("+254712345678")
-

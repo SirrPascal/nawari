@@ -1,7 +1,6 @@
 """Unit tests for pure Python Zabbix Sender implementation."""
 
 import json
-import pytest
 
 from services.voice.models import (
     CallOutcome,
@@ -19,7 +18,9 @@ from services.voice.zabbix_sender import (
 
 def test_zabbix_metric_serialization():
     """Verify dictionary serialization for Zabbix metrics."""
-    m1 = ZabbixMetric(host="nawari-voice-probe-01", key="voice.synthetic.mos", value=4.38, clock=1794076000)
+    m1 = ZabbixMetric(
+        host="nawari-voice-probe-01", key="voice.synthetic.mos", value=4.38, clock=1794076000
+    )
     d1 = m1.to_dict()
     assert d1["host"] == "nawari-voice-probe-01"
     assert d1["key"] == "voice.synthetic.mos"
@@ -29,10 +30,12 @@ def test_zabbix_metric_serialization():
 
 def test_zabbix_sender_response_parsing():
     """Verify regex parsing of Zabbix Server response packets."""
-    raw = json.dumps({
-        "response": "success",
-        "info": "processed: 5; failed: 0; total: 5; seconds spent: 0.000120"
-    })
+    raw = json.dumps(
+        {
+            "response": "success",
+            "info": "processed: 5; failed: 0; total: 5; seconds spent: 0.000120",
+        }
+    )
     resp = ZabbixSenderResponse.parse(raw)
     assert resp.response == "success"
     assert resp.processed == 5
@@ -71,7 +74,12 @@ def test_call_result_to_zabbix_metrics():
     sender = ZabbixSender()
     # Mock socket communication to capture the metrics list
     captured = []
-    sender.send = lambda metrics: captured.extend(metrics) or ZabbixSenderResponse(response="success", info="processed: 7; failed: 0; total: 7; seconds spent: 0.0001")
+    sender.send = lambda metrics: (
+        captured.extend(metrics)
+        or ZabbixSenderResponse(
+            response="success", info="processed: 7; failed: 0; total: 7; seconds spent: 0.0001"
+        )
+    )
 
     sender.send_call_result(res, host="test-probe")
 
@@ -108,7 +116,12 @@ def test_call_result_without_media_omits_invalid_metrics():
 
     sender = ZabbixSender()
     captured = []
-    sender.send = lambda metrics: captured.extend(metrics) or ZabbixSenderResponse(response="success", info="processed: 4; failed: 0; total: 4; seconds spent: 0.0001")
+    sender.send = lambda metrics: (
+        captured.extend(metrics)
+        or ZabbixSenderResponse(
+            response="success", info="processed: 4; failed: 0; total: 4; seconds spent: 0.0001"
+        )
+    )
 
     sender.send_call_result(res, host="test-probe")
 
@@ -158,8 +171,12 @@ def test_send_voice_event():
 
     sender = ZabbixSender()
     captured = []
-    sender.send = lambda metrics: captured.extend(metrics) or ZabbixSenderResponse(
-        response="success", info=f"processed: {len(metrics)}; failed: 0; total: {len(metrics)}; seconds spent: 0.0001"
+    sender.send = lambda metrics: (
+        captured.extend(metrics)
+        or ZabbixSenderResponse(
+            response="success",
+            info=f"processed: {len(metrics)}; failed: 0; total: {len(metrics)}; seconds spent: 0.0001",
+        )
     )
 
     resp = sender.send_voice_event(ev)

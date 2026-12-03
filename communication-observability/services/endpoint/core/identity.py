@@ -14,12 +14,14 @@ from typing import Any, Dict, Optional
 
 class IdentityCorruptError(Exception):
     """Raised when the stored identity file is corrupt or unparseable."""
+
     pass
 
 
 @dataclass(frozen=True)
 class EndpointIdentity:
     """Immutable persistent identity of an enrolled endpoint agent."""
+
     agent_id: str
     enrolled_at: str
     hostname: str
@@ -35,12 +37,16 @@ class EndpointIdentity:
         try:
             uuid.UUID(agent_id, version=4)
         except (ValueError, TypeError, AttributeError) as exc:
-            raise IdentityCorruptError(f"Stored agent_id '{agent_id}' is not a valid UUIDv4: {exc}") from exc
+            raise IdentityCorruptError(
+                f"Stored agent_id '{agent_id}' is not a valid UUIDv4: {exc}"
+            ) from exc
 
         return cls(
             agent_id=agent_id,
             enrolled_at=data.get("enrolled_at", time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())),
-            hostname=data.get("hostname", os.uname().nodename if hasattr(os, "uname") else "unknown"),
+            hostname=data.get(
+                "hostname", os.uname().nodename if hasattr(os, "uname") else "unknown"
+            ),
             re_registration_count=int(data.get("re_registration_count", 0)),
         )
 

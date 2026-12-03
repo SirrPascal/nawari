@@ -8,7 +8,7 @@ from typing import Optional
 from services.voice.config import get_voice_settings
 from services.voice.models import SyntheticCallRequest
 from services.voice.runner import SyntheticCallRunner
-from services.voice.safety import CallSafetyManager, CircuitBreakerState
+from services.voice.safety import CircuitBreakerState
 from services.voice.sip_options_probe import SipOptionsProbe
 
 
@@ -38,22 +38,26 @@ def format_table_report(result_dict: dict) -> str:
     ]
 
     if media.get("is_valid"):
-        lines.extend([
-            f"  MOS Score     : {media.get('mos_score')} / 4.5",
-            f"  R-Factor      : {media.get('r_factor')} / 100.0",
-            f"  Jitter        : {media.get('jitter_ms')} ms",
-            f"  Packet Loss   : {media.get('loss_pct')} %",
-            f"  RTT           : {media.get('rtt_ms')} ms",
-            f"  Packets Tx/Rx : {media.get('packets_sent')} / {media.get('packets_received')}",
-        ])
+        lines.extend(
+            [
+                f"  MOS Score     : {media.get('mos_score')} / 4.5",
+                f"  R-Factor      : {media.get('r_factor')} / 100.0",
+                f"  Jitter        : {media.get('jitter_ms')} ms",
+                f"  Packet Loss   : {media.get('loss_pct')} %",
+                f"  RTT           : {media.get('rtt_ms')} ms",
+                f"  Packets Tx/Rx : {media.get('packets_sent')} / {media.get('packets_received')}",
+            ]
+        )
     else:
         lines.append("  Media Quality : UNKNOWN (No RTCP telemetry received on channel)")
 
     if result_dict.get("error_message"):
-        lines.extend([
-            "-" * 65,
-            f"ERROR / REASON  : {result_dict.get('error_message')}",
-        ])
+        lines.extend(
+            [
+                "-" * 65,
+                f"ERROR / REASON  : {result_dict.get('error_message')}",
+            ]
+        )
 
     lines.append("=" * 65)
     return "\n".join(lines)
@@ -70,22 +74,39 @@ def main(args: Optional[list[str]] = None) -> int:
     call_parser = subparsers.add_parser("call", help="Originate a controlled synthetic call")
     call_parser.add_argument("target", help="Destination extension or phone number")
     call_parser.add_argument(
-        "--timeout", type=float, default=15.0, help="Maximum call duration in seconds (default: 15.0)"
+        "--timeout",
+        type=float,
+        default=15.0,
+        help="Maximum call duration in seconds (default: 15.0)",
     )
-    call_parser.add_argument("--dry-run", action="store_true", help="Perform pre-flight safety check without initiating call")
-    call_parser.add_argument("--live", action="store_true", help="Enable live external trunk call mode")
+    call_parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Perform pre-flight safety check without initiating call",
+    )
+    call_parser.add_argument(
+        "--live", action="store_true", help="Enable live external trunk call mode"
+    )
     call_parser.add_argument(
         "--confirm-live-call",
         action="store_true",
         help="Explicit safety acknowledgment required for external trunk calls",
     )
-    call_parser.add_argument("--peer", default="avaya-sbce-primary", help="Target Avaya peer entity")
-    call_parser.add_argument("--stage", default="STAGE_2_CONTROLLED_INTERNAL_CALL", help="Staged testing tier")
+    call_parser.add_argument(
+        "--peer", default="avaya-sbce-primary", help="Target Avaya peer entity"
+    )
+    call_parser.add_argument(
+        "--stage", default="STAGE_2_CONTROLLED_INTERNAL_CALL", help="Staged testing tier"
+    )
     call_parser.add_argument("--caller-id", help="Override outbound Caller ID")
-    call_parser.add_argument("--json", action="store_true", help="Output results strictly in JSON format")
+    call_parser.add_argument(
+        "--json", action="store_true", help="Output results strictly in JSON format"
+    )
 
     # Options sub-command
-    opt_parser = subparsers.add_parser("options", help="Execute Stage 1 SIP OPTIONS qualification probe")
+    opt_parser = subparsers.add_parser(
+        "options", help="Execute Stage 1 SIP OPTIONS qualification probe"
+    )
     opt_parser.add_argument(
         "--peer",
         default="avaya-sbce-primary",
@@ -93,9 +114,15 @@ def main(args: Optional[list[str]] = None) -> int:
         help="Target Avaya peer",
     )
     opt_parser.add_argument("--target", help="Override target IP address or hostname")
-    opt_parser.add_argument("--port", type=int, default=5060, help="Target SIP port (default: 5060)")
-    opt_parser.add_argument("--simulate", action="store_true", help="Simulate SIP OPTIONS response for offline testing")
-    opt_parser.add_argument("--mock-status", type=int, default=200, help="Mock status code for simulation")
+    opt_parser.add_argument(
+        "--port", type=int, default=5060, help="Target SIP port (default: 5060)"
+    )
+    opt_parser.add_argument(
+        "--simulate", action="store_true", help="Simulate SIP OPTIONS response for offline testing"
+    )
+    opt_parser.add_argument(
+        "--mock-status", type=int, default=200, help="Mock status code for simulation"
+    )
     opt_parser.add_argument("--json", action="store_true", help="Output results in JSON format")
 
     # Circuit Breaker sub-command
@@ -170,4 +197,3 @@ def main(args: Optional[list[str]] = None) -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
-

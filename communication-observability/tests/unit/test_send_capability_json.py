@@ -114,12 +114,16 @@ def test_refresh_summary_contract_matches_json_master_payload():
 
     register = {
         "observed_at_utc": "2026-12-02T16:00:00+00:00",
-        "devices": [{
-            "items": [{
-                "collection_mode": "polling",
-                "status": "COLLECTION FAILED",
-            }],
-        }],
+        "devices": [
+            {
+                "items": [
+                    {
+                        "collection_mode": "polling",
+                        "status": "COLLECTION FAILED",
+                    }
+                ],
+            }
+        ],
     }
     generated = summarize(register, "2026-12-02T16:00:10+00:00", 125)
     parsed = json.loads(module.payload(generated, now=1796227220))

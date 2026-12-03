@@ -6,7 +6,6 @@ Halts and escalates if rollback preconditions are not satisfied, preventing unsa
 
 from __future__ import annotations
 
-import time
 from typing import Any
 
 from services.actions.action_framework import ActionState, OperationalAction
@@ -56,4 +55,3 @@ class RollbackEngine:
             )
             action.metadata["rollback_exception"] = str(ex)
             return False
-

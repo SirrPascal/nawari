@@ -52,7 +52,7 @@ class ITSMIntegrationAdapter:
     def append_work_note(self, incident_id: str, note: str) -> bool:
         if incident_id not in self._incidents:
             return False
-        timestamp = time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())
+        timestamp = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
         self._incidents[incident_id].work_notes.append(f"[{timestamp}] {note}")
         return True
 
@@ -122,4 +122,3 @@ class SimulationNetworkAdapter:
         prev = self.routing_states.get("default_voice_outbound", "unknown")
         self.routing_states["default_voice_outbound"] = new_trunk
         return {"previous_trunk": prev, "active_trunk": new_trunk, "timestamp": time.time()}
-

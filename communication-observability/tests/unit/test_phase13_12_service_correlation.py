@@ -5,18 +5,13 @@ Service Dependency Mapping & Event Correlation.
 """
 
 import time
-import pytest
 from services.assurance.causality_engine import (
     CausalClassification,
     CausalityEngine,
     ServiceImpactLevel,
 )
 from services.multisite.service_catalog import (
-    BusinessService,
-    DependencyLogic,
     ServiceCatalog,
-    ServiceComponentDependency,
-    ServiceTier,
     TelemetryQuality,
 )
 
@@ -164,10 +159,10 @@ def test_service_health_upstream_propagation():
     catalog = ServiceCatalog(auto_seed=True)
     # Simulate parent service SVC-CORP-TELEPHONY degraded (health 0.50)
     upstream_health = {"SVC-CORP-TELEPHONY": 0.50}
-    comp_states = {
-        "avaya-cms-01": {"state": "UP", "quality": TelemetryQuality.FRESH.value}
-    }
-    result = catalog.evaluate_service_health("SVC-COMPLIANCE-RECORDING", comp_states, upstream_service_health=upstream_health)
+    comp_states = {"avaya-cms-01": {"state": "UP", "quality": TelemetryQuality.FRESH.value}}
+    result = catalog.evaluate_service_health(
+        "SVC-COMPLIANCE-RECORDING", comp_states, upstream_service_health=upstream_health
+    )
     assert result.status == "DEGRADED"
     assert result.health_index <= 0.50
 
@@ -175,16 +170,18 @@ def test_service_health_upstream_propagation():
 def test_missing_telemetry_safe_downgrade():
     """Verify missing telemetry marks component as missing and downgrades status."""
     catalog = ServiceCatalog(auto_seed=True)
-    comp_states = {} # Empty telemetry
+    comp_states = {}  # Empty telemetry
     result = catalog.evaluate_service_health("SVC-COMPLIANCE-RECORDING", comp_states)
     assert result.status in ("DEGRADED", "CRITICAL_DOWN")
 
 
 def test_zabbix_service_tree_schema():
     """Verify Zabbix Service Tree sync constructs valid service structures."""
+
     class MockZabbixClient:
         def __init__(self):
             self.calls = []
+
         def call(self, method, params):
             self.calls.append((method, params))
             if method == "service.get":
@@ -198,4 +195,3 @@ def test_zabbix_service_tree_schema():
     report = engine.sync_to_zabbix_service_tree(mock_client)
     assert report["root_service_id"] == "mock-id-1"
     assert report["created_count"] == 9  # 1 root + 8 services
-

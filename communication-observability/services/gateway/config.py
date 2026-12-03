@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import os
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional
 
@@ -28,7 +27,9 @@ class GatewayConfig:
     max_clock_skew_seconds: float = 300.0  # 5 minutes
     tls_cert_path: Optional[str] = None
     tls_key_path: Optional[str] = None
-    receipt_db_path: Optional[str] = None  # Set to a protected local path for restart deduplication.
+    receipt_db_path: Optional[str] = (
+        None  # Set to a protected local path for restart deduplication.
+    )
     max_delivery_receipts: int = 10000
     allowed_agent_versions: List[str] = field(default_factory=lambda: ["1.0.0"])
 
@@ -46,4 +47,3 @@ class GatewayConfig:
             "retry_after_seconds": self.retry_after_seconds,
             "tls_enabled": bool(self.tls_cert_path and self.tls_key_path),
         }
-

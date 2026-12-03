@@ -10,7 +10,6 @@ Validates:
 7. Calibrated Hypothesis Classification (Confirmed vs Probable vs Suspected).
 """
 
-import json
 import time
 from pathlib import Path
 import pytest
@@ -20,13 +19,10 @@ from services.api.config import get_settings
 from services.assurance.correlator import CrossDomainCorrelator
 from services.assurance.models import (
     HypothesisStatus,
-    RootCauseDomain,
     ServiceHealthState,
-    TelemetricEnvironment,
 )
 from services.voice.models import (
     CallOutcome,
-    MediaQualityMetrics,
     MediaVerificationLevel,
     SipSignalingMetrics,
     SyntheticCallResult,
@@ -34,10 +30,8 @@ from services.voice.models import (
 from services.voice.rtp_analyzer import RtpAnalyzer
 from services.voice.telemetry_schema import (
     CanonicalVoiceEvent,
-    CorrelationIdentifiers,
     DataCompleteness,
     EndpointIdentifiers,
-    MeasurementConfidence,
     MediaTelemetry,
     MilestoneTimestamps,
     SignalingTelemetry,
@@ -59,10 +53,13 @@ def zabbix_client() -> ZabbixClient:
 
 def test_01_zabbix_item_types_and_units_integrity(zabbix_client: ZabbixClient):
     """Verify all 12 items on nawari-voice-probe-01 have correct data types, units, and tags."""
-    items = zabbix_client.call("item.get", {
-        "host": "nawari-voice-probe-01",
-        "selectTags": "extend",
-    })
+    items = zabbix_client.call(
+        "item.get",
+        {
+            "host": "nawari-voice-probe-01",
+            "selectTags": "extend",
+        },
+    )
     item_map = {item["key_"]: item for item in items}
 
     # Float items (value_type == '0')
@@ -78,9 +75,13 @@ def test_01_zabbix_item_types_and_units_integrity(zabbix_client: ZabbixClient):
     }
     for k, unit in float_keys.items():
         assert k in item_map, f"Missing item {k}"
-        assert item_map[k]["value_type"] == "0", f"Item {k} expected value_type 0 (float), got {item_map[k]['value_type']}"
+        assert item_map[k]["value_type"] == "0", (
+            f"Item {k} expected value_type 0 (float), got {item_map[k]['value_type']}"
+        )
         if unit:
-            assert item_map[k]["units"] == unit, f"Item {k} expected units '{unit}', got '{item_map[k]['units']}'"
+            assert item_map[k]["units"] == unit, (
+                f"Item {k} expected units '{unit}', got '{item_map[k]['units']}'"
+            )
 
     # Unsigned int item (value_type == '3')
     assert "voice.synthetic.sip_status" in item_map
@@ -113,12 +114,15 @@ def test_02_zabbix_trigger_firing_and_recovery(zabbix_client: ZabbixClient):
     # Step B: Wait for Zabbix server trigger evaluation and verify problem appears
     problem_found = False
     for _ in range(15):
-        problems = zabbix_client.call("problem.get", {
-            "output": ["eventid", "name", "severity"],
-            "recent": True,
-            "sortfield": ["eventid"],
-            "sortorder": "DESC",
-        })
+        problems = zabbix_client.call(
+            "problem.get",
+            {
+                "output": ["eventid", "name", "severity"],
+                "recent": True,
+                "sortfield": ["eventid"],
+                "sortorder": "DESC",
+            },
+        )
         for p in problems:
             if "Synthetic voice test failed" in p.get("name", ""):
                 problem_found = True
@@ -141,21 +145,28 @@ def test_02_zabbix_trigger_firing_and_recovery(zabbix_client: ZabbixClient):
     # Step D: Verify trigger recovers (problem resolves / r_eventid is populated)
     recovered = False
     for _ in range(15):
-        problems = zabbix_client.call("problem.get", {
-            "output": ["eventid", "name", "r_eventid"],
-            "sortfield": ["eventid"],
-            "sortorder": "DESC",
-        })
+        problems = zabbix_client.call(
+            "problem.get",
+            {
+                "output": ["eventid", "name", "r_eventid"],
+                "sortfield": ["eventid"],
+                "sortorder": "DESC",
+            },
+        )
         # If problem cleared or r_eventid != '0', trigger recovered
         active_probe_problems = [
-            p for p in problems if "Synthetic voice test failed" in p.get("name", "") and p.get("r_eventid", "0") == "0"
+            p
+            for p in problems
+            if "Synthetic voice test failed" in p.get("name", "") and p.get("r_eventid", "0") == "0"
         ]
         if not active_probe_problems:
             recovered = True
             break
         time.sleep(1.0)
 
-    assert recovered, "Expected trigger 'Synthetic voice test failed or congested' to recover after ANSWERED test"
+    assert recovered, (
+        "Expected trigger 'Synthetic voice test failed or congested' to recover after ANSWERED test"
+    )
 
 
 def test_03_duplicate_timestamp_and_ns_resolution(zabbix_client: ZabbixClient):
@@ -175,18 +186,24 @@ def test_03_duplicate_timestamp_and_ns_resolution(zabbix_client: ZabbixClient):
     assert r2.processed == 1
 
     # Query item history (wait up to 3s for history cache flush)
-    items = zabbix_client.call("item.get", {
-        "host": "nawari-voice-probe-01",
-        "filter": {"key_": "voice.synthetic.setup_time"},
-    })
+    items = zabbix_client.call(
+        "item.get",
+        {
+            "host": "nawari-voice-probe-01",
+            "filter": {"key_": "voice.synthetic.setup_time"},
+        },
+    )
     vals = set()
     for _ in range(10):
-        hist = zabbix_client.call("history.get", {
-            "itemids": [items[0]["itemid"]],
-            "history": 0,
-            "time_from": fixed_clock - 2,
-            "time_till": fixed_clock + 2,
-        })
+        hist = zabbix_client.call(
+            "history.get",
+            {
+                "itemids": [items[0]["itemid"]],
+                "history": 0,
+                "time_from": fixed_clock - 2,
+                "time_till": fixed_clock + 2,
+            },
+        )
         if hist:
             vals = {float(h["value"]) for h in hist}
             if 111.0 in vals or 222.0 in vals:

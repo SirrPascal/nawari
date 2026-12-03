@@ -17,10 +17,9 @@ import json
 import logging
 import subprocess
 import sys
-import time
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
@@ -52,8 +51,20 @@ def run_slo_verification() -> Dict[str, Any]:
 
     # 1. Environment & Baseline Safety Check
     logger.info("[STEP 1] Auditing repository safety and environment baselines...")
-    nawari_rev = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=PROJECT_ROOT, capture_output=True, text=True, check=True).stdout.strip()
-    sentra_rev = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd="/Users/madeira/Desktop/Projects/sentra", capture_output=True, text=True, check=True).stdout.strip()
+    nawari_rev = subprocess.run(
+        ["git", "rev-parse", "--short", "HEAD"],
+        cwd=PROJECT_ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.strip()
+    sentra_rev = subprocess.run(
+        ["git", "rev-parse", "--short", "HEAD"],
+        cwd="/Users/madeira/Desktop/Projects/sentra",
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.strip()
     assert sentra_rev == "9970404", f"Sentra repository modified! HEAD: {sentra_rev}"
     logger.info(f"  Nawari HEAD: {nawari_rev}")
     logger.info(f"  Sentra HEAD: {sentra_rev} (Clean & Untouched)")
@@ -64,38 +75,60 @@ def run_slo_verification() -> Dict[str, Any]:
     slos = engine.AUTHORITATIVE_SLOS
     assert len(slos) == 7
     for sid, s in slos.items():
-        logger.info(f"    - {sid}: SLO={s['slo']}%, SLA={s['sla']}%, 30d Budget={s['allowed_downtime_minutes_30d']} min ({s['name']})")
+        logger.info(
+            f"    - {sid}: SLO={s['slo']}%, SLA={s['sla']}%, 30d Budget={s['allowed_downtime_minutes_30d']} min ({s['name']})"
+        )
 
     # 3. Multi-Dimensional SLI Engine Baseline Evaluation
-    logger.info("[STEP 3] Validating Multi-Dimensional SLI engine (Availability, Performance, Quality, Coverage)...")
+    logger.info(
+        "[STEP 3] Validating Multi-Dimensional SLI engine (Availability, Performance, Quality, Coverage)..."
+    )
     sli_evaluator = SLIEvaluationEngine()
     for sid, s in slos.items():
-        sli_evaluator.register_slo(SLOSpecification(
-            service_id=sid,
-            target_slo_percent=s["slo"],
-            contractual_sla_percent=s["sla"],
-            measurement_window_days=30,
-        ))
+        sli_evaluator.register_slo(
+            SLOSpecification(
+                service_id=sid,
+                target_slo_percent=s["slo"],
+                contractual_sla_percent=s["sla"],
+                measurement_window_days=30,
+            )
+        )
 
     # Record 1000 operational minutes of pristine operations for SIP Carrier
-    sli_evaluator.record_interval("SVC-SIP-CARRIER", duration_minutes=1000.0, health_index=1.0, is_available=True, is_performance_met=True)
+    sli_evaluator.record_interval(
+        "SVC-SIP-CARRIER",
+        duration_minutes=1000.0,
+        health_index=1.0,
+        is_available=True,
+        is_performance_met=True,
+    )
     res_pristine = sli_evaluator.evaluate_sli("SVC-SIP-CARRIER")
     assert res_pristine.availability_sli == 100.0
     assert res_pristine.performance_sli == 100.0
     assert res_pristine.quality_sli == 100.0
     assert res_pristine.coverage_percent == 100.0
     assert res_pristine.is_slo_breached is False
-    logger.info(f"  Pristine SLI Baseline: Availability={res_pristine.availability_sli}%, Coverage={res_pristine.coverage_percent}%, Budget Remaining={res_pristine.remaining_error_budget_minutes:.2f}m")
+    logger.info(
+        f"  Pristine SLI Baseline: Availability={res_pristine.availability_sli}%, Coverage={res_pristine.coverage_percent}%, Budget Remaining={res_pristine.remaining_error_budget_minutes:.2f}m"
+    )
 
     # 4. Telemetry Integrity & Missing Telemetry Safeguard
     logger.info("[STEP 4] Validating Telemetry Integrity & Coverage Deficit guard...")
-    sli_evaluator.record_interval("SVC-SIP-CARRIER", duration_minutes=300.0, health_index=0.0, is_available=False, is_unknown=True)
+    sli_evaluator.record_interval(
+        "SVC-SIP-CARRIER",
+        duration_minutes=300.0,
+        health_index=0.0,
+        is_available=False,
+        is_unknown=True,
+    )
     res_with_missing = sli_evaluator.evaluate_sli("SVC-SIP-CARRIER")
     # Coverage must drop and missing telemetry must NOT inflate availability
     assert res_with_missing.coverage_percent < 100.0
     assert res_with_missing.availability_sli < 100.0
     assert res_with_missing.unknown_minutes == 300.0
-    logger.info(f"  Missing Telemetry Guard Verified: Coverage dropped to {res_with_missing.coverage_percent:.1f}%, Unknown Minutes={res_with_missing.unknown_minutes}m, Availability clamped to {res_with_missing.availability_sli:.2f}%")
+    logger.info(
+        f"  Missing Telemetry Guard Verified: Coverage dropped to {res_with_missing.coverage_percent:.1f}%, Unknown Minutes={res_with_missing.unknown_minutes}m, Availability clamped to {res_with_missing.availability_sli:.2f}%"
+    )
 
     # 5. Multi-Window Multi-Burn-Rate Alerting
     logger.info("[STEP 5] Validating Google SRE Multi-Window Multi-Burn-Rate alerting...")
@@ -114,13 +147,17 @@ def run_slo_verification() -> Dict[str, Any]:
     assert alert_c.alert_level == BurnRateAlertLevel.CRITICAL_PAGE
     assert alert_c.burn_rate >= 14.4
     assert alert_c.recommended_action_id in (10, 12)
-    logger.info(f"  Scenario A (1h / 14.4x Burn): Level={alert_c.alert_level.value}, BurnRate={alert_c.burn_rate:.1f}x, TTX={alert_c.time_to_exhaustion_hours:.1f}h")
+    logger.info(
+        f"  Scenario A (1h / 14.4x Burn): Level={alert_c.alert_level.value}, BurnRate={alert_c.burn_rate:.1f}x, TTX={alert_c.time_to_exhaustion_hours:.1f}h"
+    )
     logger.info(f"  Justification: {alert_c.justification}")
 
     # Scenario B: Warning Ticket (6.0x burn rate in 6h window)
     # For SVC-IVR-SELFSERVICE (SLO 99.80%, allowed 86.4 min/mo):
     # 5% of budget = 4.32 min. If outage is 5.0 min over 6h: error_rate = 5/360 = 0.01389; unreliability = 0.002 -> burn_rate = 6.94x.
-    sli_evaluator.record_interval("SVC-IVR-SELFSERVICE", duration_minutes=1000.0, health_index=1.0, is_available=True)
+    sli_evaluator.record_interval(
+        "SVC-IVR-SELFSERVICE", duration_minutes=1000.0, health_index=1.0, is_available=True
+    )
     alerts_warn = burn_engine.evaluate_burn_rate_alerts(
         service_id="SVC-IVR-SELFSERVICE",
         recent_1h_outage_minutes=0.0,  # 1h is quiet
@@ -131,7 +168,9 @@ def run_slo_verification() -> Dict[str, Any]:
     assert alert_w.alert_level == BurnRateAlertLevel.WARNING_TICKET
     assert alert_w.burn_rate >= 6.0
     assert alert_w.recommended_action_id == 13
-    logger.info(f"  Scenario B (6h / 6.0x Burn): Level={alert_w.alert_level.value}, BurnRate={alert_w.burn_rate:.1f}x, TTX={alert_w.time_to_exhaustion_hours:.1f}h")
+    logger.info(
+        f"  Scenario B (6h / 6.0x Burn): Level={alert_w.alert_level.value}, BurnRate={alert_w.burn_rate:.1f}x, TTX={alert_w.time_to_exhaustion_hours:.1f}h"
+    )
     logger.info(f"  Justification: {alert_w.justification}")
 
     # Scenario C: Nominal operation (Zero burn)
@@ -177,4 +216,3 @@ def run_slo_verification() -> Dict[str, Any]:
 
 if __name__ == "__main__":
     run_slo_verification()
-

@@ -38,49 +38,67 @@ def collect_rows(api, dashboards):
         raise RuntimeError("Served Grafana dashboard inventory is incomplete")
     dashboard_texts = [path.read_text(errors="replace") for path in served]
 
-    groups = api.call("hostgroup.get", {"output": ["groupid", "name", "flags"],
-                                        "selectHosts": ["hostid"]})
-    usergroups = api.call("usergroup.get", {"output": ["usrgrpid", "name"],
-                                              "selectHostGroupRights": "extend"})
-    actions = api.call("action.get", {"output": ["actionid", "name", "eventsource", "status"],
-                                      "selectFilter": "extend", "selectOperations": "extend"})
-    prototypes = api.call("hostprototype.get", {"output": ["hostid", "host"],
-                                                  "selectGroupLinks": "extend",
-                                                  "selectGroupPrototypes": "extend"})
-    maintenance = api.call("maintenance.get", {"output": ["maintenanceid", "name"],
-                                                "selectGroups": ["groupid"]})
+    groups = api.call(
+        "hostgroup.get", {"output": ["groupid", "name", "flags"], "selectHosts": ["hostid"]}
+    )
+    usergroups = api.call(
+        "usergroup.get", {"output": ["usrgrpid", "name"], "selectHostGroupRights": "extend"}
+    )
+    actions = api.call(
+        "action.get",
+        {
+            "output": ["actionid", "name", "eventsource", "status"],
+            "selectFilter": "extend",
+            "selectOperations": "extend",
+        },
+    )
+    prototypes = api.call(
+        "hostprototype.get",
+        {
+            "output": ["hostid", "host"],
+            "selectGroupLinks": "extend",
+            "selectGroupPrototypes": "extend",
+        },
+    )
+    maintenance = api.call(
+        "maintenance.get", {"output": ["maintenanceid", "name"], "selectGroups": ["groupid"]}
+    )
     scripts = api.call("script.get", {"output": ["scriptid", "name", "groupid"]})
     other_methods = {
         "network_maps": ("map.get", {"output": "extend", "selectSelements": "extend"}),
         "native_dashboards": ("dashboard.get", {"output": "extend", "selectPages": "extend"}),
         "scheduled_reports": ("report.get", {"output": "extend"}),
         "services": ("service.get", {"output": "extend"}),
-        "event_correlations": ("correlation.get", {"output": "extend",
-                                                  "selectFilter": "extend"}),
-        "discovery_rules": ("drule.get", {"output": "extend",
-                                         "selectDChecks": "extend"}),
+        "event_correlations": ("correlation.get", {"output": "extend", "selectFilter": "extend"}),
+        "discovery_rules": ("drule.get", {"output": "extend", "selectDChecks": "extend"}),
     }
-    other = {name: api.call(method, params)
-             for name, (method, params) in other_methods.items()}
+    other = {name: api.call(method, params) for name, (method, params) in other_methods.items()}
 
     rows = []
     for group in sorted(groups, key=lambda row: int(row["groupid"])):
         group_id = str(group["groupid"])
-        rights = sum(group_id == str(right["id"])
-                     for usergroup in usergroups
-                     for right in usergroup.get("hostgroup_rights", []))
+        rights = sum(
+            group_id == str(right["id"])
+            for usergroup in usergroups
+            for right in usergroup.get("hostgroup_rights", [])
+        )
         action_filters = sum(
-            str(condition.get("conditiontype")) == "0"
-            and str(condition.get("value")) == group_id
+            str(condition.get("conditiontype")) == "0" and str(condition.get("value")) == group_id
             for action in actions
             for condition in action.get("filter", {}).get("conditions", [])
         )
-        discovery_ops = sum(group_id in referenced_group_ids(operation.get("opgroup", []))
-                            for action in actions for operation in action.get("operations", []))
-        prototype_links = sum(group_id in referenced_group_ids(prototype.get("groupLinks", []))
-                              for prototype in prototypes)
-        maintenance_refs = sum(group_id in referenced_group_ids(item.get("groups", []))
-                               for item in maintenance)
+        discovery_ops = sum(
+            group_id in referenced_group_ids(operation.get("opgroup", []))
+            for action in actions
+            for operation in action.get("operations", [])
+        )
+        prototype_links = sum(
+            group_id in referenced_group_ids(prototype.get("groupLinks", []))
+            for prototype in prototypes
+        )
+        maintenance_refs = sum(
+            group_id in referenced_group_ids(item.get("groups", [])) for item in maintenance
+        )
         script_refs = sum(str(script.get("groupid")) == group_id for script in scripts)
         row = {
             "groupid": group_id,
@@ -95,9 +113,10 @@ def collect_rows(api, dashboards):
             "served_grafana_files": sum(group["name"] in text for text in dashboard_texts),
         }
         for name, objects in other.items():
-            row[name] = sum(group_id in referenced_group_ids(obj)
-                            or group["name"] in json.dumps(obj)
-                            for obj in objects)
+            row[name] = sum(
+                group_id in referenced_group_ids(obj) or group["name"] in json.dumps(obj)
+                for obj in objects
+            )
         rows.append(row)
     return rows, len(served)
 
@@ -116,11 +135,13 @@ def main(api, dashboards, output):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("output", type=Path)
-    parser.add_argument("--dashboards", type=Path,
-                        default=Path("/opt/nawari/docker/grafana/dashboards"))
+    parser.add_argument(
+        "--dashboards", type=Path, default=Path("/opt/nawari/docker/grafana/dashboards")
+    )
     parser.add_argument("--api", default=API)
     parser.add_argument("--env", default="/opt/nawari/.env")
     args = parser.parse_args()
     env = read_env(args.env)
-    main(Zabbix(args.api, env["ZBX_API_USER"], env["ZBX_API_PASSWORD"]),
-         args.dashboards, args.output)
+    main(
+        Zabbix(args.api, env["ZBX_API_USER"], env["ZBX_API_PASSWORD"]), args.dashboards, args.output
+    )

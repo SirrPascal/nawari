@@ -54,8 +54,9 @@ def retry_delay(headers):
 
 
 class GraphMailer:
-    def __init__(self, tenant_id, client_id, secret, sender_mailbox, *, opener=None,
-                 sleep=time.sleep):
+    def __init__(
+        self, tenant_id, client_id, secret, sender_mailbox, *, opener=None, sleep=time.sleep
+    ):
         self.tenant_id = str(UUID(tenant_id))
         self.client_id = str(UUID(client_id))
         if not MAILBOX.fullmatch(sender_mailbox):

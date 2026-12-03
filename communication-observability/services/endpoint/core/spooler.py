@@ -127,9 +127,15 @@ class DiskSpooler:
             tmp_file = None
             removed = 0
             try:
-                with self.spool_file.open(encoding="utf-8") as source, NamedTemporaryFile(
-                    mode="w", encoding="utf-8", dir=self.spool_dir, delete=False,
-                ) as target:
+                with (
+                    self.spool_file.open(encoding="utf-8") as source,
+                    NamedTemporaryFile(
+                        mode="w",
+                        encoding="utf-8",
+                        dir=self.spool_dir,
+                        delete=False,
+                    ) as target,
+                ):
                     tmp_file = Path(target.name)
                     for line in source:
                         if matches(line, removed):
@@ -176,8 +182,7 @@ class DiskSpooler:
             try:
                 stored_record = json.loads(line)
                 timestamp_ns = int(
-                    stored_record.get("timestamp_ns")
-                    or stored_record.get("_spooled_at_ns", 0)
+                    stored_record.get("timestamp_ns") or stored_record.get("_spooled_at_ns", 0)
                 )
             except (TypeError, ValueError, json.JSONDecodeError):
                 return False

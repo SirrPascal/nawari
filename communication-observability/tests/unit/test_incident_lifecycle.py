@@ -44,7 +44,9 @@ def test_01_incident_deduplication_and_grouping():
         severity=Severity.CRITICAL,  # Higher severity!
         confidence=Confidence.CONFIRMED,
         title="Path loss detected traversing core switch",
-        evidence=IncidentEvidence("PATH_LOSS", "Endpoint loss onset at core hop", metric_value=25.0),
+        evidence=IncidentEvidence(
+            "PATH_LOSS", "Endpoint loss onset at core hop", metric_value=25.0
+        ),
     )
     assert is_new2 is False
     assert inc2.incident_id == inc1.incident_id
@@ -69,7 +71,9 @@ def test_02_lifecycle_state_transitions():
     IncidentLifecycleController.transition_to(inc, IncidentStage.CLASSIFIED)
     assert inc.status == IncidentStage.CLASSIFIED
 
-    IncidentLifecycleController.transition_to(inc, IncidentStage.ACKNOWLEDGED, actor="voice_eng_peter")
+    IncidentLifecycleController.transition_to(
+        inc, IncidentStage.ACKNOWLEDGED, actor="voice_eng_peter"
+    )
     assert inc.status == IncidentStage.ACKNOWLEDGED
     assert inc.acknowledged_by == "voice_eng_peter"
     assert inc.acknowledged_at is not None
@@ -200,5 +204,3 @@ def test_05_stale_or_silent_telemetry_cannot_cause_recovery():
     )
     assert c_stale == 0
     assert inc.nominal_cycles == 0  # Stale telemetry rejected and resets cycle!
-
-

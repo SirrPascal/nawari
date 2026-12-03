@@ -10,9 +10,9 @@ from __future__ import annotations
 import datetime
 import math
 import time
-from dataclasses import asdict, dataclass, field
+from dataclasses import dataclass, field
 from enum import Enum
-from typing import Any, Optional
+from typing import Any
 
 from services.analytics.telemetry_foundation import TelemetryObservation
 
@@ -247,9 +247,7 @@ class DiurnalBaselineProfiler:
         robust.add(obs.value)
         return True
 
-    def get_baseline(
-        self, entity_id: str, metric_name: str, timestamp: float
-    ) -> BaselineProfile:
+    def get_baseline(self, entity_id: str, metric_name: str, timestamp: float) -> BaselineProfile:
         """Retrieves the baseline profile for the specific temporal bucket."""
         day_type, bucket = self.get_time_coords(timestamp)
         key = (entity_id, metric_name, day_type, bucket)

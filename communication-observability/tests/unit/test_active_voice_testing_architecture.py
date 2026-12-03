@@ -18,8 +18,8 @@ from pathlib import Path
 import pytest
 
 from services.voice.config import VoiceSettings
-from services.voice.models import CallOutcome, SipOptionsResult, SyntheticCallRequest
-from services.voice.safety import CallSafetyManager, CircuitBreakerError, SafetyViolationError
+from services.voice.models import SipOptionsResult, SyntheticCallRequest
+from services.voice.safety import CallSafetyManager, SafetyViolationError
 from services.voice.sip_options_probe import SipOptionsProbe
 
 
@@ -43,6 +43,7 @@ def staged_voice_env():
 
 
 COMM_OBS_DIR = Path(__file__).resolve().parent.parent.parent
+
 
 def test_01_pjsip_config_avaya_endpoints():
     """Verify pjsip.conf defines Avaya SBCE and Session Manager endpoints and AORs."""
@@ -122,6 +123,7 @@ def test_04_sip_options_probe_unreachable_simulation(staged_voice_env):
 def test_04b_sip_options_local_timeout_distinction(staged_voice_env, monkeypatch):
     """Verify local socket timeout sets status_code=0 and is_local_timeout=True (not wire 408)."""
     import socket
+
     settings, safety, probe = staged_voice_env
 
     # Mock socket to raise socket.timeout
@@ -242,7 +244,10 @@ def test_09_emergency_blacklist_unconditionally_enforced(staged_voice_env):
 
 def test_10_homer_provenance_separation_invariants():
     """Verify Grafana Voice Intelligence queries enforce strict provenance isolation."""
-    dashboard_path = COMM_OBS_DIR / "docker/grafana/dashboards/communication_observability/nawari_voice_intelligence.json"
+    dashboard_path = (
+        COMM_OBS_DIR
+        / "docker/grafana/dashboards/communication_observability/nawari_voice_intelligence.json"
+    )
     assert dashboard_path.exists()
     dashboard = json.loads(dashboard_path.read_text(encoding="utf-8"))
 
@@ -251,7 +256,10 @@ def test_10_homer_provenance_separation_invariants():
     sql_10 = panel_10["targets"][0]["rawSql"]
 
     # Invariant: Panel 10 must positively require production capture IDs and enterprise subnets
-    assert "protocol_header->>'captureId' IN ('nawari-avaya-sbce-prod', 'nawari-avaya-span-prod')" in sql_10
+    assert (
+        "protocol_header->>'captureId' IN ('nawari-avaya-sbce-prod', 'nawari-avaya-span-prod')"
+        in sql_10
+    )
     assert "10.2.156.%" in sql_10
 
     panel_17 = next((p for p in dashboard.get("panels", []) if p.get("id") == 17), None)

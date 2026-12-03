@@ -3,12 +3,11 @@
 import asyncio
 import json
 import logging
-import os
 import tempfile
 import time
 import uuid
 from pathlib import Path
-from unittest.mock import MagicMock, patch
+from unittest.mock import MagicMock
 
 import pytest
 
@@ -16,20 +15,15 @@ from services.endpoint.collectors.local_network import LocalNetworkCollector
 from services.endpoint.config import AgentConfig, ConfigurationError, TargetPolicy
 from services.endpoint.core.circuit_breaker import CircuitBreaker
 from services.endpoint.core.identity import (
-    EndpointIdentity,
     IdentityCorruptError,
     IdentityManager,
     mask_agent_id,
 )
-from services.endpoint.core.lifecycle import AgentLifecycleManager, AgentStatus
-from services.endpoint.core.logger import SanitizingFormatter, setup_agent_logger
-from services.endpoint.core.scheduler import ProbeScheduler, ScheduledProbe
+from services.endpoint.core.lifecycle import AgentStatus
+from services.endpoint.core.logger import SanitizingFormatter
+from services.endpoint.core.scheduler import ProbeScheduler
 from services.endpoint.core.spooler import DiskSpooler
 from services.endpoint.models import (
-    AgentMetadata,
-    EndpointTelemetryReport,
-    HopResponseStatus,
-    HopTelemetry,
     InterfaceState,
     InterfaceType,
     LocalNetworkTelemetry,
@@ -44,6 +38,7 @@ from services.endpoint.runner import EndpointAgentRunner
 # =====================================================================
 # 1. Identity Tests
 # =====================================================================
+
 
 def test_identity_persistence_and_restart():
     """Verify that agent identity is generated once and survives restarts."""
@@ -67,14 +62,16 @@ def test_identity_corrupted_file_recovery():
     """Verify that corrupt identity file halts with IdentityCorruptError and requires explicit recovery."""
     with tempfile.TemporaryDirectory() as tmpdir:
         state_file = Path(tmpdir) / "agent_id.json"
-        
+
         # Write corrupted JSON
         state_file.write_text("{malformed: json", encoding="utf-8")
 
         mgr = IdentityManager(state_path=str(state_file))
-        
+
         # Must raise IdentityCorruptError rather than silently generating new identity
-        with pytest.raises(IdentityCorruptError, match="Automatic identity re-generation is disabled"):
+        with pytest.raises(
+            IdentityCorruptError, match="Automatic identity re-generation is disabled"
+        ):
             _ = mgr.agent_id
 
         # Verify backup of corrupted file was created for forensics
@@ -117,6 +114,7 @@ def test_identity_re_registration():
 # 2. Configuration & Zero-RCE Security Tests
 # =====================================================================
 
+
 def test_target_policy_valid():
     """Verify valid target policy creation."""
     target = TargetPolicy(
@@ -158,7 +156,9 @@ def test_config_whitelist_validation():
     )
 
     allowed_target_ip = TargetPolicy(target_id="t1", target_name="T1", destination="10.200.1.5")
-    allowed_target_dns = TargetPolicy(target_id="t2", target_name="T2", destination="sbce.kq.internal")
+    allowed_target_dns = TargetPolicy(
+        target_id="t2", target_name="T2", destination="sbce.kq.internal"
+    )
     forbidden_target_ip = TargetPolicy(target_id="t3", target_name="T3", destination="8.8.8.8")
     forbidden_target_dns = TargetPolicy(target_id="t4", target_name="T4", destination="evil.com")
 
@@ -180,6 +180,7 @@ def test_config_numeric_bounds():
 # =====================================================================
 # 3. Structured Logging & Token Sanitization Tests
 # =====================================================================
+
 
 def test_logging_sanitizer():
     """Verify log formatter automatically redacts tokens and masks UUIDs."""
@@ -203,8 +204,10 @@ def test_logging_sanitizer():
 # 4. Probe Scheduler Tests
 # =====================================================================
 
+
 def test_scheduler_duplicate_execution_prevention():
     """Verify the scheduler prevents simultaneous duplicate execution of the same probe."""
+
     async def _test():
         scheduler = ProbeScheduler(max_concurrent_tasks=2)
         execution_count = 0
@@ -248,6 +251,7 @@ def test_scheduler_duplicate_execution_prevention():
 
 def test_scheduler_timeout_and_backoff():
     """Verify hard timeout terminates hanging tasks and triggers exponential backoff."""
+
     async def _test():
         scheduler = ProbeScheduler()
 
@@ -276,6 +280,7 @@ def test_scheduler_timeout_and_backoff():
 
 def test_scheduler_lifecycle_and_cancellation():
     """Verify scheduler startup, loop execution, and graceful cancellation."""
+
     async def _test():
         scheduler = ProbeScheduler()
         counter = 0
@@ -305,6 +310,7 @@ def test_scheduler_lifecycle_and_cancellation():
 # =====================================================================
 # 5. Local Network Collector & Invariants Tests
 # =====================================================================
+
 
 def test_local_network_collector_invariants():
     """Verify collector enforces telemetry invariants."""
@@ -355,6 +361,7 @@ def test_wifi_isolation_invariant():
 # 6. Disk Spooler Tests
 # =====================================================================
 
+
 def test_disk_spooler_operations():
     """Verify bounded spooling, peek, purge, and corruption resistance."""
     with tempfile.TemporaryDirectory() as tmpdir:
@@ -404,6 +411,7 @@ def test_disk_spooler_corruption_handling():
 # 7. Circuit Breaker Tests
 # =====================================================================
 
+
 def test_circuit_breaker_trip_and_cooldown():
     """Verify circuit breaker trips and respects cooldown."""
     cb = CircuitBreaker(max_cpu_pct=25.0, cooldown_seconds=0.1)
@@ -423,8 +431,10 @@ def test_circuit_breaker_trip_and_cooldown():
 # 8. Agent Lifecycle & Runner Tests
 # =====================================================================
 
+
 def test_agent_runner_run_once():
     """Verify single diagnostic cycle produces valid canonical report."""
+
     async def _test():
         with tempfile.TemporaryDirectory() as tmpdir:
             config = AgentConfig(

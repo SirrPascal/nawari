@@ -26,11 +26,21 @@ def test_reference_audit_requires_complete_served_dashboard_inventory(tmp_path):
 
 
 def test_group_selectors_and_nested_group_ids_are_found():
-    value = {"pages": [{"widgets": [{"fields": [
-        {"name": "groupids.0", "value": "38"},
-        {"name": "unrelated", "value": "99"},
-        {"groupids": ["41"]},
-    ]}]}]}
+    value = {
+        "pages": [
+            {
+                "widgets": [
+                    {
+                        "fields": [
+                            {"name": "groupids.0", "value": "38"},
+                            {"name": "unrelated", "value": "99"},
+                            {"groupids": ["41"]},
+                        ]
+                    }
+                ]
+            }
+        ]
+    }
     assert list(referenced_group_ids(value)) == ["38", "41"]
 
 
@@ -38,19 +48,29 @@ def test_deletion_rejects_stale_group_identity(tmp_path, monkeypatch):
     dump = tmp_path / "before-legacy-delete.dump"
     dump.write_bytes(b"backup")
     (tmp_path / "SHA256SUMS-legacy-delete").write_text(
-        f"{hashlib.sha256(dump.read_bytes()).hexdigest()}  {dump.name}\n")
+        f"{hashlib.sha256(dump.read_bytes()).hexdigest()}  {dump.name}\n"
+    )
     audit = tmp_path / "audit.csv"
     with audit.open("w", newline="") as stream:
         writer = csv.DictWriter(stream, fieldnames=["name", "groupid", "host_count"])
         writer.writeheader()
-        writer.writerows([
-            {"name": "DNS and Network Security Services", "groupid": "41", "host_count": "0"},
-            {"name": "Cloud and External Applications", "groupid": "42", "host_count": "0"},
-        ])
-    monkeypatch.setattr(cleanup, "collect_rows", lambda *_: ([
-        {"name": "DNS and Network Security Services", "groupid": "99", "host_count": 0},
-        {"name": "Cloud and External Applications", "groupid": "42", "host_count": 0},
-    ], 29))
+        writer.writerows(
+            [
+                {"name": "DNS and Network Security Services", "groupid": "41", "host_count": "0"},
+                {"name": "Cloud and External Applications", "groupid": "42", "host_count": "0"},
+            ]
+        )
+    monkeypatch.setattr(
+        cleanup,
+        "collect_rows",
+        lambda *_: (
+            [
+                {"name": "DNS and Network Security Services", "groupid": "99", "host_count": 0},
+                {"name": "Cloud and External Applications", "groupid": "42", "host_count": 0},
+            ],
+            29,
+        ),
+    )
 
     with pytest.raises(RuntimeError, match="identity changed"):
         cleanup.main(object(), audit, tmp_path, tmp_path, "dry-run")

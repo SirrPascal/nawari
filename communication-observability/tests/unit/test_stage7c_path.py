@@ -14,12 +14,10 @@ import hashlib
 import struct
 from unittest.mock import MagicMock
 
-import pytest
 
-from services.endpoint.models import HopResponseStatus, PathTelemetry
+from services.endpoint.models import HopResponseStatus
 from services.endpoint.os_platform.base import PlatformAdapter
 from services.endpoint.path.hop_analyzer import HopAnalyzer
-from services.endpoint.path.models import MplsLabelEntry
 from services.endpoint.path.mpls import MplsLabelParser
 from services.endpoint.path.traceroute import ParisTraceroute
 
@@ -28,14 +26,21 @@ from services.endpoint.path.traceroute import ParisTraceroute
 # 1. Paris Traceroute Flow-Hashing & Invariance Tests
 # =====================================================================
 
+
 def test_paris_checksum_compensation_invariance():
     """Verify Paris Traceroute payload maintains identical 16-bit 1's complement checksum."""
     flow_id = 0x12345678
     target_sum = 0xABCD
 
-    p1 = ParisTraceroute.calculate_paris_checksum_compensation(flow_id, sequence=1, target_constant_sum=target_sum)
-    p2 = ParisTraceroute.calculate_paris_checksum_compensation(flow_id, sequence=2, target_constant_sum=target_sum)
-    p100 = ParisTraceroute.calculate_paris_checksum_compensation(flow_id, sequence=100, target_constant_sum=target_sum)
+    p1 = ParisTraceroute.calculate_paris_checksum_compensation(
+        flow_id, sequence=1, target_constant_sum=target_sum
+    )
+    p2 = ParisTraceroute.calculate_paris_checksum_compensation(
+        flow_id, sequence=2, target_constant_sum=target_sum
+    )
+    p100 = ParisTraceroute.calculate_paris_checksum_compensation(
+        flow_id, sequence=100, target_constant_sum=target_sum
+    )
 
     # All payloads must be 8 bytes: 4 flow_id + 2 seq + 2 comp
     assert len(p1) == 8
@@ -53,6 +58,7 @@ def test_paris_checksum_compensation_invariance():
 # =====================================================================
 # 2. RFC 4950 MPLS ICMP Extension & Tag Parser Tests
 # =====================================================================
+
 
 def test_rfc4950_mpls_binary_parser():
     """Verify binary parsing of RFC 4950 ICMP Extension Objects."""
@@ -105,6 +111,7 @@ def test_traceroute_text_mpls_parser():
 # 3. CoPP Guard & Hop Classification Tests
 # =====================================================================
 
+
 def test_copp_guard_intermediate_router_timeout():
     """Verify intermediate router dropping ICMP TTL Expired is classified as TIMEOUT_COPP."""
     # Hop 1: Gateway (responsive)
@@ -112,10 +119,28 @@ def test_copp_guard_intermediate_router_timeout():
     # Hop 3: Aggregation Router (responsive)
     # Hop 4: Destination Avaya SBCE (responsive, 0% loss)
     raw_hops = [
-        {"hop_index": 1, "ip_address": "192.168.1.1", "rtts_ms": [1.1, 1.2, 1.0], "probes_sent": 3, "probes_received": 3},
+        {
+            "hop_index": 1,
+            "ip_address": "192.168.1.1",
+            "rtts_ms": [1.1, 1.2, 1.0],
+            "probes_sent": 3,
+            "probes_received": 3,
+        },
         {"hop_index": 2, "ip_address": None, "rtts_ms": [], "probes_sent": 3, "probes_received": 0},
-        {"hop_index": 3, "ip_address": "10.50.0.1", "rtts_ms": [15.2, 15.0, 15.1], "probes_sent": 3, "probes_received": 3},
-        {"hop_index": 4, "ip_address": "10.0.0.1", "rtts_ms": [20.1, 20.3, 20.0], "probes_sent": 3, "probes_received": 3},
+        {
+            "hop_index": 3,
+            "ip_address": "10.50.0.1",
+            "rtts_ms": [15.2, 15.0, 15.1],
+            "probes_sent": 3,
+            "probes_received": 3,
+        },
+        {
+            "hop_index": 4,
+            "ip_address": "10.0.0.1",
+            "rtts_ms": [20.1, 20.3, 20.0],
+            "probes_sent": 3,
+            "probes_received": 3,
+        },
     ]
 
     path = HopAnalyzer.analyze_hops(
@@ -145,6 +170,7 @@ def test_copp_guard_intermediate_router_timeout():
 # 4. Loss Onset Localization Tests
 # =====================================================================
 
+
 def test_loss_onset_localization_true_outage():
     """Verify persistent packet loss localizes the exact failure link."""
     # Hop 1: 192.168.1.1 (healthy)
@@ -152,8 +178,20 @@ def test_loss_onset_localization_true_outage():
     # Hop 3: 172.16.1.1 (dropped: 100% loss)
     # Hop 4: 10.0.0.1 (destination unreachable: 100% loss)
     raw_hops = [
-        {"hop_index": 1, "ip_address": "192.168.1.1", "rtts_ms": [1.5, 1.4, 1.6], "probes_sent": 3, "probes_received": 3},
-        {"hop_index": 2, "ip_address": "10.10.1.1", "rtts_ms": [5.1, 5.2, 5.0], "probes_sent": 3, "probes_received": 3},
+        {
+            "hop_index": 1,
+            "ip_address": "192.168.1.1",
+            "rtts_ms": [1.5, 1.4, 1.6],
+            "probes_sent": 3,
+            "probes_received": 3,
+        },
+        {
+            "hop_index": 2,
+            "ip_address": "10.10.1.1",
+            "rtts_ms": [5.1, 5.2, 5.0],
+            "probes_sent": 3,
+            "probes_received": 3,
+        },
         {"hop_index": 3, "ip_address": None, "rtts_ms": [], "probes_sent": 3, "probes_received": 0},
         {"hop_index": 4, "ip_address": None, "rtts_ms": [], "probes_sent": 3, "probes_received": 0},
     ]
@@ -178,6 +216,7 @@ def test_loss_onset_localization_true_outage():
 # 5. Latency Jump Detection Tests
 # =====================================================================
 
+
 def test_latency_jump_localization():
     """Verify delay spike (> 40ms) is flagged at the exact inception hop."""
     # Hop 1: 2.0 ms
@@ -185,10 +224,34 @@ def test_latency_jump_localization():
     # Hop 3: 65.0 ms (Delta = +57.0 ms -> Latency Jump!)
     # Hop 4: 70.0 ms (Delta = +5.0 ms)
     raw_hops = [
-        {"hop_index": 1, "ip_address": "192.168.1.1", "rtts_ms": [2.0, 2.0, 2.0], "probes_sent": 3, "probes_received": 3},
-        {"hop_index": 2, "ip_address": "10.10.1.1", "rtts_ms": [8.0, 8.0, 8.0], "probes_sent": 3, "probes_received": 3},
-        {"hop_index": 3, "ip_address": "172.16.1.1", "rtts_ms": [65.0, 65.0, 65.0], "probes_sent": 3, "probes_received": 3},
-        {"hop_index": 4, "ip_address": "10.0.0.1", "rtts_ms": [70.0, 70.0, 70.0], "probes_sent": 3, "probes_received": 3},
+        {
+            "hop_index": 1,
+            "ip_address": "192.168.1.1",
+            "rtts_ms": [2.0, 2.0, 2.0],
+            "probes_sent": 3,
+            "probes_received": 3,
+        },
+        {
+            "hop_index": 2,
+            "ip_address": "10.10.1.1",
+            "rtts_ms": [8.0, 8.0, 8.0],
+            "probes_sent": 3,
+            "probes_received": 3,
+        },
+        {
+            "hop_index": 3,
+            "ip_address": "172.16.1.1",
+            "rtts_ms": [65.0, 65.0, 65.0],
+            "probes_sent": 3,
+            "probes_received": 3,
+        },
+        {
+            "hop_index": 4,
+            "ip_address": "10.0.0.1",
+            "rtts_ms": [70.0, 70.0, 70.0],
+            "probes_sent": 3,
+            "probes_received": 3,
+        },
     ]
 
     path = HopAnalyzer.analyze_hops(
@@ -211,13 +274,32 @@ def test_latency_jump_localization():
 # 6. Path Hashing & Route Change Divergence Tests
 # =====================================================================
 
+
 def test_path_hashing_and_route_divergence():
     """Verify SHA-256 path signature and divergent hop calculation."""
     # Trace 1
     raw_1 = [
-        {"hop_index": 1, "ip_address": "192.168.1.1", "rtts_ms": [1.0], "probes_sent": 1, "probes_received": 1},
-        {"hop_index": 2, "ip_address": "10.1.1.1", "rtts_ms": [5.0], "probes_sent": 1, "probes_received": 1},
-        {"hop_index": 3, "ip_address": "10.0.0.1", "rtts_ms": [10.0], "probes_sent": 1, "probes_received": 1},
+        {
+            "hop_index": 1,
+            "ip_address": "192.168.1.1",
+            "rtts_ms": [1.0],
+            "probes_sent": 1,
+            "probes_received": 1,
+        },
+        {
+            "hop_index": 2,
+            "ip_address": "10.1.1.1",
+            "rtts_ms": [5.0],
+            "probes_sent": 1,
+            "probes_received": 1,
+        },
+        {
+            "hop_index": 3,
+            "ip_address": "10.0.0.1",
+            "rtts_ms": [10.0],
+            "probes_sent": 1,
+            "probes_received": 1,
+        },
     ]
     path_1 = HopAnalyzer.analyze_hops(raw_1, "sbce", "10.0.0.1")
     assert path_1.has_route_changed is False
@@ -227,9 +309,27 @@ def test_path_hashing_and_route_divergence():
 
     # Trace 2: Route diverted at Hop 2 (10.1.1.1 -> 10.2.2.2)
     raw_2 = [
-        {"hop_index": 1, "ip_address": "192.168.1.1", "rtts_ms": [1.0], "probes_sent": 1, "probes_received": 1},
-        {"hop_index": 2, "ip_address": "10.2.2.2", "rtts_ms": [5.0], "probes_sent": 1, "probes_received": 1},
-        {"hop_index": 3, "ip_address": "10.0.0.1", "rtts_ms": [10.0], "probes_sent": 1, "probes_received": 1},
+        {
+            "hop_index": 1,
+            "ip_address": "192.168.1.1",
+            "rtts_ms": [1.0],
+            "probes_sent": 1,
+            "probes_received": 1,
+        },
+        {
+            "hop_index": 2,
+            "ip_address": "10.2.2.2",
+            "rtts_ms": [5.0],
+            "probes_sent": 1,
+            "probes_received": 1,
+        },
+        {
+            "hop_index": 3,
+            "ip_address": "10.0.0.1",
+            "rtts_ms": [10.0],
+            "probes_sent": 1,
+            "probes_received": 1,
+        },
     ]
     path_2 = HopAnalyzer.analyze_hops(
         raw_2,
@@ -258,13 +358,27 @@ def test_empty_raw_hops_handling():
 # 7. ParisTraceroute Coordinator Tests
 # =====================================================================
 
+
 def test_paris_traceroute_coordinator():
     """Verify ParisTraceroute coordinates with mock platform adapter and retains history."""
+
     async def _test():
         mock_adapter = MagicMock(spec=PlatformAdapter)
         mock_adapter.trace_path.return_value = [
-            {"hop_index": 1, "ip_address": "192.168.1.1", "rtts_ms": [1.0, 1.1, 1.0], "probes_sent": 3, "probes_received": 3},
-            {"hop_index": 2, "ip_address": "10.0.0.1", "rtts_ms": [10.0, 10.1, 9.9], "probes_sent": 3, "probes_received": 3},
+            {
+                "hop_index": 1,
+                "ip_address": "192.168.1.1",
+                "rtts_ms": [1.0, 1.1, 1.0],
+                "probes_sent": 3,
+                "probes_received": 3,
+            },
+            {
+                "hop_index": 2,
+                "ip_address": "10.0.0.1",
+                "rtts_ms": [10.0, 10.1, 9.9],
+                "probes_sent": 3,
+                "probes_received": 3,
+            },
         ]
 
         tracer = ParisTraceroute(adapter=mock_adapter)
@@ -276,11 +390,22 @@ def test_paris_traceroute_coordinator():
 
         # Second trace with route change
         mock_adapter.trace_path.return_value = [
-            {"hop_index": 1, "ip_address": "192.168.1.1", "rtts_ms": [1.0, 1.1, 1.0], "probes_sent": 3, "probes_received": 3},
-            {"hop_index": 2, "ip_address": "10.99.99.1", "rtts_ms": [12.0, 12.1, 11.9], "probes_sent": 3, "probes_received": 3},
+            {
+                "hop_index": 1,
+                "ip_address": "192.168.1.1",
+                "rtts_ms": [1.0, 1.1, 1.0],
+                "probes_sent": 3,
+                "probes_received": 3,
+            },
+            {
+                "hop_index": 2,
+                "ip_address": "10.99.99.1",
+                "rtts_ms": [12.0, 12.1, 11.9],
+                "probes_sent": 3,
+                "probes_received": 3,
+            },
         ]
         res2 = await tracer.trace("sbce", "10.0.0.1")
         assert res2.has_route_changed is True
 
     asyncio.run(_test())
-

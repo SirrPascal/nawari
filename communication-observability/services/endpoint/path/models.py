@@ -12,10 +12,11 @@ class MplsLabelEntry:
 
     Represents a 4-byte MPLS header entry extracted from ICMP extension payload.
     """
-    label: int      # 20 bits (0 - 1048575)
-    exp: int        # 3 bits (0 - 7, Experimental / Traffic Class)
-    bos: int        # 1 bit (0 or 1, Bottom of Stack indicator)
-    ttl: int        # 8 bits (0 - 255)
+
+    label: int  # 20 bits (0 - 1048575)
+    exp: int  # 3 bits (0 - 7, Experimental / Traffic Class)
+    bos: int  # 1 bit (0 or 1, Bottom of Stack indicator)
+    ttl: int  # 8 bits (0 - 255)
 
     def __post_init__(self) -> None:
         if not (0 <= self.label <= 1048575):
@@ -48,10 +49,10 @@ class MplsLabelEntry:
 @dataclass(frozen=True)
 class RawHopProbe:
     """Raw unanalyzed probe response data collected at an individual TTL hop."""
+
     hop_index: int
     ip_address: Optional[str]
     rtts_ms: List[float] = field(default_factory=list)
     probes_sent: int = 3
     probes_received: int = 0
     mpls_labels: List[int] = field(default_factory=list)
-

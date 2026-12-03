@@ -66,4 +66,3 @@ class Layer2Link:
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> Layer2Link:
         return cls(**data)
-

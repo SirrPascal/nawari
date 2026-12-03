@@ -19,7 +19,9 @@ class InterfaceDampeningPlaybook(BasePlaybook):
     NAME: str = "interface_dampening"
     VERSION: str = "1.0.0"
     RISK_TIER: ActionRiskTier = ActionRiskTier.MODERATE_RISK
-    DESCRIPTION: str = "Applies temporary hold-down timer and rate limit to flapping switch interface."
+    DESCRIPTION: str = (
+        "Applies temporary hold-down timer and rate limit to flapping switch interface."
+    )
     IS_RECOMMENDATION_ONLY_DEFAULT: bool = False
 
     @classmethod
@@ -64,7 +66,10 @@ class InterfaceDampeningPlaybook(BasePlaybook):
     def check_rollback_preconditions(cls, context: dict[str, Any]) -> tuple[bool, str]:
         # Rollback is ONLY safe if physical carrier/link has stabilized
         if not context.get("physical_link_stable", True):
-            return False, "ROLLBACK_PRECONDITION_FAILED: Physical link remains unstable; lifting dampening would re-trigger flap storm"
+            return (
+                False,
+                "ROLLBACK_PRECONDITION_FAILED: Physical link remains unstable; lifting dampening would re-trigger flap storm",
+            )
         return True, "ROLLBACK_PRECONDITIONS_MET"
 
     @classmethod
@@ -76,4 +81,3 @@ class InterfaceDampeningPlaybook(BasePlaybook):
             "rate_limit_cleared": True,
             "restored_at": time.time(),
         }
-

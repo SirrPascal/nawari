@@ -49,14 +49,14 @@ Nawari's `ZabbixProblemConsumer` applies an authoritative **telephony dependency
 
 ```python
 self.telephony_hierarchy = [
-    "sm-core",          # Rank 0: Session Manager Core Routing
-    "cm-core",          # Rank 1: Communication Manager Call Control
-    "sbce-core",        # Rank 2: Perimeter Session Border Controller
-    "sip-trunk",        # Rank 3: External Carrier Interconnect
-    "g450-gateway",     # Rank 4: Local TDM / Media Gateway
-    "voice-probe",      # Rank 5: Downstream Synthetic Test Probe
-    "contact-centre",   # Rank 6: Application Layer ACD / CMS
-    "call-recording",   # Rank 7: Application Layer Compliance Recorder
+    "sm-core",  # Rank 0: Session Manager Core Routing
+    "cm-core",  # Rank 1: Communication Manager Call Control
+    "sbce-core",  # Rank 2: Perimeter Session Border Controller
+    "sip-trunk",  # Rank 3: External Carrier Interconnect
+    "g450-gateway",  # Rank 4: Local TDM / Media Gateway
+    "voice-probe",  # Rank 5: Downstream Synthetic Test Probe
+    "contact-centre",  # Rank 6: Application Layer ACD / CMS
+    "call-recording",  # Rank 7: Application Layer Compliance Recorder
 ]
 ```
 

@@ -6,7 +6,6 @@ over TCP 10051 without external C binaries or third-party client dependencies.
 
 import json
 import logging
-import os
 import re
 import socket
 import struct
@@ -118,7 +117,9 @@ class ZabbixSender:
     def send(self, metrics: list[ZabbixMetric]) -> ZabbixSenderResponse:
         """Transmit a batch of metrics to Zabbix Server with retries and spooling."""
         if not metrics:
-            return ZabbixSenderResponse(response="success", info="processed: 0; failed: 0; total: 0; seconds spent: 0.0")
+            return ZabbixSenderResponse(
+                response="success", info="processed: 0; failed: 0; total: 0; seconds spent: 0.0"
+            )
 
         now = int(time.time())
         data_list = []
@@ -141,7 +142,9 @@ class ZabbixSender:
                     # Read header (13 bytes: 5 byte magic + 8 byte length)
                     hdr = sock.recv(13)
                     if len(hdr) < 13:
-                        raise ZabbixSenderError(f"Incomplete Zabbix header: received {len(hdr)} bytes")
+                        raise ZabbixSenderError(
+                            f"Incomplete Zabbix header: received {len(hdr)} bytes"
+                        )
 
                     if not hdr.startswith(b"ZBXD"):
                         raise ZabbixSenderError(f"Invalid Zabbix protocol magic: {hdr[:4]}")
@@ -160,7 +163,7 @@ class ZabbixSender:
             except Exception as e:
                 last_err = e
                 if attempt < self.max_retries:
-                    sleep_time = self.backoff_factor * (2 ** attempt)
+                    sleep_time = self.backoff_factor * (2**attempt)
                     time.sleep(sleep_time)
 
         # Retries exhausted - check spooling
@@ -174,16 +177,18 @@ class ZabbixSender:
                     f"Zabbix server unreachable at {self.host}:{self.port}. Spooled {len(data_list)} metrics to {self.spool_file}"
                 )
                 raise ZabbixSenderError(
-                    f"Failed to transmit data to Zabbix after {self.max_retries+1} attempts ({last_err}); spooled to disk",
+                    f"Failed to transmit data to Zabbix after {self.max_retries + 1} attempts ({last_err}); spooled to disk",
                     spooled=True,
                 )
             except Exception as spool_err:
                 if isinstance(spool_err, ZabbixSenderError):
                     raise spool_err
-                raise ZabbixSenderError(f"Failed to transmit to Zabbix and spooling failed: {spool_err}")
+                raise ZabbixSenderError(
+                    f"Failed to transmit to Zabbix and spooling failed: {spool_err}"
+                )
 
         raise ZabbixSenderError(
-            f"Failed to transmit data to Zabbix server at {self.host}:{self.port} after {self.max_retries+1} attempts: {last_err}"
+            f"Failed to transmit data to Zabbix server at {self.host}:{self.port} after {self.max_retries + 1} attempts: {last_err}"
         )
 
     def replay_spool(self, spool_file: Optional[Path] = None) -> int:
@@ -242,27 +247,51 @@ class ZabbixSender:
         ]
 
         if result.signaling.sip_status_code is not None:
-            metrics.append(ZabbixMetric(host, "voice.synthetic.sip_status", result.signaling.sip_status_code, now))
+            metrics.append(
+                ZabbixMetric(
+                    host, "voice.synthetic.sip_status", result.signaling.sip_status_code, now
+                )
+            )
 
         if result.signaling.setup_time_ms > 0:
-            metrics.append(ZabbixMetric(host, "voice.synthetic.setup_time", result.signaling.setup_time_ms, now))
+            metrics.append(
+                ZabbixMetric(
+                    host, "voice.synthetic.setup_time", result.signaling.setup_time_ms, now
+                )
+            )
 
         # Media Telemetry
-        metrics.append(ZabbixMetric(host, "voice.synthetic.media_status", result.media.verification_level.value, now))
+        metrics.append(
+            ZabbixMetric(
+                host, "voice.synthetic.media_status", result.media.verification_level.value, now
+            )
+        )
 
         if result.media.is_valid:
             if result.media.estimated_mos is not None:
-                metrics.append(ZabbixMetric(host, "voice.synthetic.mos", result.media.estimated_mos, now))
+                metrics.append(
+                    ZabbixMetric(host, "voice.synthetic.mos", result.media.estimated_mos, now)
+                )
             if result.media.r_factor is not None:
-                metrics.append(ZabbixMetric(host, "voice.synthetic.r_factor", result.media.r_factor, now))
+                metrics.append(
+                    ZabbixMetric(host, "voice.synthetic.r_factor", result.media.r_factor, now)
+                )
             if result.media.jitter_ms is not None:
-                metrics.append(ZabbixMetric(host, "voice.synthetic.jitter", result.media.jitter_ms, now))
+                metrics.append(
+                    ZabbixMetric(host, "voice.synthetic.jitter", result.media.jitter_ms, now)
+                )
             if result.media.loss_pct is not None:
-                metrics.append(ZabbixMetric(host, "voice.synthetic.packet_loss", result.media.loss_pct, now))
+                metrics.append(
+                    ZabbixMetric(host, "voice.synthetic.packet_loss", result.media.loss_pct, now)
+                )
             if result.media.rtt_ms is not None:
                 metrics.append(ZabbixMetric(host, "voice.synthetic.rtt", result.media.rtt_ms, now))
             if result.media.one_way_delay_ms is not None:
-                metrics.append(ZabbixMetric(host, "voice.synthetic.one_way_delay", result.media.one_way_delay_ms, now))
+                metrics.append(
+                    ZabbixMetric(
+                        host, "voice.synthetic.one_way_delay", result.media.one_way_delay_ms, now
+                    )
+                )
 
         return self.send(metrics)
 

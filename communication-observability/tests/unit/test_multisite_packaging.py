@@ -6,10 +6,7 @@ Unit tests for Deployment Profiles and Packaging Engine (Workstream 13G).
 import pytest
 from services.multisite.packaging import (
     DeploymentProfileManager,
-    DeploymentTier,
-    PackagingTarget,
     ProductionGatingViolation,
-    SystemdServiceConfig,
     SystemdUnitGenerator,
 )
 
@@ -45,7 +42,9 @@ def test_profile_loading_and_attributes(profile_mgr):
 
 def test_phase_8_2_production_gating_enforcement(profile_mgr):
     # 1. Simulation is allowed without Phase 8.2
-    res_sim = profile_mgr.validate_deployment_eligibility("simulation", is_phase_8_2_certified=False)
+    res_sim = profile_mgr.validate_deployment_eligibility(
+        "simulation", is_phase_8_2_certified=False
+    )
     assert res_sim["allowed"] is True
     assert res_sim["status"] == "APPROVED_FOR_DEPLOYMENT"
 
@@ -55,7 +54,9 @@ def test_phase_8_2_production_gating_enforcement(profile_mgr):
     assert res_stg["status"] == "APPROVED_FOR_DEPLOYMENT"
 
     # 3. Production WITHOUT Phase 8.2 certification -> HARD_PRODUCTION_DENY
-    res_prod = profile_mgr.validate_deployment_eligibility("multi-site-production", is_phase_8_2_certified=False)
+    res_prod = profile_mgr.validate_deployment_eligibility(
+        "multi-site-production", is_phase_8_2_certified=False
+    )
     assert res_prod["allowed"] is False
     assert res_prod["status"] == "HARD_PRODUCTION_DENY"
     assert "Phase 8.2 physical enterprise commissioning" in res_prod["reason"]
@@ -65,7 +66,9 @@ def test_phase_8_2_production_gating_enforcement(profile_mgr):
     assert "HARD_PRODUCTION_DENY" in str(exc_info.value)
 
     # 4. Production WITH Phase 8.2 certification -> APPROVED_FOR_DEPLOYMENT
-    res_prod_ok = profile_mgr.validate_deployment_eligibility("multi-site-production", is_phase_8_2_certified=True)
+    res_prod_ok = profile_mgr.validate_deployment_eligibility(
+        "multi-site-production", is_phase_8_2_certified=True
+    )
     assert res_prod_ok["allowed"] is True
     assert res_prod_ok["status"] == "APPROVED_FOR_DEPLOYMENT"
 
@@ -93,4 +96,3 @@ def test_systemd_unit_file_generation():
     edge_unit = SystemdUnitGenerator.generate_unit(edge_cfg)
     assert "MemoryMax=128M" in edge_unit
     assert "CPUQuota=25%" in edge_unit
-

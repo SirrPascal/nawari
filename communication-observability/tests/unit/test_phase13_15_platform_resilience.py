@@ -5,7 +5,6 @@ Platform Resilience, Security & Capacity Audit.
 """
 
 from pathlib import Path
-import pytest
 import yaml
 
 COMPOSE_FILE = Path("docker/compose.yaml")
@@ -20,7 +19,9 @@ def test_container_fleet_resilience_restart_policy():
     services = compose_cfg.get("services", {})
     assert len(services) >= 6
     for s_name, s_cfg in services.items():
-        assert s_cfg.get("restart") in ("unless-stopped", "always"), f"Service '{s_name}' lacks automatic restart policy!"
+        assert s_cfg.get("restart") in ("unless-stopped", "always"), (
+            f"Service '{s_name}' lacks automatic restart policy!"
+        )
 
 
 def test_memory_footprint_headroom():
@@ -85,12 +86,15 @@ def test_rbac_least_privilege_enforcement():
 
 def test_secret_masking_standard():
     """Verify secret masking helper replaces passwords and SNMP credentials."""
+
     def mask_credentials(text: str) -> str:
         for secret in ("NawariSecOps2025!", "Admin_sha256", "nawari_grafana_dev_pass"):
             text = text.replace(secret, "********")
         return text
 
-    sample_log = "Connected to Zabbix using user Admin with pass NawariSecOps2025! and SNMP Admin_sha256"
+    sample_log = (
+        "Connected to Zabbix using user Admin with pass NawariSecOps2025! and SNMP Admin_sha256"
+    )
     masked = mask_credentials(sample_log)
     assert "NawariSecOps2025!" not in masked
     assert "Admin_sha256" not in masked

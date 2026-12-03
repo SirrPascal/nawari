@@ -52,4 +52,3 @@ class ServiceDependency:
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> ServiceDependency:
         return cls(**data)
-

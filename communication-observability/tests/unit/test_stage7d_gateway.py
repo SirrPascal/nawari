@@ -49,6 +49,7 @@ def accepted_sender_response(metrics):
 # Fixtures & Helper Builders
 # =====================================================================
 
+
 def build_sample_report(
     interface_type: InterfaceType = InterfaceType.ETHERNET,
     include_wifi: bool = False,
@@ -67,7 +68,9 @@ def build_sample_report(
     )
 
     wifi = (
-        WifiMetrics(ssid="KQ-Corp", bssid="00:11:22:33:44:55", rssi_dbm=-65, signal_quality_pct=85.0)
+        WifiMetrics(
+            ssid="KQ-Corp", bssid="00:11:22:33:44:55", rssi_dbm=-65, signal_quality_pct=85.0
+        )
         if include_wifi
         else None
     )
@@ -186,6 +189,7 @@ def build_sample_report(
 # 1. Zabbix Metric Mapper Unit Tests
 # =====================================================================
 
+
 def test_zabbix_metric_mapping_static_items():
     """Verify static metadata and gateway latency conversion to seconds."""
     report = build_sample_report()
@@ -213,14 +217,18 @@ def test_zabbix_metric_mapping_wifi_isolation_invariant():
     """Invariant 2: Wi-Fi metrics strictly omitted if interface != WIFI."""
     # 1. Ethernet interface: must NOT contain wifi metrics
     eth_report = build_sample_report(interface_type=InterfaceType.ETHERNET, include_wifi=False)
-    eth_metrics = ZabbixEndpointMapper.map_report_to_metrics(eth_report, TelemetricEnvironment.MOCK_SIMULATED)
+    eth_metrics = ZabbixEndpointMapper.map_report_to_metrics(
+        eth_report, TelemetricEnvironment.MOCK_SIMULATED
+    )
     eth_keys = [m.key for m in eth_metrics]
     assert "endpoint.network.wifi.rssi" not in eth_keys
     assert "endpoint.network.wifi.quality" not in eth_keys
 
     # 2. Wi-Fi interface: must contain wifi metrics
     wifi_report = build_sample_report(interface_type=InterfaceType.WIFI, include_wifi=True)
-    wifi_metrics = ZabbixEndpointMapper.map_report_to_metrics(wifi_report, TelemetricEnvironment.MOCK_SIMULATED)
+    wifi_metrics = ZabbixEndpointMapper.map_report_to_metrics(
+        wifi_report, TelemetricEnvironment.MOCK_SIMULATED
+    )
     wifi_dict = {m.key: m.value for m in wifi_metrics}
     assert wifi_dict["endpoint.network.interface.type"] == 1
     assert wifi_dict["endpoint.network.wifi.rssi"] == -65.0
@@ -230,7 +238,9 @@ def test_zabbix_metric_mapping_wifi_isolation_invariant():
 def test_zabbix_metric_mapping_copp_guard_invariant():
     """Invariant 1: TIMEOUT_COPP hops omit RTT metrics and report status 1."""
     report = build_sample_report(include_copp_hop=True)
-    metrics = ZabbixEndpointMapper.map_report_to_metrics(report, TelemetricEnvironment.MOCK_SIMULATED)
+    metrics = ZabbixEndpointMapper.map_report_to_metrics(
+        report, TelemetricEnvironment.MOCK_SIMULATED
+    )
     metric_dict = {m.key: m.value for m in metrics}
 
     # Hop 2 was CoPP:
@@ -248,6 +258,7 @@ def test_zabbix_metric_mapping_copp_guard_invariant():
 # =====================================================================
 # 2. Gateway Server & Security Invariant Tests
 # =====================================================================
+
 
 def test_gateway_server_lifecycle():
     """Verify IngestionGatewayServer starts, serves GET /api/v1/health, and shuts down."""
@@ -277,7 +288,9 @@ def test_gateway_auth_guard(configured_token):
     import urllib.error
     import urllib.request
 
-    config = GatewayConfig(host="127.0.0.1", port=18444, auth_token=configured_token, require_auth=True)
+    config = GatewayConfig(
+        host="127.0.0.1", port=18444, auth_token=configured_token, require_auth=True
+    )
     sender = MagicMock(spec=ZabbixSender)
     sender.send.side_effect = accepted_sender_response
     server = IngestionGatewayServer(config=config, zabbix_sender=sender)
@@ -431,8 +444,11 @@ def delivery_lab(tmp_path):
     spool = DiskSpooler(str(tmp_path / "spool"))
 
     with ExitStack() as cleanup:
+
         def start(**options):
-            server = IngestionGatewayServer(GatewayConfig(port=0, require_auth=False, **options), sender)
+            server = IngestionGatewayServer(
+                GatewayConfig(port=0, require_auth=False, **options), sender
+            )
             server.start()
             cleanup.callback(server.stop)
             url = f"http://127.0.0.1:{server._httpd.server_port}"
@@ -468,7 +484,9 @@ def test_partial_replay_removes_only_accepted_ids(delivery_lab):
     assert spool.peek() == [failed, rejected]
     assert spool.spool_file.read_text().endswith("corrupt record\n")
     sent_clocks = [call.args[0][0].clock for call in sender.send.call_args_list]
-    assert sent_clocks == [item["metadata"]["timestamp_ns"] // 10**9 for item in (first, failed, last)]
+    assert sent_clocks == [
+        item["metadata"]["timestamp_ns"] // 10**9 for item in (first, failed, last)
+    ]
 
 
 def test_lost_response_replays_by_id_after_gateway_restart(delivery_lab, tmp_path, monkeypatch):
@@ -511,12 +529,18 @@ def test_replay_has_explicit_failures_and_legacy_partial_is_non_success(delivery
     sender.send.side_effect = forward
     for item in (first, failed, rejected):
         assert spool.spool(item)
-    body = uploader._send("/api/v1/telemetry/replay", {
-        "receipt_version": RECEIPT_VERSION,
-        "reports": spool.peek(),
-    }, 2)
+    body = uploader._send(
+        "/api/v1/telemetry/replay",
+        {
+            "receipt_version": RECEIPT_VERSION,
+            "reports": spool.peek(),
+        },
+        2,
+    )
     assert body["receipts"] == {
-        record_id(first): TARGET_ACCEPTED, record_id(failed): RETRY, record_id(rejected): REJECTED,
+        record_id(first): TARGET_ACCEPTED,
+        record_id(failed): RETRY,
+        record_id(rejected): REJECTED,
     }
     legacy = uploader._build_request("/api/v1/telemetry/replay", {"reports": spool.peek()})
     with pytest.raises(urllib.error.HTTPError) as error:
@@ -575,10 +599,14 @@ def test_incomplete_sender_counts_do_not_confirm_delivery(delivery_lab):
     assert spool.spool(first)
 
     def incomplete(metrics):
-        return ZabbixSenderResponse.parse(json.dumps({
-            "response": "success",
-            "info": f"processed: {len(metrics)}; total: {len(metrics)}",
-        }))
+        return ZabbixSenderResponse.parse(
+            json.dumps(
+                {
+                    "response": "success",
+                    "info": f"processed: {len(metrics)}; total: {len(metrics)}",
+                }
+            )
+        )
 
     sender.send.side_effect = incomplete
     assert uploader.replay_spooled() == 0

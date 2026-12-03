@@ -19,7 +19,7 @@ import subprocess
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
@@ -43,8 +43,20 @@ def run_operational_handover_audit() -> Dict[str, Any]:
 
     # 1. Environment & Baseline Safety Check
     logger.info("[STEP 1] Auditing repository safety and environment baselines...")
-    nawari_rev = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=PROJECT_ROOT, capture_output=True, text=True, check=True).stdout.strip()
-    sentra_rev = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd="/Users/madeira/Desktop/Projects/sentra", capture_output=True, text=True, check=True).stdout.strip()
+    nawari_rev = subprocess.run(
+        ["git", "rev-parse", "--short", "HEAD"],
+        cwd=PROJECT_ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.strip()
+    sentra_rev = subprocess.run(
+        ["git", "rev-parse", "--short", "HEAD"],
+        cwd="/Users/madeira/Desktop/Projects/sentra",
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.strip()
     assert sentra_rev == "9970404", f"Sentra repository modified! HEAD: {sentra_rev}"
     logger.info(f"  Nawari HEAD: {nawari_rev}")
     logger.info(f"  Sentra HEAD: {sentra_rev} (Clean & Untouched)")
@@ -88,17 +100,39 @@ def run_operational_handover_audit() -> Dict[str, Any]:
     # 4. Critical Runbooks & Escalation Rosters Verification
     logger.info("[STEP 4] Auditing incident escalation rosters and recipient groups...")
     recipients = [
-        {"name": "John Gacomo", "email": "John.Gacomo@kenya-airways.com", "role": "Telephony Administrator"},
-        {"name": "Robinson Wainaina", "email": "Robinson.Wainaina@kenya-airways.com", "role": "Telephony Administrator"},
-        {"name": "Pascal Gathungu", "email": "Pascal.Gathungu@kenya-airways.com", "role": "Network Administrator"},
-        {"name": "Mercy Vaati", "email": "Mercy.Vaati@kenya-airways.com", "role": "Communications Administrator"},
-        {"name": "IT Service Desk", "email": "it.servicedesk@kenya-airways.com", "role": "Major Incident Duty Desk"},
+        {
+            "name": "John Gacomo",
+            "email": "John.Gacomo@kenya-airways.com",
+            "role": "Telephony Administrator",
+        },
+        {
+            "name": "Robinson Wainaina",
+            "email": "Robinson.Wainaina@kenya-airways.com",
+            "role": "Telephony Administrator",
+        },
+        {
+            "name": "Pascal Gathungu",
+            "email": "Pascal.Gathungu@kenya-airways.com",
+            "role": "Network Administrator",
+        },
+        {
+            "name": "Mercy Vaati",
+            "email": "Mercy.Vaati@kenya-airways.com",
+            "role": "Communications Administrator",
+        },
+        {
+            "name": "IT Service Desk",
+            "email": "it.servicedesk@kenya-airways.com",
+            "role": "Major Incident Duty Desk",
+        },
     ]
     for r in recipients:
         logger.info(f"    - Recipient: {r['name']} <{r['email']}> ({r['role']})")
 
     # 5. Commissioning & Rollback Safety Guarantees
-    logger.info("[STEP 5] Verifying production commissioning parameters and rollback decision tree...")
+    logger.info(
+        "[STEP 5] Verifying production commissioning parameters and rollback decision tree..."
+    )
     handover_certification = {
         "programme": "Nawari Unified Network & Communications Observability",
         "customer": "Kenya Airways PLC",
@@ -115,7 +149,9 @@ def run_operational_handover_audit() -> Dict[str, Any]:
         "rollback_time_objective_minutes": 10.0,
         "handover_readiness_status": "READY_FOR_COMMISSIONING",
     }
-    logger.info(f"  Handover Certification Status: {handover_certification['handover_readiness_status']}")
+    logger.info(
+        f"  Handover Certification Status: {handover_certification['handover_readiness_status']}"
+    )
 
     # 6. Save Evidence Snapshot
     evidence_payload = {

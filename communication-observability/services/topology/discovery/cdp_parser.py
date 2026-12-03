@@ -69,9 +69,7 @@ class CDPParser:
         # Parsing OID-based SNMP varbinds
         # Table indices typically: .column.cdpCacheIfIndex.cdpCacheDeviceIndex
         indexed_data: dict[tuple[int, int], dict[str, Any]] = {}
-        oid_pattern = re.compile(
-            r"^1\.3\.6\.1\.4\.1\.9\.9\.23\.1\.2\.1\.1\.(\d+)\.(\d+)\.(\d+)$"
-        )
+        oid_pattern = re.compile(r"^1\.3\.6\.1\.4\.1\.9\.9\.23\.1\.2\.1\.1\.(\d+)\.(\d+)\.(\d+)$")
 
         for vb in raw_entries:
             oid = vb.get("oid", "")
@@ -116,4 +114,3 @@ class CDPParser:
                     )
                 )
         return neighbors
-

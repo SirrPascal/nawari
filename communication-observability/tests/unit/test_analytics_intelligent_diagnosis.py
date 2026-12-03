@@ -1,6 +1,5 @@
 """Unit tests for Intelligent Diagnosis & Evidence-Ranked Hypotheses (Workstream 11E)."""
 
-import pytest
 from services.analytics.anomaly_detector import (
     AnomalyDirection,
     AnomalySeverity,
@@ -53,7 +52,9 @@ def test_carrier_trunk_congestion_hypothesis_with_contradicting_evidence():
     assert len(h.contradicting_evidence) >= 1
 
     supp_items = [e for e in h.supporting_evidence if e.polarity == EvidencePolarity.SUPPORTING]
-    contra_items = [e for e in h.contradicting_evidence if e.polarity == EvidencePolarity.CONTRADICTING]
+    contra_items = [
+        e for e in h.contradicting_evidence if e.polarity == EvidencePolarity.CONTRADICTING
+    ]
 
     assert len(supp_items) >= 1
     assert len(contra_items) >= 1
@@ -119,7 +120,9 @@ def test_switch_discards_impacting_voice_media_with_lag_redundancy():
         now=1794125010.0,
     )
 
-    h_switch = next((h for h in hypotheses if h.hypothesis_id == "HYP_SWITCH_EGRESS_QUEUE_DISCARDS"), None)
+    h_switch = next(
+        (h for h in hypotheses if h.hypothesis_id == "HYP_SWITCH_EGRESS_QUEUE_DISCARDS"), None
+    )
     assert h_switch is not None
     assert h_switch.target_entity == "sw-jkia-dist01::TenGig1/1/2"
 
@@ -164,5 +167,7 @@ def test_endpoint_wifi_isolated_from_wired_core():
     assert h_wifi.hypothesis_id == "HYP_ENDPOINT_WIFI_INTERFERENCE"
     # Wired core network health acts as contradicting evidence against general network failure
     assert len(h_wifi.contradicting_evidence) >= 1
-    assert "Wired distribution switch backplane" in h_wifi.contradicting_evidence[0].observation_summary
-
+    assert (
+        "Wired distribution switch backplane"
+        in h_wifi.contradicting_evidence[0].observation_summary
+    )

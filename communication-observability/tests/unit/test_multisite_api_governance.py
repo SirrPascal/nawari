@@ -110,7 +110,12 @@ def test_write_ahead_action_journal_and_crash_recovery():
 
         # 2. Record action that crashes mid-flight at step 2
         journal.record_checkpoint("ACT-CRASHED", WALActionState.INITIATED)
-        journal.record_checkpoint("ACT-CRASHED", WALActionState.STEP_IN_PROGRESS, step_index=2, metadata={"subsystem": "trunk_switch"})
+        journal.record_checkpoint(
+            "ACT-CRASHED",
+            WALActionState.STEP_IN_PROGRESS,
+            step_index=2,
+            metadata={"subsystem": "trunk_switch"},
+        )
         # (Process simulated crash here - no mark_completed called)
 
         # 3. On daemon startup, scan for crashes
@@ -148,4 +153,3 @@ def test_lease_based_entity_concurrency_lock():
     assert lock.acquire(entity_id=entity, owner_id="WORKER-B") is True
     assert lock.release(entity_id=entity, owner_id="WORKER-B") is True
     assert lock.is_locked(entity) is False
-

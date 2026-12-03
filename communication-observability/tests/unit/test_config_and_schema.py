@@ -1,8 +1,6 @@
 """Unit tests for Nawari configuration and desired-state schema models."""
 
 import os
-from pathlib import Path
-import pytest
 
 from services.api.client.models import (
     InterfaceType,
@@ -15,11 +13,9 @@ from services.api.client.models import (
 from services.api.config import resolve_secret_reference
 from services.api.provisioning.schema import (
     DesiredHost,
-    DesiredHostGroup,
     DesiredInterface,
     DesiredInterfaceDetails,
     DesiredMacro,
-    load_desired_state_from_dir,
 )
 
 
@@ -28,7 +24,10 @@ def test_resolve_secret_reference():
     try:
         assert resolve_secret_reference("no_vars") == "no_vars"
         assert resolve_secret_reference("${TEST_SECRET_ABC}") == "resolved_value_123"
-        assert resolve_secret_reference("prefix_${TEST_SECRET_ABC}_suffix") == "prefix_resolved_value_123_suffix"
+        assert (
+            resolve_secret_reference("prefix_${TEST_SECRET_ABC}_suffix")
+            == "prefix_resolved_value_123_suffix"
+        )
         assert resolve_secret_reference("${NON_EXISTENT_VAR:-fallback}") == "fallback"
         assert resolve_secret_reference("${NON_EXISTENT_VAR}") == ""
     finally:
@@ -107,4 +106,3 @@ def test_desired_host_parsing():
     assert len(dh.interfaces) == 1
     assert len(dh.macros) == 1
     assert len(dh.tags) == 1
-

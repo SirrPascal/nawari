@@ -8,7 +8,7 @@ Distinguishes safe operational capacity from hard physical exhaustion.
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Any, Optional
 
 
@@ -59,9 +59,15 @@ class TTEForecast:
             "trend_slope_per_hour": round(self.trend_slope_per_hour, 4),
             "r_squared": round(self.r_squared, 4),
             "rmse": round(self.rmse, 4),
-            "time_to_safe_breach_hours": round(self.time_to_safe_breach_hours, 2) if self.time_to_safe_breach_hours is not None else None,
-            "time_to_hard_exhaustion_hours": round(self.time_to_hard_exhaustion_hours, 2) if self.time_to_hard_exhaustion_hours is not None else None,
-            "prediction_interval_hours": [round(x, 2) for x in self.prediction_interval_hours] if self.prediction_interval_hours else None,
+            "time_to_safe_breach_hours": round(self.time_to_safe_breach_hours, 2)
+            if self.time_to_safe_breach_hours is not None
+            else None,
+            "time_to_hard_exhaustion_hours": round(self.time_to_hard_exhaustion_hours, 2)
+            if self.time_to_hard_exhaustion_hours is not None
+            else None,
+            "prediction_interval_hours": [round(x, 2) for x in self.prediction_interval_hours]
+            if self.prediction_interval_hours
+            else None,
             "is_forecast_valid": self.is_forecast_valid,
             "status": self.status,
             "timestamp": self.timestamp,
@@ -91,7 +97,9 @@ class VoiceMOSDecayForecast:
             "r_squared": round(self.r_squared, 4),
             "projected_mos_in_15m": round(self.projected_mos_in_15m, 2),
             "projected_mos_in_30m": round(self.projected_mos_in_30m, 2),
-            "time_to_critical_3_5_minutes": round(self.time_to_critical_3_5_minutes, 1) if self.time_to_critical_3_5_minutes is not None else None,
+            "time_to_critical_3_5_minutes": round(self.time_to_critical_3_5_minutes, 1)
+            if self.time_to_critical_3_5_minutes is not None
+            else None,
             "is_degrading": self.is_degrading,
             "status": self.status,
             "timestamp": self.timestamp,
@@ -147,7 +155,7 @@ class TrendAnalyzer:
 
         # Backtesting: compute residuals, RMSE and R^2
         residuals = [values[i] - (intercept + slope * t_hours[i]) for i in range(n)]
-        sse = sum(r ** 2 for r in residuals)
+        sse = sum(r**2 for r in residuals)
         rmse = math.sqrt(sse / n)
         r_squared = 1.0 - (sse / ss_yy) if ss_yy > 1e-9 else 0.0
         r_squared = max(0.0, min(1.0, r_squared))
@@ -362,4 +370,3 @@ class VoiceMOSDegradationTracker:
             status="PROGRESSIVE_MOS_DEGRADATION" if is_degrading else "STABLE_QUALITY",
             timestamp=now,
         )
-

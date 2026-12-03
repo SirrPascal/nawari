@@ -25,7 +25,7 @@ import sys
 import time
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
@@ -250,7 +250,7 @@ BATCH_DEFINITIONS = [
                 "description": "Avaya SBCE: Management Interface Unreachable",
                 "priority": 4,
                 "recovery_mode": 1,
-                "expression": "count(/Nawari Avaya SBCE by SNMP/net.tcp.service[https,10.2.156.131,443],#2,\"eq\",0)>=2",
+                "expression": 'count(/Nawari Avaya SBCE by SNMP/net.tcp.service[https,10.2.156.131,443],#2,"eq",0)>=2',
                 "recovery_expression": "min(/Nawari Avaya SBCE by SNMP/net.tcp.service[https,10.2.156.131,443],#1)=1",
                 "tags": [
                     {"tag": "component", "value": "management"},
@@ -361,8 +361,8 @@ BATCH_DEFINITIONS = [
                 "description": "Synthetic voice test failed or congested",
                 "priority": 4,
                 "recovery_mode": 1,
-                "expression": "last(/Nawari Voice Synthetic Probe by Zabbix Trapper/voice.synthetic.outcome)=\"FAILED\" or last(/Nawari Voice Synthetic Probe by Zabbix Trapper/voice.synthetic.outcome)=\"CONGESTION\"",
-                "recovery_expression": "last(/Nawari Voice Synthetic Probe by Zabbix Trapper/voice.synthetic.outcome)=\"SUCCESS\" or last(/Nawari Voice Synthetic Probe by Zabbix Trapper/voice.synthetic.outcome)=\"ANSWERED\"",
+                "expression": 'last(/Nawari Voice Synthetic Probe by Zabbix Trapper/voice.synthetic.outcome)="FAILED" or last(/Nawari Voice Synthetic Probe by Zabbix Trapper/voice.synthetic.outcome)="CONGESTION"',
+                "recovery_expression": 'last(/Nawari Voice Synthetic Probe by Zabbix Trapper/voice.synthetic.outcome)="SUCCESS" or last(/Nawari Voice Synthetic Probe by Zabbix Trapper/voice.synthetic.outcome)="ANSWERED"',
                 "tags": [
                     {"tag": "scope", "value": "availability"},
                     {"tag": "notification_class", "value": "synthetic_failure"},
@@ -387,8 +387,8 @@ BATCH_DEFINITIONS = [
                 "description": "One-way audio detected on synthetic voice test",
                 "priority": 4,
                 "recovery_mode": 1,
-                "expression": "last(/Nawari Voice Synthetic Probe by Zabbix Trapper/voice.synthetic.media_status)=\"TRANSMIT_ONLY\" or last(/Nawari Voice Synthetic Probe by Zabbix Trapper/voice.synthetic.media_status)=\"RECEIVE_ONLY\"",
-                "recovery_expression": "last(/Nawari Voice Synthetic Probe by Zabbix Trapper/voice.synthetic.media_status)=\"BIDIRECTIONAL\"",
+                "expression": 'last(/Nawari Voice Synthetic Probe by Zabbix Trapper/voice.synthetic.media_status)="TRANSMIT_ONLY" or last(/Nawari Voice Synthetic Probe by Zabbix Trapper/voice.synthetic.media_status)="RECEIVE_ONLY"',
+                "recovery_expression": 'last(/Nawari Voice Synthetic Probe by Zabbix Trapper/voice.synthetic.media_status)="BIDIRECTIONAL"',
                 "tags": [
                     {"tag": "scope", "value": "media-path"},
                     {"tag": "notification_class", "value": "synthetic_failure"},
@@ -453,8 +453,8 @@ BATCH_DEFINITIONS = [
                 "description": "Synthetic Voice: Consecutive Test Failures (3 Consecutive)",
                 "priority": 4,
                 "recovery_mode": 1,
-                "expression": "count(/Nawari Voice Synthetic Probe by Zabbix Trapper/voice.synthetic.call_success,#3,\"eq\",0)=3",
-                "recovery_expression": "count(/Nawari Voice Synthetic Probe by Zabbix Trapper/voice.synthetic.call_success,#2,\"eq\",1)=2",
+                "expression": 'count(/Nawari Voice Synthetic Probe by Zabbix Trapper/voice.synthetic.call_success,#3,"eq",0)=3',
+                "recovery_expression": 'count(/Nawari Voice Synthetic Probe by Zabbix Trapper/voice.synthetic.call_success,#2,"eq",1)=2',
                 "tags": [{"tag": "notification_class", "value": "synthetic_failure"}],
             },
         ],
@@ -746,8 +746,8 @@ BATCH_DEFINITIONS = [
                 "description": "Avaya SM: Synthetic SIP OPTIONS Probe Failure",
                 "priority": 4,
                 "recovery_mode": 1,
-                "expression": "count(/Nawari Avaya Session Manager by SNMP/avaya.sm.sip_options_status,#2,\"eq\",0)>=2",
-                "recovery_expression": "count(/Nawari Avaya Session Manager by SNMP/avaya.sm.sip_options_status,#2,\"eq\",1)=2",
+                "expression": 'count(/Nawari Avaya Session Manager by SNMP/avaya.sm.sip_options_status,#2,"eq",0)>=2',
+                "recovery_expression": 'count(/Nawari Avaya Session Manager by SNMP/avaya.sm.sip_options_status,#2,"eq",1)=2',
                 "tags": [
                     {"tag": "component", "value": "sip-signaling"},
                     {"tag": "scope", "value": "availability"},
@@ -820,8 +820,8 @@ BATCH_DEFINITIONS = [
                 "description": "SIP Trunk: Consecutive OPTIONS Probe Failures",
                 "priority": 4,
                 "recovery_mode": 1,
-                "expression": "count(/Nawari SIP Trunk by Trapper/sip.trunk.options_status,#4,\"eq\",0)>=3",
-                "recovery_expression": "count(/Nawari SIP Trunk by Trapper/sip.trunk.options_status,#3,\"eq\",1)=3",
+                "expression": 'count(/Nawari SIP Trunk by Trapper/sip.trunk.options_status,#4,"eq",0)>=3',
+                "recovery_expression": 'count(/Nawari SIP Trunk by Trapper/sip.trunk.options_status,#3,"eq",1)=3',
                 "tags": [
                     {"tag": "component", "value": "sip-signaling"},
                     {"tag": "scope", "value": "availability"},
@@ -846,7 +846,7 @@ BATCH_DEFINITIONS = [
                 "description": "SIP Trunk: DNS SRV/A Resolution Failure",
                 "priority": 4,
                 "recovery_mode": 1,
-                "expression": "count(/Nawari SIP Trunk by Trapper/sip.trunk.dns_resolved,#2,\"eq\",0)>=2",
+                "expression": 'count(/Nawari SIP Trunk by Trapper/sip.trunk.dns_resolved,#2,"eq",0)>=2',
                 "recovery_expression": "min(/Nawari SIP Trunk by Trapper/sip.trunk.dns_resolved,#1)=1",
                 "tags": [
                     {"tag": "component", "value": "dns"},
@@ -1108,32 +1108,36 @@ def execute_phase13_8b_implementation() -> Dict[str, Any]:
                 update_payload["tags"] = trig["tags"]
 
             try:
-                res = client.call("trigger.update", update_payload)
+                client.call("trigger.update", update_payload)
                 logger.info("   [OK] Trigger %s: %s", trigger_id, trig["description"])
                 total_triggers_updated += 1
-                manifest_records.append({
-                    "batch_id": bid,
-                    "template": tname,
-                    "template_id": tid,
-                    "target_type": "trigger",
-                    "id": trigger_id,
-                    "description": trig["description"],
-                    "status": "SUCCESS",
-                    "recovery_mode": trig.get("recovery_mode", 0),
-                    "tags": trig.get("tags", []),
-                })
+                manifest_records.append(
+                    {
+                        "batch_id": bid,
+                        "template": tname,
+                        "template_id": tid,
+                        "target_type": "trigger",
+                        "id": trigger_id,
+                        "description": trig["description"],
+                        "status": "SUCCESS",
+                        "recovery_mode": trig.get("recovery_mode", 0),
+                        "tags": trig.get("tags", []),
+                    }
+                )
             except Exception as e:
                 logger.error("   [FAIL] Trigger %s: %s -> %s", trigger_id, trig["description"], e)
-                manifest_records.append({
-                    "batch_id": bid,
-                    "template": tname,
-                    "template_id": tid,
-                    "target_type": "trigger",
-                    "id": trigger_id,
-                    "description": trig["description"],
-                    "status": "ERROR",
-                    "error": str(e),
-                })
+                manifest_records.append(
+                    {
+                        "batch_id": bid,
+                        "template": tname,
+                        "template_id": tid,
+                        "target_type": "trigger",
+                        "id": trigger_id,
+                        "description": trig["description"],
+                        "status": "ERROR",
+                        "error": str(e),
+                    }
+                )
 
         # 2. Update Prototypes
         for proto in batch.get("prototypes", []):
@@ -1151,72 +1155,118 @@ def execute_phase13_8b_implementation() -> Dict[str, Any]:
                 proto_payload["tags"] = proto["tags"]
 
             try:
-                res = client.call("triggerprototype.update", proto_payload)
+                client.call("triggerprototype.update", proto_payload)
                 logger.info("   [OK] Prototype %s: %s", proto_id, proto["description"])
                 total_prototypes_updated += 1
-                manifest_records.append({
-                    "batch_id": bid,
-                    "template": tname,
-                    "template_id": tid,
-                    "target_type": "prototype",
-                    "id": proto_id,
-                    "description": proto["description"],
-                    "status": "SUCCESS",
-                    "recovery_mode": proto.get("recovery_mode", 0),
-                    "tags": proto.get("tags", []),
-                })
+                manifest_records.append(
+                    {
+                        "batch_id": bid,
+                        "template": tname,
+                        "template_id": tid,
+                        "target_type": "prototype",
+                        "id": proto_id,
+                        "description": proto["description"],
+                        "status": "SUCCESS",
+                        "recovery_mode": proto.get("recovery_mode", 0),
+                        "tags": proto.get("tags", []),
+                    }
+                )
             except Exception as e:
                 logger.error("   [FAIL] Prototype %s: %s -> %s", proto_id, proto["description"], e)
-                manifest_records.append({
-                    "batch_id": bid,
-                    "template": tname,
-                    "template_id": tid,
-                    "target_type": "prototype",
-                    "id": proto_id,
-                    "description": proto["description"],
-                    "status": "ERROR",
-                    "error": str(e),
-                })
+                manifest_records.append(
+                    {
+                        "batch_id": bid,
+                        "template": tname,
+                        "template_id": tid,
+                        "target_type": "prototype",
+                        "id": proto_id,
+                        "description": proto["description"],
+                        "status": "ERROR",
+                        "error": str(e),
+                    }
+                )
 
     # Trigger LLD task discovery on mock hosts to synchronize discovered triggers
     logger.info("Triggering LLD rediscovery on mock lab hosts...")
-    hosts = client.call("host.get", {"filter": {"host": ["mock-avaya-sbce-01", "mock-core-switch-01"]}})
+    hosts = client.call(
+        "host.get", {"filter": {"host": ["mock-avaya-sbce-01", "mock-core-switch-01"]}}
+    )
     hostids = [h["hostid"] for h in hosts]
     drules = client.call("discoveryrule.get", {"hostids": hostids, "output": ["itemid", "name"]})
     if drules:
-        client.call("task.create", [{"type": 6, "request": {"itemid": dr["itemid"]}} for dr in drules])
-        logger.info("Created LLD rediscovery tasks for %d discovery rules; waiting 5s for propagation...", len(drules))
+        client.call(
+            "task.create", [{"type": 6, "request": {"itemid": dr["itemid"]}} for dr in drules]
+        )
+        logger.info(
+            "Created LLD rediscovery tasks for %d discovery rules; waiting 5s for propagation...",
+            len(drules),
+        )
         time.sleep(5)
 
     # Readback Verification
     NAWARI_TEMPLATE_IDS = [b["template_id"] for b in BATCH_DEFINITIONS]
-    current_triggers = client.call("trigger.get", {
-        "output": ["triggerid", "description", "expression", "recovery_mode", "recovery_expression", "priority"],
-        "selectHosts": ["hostid", "name"],
-        "selectTags": "extend",
-        "templateids": NAWARI_TEMPLATE_IDS,
-        "inherited": False,
-    })
-    current_prototypes = client.call("triggerprototype.get", {
-        "output": ["triggerid", "description", "expression", "recovery_mode", "recovery_expression", "priority"],
-        "selectHosts": ["hostid", "name"],
-        "selectTags": "extend",
-        "templateids": NAWARI_TEMPLATE_IDS,
-        "inherited": False,
-    })
+    current_triggers = client.call(
+        "trigger.get",
+        {
+            "output": [
+                "triggerid",
+                "description",
+                "expression",
+                "recovery_mode",
+                "recovery_expression",
+                "priority",
+            ],
+            "selectHosts": ["hostid", "name"],
+            "selectTags": "extend",
+            "templateids": NAWARI_TEMPLATE_IDS,
+            "inherited": False,
+        },
+    )
+    current_prototypes = client.call(
+        "triggerprototype.get",
+        {
+            "output": [
+                "triggerid",
+                "description",
+                "expression",
+                "recovery_mode",
+                "recovery_expression",
+                "priority",
+            ],
+            "selectHosts": ["hostid", "name"],
+            "selectTags": "extend",
+            "templateids": NAWARI_TEMPLATE_IDS,
+            "inherited": False,
+        },
+    )
 
     # Discovered triggers readback
-    discovered_triggers = client.call("trigger.get", {
-        "output": ["triggerid", "description", "flags", "recovery_mode"],
-        "selectTags": "extend",
-        "filter": {"flags": ["4"]},
-    })
-    tagged_discovered = [t for t in discovered_triggers if any(tag["tag"] == "notification_class" for tag in t.get("tags", []))]
+    discovered_triggers = client.call(
+        "trigger.get",
+        {
+            "output": ["triggerid", "description", "flags", "recovery_mode"],
+            "selectTags": "extend",
+            "filter": {"flags": ["4"]},
+        },
+    )
+    tagged_discovered = [
+        t
+        for t in discovered_triggers
+        if any(tag["tag"] == "notification_class" for tag in t.get("tags", []))
+    ]
 
     rec_mode_1_triggers = [t for t in current_triggers if t["recovery_mode"] == "1"]
-    tagged_triggers = [t for t in current_triggers if any(tag["tag"] == "notification_class" for tag in t.get("tags", []))]
+    tagged_triggers = [
+        t
+        for t in current_triggers
+        if any(tag["tag"] == "notification_class" for tag in t.get("tags", []))
+    ]
     rec_mode_1_prototypes = [p for p in current_prototypes if p["recovery_mode"] == "1"]
-    tagged_prototypes = [p for p in current_prototypes if any(tag["tag"] == "notification_class" for tag in p.get("tags", []))]
+    tagged_prototypes = [
+        p
+        for p in current_prototypes
+        if any(tag["tag"] == "notification_class" for tag in p.get("tags", []))
+    ]
 
     manifest = {
         "phase": "13.8B",

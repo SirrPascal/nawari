@@ -8,9 +8,9 @@ import socket
 import ssl
 import time
 import urllib.parse
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from enum import Enum
-from typing import Any, Dict, List, Optional
+from typing import List, Optional
 
 
 class HttpStatusOutcome(str, Enum):
@@ -108,7 +108,7 @@ class HttpProbe:
                 error_message=f"Unsupported URL scheme: {parsed.scheme}",
             )
 
-        is_https = (parsed.scheme == "https")
+        is_https = parsed.scheme == "https"
         host = parsed.hostname or "127.0.0.1"
         port = parsed.port or (443 if is_https else 80)
         path = parsed.path or "/"
@@ -118,7 +118,9 @@ class HttpProbe:
         # 1. Measure DNS lookup
         t_dns_start = time.perf_counter()
         try:
-            addr_info = socket.getaddrinfo(host, port, family=socket.AF_INET, type=socket.SOCK_STREAM)
+            addr_info = socket.getaddrinfo(
+                host, port, family=socket.AF_INET, type=socket.SOCK_STREAM
+            )
             target_ip = addr_info[0][4][0]
             dns_time_ms = (time.perf_counter() - t_dns_start) * 1000.0
         except Exception as exc:
@@ -235,7 +237,11 @@ class HttpProbe:
                 outcome = HttpStatusOutcome.SERVER_ERROR_5XX
                 is_success = False
             else:
-                outcome = HttpStatusOutcome.SUCCESS if (200 <= status_code < 400) else HttpStatusOutcome.ERROR
+                outcome = (
+                    HttpStatusOutcome.SUCCESS
+                    if (200 <= status_code < 400)
+                    else HttpStatusOutcome.ERROR
+                )
                 is_success = outcome == HttpStatusOutcome.SUCCESS
 
             return HttpProbeResult(
@@ -289,4 +295,3 @@ class HttpProbe:
                 active_sock.close()
             except Exception:
                 pass
-

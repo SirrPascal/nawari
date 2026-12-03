@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import time
 import pytest
 
 from services.topology.change_detector import TopologyChangeDetector
@@ -18,7 +17,6 @@ from services.topology.models import (
     Interface,
     LinkType,
     OperStatus,
-    RoutingAdjacency,
     ServiceDependency,
 )
 
@@ -240,8 +238,14 @@ def test_topology_change_detector(enterprise_topology: TopologyGraph):
     prev_devs = dict(enterprise_topology.devices)
     curr_devs = dict(enterprise_topology.devices)
 
-    prev_ifaces = {i.interface_id: Interface.from_dict(i.to_dict()) for i in enterprise_topology.interfaces.values()}
-    curr_ifaces = {i.interface_id: Interface.from_dict(i.to_dict()) for i in enterprise_topology.interfaces.values()}
+    prev_ifaces = {
+        i.interface_id: Interface.from_dict(i.to_dict())
+        for i in enterprise_topology.interfaces.values()
+    }
+    curr_ifaces = {
+        i.interface_id: Interface.from_dict(i.to_dict())
+        for i in enterprise_topology.interfaces.values()
+    }
 
     # Interface 1 goes DOWN
     curr_ifaces["if-core-1"].oper_status = OperStatus.DOWN
@@ -263,4 +267,3 @@ def test_topology_change_detector(enterprise_topology: TopologyGraph):
     recent = detector.find_recent_changes_for_entity("if-core-1", within_seconds=60)
     assert len(recent) == 1
     assert recent[0].change_type == ChangeType.LINK_DOWN
-

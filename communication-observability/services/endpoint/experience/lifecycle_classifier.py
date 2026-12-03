@@ -8,7 +8,6 @@ telemetry from genuine enterprise network failures.
 
 from __future__ import annotations
 
-import time
 from typing import Optional
 
 from services.endpoint.experience.models import (
@@ -169,4 +168,3 @@ class EndpointLifecycleClassifier:
             confidence_score=1.0,
             recommended_action="None (operating within nominal parameters)",
         )
-

@@ -46,7 +46,11 @@ class EvidenceItem:
     @property
     def effective_weight(self) -> float:
         """Adjusts weight based on topology confidence and observation staleness."""
-        freshness_decay = 1.0 if self.freshness_seconds <= 300.0 else max(0.2, 1.0 - (self.freshness_seconds / 1800.0))
+        freshness_decay = (
+            1.0
+            if self.freshness_seconds <= 300.0
+            else max(0.2, 1.0 - (self.freshness_seconds / 1800.0))
+        )
         return round(self.weight * self.topology_confidence * freshness_decay, 3)
 
     def to_dict(self) -> dict[str, Any]:
@@ -124,13 +128,38 @@ class IntelligentDiagnosisEngine:
         topo = topology_context or {}
 
         # 1. Group anomalies by domain and entity
-        voice_anomalies = [a for a in anomalies if a.metric_name in ("mos", "post_dial_delay_ms", "packet_loss_pct", "jitter_ms")]
-        net_anomalies = [a for a in anomalies if a.metric_name in ("ifInDiscardsRate", "ifOutDiscardsRate", "ifInErrorsRate", "bandwidth_utilization_pct")]
-        sbce_anomalies = [a for a in anomalies if a.metric_name in ("active_sessions", "session_utilization_pct", "cpu_utilization_pct")]
-        ep_anomalies = [a for a in anomalies if a.metric_name in ("wifi_rssi_dbm", "tcp_rtt_ms", "dns_latency_ms")]
+        voice_anomalies = [
+            a
+            for a in anomalies
+            if a.metric_name in ("mos", "post_dial_delay_ms", "packet_loss_pct", "jitter_ms")
+        ]
+        net_anomalies = [
+            a
+            for a in anomalies
+            if a.metric_name
+            in (
+                "ifInDiscardsRate",
+                "ifOutDiscardsRate",
+                "ifInErrorsRate",
+                "bandwidth_utilization_pct",
+            )
+        ]
+        sbce_anomalies = [
+            a
+            for a in anomalies
+            if a.metric_name
+            in ("active_sessions", "session_utilization_pct", "cpu_utilization_pct")
+        ]
+        ep_anomalies = [
+            a
+            for a in anomalies
+            if a.metric_name in ("wifi_rssi_dbm", "tcp_rtt_ms", "dns_latency_ms")
+        ]
 
         # Scenario A: Carrier Trunk Signaling Impairment
-        pdd_spikes = [a for a in voice_anomalies if a.metric_name == "post_dial_delay_ms" and a.is_anomaly]
+        pdd_spikes = [
+            a for a in voice_anomalies if a.metric_name == "post_dial_delay_ms" and a.is_anomaly
+        ]
         if pdd_spikes:
             supp_evidence: list[EvidenceItem] = []
             contra_evidence: list[EvidenceItem] = []
@@ -164,7 +193,9 @@ class IntelligentDiagnosisEngine:
                     )
                 )
 
-            rank_score = sum(e.effective_weight for e in supp_evidence) - sum(e.effective_weight for e in contra_evidence)
+            rank_score = sum(e.effective_weight for e in supp_evidence) - sum(
+                e.effective_weight for e in contra_evidence
+            )
             hypotheses.append(
                 DiagnosticHypothesis(
                     hypothesis_id="HYP_CARRIER_TRUNK_CONGESTION",
@@ -227,7 +258,9 @@ class IntelligentDiagnosisEngine:
                     )
                 )
 
-            rank_score = sum(e.effective_weight for e in supp_evidence) - sum(e.effective_weight for e in contra_evidence)
+            rank_score = sum(e.effective_weight for e in supp_evidence) - sum(
+                e.effective_weight for e in contra_evidence
+            )
             hypotheses.append(
                 DiagnosticHypothesis(
                     hypothesis_id="HYP_SWITCH_EGRESS_QUEUE_DISCARDS",
@@ -258,7 +291,9 @@ class IntelligentDiagnosisEngine:
                     )
                 )
 
-            rank_score = sum(e.effective_weight for e in supp_evidence) - sum(e.effective_weight for e in contra_evidence)
+            rank_score = sum(e.effective_weight for e in supp_evidence) - sum(
+                e.effective_weight for e in contra_evidence
+            )
             hypotheses.append(
                 DiagnosticHypothesis(
                     hypothesis_id="HYP_AVAYA_SBCE_CAPACITY_LIMIT",
@@ -303,7 +338,9 @@ class IntelligentDiagnosisEngine:
                 )
             )
 
-            rank_score = sum(e.effective_weight for e in supp_evidence) - sum(e.effective_weight for e in contra_evidence)
+            rank_score = sum(e.effective_weight for e in supp_evidence) - sum(
+                e.effective_weight for e in contra_evidence
+            )
             hypotheses.append(
                 DiagnosticHypothesis(
                     hypothesis_id="HYP_ENDPOINT_WIFI_INTERFERENCE",
@@ -327,4 +364,3 @@ class IntelligentDiagnosisEngine:
                     h.status = "INSUFFICIENT_EVIDENCE"
 
         return hypotheses
-

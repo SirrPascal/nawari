@@ -9,7 +9,7 @@ import ssl
 import time
 from dataclasses import dataclass
 from enum import Enum
-from typing import Any, Dict, List, Optional
+from typing import Optional
 
 
 class TlsHandshakeStatus(str, Enum):
@@ -47,7 +47,9 @@ class TlsProbe:
     silently bypass certificate verification.
     """
 
-    def __init__(self, verify_certificates: bool = True, default_timeout_seconds: float = 3.0) -> None:
+    def __init__(
+        self, verify_certificates: bool = True, default_timeout_seconds: float = 3.0
+    ) -> None:
         self.verify_certificates = verify_certificates
         self.default_timeout_seconds = default_timeout_seconds
 
@@ -94,7 +96,7 @@ class TlsProbe:
         raw_sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         raw_sock.settimeout(timeout)
 
-        t_tcp_start = time.perf_counter()
+        time.perf_counter()
         try:
             raw_sock.connect((destination_host, destination_port))
         except socket.timeout:
@@ -157,9 +159,9 @@ class TlsProbe:
                 if not_after_str:
                     try:
                         # Format e.g. "May 25 12:00:00 2027 GMT"
-                        expiry_dt = datetime.datetime.strptime(not_after_str, "%b %d %H:%M:%S %Y %Z").replace(
-                            tzinfo=datetime.timezone.utc
-                        )
+                        expiry_dt = datetime.datetime.strptime(
+                            not_after_str, "%b %d %H:%M:%S %Y %Z"
+                        ).replace(tzinfo=datetime.timezone.utc)
                         now_dt = datetime.datetime.now(datetime.timezone.utc)
                         delta = expiry_dt - now_dt
                         days_remaining = delta.days
@@ -256,4 +258,3 @@ class TlsProbe:
             except Exception:
                 pass
             tls_sock.close()
-

@@ -16,6 +16,7 @@ class PlatformCapabilities:
     Ensures the agent never fabricates values when an OS or privilege level
     does not support a specific diagnostic operation.
     """
+
     os_name: str
     os_version: str
     architecture: str

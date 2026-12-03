@@ -5,9 +5,7 @@ from __future__ import annotations
 import pytest
 
 from services.voice.sip import (
-    LadderHop,
     SIPCallLadder,
-    SIPMessage,
     SIPMessageType,
     SIPMethod,
     SIPParser,
@@ -104,7 +102,7 @@ def test_sip_parser_response():
 
 
 def test_sip_transaction_state_machine_and_latencies():
-    inv_msg = SIPParser.parse(SAMPLE_INVITE)
+    SIPParser.parse(SAMPLE_INVITE)
     tx = SIPTransaction(
         transaction_id="tx-inv-102",
         method="INVITE",
@@ -114,12 +112,16 @@ def test_sip_transaction_state_machine_and_latencies():
     assert tx.state == TransactionState.CALLING
 
     # 1. 100 Trying received at t = 100.05
-    resp_100 = SIPParser.parse("SIP/2.0 100 Trying\r\nCall-ID: c4d8e2a1-9f3b\r\nCSeq: 102 INVITE\r\n\r\n")
+    resp_100 = SIPParser.parse(
+        "SIP/2.0 100 Trying\r\nCall-ID: c4d8e2a1-9f3b\r\nCSeq: 102 INVITE\r\n\r\n"
+    )
     tx.process_message(resp_100, event_time=100.05)
     assert tx.state == TransactionState.PROCEEDING
 
     # 2. 180 Ringing received at t = 100.42
-    resp_180 = SIPParser.parse("SIP/2.0 180 Ringing\r\nCall-ID: c4d8e2a1-9f3b\r\nCSeq: 102 INVITE\r\n\r\n")
+    resp_180 = SIPParser.parse(
+        "SIP/2.0 180 Ringing\r\nCall-ID: c4d8e2a1-9f3b\r\nCSeq: 102 INVITE\r\n\r\n"
+    )
     tx.process_message(resp_180, event_time=100.42)
     assert tx.state == TransactionState.PROCEEDING
     assert tx.post_dial_delay_ms == pytest.approx(420.0, rel=1e-2)
@@ -183,4 +185,3 @@ def test_sip_call_ladder_generation():
     mermaid = ladder.to_mermaid()
     assert "sequenceDiagram" in mermaid
     assert "INVITE 4286" in mermaid
-

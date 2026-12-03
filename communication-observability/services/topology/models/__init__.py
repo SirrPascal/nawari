@@ -53,4 +53,3 @@ __all__ = [
     "Subnet",
     "RoutingAdjacency",
 ]
-

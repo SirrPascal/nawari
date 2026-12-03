@@ -4,10 +4,8 @@ from __future__ import annotations
 
 import ctypes
 import ipaddress
-import os
 import platform
 import re
-import socket
 import subprocess
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -196,21 +194,25 @@ class WindowsAdapter(PlatformAdapter):
     ) -> List[Dict[str, Any]]:
         """Execute unprivileged traceroute on Windows using tracert.exe."""
         if destination_ip in ("127.0.0.1", "localhost", "::1"):
-            return [{
-                "hop_index": 1,
-                "ip_address": "127.0.0.1",
-                "rtts_ms": [0.1, 0.1, 0.1],
-                "probes_sent": 3,
-                "probes_received": 3,
-                "mpls_labels": [],
-            }]
+            return [
+                {
+                    "hop_index": 1,
+                    "ip_address": "127.0.0.1",
+                    "rtts_ms": [0.1, 0.1, 0.1],
+                    "probes_sent": 3,
+                    "probes_received": 3,
+                    "mpls_labels": [],
+                }
+            ]
 
         timeout_ms = int(max(1.0, timeout_seconds) * 1000)
         cmd = [
             "tracert",
             "-d",
-            "-h", str(min(max(1, max_hops), 64)),
-            "-w", str(timeout_ms),
+            "-h",
+            str(min(max(1, max_hops), 64)),
+            "-w",
+            str(timeout_ms),
             destination_ip,
         ]
 
@@ -273,12 +275,14 @@ class WindowsAdapter(PlatformAdapter):
 
                 i += 1
 
-            hops.append({
-                "hop_index": hop_index,
-                "ip_address": ip_addr,
-                "rtts_ms": rtts,
-                "probes_sent": max(probes_sent, len(rtts)),
-                "probes_received": len(rtts),
-                "mpls_labels": mpls_labels,
-            })
+            hops.append(
+                {
+                    "hop_index": hop_index,
+                    "ip_address": ip_addr,
+                    "rtts_ms": rtts,
+                    "probes_sent": max(probes_sent, len(rtts)),
+                    "probes_received": len(rtts),
+                    "mpls_labels": mpls_labels,
+                }
+            )
         return hops

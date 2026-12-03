@@ -48,7 +48,9 @@ class EndpointAgentRunner:
     ) -> None:
         self.config = config
         self.adapter = platform_adapter or get_platform_adapter()
-        self.identity_mgr = identity_manager or IdentityManager(state_path=f"{config.state_dir}/agent_identity.json")
+        self.identity_mgr = identity_manager or IdentityManager(
+            state_path=f"{config.state_dir}/agent_identity.json"
+        )
         self.spooler = DiskSpooler(
             spool_dir=config.spool_dir,
             max_records=config.max_spool_records,
@@ -68,6 +70,7 @@ class EndpointAgentRunner:
         self.uploader = uploader
         if self.uploader is None and enable_uploader:
             from services.endpoint.core.uploader import TelemetryUploader
+
             self.uploader = TelemetryUploader(
                 gateway_url=self.config.gateway_url,
                 auth_token=self.config.api_token,
@@ -81,7 +84,9 @@ class EndpointAgentRunner:
         self.http_probe = HttpProbe(default_timeout_seconds=5.0)
 
         # Stage 7C Path Analysis Engine
-        self.traceroute = ParisTraceroute(adapter=self.adapter, default_max_hops=15, default_timeout_seconds=1.0)
+        self.traceroute = ParisTraceroute(
+            adapter=self.adapter, default_max_hops=15, default_timeout_seconds=1.0
+        )
 
         self._shutdown_event = asyncio.Event()
 
@@ -176,7 +181,9 @@ class EndpointAgentRunner:
 
         else:
             # Default / ICMP ping
-            is_reachable, rtt, loss = self.adapter.ping(destination, count=2, timeout_seconds=timeout)
+            is_reachable, rtt, loss = self.adapter.ping(
+                destination, count=2, timeout_seconds=timeout
+            )
             return ServiceConnectivityTelemetry(
                 target_id=target.target_id,
                 target_name=target.target_name,

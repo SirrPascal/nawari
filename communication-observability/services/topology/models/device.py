@@ -21,10 +21,10 @@ class DeviceType(str, Enum):
 
 
 class ConfidenceLevel(str, Enum):
-    CONFIRMED = "CONFIRMED"      # >= 0.95: Direct mutual protocol handshake (LLDP/CDP)
-    PROBABLE = "PROBABLE"        # 0.75 - 0.90: IP routing / exclusive FDB MAC
-    INFERRED = "INFERRED"        # 0.50 - 0.74: ARP cache / traceroute TTL
-    UNKNOWN = "UNKNOWN"          # < 0.50: Unresolved IP/MAC
+    CONFIRMED = "CONFIRMED"  # >= 0.95: Direct mutual protocol handshake (LLDP/CDP)
+    PROBABLE = "PROBABLE"  # 0.75 - 0.90: IP routing / exclusive FDB MAC
+    INFERRED = "INFERRED"  # 0.50 - 0.74: ARP cache / traceroute TTL
+    UNKNOWN = "UNKNOWN"  # < 0.50: Unresolved IP/MAC
 
 
 @dataclass
@@ -75,4 +75,3 @@ class Device:
         if "confidence_level" in clean_data:
             del clean_data["confidence_level"]
         return cls(**clean_data)
-

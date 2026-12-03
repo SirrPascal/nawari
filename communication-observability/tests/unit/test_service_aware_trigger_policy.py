@@ -41,7 +41,9 @@ def test_icmp_failures_are_reachability_warnings_not_service_outages():
 
 def test_service_outage_requires_the_configured_service_check():
     sbce = _triggers("nawari_avaya_sbce.yaml")["Avaya SBCE: Management Interface Unreachable"]
-    trunk = _triggers("template_nawari_sip_trunk.yaml")["SIP Trunk: Consecutive OPTIONS Probe Failures"]
+    trunk = _triggers("template_nawari_sip_trunk.yaml")[
+        "SIP Trunk: Consecutive OPTIONS Probe Failures"
+    ]
 
     assert sbce["priority"] == "HIGH"
     assert "https" in sbce["expression"].lower()
@@ -53,9 +55,9 @@ def test_service_outage_requires_the_configured_service_check():
 
 
 def test_notification_action_stays_disabled_until_delivery_is_commissioned():
-    action = yaml.safe_load(
-        (ACTIONS / "action_communication_alerting.yaml").read_text()
-    )["zabbix_export"]["actions"][0]
+    action = yaml.safe_load((ACTIONS / "action_communication_alerting.yaml").read_text())[
+        "zabbix_export"
+    ]["actions"][0]
 
     assert action["status"] == "DISABLED"
     assert action["recovery_operations"]
@@ -74,13 +76,13 @@ def test_threshold_reconciler_matches_icmp_reachability_policy():
     )
     batches = ast.literal_eval(definitions)
     triggers = {
-        trigger["triggerid"]: trigger
-        for batch in batches
-        for trigger in batch.get("triggers", [])
+        trigger["triggerid"]: trigger for batch in batches for trigger in batch.get("triggers", [])
     }
 
     for trigger_id in ("32708", "32753"):
         trigger = triggers[trigger_id]
         assert trigger["description"].endswith("ICMP Reachability Failed")
         assert trigger["priority"] == 2
-        assert {tag["tag"]: tag["value"] for tag in trigger["tags"]}["notification_class"] == "degradation"
+        assert {tag["tag"]: tag["value"] for tag in trigger["tags"]}[
+            "notification_class"
+        ] == "degradation"

@@ -7,7 +7,6 @@ Consolidated 9-Dashboard Architecture, and Progressive Drill-Down Navigation.
 
 import json
 from pathlib import Path
-import pytest
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 CONSOLIDATED_DIR = ROOT / "provisioning/dashboards/consolidated"
@@ -24,7 +23,7 @@ EXPECTED_CONSOLIDATED_UIDS = {
     "nawari-comm-overview",
     "nawari-avaya-infrastructure",
     "nawari-voice-contact-centre",
-    "nawari-voice-correlation"
+    "nawari-voice-correlation",
 }
 
 REQUIRED_NAV_LINKS = {
@@ -37,7 +36,7 @@ REQUIRED_NAV_LINKS = {
     "Avaya Infra",
     "Voice Quality & CC",
     "Cross-Domain",
-    "Browse All"
+    "Browse All",
 }
 
 
@@ -62,8 +61,10 @@ def test_all_consolidated_dashboards_have_standard_navigation_links():
     for f in CONSOLIDATED_DIR.glob("*.json"):
         data = json.loads(f.read_text())
         links = data.get("links", [])
-        titles = {l.get("title") for l in links}
-        assert REQUIRED_NAV_LINKS.issubset(titles), f"Dashboard {f.name} missing nav links: {REQUIRED_NAV_LINKS - titles}"
+        titles = {link.get("title") for link in links}
+        assert REQUIRED_NAV_LINKS.issubset(titles), (
+            f"Dashboard {f.name} missing nav links: {REQUIRED_NAV_LINKS - titles}"
+        )
 
 
 def test_100_percent_visualization_panel_descriptions_preserved():
@@ -84,8 +85,12 @@ def test_100_percent_visualization_panel_descriptions_preserved():
                 if not p.get("description"):
                     missing_descriptions.append((f.name, p.get("id"), p.get("title")))
 
-    assert len(missing_descriptions) == 0, f"Found {len(missing_descriptions)} panels missing descriptions: {missing_descriptions[:5]}"
-    assert total_viz_panels >= 200, f"Expected >= 200 visualization panels across consolidated fleet, found {total_viz_panels}"
+    assert len(missing_descriptions) == 0, (
+        f"Found {len(missing_descriptions)} panels missing descriptions: {missing_descriptions[:5]}"
+    )
+    assert total_viz_panels >= 200, (
+        f"Expected >= 200 visualization panels across consolidated fleet, found {total_viz_panels}"
+    )
 
 
 def test_telemetry_integrity_and_null_handling_preserved():
@@ -121,7 +126,7 @@ def test_documentation_deliverables_exist():
         ROOT / "docs/dashboards/dashboard-navigation-architecture.md",
         ROOT / "docs/dashboards/dashboard-migration-report.md",
         ROOT / "docs/dashboards/dashboard-acceptance-report.md",
-        ROOT / "docs/phase13/phase13-14b-dashboard-operational-acceptance.md"
+        ROOT / "docs/phase13/phase13-14b-dashboard-operational-acceptance.md",
     ]
     for doc in req_docs:
         assert doc.is_file(), f"Document {doc.name} must exist"
@@ -140,7 +145,9 @@ def test_original_component_dashboards_recoverable_on_disk():
     comm_files = list(comm_dir.glob("*.json"))
 
     assert len(net_files) == 13, f"Expected 13 network dashboards on disk, found {len(net_files)}"
-    assert len(comm_files) in (11, 15), f"Expected 11 or 15 communication dashboards on disk, found {len(comm_files)}"
-    assert len(net_files) + len(comm_files) in (24, 28), "Expected 24 or 28 recoverable component dashboards"
-
-
+    assert len(comm_files) in (11, 15), (
+        f"Expected 11 or 15 communication dashboards on disk, found {len(comm_files)}"
+    )
+    assert len(net_files) + len(comm_files) in (24, 28), (
+        "Expected 24 or 28 recoverable component dashboards"
+    )

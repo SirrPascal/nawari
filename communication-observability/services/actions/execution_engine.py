@@ -11,7 +11,6 @@ from typing import Any, Optional
 
 from services.actions.action_framework import (
     ActionRegistry,
-    ActionRiskTier,
     ActionState,
     OperationalAction,
 )
@@ -63,7 +62,9 @@ class ActionExecutionService:
         # 1. Idempotency Check: if identical idempotency key exists, return recorded action
         if action.idempotency_key in self._idempotency_journal:
             recorded = self._idempotency_journal[action.idempotency_key]
-            action.transition_to(recorded.state, "Idempotent duplicate request; returning existing execution journal")
+            action.transition_to(
+                recorded.state, "Idempotent duplicate request; returning existing execution journal"
+            )
             return recorded
 
         # Record in journal
@@ -71,19 +72,27 @@ class ActionExecutionService:
 
         # 2. Circuit Breaker Check
         if self.circuit_breaker.is_tripped:
-            action.transition_to(ActionState.BLOCKED, "Execution suppressed: Dead-Man Circuit Breaker is TRIPPED")
+            action.transition_to(
+                ActionState.BLOCKED, "Execution suppressed: Dead-Man Circuit Breaker is TRIPPED"
+            )
             return action
 
         # 3. Action State Check: must be APPROVED before execution
         if action.state != ActionState.APPROVED:
-            action.transition_to(ActionState.BLOCKED, f"Cannot execute action in state {action.state.value}; must be APPROVED")
+            action.transition_to(
+                ActionState.BLOCKED,
+                f"Cannot execute action in state {action.state.value}; must be APPROVED",
+            )
             return action
 
         # 4. Concurrency Lock: strictly 1 mutating action per physical entity
         target = action.target_entity
         if target in self._entity_locks:
             locking_action = self._entity_locks[target]
-            action.transition_to(ActionState.BLOCKED, f"Concurrency lock conflict: target '{target}' locked by action {locking_action}")
+            action.transition_to(
+                ActionState.BLOCKED,
+                f"Concurrency lock conflict: target '{target}' locked by action {locking_action}",
+            )
             return action
 
         # Acquire lock
@@ -93,7 +102,10 @@ class ActionExecutionService:
         playbook_meta = self.registry.get(action.playbook_name, action.playbook_version)
         if not playbook_meta:
             self._release_lock(target)
-            action.transition_to(ActionState.BLOCKED, f"Playbook '{action.playbook_name}' (v{action.playbook_version}) not found in allowlisted registry")
+            action.transition_to(
+                ActionState.BLOCKED,
+                f"Playbook '{action.playbook_name}' (v{action.playbook_version}) not found in allowlisted registry",
+            )
             return action
 
         handler = playbook_meta.handler
@@ -114,7 +126,9 @@ class ActionExecutionService:
             action.pre_state_snapshot = handler.capture_pre_state(ctx)
 
             # 8. Execution Stage
-            action.transition_to(ActionState.EXECUTING, f"Executing playbook {action.playbook_name}")
+            action.transition_to(
+                ActionState.EXECUTING, f"Executing playbook {action.playbook_name}"
+            )
             start_exec_time = time.time()
             exec_result = handler.execute(ctx)
             action.post_state_snapshot = exec_result
@@ -122,25 +136,37 @@ class ActionExecutionService:
             # Check timeout
             if time.time() - start_exec_time > action.timeout_seconds:
                 self._release_lock(target)
-                action.transition_to(ActionState.TIMED_OUT, f"Execution exceeded timeout limit ({action.timeout_seconds}s)")
+                action.transition_to(
+                    ActionState.TIMED_OUT,
+                    f"Execution exceeded timeout limit ({action.timeout_seconds}s)",
+                )
                 self.circuit_breaker.record_failure()
                 RollbackEngine.safe_rollback(action, handler, ctx)
                 return action
 
             # 9. Independent Post-Action Verification Stage
-            action.transition_to(ActionState.VERIFYING, "Running independent post-action service verification")
+            action.transition_to(
+                ActionState.VERIFYING, "Running independent post-action service verification"
+            )
             post_ok, post_msg = handler.check_postconditions(ctx)
-            action.verification_evidence = {"postcondition_status": post_ok, "verification_details": post_msg}
+            action.verification_evidence = {
+                "postcondition_status": post_ok,
+                "verification_details": post_msg,
+            }
 
             if not post_ok:
                 # Post-verification failed! Do not declare victory. Execute rollback.
                 self.circuit_breaker.record_failure()
-                action.transition_to(ActionState.FAILED, f"Post-action verification failed: {post_msg}")
+                action.transition_to(
+                    ActionState.FAILED, f"Post-action verification failed: {post_msg}"
+                )
                 RollbackEngine.safe_rollback(action, handler, ctx)
                 return action
 
             # 10. Successful Completion
-            action.transition_to(ActionState.COMPLETED, f"Action completed and independently verified: {post_msg}")
+            action.transition_to(
+                ActionState.COMPLETED, f"Action completed and independently verified: {post_msg}"
+            )
             self.circuit_breaker.record_success()
             return action
 
@@ -156,4 +182,3 @@ class ActionExecutionService:
     def _release_lock(self, target_entity: str) -> None:
         if target_entity in self._entity_locks:
             del self._entity_locks[target_entity]
-

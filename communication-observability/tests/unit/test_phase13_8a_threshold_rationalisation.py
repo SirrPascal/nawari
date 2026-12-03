@@ -18,7 +18,6 @@ Verifies:
 """
 
 from pathlib import Path
-import re
 import pytest
 
 from services.api.client.zabbix_client import ZabbixClient
@@ -28,7 +27,9 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 SENTRA_ROOT = PROJECT_ROOT.parent / "sentra"
 ROADMAP_FILE = PROJECT_ROOT / "docs/architecture/implementation-roadmap.md"
 REGISTER_FILE = PROJECT_ROOT / "docs/phase13/phase13-8a-authoritative-threshold-register.md"
-SPEC_FILE = PROJECT_ROOT / "docs/phase13/phase13-8a-trigger-threshold-rationalisation-and-alert-policy.md"
+SPEC_FILE = (
+    PROJECT_ROOT / "docs/phase13/phase13-8a-trigger-threshold-rationalisation-and-alert-policy.md"
+)
 
 TARGET_TEMPLATES = [
     "Nawari Network Device by SNMP",
@@ -60,8 +61,7 @@ def test_01_all_active_triggers_inventoried_in_register(zabbix_client):
 
     # Query templates
     tmpls = zabbix_client.call(
-        "template.get",
-        {"filter": {"name": TARGET_TEMPLATES}, "output": ["templateid", "name"]}
+        "template.get", {"filter": {"name": TARGET_TEMPLATES}, "output": ["templateid", "name"]}
     )
     tmpl_ids = [t["templateid"] for t in tmpls]
 
@@ -70,7 +70,7 @@ def test_01_all_active_triggers_inventoried_in_register(zabbix_client):
         {
             "templateids": tmpl_ids,
             "output": ["triggerid", "description", "priority"],
-        }
+        },
     )
     assert len(triggers) > 0
 
@@ -96,14 +96,12 @@ def test_01_all_active_triggers_inventoried_in_register(zabbix_client):
 def test_02_standard_severity_model_conformance(zabbix_client):
     """Verify triggers conform to the 5 standard operational severities (1 to 5)."""
     tmpls = zabbix_client.call(
-        "template.get",
-        {"filter": {"name": TARGET_TEMPLATES}, "output": ["templateid"]}
+        "template.get", {"filter": {"name": TARGET_TEMPLATES}, "output": ["templateid"]}
     )
     tmpl_ids = [t["templateid"] for t in tmpls]
 
     triggers = zabbix_client.call(
-        "trigger.get",
-        {"templateids": tmpl_ids, "output": ["triggerid", "description", "priority"]}
+        "trigger.get", {"templateids": tmpl_ids, "output": ["triggerid", "description", "priority"]}
     )
 
     valid_severities = {"1", "2", "3", "4", "5"}
@@ -115,14 +113,13 @@ def test_02_standard_severity_model_conformance(zabbix_client):
 def test_03_metric_measurement_decoupled_from_outage_classification(zabbix_client):
     """Verify metric measurement is decoupled from notification classification via tags."""
     tmpls = zabbix_client.call(
-        "template.get",
-        {"filter": {"name": TARGET_TEMPLATES}, "output": ["templateid"]}
+        "template.get", {"filter": {"name": TARGET_TEMPLATES}, "output": ["templateid"]}
     )
     tmpl_ids = [t["templateid"] for t in tmpls]
 
     triggers = zabbix_client.call(
         "trigger.get",
-        {"templateids": tmpl_ids, "output": ["triggerid", "description"], "selectTags": "extend"}
+        {"templateids": tmpl_ids, "output": ["triggerid", "description"], "selectTags": "extend"},
     )
 
     valid_classes = {
@@ -154,7 +151,10 @@ def test_04_rate_based_interface_metric_formulation():
 
     # Must explicitly prohibit raw cumulative counter comparisons
     assert "rate(" in register_content or "rate(" in spec_content
-    assert "Cumulative counters vs. Rate Calculations" in spec_content or "cumulative counter" in spec_content.lower()
+    assert (
+        "Cumulative counters vs. Rate Calculations" in spec_content
+        or "cumulative counter" in spec_content.lower()
+    )
     assert "errors/s" in register_content
     assert "discards/s" in register_content
 
@@ -202,12 +202,11 @@ def test_08_gated_telemetry_integrity_no_fictitious_active_triggers(zabbix_clien
     # Query all triggers on Avaya G450 template
     g450_tmpls = zabbix_client.call(
         "template.get",
-        {"filter": {"name": ["Nawari Avaya G450 Media Gateway by SNMP"]}, "output": ["templateid"]}
+        {"filter": {"name": ["Nawari Avaya G450 Media Gateway by SNMP"]}, "output": ["templateid"]},
     )
     assert len(g450_tmpls) == 1
     g450_triggers = zabbix_client.call(
-        "trigger.get",
-        {"templateids": [g450_tmpls[0]["templateid"]], "output": ["description"]}
+        "trigger.get", {"templateids": [g450_tmpls[0]["templateid"]], "output": ["description"]}
     )
 
     # Ensure NO active trigger exists claiming DSP utilization
@@ -270,23 +269,38 @@ def test_11_inventory_reconciliation_exact_counts(zabbix_client):
     ]
 
     # Query communication templates
-    comm_res = zabbix_client.call("template.get", {"filter": {"name": comm_templates}, "output": ["templateid"]})
+    comm_res = zabbix_client.call(
+        "template.get", {"filter": {"name": comm_templates}, "output": ["templateid"]}
+    )
     comm_ids = [t["templateid"] for t in comm_res]
-    comm_triggers = zabbix_client.call("trigger.get", {"templateids": comm_ids, "output": ["triggerid"]})
-    assert len(comm_triggers) == 59, f"Expected 59 communication triggers across 7 templates, got {len(comm_triggers)}"
+    comm_triggers = zabbix_client.call(
+        "trigger.get", {"templateids": comm_ids, "output": ["triggerid"]}
+    )
+    assert len(comm_triggers) == 59, (
+        f"Expected 59 communication triggers across 7 templates, got {len(comm_triggers)}"
+    )
 
     # Query all 10 Nawari templates
-    all_res = zabbix_client.call("template.get", {"filter": {"name": all_nawari_templates}, "output": ["templateid"]})
+    all_res = zabbix_client.call(
+        "template.get", {"filter": {"name": all_nawari_templates}, "output": ["templateid"]}
+    )
     all_ids = [t["templateid"] for t in all_res]
-    all_triggers = zabbix_client.call("trigger.get", {"templateids": all_ids, "output": ["triggerid"]})
-    assert len(all_triggers) == 70, f"Expected 70 triggers across all 10 Nawari templates, got {len(all_triggers)}"
+    all_triggers = zabbix_client.call(
+        "trigger.get", {"templateids": all_ids, "output": ["triggerid"]}
+    )
+    assert len(all_triggers) == 70, (
+        f"Expected 70 triggers across all 10 Nawari templates, got {len(all_triggers)}"
+    )
 
 
 def test_12_untagged_triggers_root_cause_analysis(zabbix_client):
     """Verify that all untagged triggers are discovered interface triggers on mock lab hosts."""
-    hosts = zabbix_client.call("host.get", {"output": ["hostid", "host", "name"], "selectHostGroups": ["name"]})
+    hosts = zabbix_client.call(
+        "host.get", {"output": ["hostid", "host", "name"], "selectHostGroups": ["name"]}
+    )
     nawari_hosts = [
-        h for h in hosts
+        h
+        for h in hosts
         if h["host"] != "Zabbix server"
         and not any("Pilot" in g.get("name", "") for g in h.get("hostgroups", []))
     ]
@@ -297,7 +311,11 @@ def test_12_untagged_triggers_root_cause_analysis(zabbix_client):
     for h in nawari_hosts:
         trigs = zabbix_client.call(
             "trigger.get",
-            {"hostids": [h["hostid"]], "output": ["triggerid", "description", "flags"], "selectTags": "extend"}
+            {
+                "hostids": [h["hostid"]],
+                "output": ["triggerid", "description", "flags"],
+                "selectTags": "extend",
+            },
         )
         for t in trigs:
             has_nc = any(tag.get("tag") == "notification_class" for tag in t.get("tags", []))
@@ -306,10 +324,16 @@ def test_12_untagged_triggers_root_cause_analysis(zabbix_client):
                 if h["host"] not in ["mock-core-switch-01", "mock-avaya-sbce-01"]:
                     concrete_untagged.append(t)
 
-    assert len(all_untagged) in [0, 54], f"Expected 54 (baseline) or 0 (resolved post-13.8B) untagged triggers, got {len(all_untagged)}"
-    assert len(concrete_untagged) == 0, f"Concrete hosts must have 0 untagged triggers, found {len(concrete_untagged)}"
+    assert len(all_untagged) in [0, 54], (
+        f"Expected 54 (baseline) or 0 (resolved post-13.8B) untagged triggers, got {len(all_untagged)}"
+    )
+    assert len(concrete_untagged) == 0, (
+        f"Concrete hosts must have 0 untagged triggers, found {len(concrete_untagged)}"
+    )
     for t in all_untagged:
-        assert str(t["flags"]) == "4", f"Untagged trigger {t['triggerid']} must be discovered (flags=4)"
+        assert str(t["flags"]) == "4", (
+            f"Untagged trigger {t['triggerid']} must be discovered (flags=4)"
+        )
 
 
 def test_13_recovery_mode_status_and_target_hysteresis(zabbix_client):
@@ -326,16 +350,25 @@ def test_13_recovery_mode_status_and_target_hysteresis(zabbix_client):
         "Nawari Avaya Communication Manager by SNMP",
         "Nawari Avaya G450 Media Gateway by SNMP",
     ]
-    res = zabbix_client.call("template.get", {"filter": {"name": all_nawari_templates}, "output": ["templateid"]})
+    res = zabbix_client.call(
+        "template.get", {"filter": {"name": all_nawari_templates}, "output": ["templateid"]}
+    )
     t_ids = [t["templateid"] for t in res]
-    triggers = zabbix_client.call("trigger.get", {"templateids": t_ids, "output": ["triggerid", "recovery_mode"]})
+    triggers = zabbix_client.call(
+        "trigger.get", {"templateids": t_ids, "output": ["triggerid", "recovery_mode"]}
+    )
 
     # Template triggers baseline was 0, post Phase 13.8B is 1
     for t in triggers:
-        assert str(t.get("recovery_mode", "0")) in ["0", "1"], f"Trigger {t['triggerid']} has unexpected recovery_mode"
+        assert str(t.get("recovery_mode", "0")) in ["0", "1"], (
+            f"Trigger {t['triggerid']} has unexpected recovery_mode"
+        )
 
     # Confirm documentation specifies target recovery_mode: 1 for Phase 13.8B
-    assessment_doc = PROJECT_ROOT / "docs/phase13/phase13-8a-inventory-reconciliation-and-threshold-assessment.md"
+    assessment_doc = (
+        PROJECT_ROOT
+        / "docs/phase13/phase13-8a-inventory-reconciliation-and-threshold-assessment.md"
+    )
     assert assessment_doc.is_file()
     assert "recovery_mode: 1" in assessment_doc.read_text()
 
@@ -358,5 +391,3 @@ def test_14_full_eleven_milestone_roadmap_structure():
     ]
     for milestone in expected_milestones:
         assert milestone in roadmap_content, f"Milestone {milestone} must be defined in roadmap"
-
-

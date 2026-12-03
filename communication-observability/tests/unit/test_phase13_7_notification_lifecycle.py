@@ -21,19 +21,12 @@ Verifies:
 14. Production Boundary Security (HARD_PRODUCTION_DENY) and Sentra repository isolation (commit 9970404).
 """
 
-from datetime import datetime, timezone
-import json
 from pathlib import Path
-import re
 import subprocess
-import pytest
 
 from services.api.client.zabbix_client import ZabbixClient
 from services.api.config import ZabbixSettings
 from services.api.provisioning.notification_reconciler import (
-    ADMIN_USER_GROUP,
-    TOTAL_OUTAGE_USER_GROUP,
-    TECH_ADMIN_USER_GROUP,
     ACTION_TOTAL_OUTAGE,
     ACTION_COMM_SERVICE,
     ACTION_SYNTHETIC_VOICE,
@@ -42,14 +35,11 @@ from services.api.provisioning.notification_reconciler import (
     ACTION_MONITORING_FAILURE,
     ACTION_NAME,
     DESIGNATED_ADMINISTRATORS,
-    SERVICE_DESK_RECIPIENT,
 )
 from services.testing.notification_capture_harness import (
     NotificationCaptureHarness,
     SimulatedZabbixEvent,
     calculate_downtime_delta,
-    format_zabbix_duration,
-    format_zabbix_timestamp,
     validate_zero_platform_branding,
 )
 
@@ -92,7 +82,10 @@ def test_01_scenario_a_total_network_outage_five_recipients():
     assert set(n.recipients) == expected_emails
 
     # Subject and body checks
-    assert n.subject == "[TOTAL OUTAGE] — mock-core-switch-01 — mock-core-switch-01: Device unreachable by ICMP ping"
+    assert (
+        n.subject
+        == "[TOTAL OUTAGE] — mock-core-switch-01 — mock-core-switch-01: Device unreachable by ICMP ping"
+    )
     assert "Affected Device/Service: mock-core-switch-01" in n.body
     assert "Severity: Disaster" in n.body
     assert "Status: OUTAGE IN PROGRESS" in n.body
@@ -165,7 +158,9 @@ def test_03_scenario_c_sip_trunk_outage_service_desk_excluded():
     assert "ITservicedesk@kenya-airways.com" not in n.recipients
     assert "itservicedesk" not in n.recipient_usernames
 
-    assert n.subject == "[SERVICE OUTAGE] — sip-trunk-carrier-01 — SIP Trunk Carrier: SIP entity down"
+    assert (
+        n.subject == "[SERVICE OUTAGE] — sip-trunk-carrier-01 — SIP Trunk Carrier: SIP entity down"
+    )
     assert "Affected Service: sip-trunk-carrier-01" in n.body
     assert "Status: SERVICE OUTAGE IN PROGRESS" in n.body
 
@@ -201,7 +196,10 @@ def test_04_scenario_d_monitoring_failure_technical_team_only():
         assert admin["email"] not in n.recipients
     assert "ITservicedesk@kenya-airways.com" not in n.recipients
 
-    assert n.subject == "[MONITORING FAILURE] — avaya-cm-01 — SNMP agent is not responding on avaya-cm-01"
+    assert (
+        n.subject
+        == "[MONITORING FAILURE] — avaya-cm-01 — SNMP agent is not responding on avaya-cm-01"
+    )
     assert "Status: TELEMETRY COLLECTION FAILURE" in n.body
     assert "Underlying device may remain operational; telemetry retrieval has stalled" in n.body
 
@@ -229,7 +227,9 @@ def test_05_scenario_e_component_failure_technical_team_only():
     assert "noc-infrastructure@kenya-airways.com" in n.recipients
     assert "ITservicedesk@kenya-airways.com" not in n.recipients
 
-    assert n.subject == "[COMPONENT FAILURE] — core-gw-01 — Power supply unit 2 failure on core-gw-01"
+    assert (
+        n.subject == "[COMPONENT FAILURE] — core-gw-01 — Power supply unit 2 failure on core-gw-01"
+    )
     assert "Status: COMPONENT FAILURE" in n.body
 
 
@@ -256,7 +256,10 @@ def test_06_scenario_f_synthetic_voice_failure_probe_labeled():
     assert len(n.recipients) == 4
     assert "ITservicedesk@kenya-airways.com" not in n.recipients
 
-    assert n.subject == "[SYNTHETIC ALERT] — nawari-voice-probe-01 — Synthetic Voice Probe: MOS below threshold 3.5"
+    assert (
+        n.subject
+        == "[SYNTHETIC ALERT] — nawari-voice-probe-01 — Synthetic Voice Probe: MOS below threshold 3.5"
+    )
     assert "Probe Target: nawari-voice-probe-01" in n.body
     assert "Status: SYNTHETIC TEST FAILURE" in n.body
     assert "Please inspect synthetic probe metrics and verify voice path integrity" in n.body
@@ -293,7 +296,10 @@ def test_07_scenario_g_prolonged_outage_30m_escalation_age_macro():
     assert len(esc.recipients) == 5
 
     # Check macro evaluation
-    assert esc.subject == "[TOTAL OUTAGE ESCALATION] — core-gw-01 — core-gw-01: Device unreachable by ICMP ping — Duration: 30m"
+    assert (
+        esc.subject
+        == "[TOTAL OUTAGE ESCALATION] — core-gw-01 — core-gw-01: Device unreachable by ICMP ping — Duration: 30m"
+    )
     assert "Current Duration: 30m" in esc.body
     assert "Status: OUTAGE UNRESOLVED (ESCALATION)" in esc.body
     assert "Please escalate immediately to the designated duty manager" in esc.body
@@ -338,8 +344,13 @@ def test_08_scenario_h_recovery_notification_duration_and_recipients():
     assert "Total Downtime: 24m 30s" in rec.body
     assert "Status: RECOVERED" in rec.body
     assert "Original Issue: Avaya SBCE: SBC Appliance Unreachable" in rec.body
-    assert "The affected device or service is responding again and has returned to an operational state" in rec.body
-    assert "Please review the incident and establish the underlying cause where necessary" in rec.body
+    assert (
+        "The affected device or service is responding again and has returned to an operational state"
+        in rec.body
+    )
+    assert (
+        "Please review the incident and establish the underlying cause where necessary" in rec.body
+    )
 
 
 def test_09_scenario_i_repeated_outage_distinct_events_and_durations():
@@ -431,12 +442,66 @@ def test_11_zero_platform_branding_across_all_templates_and_scenarios():
 
     # Run full scenario battery
     test_events = [
-        SimulatedZabbixEvent("1", BASE_TIMESTAMP, "host-a", ["Network Infrastructure"], "Trigger A", 5, "op", {"notification_class": "total_outage"}),
-        SimulatedZabbixEvent("2", BASE_TIMESTAMP, "host-b", ["Voice Infrastructure"], "Trigger B", 4, "op", {"notification_class": "service_outage"}),
-        SimulatedZabbixEvent("3", BASE_TIMESTAMP, "host-c", ["Synthetic Probes"], "Trigger C", 3, "op", {"notification_class": "synthetic_failure"}),
-        SimulatedZabbixEvent("4", BASE_TIMESTAMP, "host-d", ["Network Infrastructure"], "Trigger D", 2, "op", {"notification_class": "degradation"}),
-        SimulatedZabbixEvent("5", BASE_TIMESTAMP, "host-e", ["Network Infrastructure"], "Trigger E", 2, "op", {"notification_class": "component_failure"}),
-        SimulatedZabbixEvent("6", BASE_TIMESTAMP, "host-f", ["Avaya Infrastructure"], "Trigger F", 2, "op", {"notification_class": "monitoring_failure"}),
+        SimulatedZabbixEvent(
+            "1",
+            BASE_TIMESTAMP,
+            "host-a",
+            ["Network Infrastructure"],
+            "Trigger A",
+            5,
+            "op",
+            {"notification_class": "total_outage"},
+        ),
+        SimulatedZabbixEvent(
+            "2",
+            BASE_TIMESTAMP,
+            "host-b",
+            ["Voice Infrastructure"],
+            "Trigger B",
+            4,
+            "op",
+            {"notification_class": "service_outage"},
+        ),
+        SimulatedZabbixEvent(
+            "3",
+            BASE_TIMESTAMP,
+            "host-c",
+            ["Synthetic Probes"],
+            "Trigger C",
+            3,
+            "op",
+            {"notification_class": "synthetic_failure"},
+        ),
+        SimulatedZabbixEvent(
+            "4",
+            BASE_TIMESTAMP,
+            "host-d",
+            ["Network Infrastructure"],
+            "Trigger D",
+            2,
+            "op",
+            {"notification_class": "degradation"},
+        ),
+        SimulatedZabbixEvent(
+            "5",
+            BASE_TIMESTAMP,
+            "host-e",
+            ["Network Infrastructure"],
+            "Trigger E",
+            2,
+            "op",
+            {"notification_class": "component_failure"},
+        ),
+        SimulatedZabbixEvent(
+            "6",
+            BASE_TIMESTAMP,
+            "host-f",
+            ["Avaya Infrastructure"],
+            "Trigger F",
+            2,
+            "op",
+            {"notification_class": "monitoring_failure"},
+        ),
     ]
 
     for ev in test_events:
@@ -450,7 +515,9 @@ def test_11_zero_platform_branding_across_all_templates_and_scenarios():
     for notif in harness.captured_notifications:
         combined_text = f"{notif.subject}\n{notif.body}"
         ok, violations = validate_zero_platform_branding(combined_text)
-        assert ok, f"Prohibited platform branding found in {notif.action_name} ({notif.operation_type}): {violations}"
+        assert ok, (
+            f"Prohibited platform branding found in {notif.action_name} ({notif.operation_type}): {violations}"
+        )
 
 
 def test_12_mutual_exclusivity_zero_duplicate_action_matches():
@@ -491,14 +558,18 @@ def test_12_mutual_exclusivity_zero_duplicate_action_matches():
     # Verify structured actions are enabled
     structured = client.call(
         "action.get",
-        {"filter": {"name": [
-            ACTION_TOTAL_OUTAGE,
-            ACTION_COMM_SERVICE,
-            ACTION_SYNTHETIC_VOICE,
-            ACTION_NETWORK_DEGRADATION,
-            ACTION_COMPONENT_FAILURE,
-            ACTION_MONITORING_FAILURE,
-        ]}}
+        {
+            "filter": {
+                "name": [
+                    ACTION_TOTAL_OUTAGE,
+                    ACTION_COMM_SERVICE,
+                    ACTION_SYNTHETIC_VOICE,
+                    ACTION_NETWORK_DEGRADATION,
+                    ACTION_COMPONENT_FAILURE,
+                    ACTION_MONITORING_FAILURE,
+                ]
+            }
+        },
     )
     assert len(structured) == 6
     for a in structured:
@@ -524,7 +595,9 @@ def test_13_monitoring_observed_downtime_vs_real_outage_timeline():
     assert delta_data["recovery_delay_seconds"] == 10
     assert delta_data["observed_duration_seconds"] == 580
     assert delta_data["observed_duration_str"] == "9m 40s"
-    assert delta_data["delta_seconds"] == -20  # Under-reported by 20s due to 30s confirmation window
+    assert (
+        delta_data["delta_seconds"] == -20
+    )  # Under-reported by 20s due to 30s confirmation window
 
 
 def test_14_production_boundary_and_sentra_isolation():
@@ -536,6 +609,7 @@ def test_14_production_boundary_and_sentra_isolation():
         AutomationPolicyEngine,
         OperationalAction,
     )
+
     action = OperationalAction(
         action_id="ACT-PROD-DENY",
         playbook_name="carrier_failover",
@@ -553,8 +627,11 @@ def test_14_production_boundary_and_sentra_isolation():
 
     # 2. HARD_PRODUCTION_DENY check via Packaging
     from services.multisite.packaging import DeploymentProfileManager
+
     mgr = DeploymentProfileManager()
-    res_prod = mgr.validate_deployment_eligibility("single-site-production", is_phase_8_2_certified=False)
+    res_prod = mgr.validate_deployment_eligibility(
+        "single-site-production", is_phase_8_2_certified=False
+    )
     assert res_prod["status"] == "HARD_PRODUCTION_DENY"
     assert res_prod["allowed"] is False
 
@@ -572,4 +649,6 @@ def test_14_production_boundary_and_sentra_isolation():
         cwd=str(SENTRA_ROOT),
         text=True,
     ).strip()
-    assert head_commit.startswith("9970404"), f"Sentra must remain at baseline commit 9970404, found {head_commit}"
+    assert head_commit.startswith("9970404"), (
+        f"Sentra must remain at baseline commit 9970404, found {head_commit}"
+    )

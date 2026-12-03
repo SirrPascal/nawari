@@ -166,4 +166,3 @@ def test_contradictory_and_out_of_bounds_media_telemetry():
     assert res.packet_loss_percent == 100.0
     assert any("CONTRADICTORY TELEMETRY" in n for n in res.notes)
     assert res.status == VoiceTrunkStatus.CRITICAL_FAILOVER
-

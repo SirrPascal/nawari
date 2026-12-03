@@ -32,11 +32,11 @@ DEFAULT_CORPORATE_DOMAINS = [
 ]
 
 DEFAULT_CORPORATE_SUBNETS = [
-    ipaddress.ip_network("10.2.0.0/16"),    # Pride Center DC / HQ
-    ipaddress.ip_network("10.10.0.0/16"),   # Mombasa (MBA)
-    ipaddress.ip_network("10.20.0.0/16"),   # Kisumu (KIS)
+    ipaddress.ip_network("10.2.0.0/16"),  # Pride Center DC / HQ
+    ipaddress.ip_network("10.10.0.0/16"),  # Mombasa (MBA)
+    ipaddress.ip_network("10.20.0.0/16"),  # Kisumu (KIS)
     ipaddress.ip_network("10.102.0.0/16"),  # JKIA Airport Operations
-    ipaddress.ip_network("172.16.50.0/24"), # Corporate Staff VPN Pool
+    ipaddress.ip_network("172.16.50.0/24"),  # Corporate Staff VPN Pool
 ]
 
 DEFAULT_CORPORATE_SSIDS = [
@@ -84,7 +84,9 @@ class CorporatePresenceDetector:
             score += 1.0
 
         # Signal 2: DNS Server configuration
-        is_corp_dns = net.dns_server_ip in self.corporate_dns_servers or self._is_ip_in_subnets(net.dns_server_ip)
+        is_corp_dns = net.dns_server_ip in self.corporate_dns_servers or self._is_ip_in_subnets(
+            net.dns_server_ip
+        )
         if is_corp_dns:
             score += 1.0
 
@@ -95,7 +97,9 @@ class CorporatePresenceDetector:
 
         # Signal 4: Wi-Fi SSID or Active Corporate VPN
         is_corp_wifi = net.wifi_ssid in self.corporate_ssids if net.wifi_ssid else False
-        is_corp_vpn = net.vpn_active and (self._is_ip_in_subnets(net.vpn_gateway) if net.vpn_gateway else True)
+        is_corp_vpn = net.vpn_active and (
+            self._is_ip_in_subnets(net.vpn_gateway) if net.vpn_gateway else True
+        )
 
         if is_corp_wifi or is_corp_vpn:
             score += 1.0
@@ -119,4 +123,3 @@ class CorporatePresenceDetector:
 
         # 3. Off-Net / Remote (home Wi-Fi, public internet, zero corporate markers)
         return CorporatePresenceState.OFF_NET_REMOTE, 1.0 - confidence
-

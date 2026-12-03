@@ -44,21 +44,30 @@ def read_private_value(path):
 class ZabbixAPI:
     def __init__(self, url, token):
         parsed = urlsplit(url)
-        if (parsed.scheme != "https" or not parsed.hostname or parsed.username
-                or parsed.password or parsed.fragment or parsed.query
-                or not parsed.path.endswith("/api_jsonrpc.php")):
+        if (
+            parsed.scheme != "https"
+            or not parsed.hostname
+            or parsed.username
+            or parsed.password
+            or parsed.fragment
+            or parsed.query
+            or not parsed.path.endswith("/api_jsonrpc.php")
+        ):
             raise ValueError("Zabbix API requires a trusted HTTPS URL")
         self.url = url
         self.token = token
         self.opener = build_opener(NoRedirect())
 
     def call(self, method, params):
-        body = json.dumps({"jsonrpc": "2.0", "method": method,
-                           "params": params, "id": 1}).encode()
-        request = Request(self.url, body, {
-            "Content-Type": "application/json-rpc",
-            "Authorization": "Bearer " + self.token,
-        })
+        body = json.dumps({"jsonrpc": "2.0", "method": method, "params": params, "id": 1}).encode()
+        request = Request(
+            self.url,
+            body,
+            {
+                "Content-Type": "application/json-rpc",
+                "Authorization": "Bearer " + self.token,
+            },
+        )
         with self.opener.open(request, timeout=10) as response:
             result = json.load(response)
         if "error" in result:
@@ -126,8 +135,7 @@ class BoundedTLSServer(ThreadingHTTPServer):
     daemon_threads = True
     request_queue_size = 32
 
-    def __init__(self, address, handler, context, max_connections=16,
-                 request_deadline=15):
+    def __init__(self, address, handler, context, max_connections=16, request_deadline=15):
         self.context = context
         self.slots = BoundedSemaphore(max_connections)
         self.request_deadline = request_deadline
@@ -158,8 +166,9 @@ class BoundedTLSServer(ThreadingHTTPServer):
         deadline.start()
         try:
             request.settimeout(5)
-            secure = self.context.wrap_socket(request, server_side=True,
-                                              do_handshake_on_connect=False)
+            secure = self.context.wrap_socket(
+                request, server_side=True, do_handshake_on_connect=False
+            )
             connection[0] = secure
             secure.settimeout(5)
             secure.do_handshake()
@@ -175,13 +184,18 @@ class BoundedTLSServer(ThreadingHTTPServer):
 def main():
     os.umask(0o077)
     config = json.loads(Path(os.environ["NAWARI_GRAFANA_SYNC_CONFIG_FILE"]).read_text())
-    sync = IncidentSync(os.environ["NAWARI_GRAFANA_SYNC_STATE_FILE"],
-                        config["environment"], [Route(**item) for item in config["routes"]])
+    sync = IncidentSync(
+        os.environ["NAWARI_GRAFANA_SYNC_STATE_FILE"],
+        config["environment"],
+        [Route(**item) for item in config["routes"]],
+    )
     token = read_private_value(os.environ["NAWARI_GRAFANA_WEBHOOK_TOKEN_FILE"])
     if len(token) < 32 or not token.isascii():
         raise ValueError("Webhook token must be at least 32 ASCII characters")
-    api = ZabbixAPI(os.environ["NAWARI_ZABBIX_API_URL"],
-                    read_private_value(os.environ["NAWARI_ZABBIX_API_TOKEN_FILE"]))
+    api = ZabbixAPI(
+        os.environ["NAWARI_ZABBIX_API_URL"],
+        read_private_value(os.environ["NAWARI_ZABBIX_API_TOKEN_FILE"]),
+    )
     pusher = ZabbixHistoryPusher(api)
 
     def worker():
@@ -194,8 +208,9 @@ def main():
 
     context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
     context.minimum_version = ssl.TLSVersion.TLSv1_2
-    context.load_cert_chain(os.environ["NAWARI_GRAFANA_SYNC_TLS_CERT"],
-                            os.environ["NAWARI_GRAFANA_SYNC_TLS_KEY"])
+    context.load_cert_chain(
+        os.environ["NAWARI_GRAFANA_SYNC_TLS_CERT"], os.environ["NAWARI_GRAFANA_SYNC_TLS_KEY"]
+    )
     server = BoundedTLSServer(("0.0.0.0", 8443), build_handler(sync, token), context)
     Thread(target=worker, daemon=True).start()
     server.serve_forever()

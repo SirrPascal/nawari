@@ -30,6 +30,7 @@ class VoiceTrunkStatus(str, Enum):
 @dataclass
 class SipOptionsResult:
     """Represents a lightweight SIP OPTIONS signaling heartbeat."""
+
     probe_id: str
     station_id: str
     circuit_id: str
@@ -57,6 +58,7 @@ class SipOptionsResult:
 @dataclass
 class VoiceProbeResult:
     """Represents a discrete synthetic voice probe across an outstation WAN circuit."""
+
     probe_id: str
     station_id: str
     circuit_id: str
@@ -99,7 +101,9 @@ class VoiceProbeResult:
             "is_valid_mos": self.is_valid_mos,
             "delay_measurement_type": self.delay_measurement_type,
             "estimated_one_way_delay_ms": round(self.estimated_one_way_delay_ms, 2),
-            "measured_one_way_delay_ms": round(self.measured_one_way_delay_ms, 2) if self.measured_one_way_delay_ms is not None else None,
+            "measured_one_way_delay_ms": round(self.measured_one_way_delay_ms, 2)
+            if self.measured_one_way_delay_ms is not None
+            else None,
             "notes": self.notes,
             "timestamp": self.timestamp,
         }
@@ -113,7 +117,7 @@ class WanVoiceQualityEvaluator:
 
     # G.711 codec baseline parameters
     R0 = 93.2  # Basic signal-to-noise ratio
-    IS = 1.4   # Simultaneous impairment factor
+    IS = 1.4  # Simultaneous impairment factor
     DEFAULT_BPL = 4.3  # Packet loss robustness factor for G.711
 
     @classmethod
@@ -156,7 +160,11 @@ class WanVoiceQualityEvaluator:
         elif 0.0 < r_factor < 60.0:
             return 1.0 + 0.035 * r_factor
         elif 60.0 <= r_factor <= 100.0:
-            mos = 1.0 + 0.035 * r_factor + (r_factor * (r_factor - 60.0) * (100.0 - r_factor) * 7.0e-6)
+            mos = (
+                1.0
+                + 0.035 * r_factor
+                + (r_factor * (r_factor - 60.0) * (100.0 - r_factor) * 7.0e-6)
+            )
             return max(1.0, min(4.5, mos))
         return 1.0
 
@@ -187,7 +195,7 @@ class TransWanVoiceProber:
         Invariant: Validates signaling reachability only.
         MUST NOT be used to assert bidirectional RTP media delivery or MOS quality.
         """
-        reachable = (response_code == 200)
+        reachable = response_code == 200
         return SipOptionsResult(
             probe_id=f"OPTIONS-{uuid.uuid4().hex[:8].upper()}",
             station_id=station_id,
@@ -217,11 +225,15 @@ class TransWanVoiceProber:
 
         # Input sanitization and contradictory telemetry guards
         if packet_loss_percent < 0.0 or packet_loss_percent > 100.0:
-            notes.append(f"CONTRADICTORY TELEMETRY: Invalid packet loss {packet_loss_percent}%. Clamped to valid range [0, 100].")
+            notes.append(
+                f"CONTRADICTORY TELEMETRY: Invalid packet loss {packet_loss_percent}%. Clamped to valid range [0, 100]."
+            )
             packet_loss_percent = max(0.0, min(100.0, packet_loss_percent))
 
         if jitter_ms < 0.0:
-            notes.append(f"CONTRADICTORY TELEMETRY: Negative jitter {jitter_ms}ms reported. Normalizing to 0.0ms.")
+            notes.append(
+                f"CONTRADICTORY TELEMETRY: Negative jitter {jitter_ms}ms reported. Normalizing to 0.0ms."
+            )
             jitter_ms = max(0.0, jitter_ms)
 
         # Distinguish delay measurement
@@ -235,7 +247,9 @@ class TransWanVoiceProber:
 
         if not has_bidirectional_media:
             # Unidirectional or missing media invalidates MOS calculation
-            notes.append("INSUFFICIENT MEDIA: Bidirectional RTP/RTCP required for MOS; signaling alone cannot establish voice quality.")
+            notes.append(
+                "INSUFFICIENT MEDIA: Bidirectional RTP/RTCP required for MOS; signaling alone cannot establish voice quality."
+            )
             r_factor = 0.0
             mos = 1.0
             is_valid_mos = False
@@ -243,7 +257,9 @@ class TransWanVoiceProber:
             failover_recommended = True
         elif not rtcp_available:
             # Media was present but RTCP report data missing
-            notes.append("MISSING RTCP TELEMETRY: Voice media was active, but RTCP sender/receiver reports are absent; quality cannot be measured.")
+            notes.append(
+                "MISSING RTCP TELEMETRY: Voice media was active, but RTCP sender/receiver reports are absent; quality cannot be measured."
+            )
             r_factor = None
             mos = None
             is_valid_mos = False
@@ -263,20 +279,28 @@ class TransWanVoiceProber:
                 notes.append("Voice path meets Tier 1 Mission-Critical SLA criteria.")
             elif mos >= 3.5 and rtt_ms <= 250.0 and packet_loss_percent <= 3.0:
                 status = VoiceTrunkStatus.DEGRADED
-                notes.append("Voice quality degraded (elevated delay/jitter); non-critical distortion present.")
+                notes.append(
+                    "Voice quality degraded (elevated delay/jitter); non-critical distortion present."
+                )
             else:
                 status = VoiceTrunkStatus.CRITICAL_FAILOVER
                 failover_recommended = True
-                notes.append(f"Voice SLA breached: MOS={mos:.2f}, RTT={rtt_ms:.1f}ms, Loss={packet_loss_percent:.2f}%.")
+                notes.append(
+                    f"Voice SLA breached: MOS={mos:.2f}, RTT={rtt_ms:.1f}ms, Loss={packet_loss_percent:.2f}%."
+                )
 
         if failover_recommended:
             # Determine failover circuit
             st_circuits = self._circuit_redundancy_map.get(station_id, {})
             if circuit_id == st_circuits.get("primary"):
                 target_circuit = st_circuits.get("secondary")
-                notes.append(f"CRITICAL: Recommending immediate failover from primary {circuit_id} to secondary circuit {target_circuit}.")
+                notes.append(
+                    f"CRITICAL: Recommending immediate failover from primary {circuit_id} to secondary circuit {target_circuit}."
+                )
             else:
-                notes.append("CRITICAL: Primary and secondary paths impaired; recommend local PSTN survivability breakout.")
+                notes.append(
+                    "CRITICAL: Primary and secondary paths impaired; recommend local PSTN survivability breakout."
+                )
 
         result = VoiceProbeResult(
             probe_id=f"PROBE-{uuid.uuid4().hex[:8].upper()}",

@@ -3,23 +3,19 @@
 from __future__ import annotations
 
 from collections import deque
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Any
 
 from services.topology.graph import TopologyGraph
 from services.topology.models import (
     Criticality,
-    Device,
     DeviceType,
-    FailureImpact,
-    Interface,
-    ServiceDependency,
 )
 
 
 @dataclass
 class BlastRadiusReport:
-    root_cause_type: str                     # "DEVICE" or "INTERFACE"
+    root_cause_type: str  # "DEVICE" or "INTERFACE"
     root_cause_id: str
     impacted_devices: list[dict[str, Any]]
     impacted_services: list[dict[str, Any]]
@@ -27,7 +23,7 @@ class BlastRadiusReport:
     total_impacted_services: int
     is_redundant_failover: bool = False
     spof_detected: bool = False
-    severity: str = "HIGH"                  # CRITICAL, HIGH, MEDIUM, LOW
+    severity: str = "HIGH"  # CRITICAL, HIGH, MEDIUM, LOW
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -222,4 +218,3 @@ class DependencyEngine:
                         }
                     )
         return spof_risks
-

@@ -1,7 +1,6 @@
 """Unit tests for Stage 7F: Cross-Domain Service Assurance & Automated Root-Cause Hierarchy."""
 
 import time
-import pytest
 
 from services.assurance.correlator import CrossDomainCorrelator
 from services.assurance.models import (
@@ -202,8 +201,12 @@ def test_scenario_1_local_endpoint_problem():
         wifi_quality=24.0,
         wifi_rssi=-84,
     )
-    peer_endpoint_1 = make_endpoint_report(hostname="checkin-agent-01", gateway_rtt_ms=3.1, is_wifi=False)
-    peer_endpoint_2 = make_endpoint_report(hostname="checkin-agent-02", gateway_rtt_ms=2.8, is_wifi=False)
+    peer_endpoint_1 = make_endpoint_report(
+        hostname="checkin-agent-01", gateway_rtt_ms=3.1, is_wifi=False
+    )
+    peer_endpoint_2 = make_endpoint_report(
+        hostname="checkin-agent-02", gateway_rtt_ms=2.8, is_wifi=False
+    )
 
     correlator = CrossDomainCorrelator()
     report = correlator.correlate(
@@ -243,7 +246,9 @@ def test_scenario_2_dns_infrastructure_problem():
     assert primary.root_cause_domain == RootCauseDomain.DNS_INFRASTRUCTURE
     assert "DNS" in primary.title
     assert any(e.domain == EvidenceDomain.DNS for e in primary.evidence)
-    assert any("resolver" in r.lower() or "dns" in r.lower() for r in primary.remediation_recommendations)
+    assert any(
+        "resolver" in r.lower() or "dns" in r.lower() for r in primary.remediation_recommendations
+    )
 
 
 def test_scenario_3_network_infrastructure_problem():
@@ -256,7 +261,11 @@ def test_scenario_3_network_infrastructure_problem():
     ep = make_endpoint_report(hostname="hq-finance-01", hops=degraded_hops)
 
     active_problems = [
-        {"eventid": "301", "name": "Interface ge-0/0/2 link down on core-router-01", "severity": "4"}
+        {
+            "eventid": "301",
+            "name": "Interface ge-0/0/2 link down on core-router-01",
+            "severity": "4",
+        }
     ]
 
     correlator = CrossDomainCorrelator()
@@ -335,7 +344,10 @@ def test_scenario_6_application_service_problem():
     assert primary.root_cause_domain == RootCauseDomain.APPLICATION_SERVICE
     assert "Application Backend Failure" in primary.title
     assert any(e.domain == EvidenceDomain.SERVICE for e in primary.evidence)
-    assert any("server logs" in r.lower() or "database" in r.lower() for r in primary.remediation_recommendations)
+    assert any(
+        "server logs" in r.lower() or "database" in r.lower()
+        for r in primary.remediation_recommendations
+    )
 
 
 def test_healthy_fleet_scenario():

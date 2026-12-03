@@ -1,4 +1,5 @@
 import re
+
 """
 tests/unit/test_phase13_2_telemetry_evidence_audit.py
 
@@ -8,7 +9,6 @@ and Dashboard Integrity Audit invariants for Kenya Airways Avaya observability.
 
 import json
 from pathlib import Path
-import pytest
 import yaml
 
 ROOT_DIR = Path(__file__).resolve().parent.parent.parent
@@ -158,17 +158,17 @@ def test_null_integrity_and_absence_of_zero_filling():
                 sql = str(t.get("rawSql", ""))
                 if "COALESCE" in sql:
                     # Disallow COALESCE(..., 0) or COALESCE(..., '0') for metric zero filling
-                    assert not re.search(r"COALESCE\s*\([^,]+,\s*['\"]?0['\"]?\)", sql, re.IGNORECASE), (
-                        f"Panel '{title}' in {dp.name} contains invalid COALESCE zero-fill"
-                    )
+                    assert not re.search(
+                        r"COALESCE\s*\([^,]+,\s*['\"]?0['\"]?\)", sql, re.IGNORECASE
+                    ), f"Panel '{title}' in {dp.name} contains invalid COALESCE zero-fill"
 
             # Check value mappings for null -> 0
             mappings = p.get("fieldConfig", {}).get("defaults", {}).get("mappings", [])
             for m in mappings:
                 if m.get("type") == "special":
-                    assert m.get("options", {}).get("match") != "null" or "0" not in str(m.get("options", {}).get("result", {})), (
-                        f"Panel '{title}' maps null to 0"
-                    )
+                    assert m.get("options", {}).get("match") != "null" or "0" not in str(
+                        m.get("options", {}).get("result", {})
+                    ), f"Panel '{title}' maps null to 0"
 
 
 def test_metric_evidence_register_completeness_and_truth():
@@ -184,7 +184,9 @@ def test_metric_evidence_register_completeness_and_truth():
 
     status_counts = summary.get("status_counts", {})
     # Critical truth invariant: 0 panels can be VERIFIED_LIVE while Phase 8.2 is gated
-    assert status_counts.get("VERIFIED_LIVE", 0) == 0, "No panel can be VERIFIED_LIVE while physical commissioning is gated"
+    assert status_counts.get("VERIFIED_LIVE", 0) == 0, (
+        "No panel can be VERIFIED_LIVE while physical commissioning is gated"
+    )
 
     assert status_counts.get("VERIFIED_INTEGRATION", 0) in (159, 160)
     assert status_counts.get("CONFIGURED_UNVERIFIED", 0) in (19, 20)
@@ -199,4 +201,3 @@ def test_metric_evidence_register_completeness_and_truth():
     assert "1.3.6.1.4.1.6889.2.73.8.1.145" in doc
     assert "CONFIGURED_UNVERIFIED" in doc
     assert "HARD_PRODUCTION_DENY" in doc
-

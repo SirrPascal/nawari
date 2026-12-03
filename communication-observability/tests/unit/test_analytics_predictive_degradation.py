@@ -1,6 +1,5 @@
 """Unit tests for Predictive Degradation & Time-to-Exhaustion Forecaster (Workstream 11D)."""
 
-import pytest
 from services.analytics.predictive_degradation import (
     TimeToExhaustionForecaster,
     TrendAnalyzer,
@@ -104,4 +103,3 @@ def test_voice_mos_decay_tracking():
     # Time to critical 3.50 MOS is projected
     assert decay.time_to_critical_3_5_minutes is not None
     assert 10.0 <= decay.time_to_critical_3_5_minutes <= 15.0
-

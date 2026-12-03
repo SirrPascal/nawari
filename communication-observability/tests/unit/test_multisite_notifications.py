@@ -2,12 +2,10 @@
 
 import os
 import tempfile
-import pytest
 
 from services.multisite.notifications import (
     DeliveryStatus,
     NotificationChannel,
-    NotificationMessage,
     NotificationRouter,
 )
 
@@ -31,7 +29,7 @@ def test_multichannel_notification_dispatch_p1_and_p3():
     assert NotificationChannel.SMS in channels_p1
     assert NotificationChannel.SERVICENOW_ITSM in channels_p1
     assert all(m.status == DeliveryStatus.DELIVERED for m in msgs_p1)
-    
+
     # Verify ServiceNow ticket record created
     ticket = router.get_itsm_ticket("INC-TEST-P1")
     assert ticket is not None
@@ -137,4 +135,3 @@ def test_durable_spool_queue_survives_process_restart():
     finally:
         if os.path.exists(spool_path):
             os.remove(spool_path)
-

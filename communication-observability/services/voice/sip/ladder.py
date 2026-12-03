@@ -79,4 +79,3 @@ class SIPCallLadder:
             arrow = "->>"
             lines.append(f"    {src}{arrow}{tgt}: {hop.message_label} (+{hop.latency_delta_ms}ms)")
         return "\n".join(lines)
-

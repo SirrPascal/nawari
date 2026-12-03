@@ -50,10 +50,15 @@ class IncidentSync:
             if route.environment != environment:
                 raise ValueError("Route environment mismatch")
             for identifier in (route.itemid, route.triggerid):
-                if (not isinstance(identifier, str) or len(identifier) > 20
-                        or not identifier.isascii() or not identifier.isdecimal()
-                        or identifier == "0" or str(int(identifier)) != identifier
-                        or int(identifier) > 18446744073709551615):
+                if (
+                    not isinstance(identifier, str)
+                    or len(identifier) > 20
+                    or not identifier.isascii()
+                    or not identifier.isdecimal()
+                    or identifier == "0"
+                    or str(int(identifier)) != identifier
+                    or int(identifier) > 18446744073709551615
+                ):
                     raise ValueError("Zabbix IDs must be canonical positive integers")
             key = (route.rule_uid, route.fingerprint)
             if key in self.routes or route.itemid in itemids:
@@ -64,8 +69,7 @@ class IncidentSync:
             raise ValueError("No approved Grafana routes")
         self.database.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
         try:
-            fd = os.open(self.database, os.O_CREAT | os.O_EXCL | os.O_WRONLY |
-                         os.O_NOFOLLOW, 0o600)
+            fd = os.open(self.database, os.O_CREAT | os.O_EXCL | os.O_WRONLY | os.O_NOFOLLOW, 0o600)
         except FileExistsError:
             mode = self.database.lstat().st_mode
             if not stat.S_ISREG(mode) or mode & 0o077:
@@ -135,25 +139,35 @@ class IncidentSync:
                 db.execute("INSERT INTO metadata VALUES(1,?)", (environment,))
             for route in self.routes.values():
                 key = (route.rule_uid, route.fingerprint)
-                existing = db.execute("""
+                existing = db.execute(
+                    """
                     SELECT owner,itemid,triggerid FROM route_registry
                     WHERE rule_uid=? AND fingerprint=?
-                """, key).fetchone()
+                """,
+                    key,
+                ).fetchone()
                 declared = (route.owner, route.itemid, route.triggerid)
                 if existing and existing != declared:
                     raise ValueError("Approved Zabbix route mapping changed")
                 if not existing:
-                    occupied = db.execute("""
+                    occupied = db.execute(
+                        """
                         SELECT rule_uid,fingerprint FROM route_registry
                         WHERE itemid=? OR triggerid=?
-                    """, (route.itemid, route.triggerid)).fetchone()
+                    """,
+                        (route.itemid, route.triggerid),
+                    ).fetchone()
                     if occupied:
                         raise ValueError("Zabbix item already assigned to a route")
-                    db.execute("""
+                    db.execute(
+                        """
                         INSERT INTO route_registry VALUES(?,?,?,?,?)
-                    """, (*key, *declared))
-            registered = {tuple(row) for row in db.execute(
-                "SELECT rule_uid,fingerprint FROM route_registry")}
+                    """,
+                        (*key, *declared),
+                    )
+            registered = {
+                tuple(row) for row in db.execute("SELECT rule_uid,fingerprint FROM route_registry")
+            }
             if registered != set(self.routes):
                 raise ValueError("Route retirement requires an explicit migration")
 
@@ -181,9 +195,14 @@ class IncidentSync:
         labels = alert["labels"]
         fingerprint = alert.get("fingerprint")
         rule_uid = labels.get("nawari_rule_uid")
-        if (not isinstance(rule_uid, str) or not rule_uid or len(rule_uid) > 128
-                or not isinstance(fingerprint, str) or not fingerprint
-                or len(fingerprint) > 128):
+        if (
+            not isinstance(rule_uid, str)
+            or not rule_uid
+            or len(rule_uid) > 128
+            or not isinstance(fingerprint, str)
+            or not fingerprint
+            or len(fingerprint) > 128
+        ):
             raise ValueError("Invalid Grafana rule or fingerprint")
         key = (rule_uid, fingerprint)
         route = self.routes.get(key)
@@ -210,53 +229,71 @@ class IncidentSync:
             try:
                 transitions.append(self._validated_alert(alert))
             except ValueError as exc:
-                digest = sha256(json.dumps(alert, sort_keys=True,
-                                           default=str).encode()).hexdigest()
+                digest = sha256(json.dumps(alert, sort_keys=True, default=str).encode()).hexdigest()
                 rejected.append((digest, str(exc)))
         with self._connect() as db:
             db.execute("BEGIN IMMEDIATE")
             for digest, reason in rejected:
-                db.execute("""
+                db.execute(
+                    """
                     INSERT INTO rejected_webhook_events
                     (payload_sha256,reason,received_at) VALUES(?,?,?)
-                """, (digest, reason, datetime.now(UTC).isoformat()))
+                """,
+                    (digest, reason, datetime.now(UTC).isoformat()),
+                )
             for route, status, start, end in transitions:
                 key = (route.rule_uid, route.fingerprint)
-                row = db.execute("""
+                row = db.execute(
+                    """
                     SELECT active, started_at, occurrence FROM streams
                     WHERE rule_uid=? AND fingerprint=?
-                """, key).fetchone()
+                """,
+                    key,
+                ).fetchone()
                 if status == "firing":
-                    if db.execute("""
+                    if db.execute(
+                        """
                         SELECT 1 FROM resolved_tombstones
                         WHERE rule_uid=? AND fingerprint=? AND started_at=?
-                    """, (*key, start)).fetchone():
+                    """,
+                        (*key, start),
+                    ).fetchone():
                         continue
                     if row and start <= row[1]:
                         continue
                     if row and row[0]:
-                        db.execute("""
+                        db.execute(
+                            """
                             INSERT OR IGNORE INTO pending_firings VALUES(?,?,?)
-                        """, (*key, start))
+                        """,
+                            (*key, start),
+                        )
                         continue
                     occurrence = row[2] + 1 if row else 1
-                    db.execute("""
+                    db.execute(
+                        """
                         INSERT INTO streams(rule_uid, fingerprint, active, started_at,
                                             ended_at, occurrence)
                         VALUES(?,?,1,?,NULL,?)
                         ON CONFLICT(rule_uid,fingerprint) DO UPDATE SET
                             active=1, started_at=excluded.started_at,
                             ended_at=NULL, occurrence=excluded.occurrence
-                    """, (*key, start, occurrence))
+                    """,
+                        (*key, start, occurrence),
+                    )
                     self._enqueue(db, route, occurrence, 1, start)
                 else:
-                    db.execute("""
+                    db.execute(
+                        """
                         INSERT OR IGNORE INTO resolved_tombstones
                         VALUES(?,?,?,?)
-                    """, (*key, start, end))
+                    """,
+                        (*key, start, end),
+                    )
                     if row and row[0] and start == row[1]:
                         self._enqueue(db, route, row[2], 0, end)
-                        pending_row = db.execute("""
+                        pending_row = db.execute(
+                            """
                             SELECT started_at FROM pending_firings p
                             WHERE p.rule_uid=? AND p.fingerprint=?
                               AND NOT EXISTS (
@@ -265,33 +302,48 @@ class IncidentSync:
                                   AND t.fingerprint=p.fingerprint
                                   AND t.started_at=p.started_at
                               ) ORDER BY started_at LIMIT 1
-                        """, key).fetchone()
+                        """,
+                            key,
+                        ).fetchone()
                         if pending_row:
                             pending = pending_row[0]
-                            db.execute("""
+                            db.execute(
+                                """
                                 DELETE FROM pending_firings
                                 WHERE rule_uid=? AND fingerprint=? AND started_at=?
-                            """, (*key, pending))
+                            """,
+                                (*key, pending),
+                            )
                             occurrence = row[2] + 1
-                            db.execute("""
+                            db.execute(
+                                """
                                 UPDATE streams SET active=1, started_at=?, ended_at=NULL,
                                                    occurrence=?
                                 WHERE rule_uid=? AND fingerprint=?
-                            """, (pending, occurrence, *key))
+                            """,
+                                (pending, occurrence, *key),
+                            )
                             self._enqueue(db, route, occurrence, 1, pending)
                         else:
-                            db.execute("""
+                            db.execute(
+                                """
                                 UPDATE streams SET active=0, ended_at=?
                                 WHERE rule_uid=? AND fingerprint=?
-                            """, (end, *key))
+                            """,
+                                (end, *key),
+                            )
                     elif row and row[0] and start > row[1]:
-                        db.execute("""
+                        db.execute(
+                            """
                             DELETE FROM pending_firings
                             WHERE rule_uid=? AND fingerprint=? AND started_at=?
-                        """, (*key, start))
+                        """,
+                            (*key, start),
+                        )
                     elif not row or (not row[0] and start > row[1]):
                         occurrence = row[2] + 1 if row else 1
-                        db.execute("""
+                        db.execute(
+                            """
                             INSERT INTO streams(rule_uid,fingerprint,active,started_at,
                                                 ended_at,occurrence)
                             VALUES(?,?,0,?,?,?)
@@ -299,23 +351,39 @@ class IncidentSync:
                                 active=0, started_at=excluded.started_at,
                                 ended_at=excluded.ended_at,
                                 occurrence=excluded.occurrence
-                        """, (*key, start, end, occurrence))
+                        """,
+                            (*key, start, end, occurrence),
+                        )
         if not transitions and rejected:
             raise ValueError(rejected[0][1])
         return {"accepted": len(transitions), "rejected": len(rejected)}
 
     @staticmethod
     def _enqueue(db, route, occurrence, value, source_at):
-        previous = db.execute("""
+        previous = db.execute(
+            """
             SELECT MAX(applied_clock) FROM outbox WHERE itemid=?
-        """, (route.itemid,)).fetchone()[0]
+        """,
+            (route.itemid,),
+        ).fetchone()[0]
         applied_clock = max(int(datetime.now(UTC).timestamp()), previous or 0)
-        db.execute("""
+        db.execute(
+            """
             INSERT INTO outbox(rule_uid,fingerprint,itemid,triggerid,
                                occurrence,value,source_at,applied_clock)
             VALUES(?,?,?,?,?,?,?,?)
-        """, (route.rule_uid, route.fingerprint, route.itemid,
-              route.triggerid, occurrence, value, source_at, applied_clock))
+        """,
+            (
+                route.rule_uid,
+                route.fingerprint,
+                route.itemid,
+                route.triggerid,
+                occurrence,
+                value,
+                source_at,
+                applied_clock,
+            ),
+        )
 
     def drain(self, push, limit=100):
         """Submit in per-stream order, while letting healthy streams proceed."""
@@ -342,8 +410,14 @@ class IncidentSync:
                               AND prior.id<o.id AND prior.submitted_at IS NULL
                         ) ORDER BY o.id
                     """).fetchall()
-                row = next((candidate for candidate in eligible
-                            if (candidate[1], candidate[2]) not in failed_streams), None)
+                row = next(
+                    (
+                        candidate
+                        for candidate in eligible
+                        if (candidate[1], candidate[2]) not in failed_streams
+                    ),
+                    None,
+                )
                 if row is None:
                     break
                 try:
@@ -353,8 +427,10 @@ class IncidentSync:
                     first_error = first_error or exc
                     continue
                 with self._connect() as db:
-                    db.execute("UPDATE outbox SET submitted_at=? WHERE id=?",
-                               (datetime.now(UTC).isoformat(), row[0]))
+                    db.execute(
+                        "UPDATE outbox SET submitted_at=? WHERE id=?",
+                        (datetime.now(UTC).isoformat(), row[0]),
+                    )
                 submitted += 1
         finally:
             fcntl.flock(fd, fcntl.LOCK_UN)
@@ -369,12 +445,22 @@ class ZabbixHistoryPusher:
         self.api = api
 
     def __call__(self, itemid, value, applied_clock, transition_id):
-        result = self.api.call("history.push", [{
-            "itemid": itemid, "value": value,
-            "clock": applied_clock,
-            "ns": transition_id % 1_000_000_000,
-        }])
+        result = self.api.call(
+            "history.push",
+            [
+                {
+                    "itemid": itemid,
+                    "value": value,
+                    "clock": applied_clock,
+                    "ns": transition_id % 1_000_000_000,
+                }
+            ],
+        )
         records = result.get("data", [])
-        if (result.get("response") != "success" or len(records) != 1
-                or records[0].get("itemid") != itemid or records[0].get("error")):
+        if (
+            result.get("response") != "success"
+            or len(records) != 1
+            or records[0].get("itemid") != itemid
+            or records[0].get("error")
+        ):
             raise RuntimeError("Zabbix history push was not accepted")

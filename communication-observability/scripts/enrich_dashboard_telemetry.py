@@ -17,6 +17,7 @@ BASE_DIR = Path("/Users/madeira/Desktop/Projects/nawari/docker/grafana/dashboard
 COMM_DIR = BASE_DIR / "communication_observability"
 NET_DIR = BASE_DIR / "network_observability"
 
+
 def update_sbce_dashboard():
     p = COMM_DIR / "avaya_sbce_operational_health.json"
     with open(p) as f:
@@ -37,7 +38,7 @@ def update_sbce_dashboard():
         15: "Bidirectional network throughput on internal interface B1 carrying media streams between SBCE and Avaya Media Servers/Gateways. Units: Bits per second (bps). Source: IF-MIB::ifHCInOctets / ifHCOutOctets. Limitations: Bandwidth spikes correlate with concurrent active RTP call sessions.",
         17: "Rate of inbound and outbound frame/packet errors detected on voice-bearing interfaces (A1 and B1). Units: Errors per second. Source: IF-MIB::ifInErrors / ifOutErrors. Limitations: Any non-zero error rate directly degrades voice audio quality, causing robotic voice, clipping, and clicks.",
         18: "Rate of dropped inbound and outbound packets due to buffer overrun or NIC queue saturation on voice interfaces A1 and B1. Units: Packets per second (pps). Source: IF-MIB::ifInDiscards / ifOutDiscards. Limitations: Non-zero discards indicate interface or switch buffer congestion requiring QoS review.",
-        19: "Live real-time alarm stream of active operational problems and threshold violations originating from Avaya SBCE hosts in Zabbix. Source: Zabbix Problems API filtered for Avaya SBCE host group. Limitations: Reflected alarms depend on Zabbix trigger definitions and polling intervals."
+        19: "Live real-time alarm stream of active operational problems and threshold violations originating from Avaya SBCE hosts in Zabbix. Source: Zabbix Problems API filtered for Avaya SBCE host group. Limitations: Reflected alarms depend on Zabbix trigger definitions and polling intervals.",
     }
 
     for pan in d.get("panels", []):
@@ -65,7 +66,7 @@ def update_interface_traffic_dashboard():
         4: "Desired administrative configuration state of the interface set by network administrators. Values: Up (1), Down (2), Testing (3). Source: IF-MIB::ifAdminStatus (OID .1.3.6.1.2.1.2.2.1.7). Limitations: If Admin State is Down, the port was intentionally shut down by policy.",
         6: "Real-time inbound (RX) and outbound (TX) traffic throughput on the selected network interface. Units: Bits per second (bps) calculated from 64-bit high-capacity octet counters. Source: IF-MIB::ifHCInOctets / ifHCOutOctets. Limitations: Polling interval is 30 seconds; sub-second bursts are averaged across the polling window.",
         8: "Rate of corrupt, malformed, or CRC-failing packets received or transmitted on the interface. Units: Errors per second. Source: IF-MIB::ifInErrors / ifOutErrors. Limitations: Non-zero error rates indicate physical cable degradation, transceiver fault, or electromagnetic interference.",
-        9: "Rate of valid inbound and outbound packets dropped due to internal queue or buffer exhaustion. Units: Packets per second (pps). Source: IF-MIB::ifInDiscards / ifOutDiscards. Limitations: Indicates egress queue congestion or policing drops; warrants investigation into QoS queue configuration."
+        9: "Rate of valid inbound and outbound packets dropped due to internal queue or buffer exhaustion. Units: Packets per second (pps). Source: IF-MIB::ifInDiscards / ifOutDiscards. Limitations: Indicates egress queue congestion or policing drops; warrants investigation into QoS queue configuration.",
     }
 
     for pan in d.get("panels", []):
@@ -92,7 +93,7 @@ def update_network_infrastructure_dashboard():
         4: "Round-trip ping response time between the Nawari monitoring collector and the core switch management interface. Units: Milliseconds (ms). Source: Zabbix icmppingsec metric. Warning: > 10ms, Critical: > 50ms. Limitations: Control plane ICMP response is low priority and may spike during high control plane CPU without impacting forwarding plane traffic.",
         5: "Total count of unresolved active alerts and threshold breaches currently open against core network infrastructure in Zabbix. Source: Zabbix Problems API filtered for Network Infrastructure host group. Limitations: Count reflects unacknowledged and acknowledged active problem events.",
         7: "Inventory table of all discovered physical Ethernet, port-channel, and VLAN interfaces on the core switch, detailing operational status, speed, and traffic statistics. Source: Zabbix Low-Level Discovery (LLD) on IF-MIB. Limitations: Updated every 1 hour by discovery rule.",
-        9: "Live streaming feed of unresolved network problem events ordered by severity (Information, Warning, Average, High, Disaster). Source: Zabbix Problems integration. Limitations: Real-time event feed depends on active WebSocket/polling connection to Zabbix API."
+        9: "Live streaming feed of unresolved network problem events ordered by severity (Information, Warning, Average, High, Disaster). Source: Zabbix Problems integration. Limitations: Real-time event feed depends on active WebSocket/polling connection to Zabbix API.",
     }
 
     for pan in d.get("panels", []):
@@ -119,7 +120,7 @@ def update_voice_service_assurance_dashboard():
         11: "Estimated MOS Trend & SLA Thresholds [SYNTHETIC — ASTERISK]",
         12: "RTP Jitter & Packet Loss Impairments [SYNTHETIC — ASTERISK]",
         14: "SBCE Signaling (A1) & Media (B1) Traffic Throughput [REAL — SBCE SNMP]",
-        15: "SBCE CPU Utilization [REAL — SBCE SNMP]"
+        15: "SBCE CPU Utilization [REAL — SBCE SNMP]",
     }
 
     desc_map = {
@@ -134,7 +135,7 @@ def update_voice_service_assurance_dashboard():
         11: "Continuous time-series trend of estimated Mean Opinion Score (MOS) from synthetic voice probes plotted against SLA contractual limits (Toll Quality = 4.0, Minimum Acceptable = 3.6). Source: Synthetic Asterisk probe ITU-T G.107 calculation. Limitations: Measures synthetic probe stream quality only.",
         12: "Measured RTP packet loss percentage and jitter (ms) recorded during synthetic probe voice calls. Source: Asterisk RTCP reports. Target: Packet loss < 1%, Jitter < 20ms. Limitations: Reflects acoustic path between synthetic probe endpoints.",
         14: "Real-time physical interface throughput on Avaya SBCE interface A1 (External DMZ carrier signaling) and B1 (Internal Core media). Units: Bits per second (bps). Source: Avaya SBCE IF-MIB via Zabbix SNMPv3. Note: This panel displays REAL infrastructure traffic, distinct from synthetic probe metrics.",
-        15: "Processor core utilization on the Avaya SBCE appliance. Units: Percentage (0–100%). Source: HOST-RESOURCES-MIB via Zabbix. Note: Real appliance hardware telemetry."
+        15: "Processor core utilization on the Avaya SBCE appliance. Units: Percentage (0–100%). Source: HOST-RESOURCES-MIB via Zabbix. Note: Real appliance hardware telemetry.",
     }
 
     for pan in d.get("panels", []):
@@ -191,7 +192,7 @@ def update_voice_intelligence_dashboard():
         "gridPos": {"h": 1, "w": 24, "x": 0, "y": 0},
         "id": 1,
         "title": "SIP Signaling Reachability & Transaction Latency Breakdown",
-        "type": "row"
+        "type": "row",
     }
     new_panels.append(row1)
 
@@ -202,20 +203,38 @@ def update_voice_intelligence_dashboard():
         "fieldConfig": {
             "defaults": {
                 "custom": {"drawStyle": "line", "lineInterpolation": "smooth", "spanNulls": False},
-                "unit": "ms"
+                "unit": "ms",
             },
-            "overrides": []
+            "overrides": [],
         },
         "gridPos": {"h": 8, "w": 10, "x": 0, "y": 1},
         "id": 2,
         "options": {"tooltip": {"mode": "multi"}},
         "targets": [
-            {"group": {"name": "Voice Infrastructure"}, "host": {"name": "/.*/"}, "application": {"name": "Synthetic Voice Probes"}, "item": {"name": "Post-Dial Delay (PDD)"}, "refId": "PDD"},
-            {"group": {"name": "Voice Infrastructure"}, "host": {"name": "/.*/"}, "application": {"name": "Synthetic Voice Probes"}, "item": {"name": "Time to Alerting (TTA)"}, "refId": "TTA"},
-            {"group": {"name": "Voice Infrastructure"}, "host": {"name": "/.*/"}, "application": {"name": "Synthetic Voice Probes"}, "item": {"name": "Call Setup Duration"}, "refId": "SETUP"}
+            {
+                "group": {"name": "Voice Infrastructure"},
+                "host": {"name": "/.*/"},
+                "application": {"name": "Synthetic Voice Probes"},
+                "item": {"name": "Post-Dial Delay (PDD)"},
+                "refId": "PDD",
+            },
+            {
+                "group": {"name": "Voice Infrastructure"},
+                "host": {"name": "/.*/"},
+                "application": {"name": "Synthetic Voice Probes"},
+                "item": {"name": "Time to Alerting (TTA)"},
+                "refId": "TTA",
+            },
+            {
+                "group": {"name": "Voice Infrastructure"},
+                "host": {"name": "/.*/"},
+                "application": {"name": "Synthetic Voice Probes"},
+                "item": {"name": "Call Setup Duration"},
+                "refId": "SETUP",
+            },
         ],
         "title": "Signaling Phase Latencies (PDD vs TTA vs Setup) [SYNTHETIC — ASTERISK PROBE]",
-        "type": "timeseries"
+        "type": "timeseries",
     }
     new_panels.append(p2)
 
@@ -228,10 +247,16 @@ def update_voice_intelligence_dashboard():
         "id": 3,
         "options": {"legend": {"displayMode": "table", "placement": "right"}, "pieType": "pie"},
         "targets": [
-            {"group": {"name": "Voice Infrastructure"}, "host": {"name": "/.*/"}, "application": {"name": "Synthetic Voice Probes"}, "item": {"name": "SIP Responses by Category"}, "refId": "SIP_CODES"}
+            {
+                "group": {"name": "Voice Infrastructure"},
+                "host": {"name": "/.*/"},
+                "application": {"name": "Synthetic Voice Probes"},
+                "item": {"name": "SIP Responses by Category"},
+                "refId": "SIP_CODES",
+            }
         ],
         "title": "SIP Response Distribution (Station vs Trunk) [SYNTHETIC — ASTERISK PROBE]",
-        "type": "piechart"
+        "type": "piechart",
     }
     new_panels.append(p3)
 
@@ -243,20 +268,42 @@ def update_voice_intelligence_dashboard():
             "defaults": {
                 "color": {"mode": "thresholds"},
                 "mappings": [
-                    {"type": "value", "options": {"1": {"color": "green", "text": "REGISTERED (SIP UP)"}, "0": {"color": "red", "text": "UNREGISTERED (DOWN)"}}}
+                    {
+                        "type": "value",
+                        "options": {
+                            "1": {"color": "green", "text": "REGISTERED (SIP UP)"},
+                            "0": {"color": "red", "text": "UNREGISTERED (DOWN)"},
+                        },
+                    }
                 ],
-                "thresholds": {"mode": "absolute", "steps": [{"color": "red", "value": None}, {"color": "green", "value": 1}]}
+                "thresholds": {
+                    "mode": "absolute",
+                    "steps": [{"color": "red", "value": None}, {"color": "green", "value": 1}],
+                },
             },
-            "overrides": []
+            "overrides": [],
         },
         "gridPos": {"h": 8, "w": 6, "x": 18, "y": 1},
         "id": 11,
-        "options": {"colorMode": "background", "graphMode": "none", "justifyMode": "auto", "orientation": "auto", "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": False}, "textMode": "auto"},
+        "options": {
+            "colorMode": "background",
+            "graphMode": "none",
+            "justifyMode": "auto",
+            "orientation": "auto",
+            "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": False},
+            "textMode": "auto",
+        },
         "targets": [
-            {"group": {"name": "Avaya Infrastructure"}, "host": {"name": "/.*sbce.*/"}, "application": {"name": "SIP Trunks"}, "item": {"name": "Safaricom Primary SIP Trunk Operational Status"}, "refId": "TRUNK_STATUS"}
+            {
+                "group": {"name": "Avaya Infrastructure"},
+                "host": {"name": "/.*sbce.*/"},
+                "application": {"name": "SIP Trunks"},
+                "item": {"name": "Safaricom Primary SIP Trunk Operational Status"},
+                "refId": "TRUNK_STATUS",
+            }
         ],
         "title": "SIP Trunk Registration Status [REAL — ZABBIX]",
-        "type": "stat"
+        "type": "stat",
     }
     new_panels.append(p11)
 
@@ -266,7 +313,7 @@ def update_voice_intelligence_dashboard():
         "gridPos": {"h": 1, "w": 24, "x": 0, "y": 9},
         "id": 4,
         "title": "Voice Media Quality & Acoustic Telemetry (Real vs Synthetic Separation)",
-        "type": "row"
+        "type": "row",
     }
     new_panels.append(row4)
 
@@ -278,18 +325,34 @@ def update_voice_intelligence_dashboard():
             "defaults": {
                 "color": {"mode": "thresholds"},
                 "noValue": "Not Instrumented (RTCP-XR Required)",
-                "thresholds": {"mode": "absolute", "steps": [{"color": "semi-dark-blue", "value": None}]}
+                "thresholds": {
+                    "mode": "absolute",
+                    "steps": [{"color": "semi-dark-blue", "value": None}],
+                },
             },
-            "overrides": []
+            "overrides": [],
         },
         "gridPos": {"h": 8, "w": 6, "x": 0, "y": 10},
         "id": 14,
-        "options": {"colorMode": "background", "graphMode": "none", "justifyMode": "auto", "orientation": "auto", "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": False}, "textMode": "auto"},
+        "options": {
+            "colorMode": "background",
+            "graphMode": "none",
+            "justifyMode": "auto",
+            "orientation": "auto",
+            "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": False},
+            "textMode": "auto",
+        },
         "targets": [
-            {"group": {"name": "Avaya Infrastructure"}, "host": {"name": "avaya-cm-01.nawari.local"}, "application": {"name": "Real Call Voice Telemetry"}, "item": {"name": "avCmRealCallEstimatedMos"}, "refId": "REAL_MOS"}
+            {
+                "group": {"name": "Avaya Infrastructure"},
+                "host": {"name": "avaya-cm-01.nawari.local"},
+                "application": {"name": "Real Call Voice Telemetry"},
+                "item": {"name": "avCmRealCallEstimatedMos"},
+                "refId": "REAL_MOS",
+            }
         ],
         "title": "Real-Call MOS [NOT INSTRUMENTED — RTCP XR REQUIRED]",
-        "type": "stat"
+        "type": "stat",
     }
     new_panels.append(p14)
 
@@ -307,12 +370,12 @@ def update_voice_intelligence_dashboard():
                     "steps": [
                         {"color": "red", "value": None},
                         {"color": "yellow", "value": 3.6},
-                        {"color": "green", "value": 4.0}
-                    ]
+                        {"color": "green", "value": 4.0},
+                    ],
                 },
-                "unit": "none"
+                "unit": "none",
             },
-            "overrides": []
+            "overrides": [],
         },
         "gridPos": {"h": 8, "w": 6, "x": 6, "y": 10},
         "id": 9,
@@ -322,13 +385,19 @@ def update_voice_intelligence_dashboard():
             "justifyMode": "auto",
             "orientation": "auto",
             "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": False},
-            "textMode": "auto"
+            "textMode": "auto",
         },
         "targets": [
-            {"application": {"name": "Synthetic Voice Probes"}, "group": {"name": "Voice Infrastructure"}, "host": {"name": "/.*/"}, "item": {"name": "Estimated Mean Opinion Score (MOS)"}, "refId": "MOS"}
+            {
+                "application": {"name": "Synthetic Voice Probes"},
+                "group": {"name": "Voice Infrastructure"},
+                "host": {"name": "/.*/"},
+                "item": {"name": "Estimated Mean Opinion Score (MOS)"},
+                "refId": "MOS",
+            }
         ],
         "title": "Synthetic Voice Quality Index (MOS) [SYNTHETIC — ASTERISK]",
-        "type": "stat"
+        "type": "stat",
     }
     new_panels.append(p9)
 
@@ -341,18 +410,24 @@ def update_voice_intelligence_dashboard():
                 "color": {"mode": "palette-classic"},
                 "custom": {"drawStyle": "line", "lineInterpolation": "smooth", "spanNulls": False},
                 "unit": "percent",
-                "min": 0
+                "min": 0,
             },
-            "overrides": []
+            "overrides": [],
         },
         "gridPos": {"h": 8, "w": 6, "x": 12, "y": 10},
         "id": 12,
         "options": {"tooltip": {"mode": "multi"}},
         "targets": [
-            {"group": {"name": "Avaya Infrastructure"}, "host": {"name": "avaya-cm-01.nawari.local"}, "application": {"name": "Avaya CM IP Voice Hourly Stats"}, "item": {"name": "avCmMeasIpVoStatSumDataLstHrPktLoss"}, "refId": "CM_LOSS"}
+            {
+                "group": {"name": "Avaya Infrastructure"},
+                "host": {"name": "avaya-cm-01.nawari.local"},
+                "application": {"name": "Avaya CM IP Voice Hourly Stats"},
+                "item": {"name": "avCmMeasIpVoStatSumDataLstHrPktLoss"},
+                "refId": "CM_LOSS",
+            }
         ],
         "title": "Real-Call Packet Loss (CM SNMP) [REAL — AVAYA SNMP]",
-        "type": "timeseries"
+        "type": "timeseries",
     }
     new_panels.append(p12)
 
@@ -365,19 +440,31 @@ def update_voice_intelligence_dashboard():
                 "color": {"mode": "palette-classic"},
                 "custom": {"drawStyle": "line", "lineInterpolation": "smooth", "spanNulls": False},
                 "unit": "ms",
-                "min": 0
+                "min": 0,
             },
-            "overrides": []
+            "overrides": [],
         },
         "gridPos": {"h": 8, "w": 6, "x": 18, "y": 10},
         "id": 13,
         "options": {"tooltip": {"mode": "multi"}},
         "targets": [
-            {"group": {"name": "Avaya Infrastructure"}, "host": {"name": "avaya-cm-01.nawari.local"}, "application": {"name": "Avaya CM IP Voice Hourly Stats"}, "item": {"name": "avCmMeasIpVoStatSumDataLstHrPkJitter"}, "refId": "CM_JITTER"},
-            {"group": {"name": "Avaya Infrastructure"}, "host": {"name": "avaya-cm-01.nawari.local"}, "application": {"name": "Avaya CM IP Voice Hourly Stats"}, "item": {"name": "avCmMeasIpVoStatSumDataLstHrPkDelay"}, "refId": "CM_DELAY"}
+            {
+                "group": {"name": "Avaya Infrastructure"},
+                "host": {"name": "avaya-cm-01.nawari.local"},
+                "application": {"name": "Avaya CM IP Voice Hourly Stats"},
+                "item": {"name": "avCmMeasIpVoStatSumDataLstHrPkJitter"},
+                "refId": "CM_JITTER",
+            },
+            {
+                "group": {"name": "Avaya Infrastructure"},
+                "host": {"name": "avaya-cm-01.nawari.local"},
+                "application": {"name": "Avaya CM IP Voice Hourly Stats"},
+                "item": {"name": "avCmMeasIpVoStatSumDataLstHrPkDelay"},
+                "refId": "CM_DELAY",
+            },
         ],
         "title": "Real-Call Peak Jitter & Delay [REAL — AVAYA SNMP]",
-        "type": "timeseries"
+        "type": "timeseries",
     }
     new_panels.append(p13)
 
@@ -387,7 +474,7 @@ def update_voice_intelligence_dashboard():
         "gridPos": {"h": 1, "w": 24, "x": 0, "y": 18},
         "id": 15,
         "title": "Synthetic Audio Stream Impairments & Acoustic Analysis",
-        "type": "row"
+        "type": "row",
     }
     new_panels.append(row15)
 
@@ -398,19 +485,31 @@ def update_voice_intelligence_dashboard():
         "fieldConfig": {
             "defaults": {
                 "custom": {"drawStyle": "line", "lineInterpolation": "smooth", "spanNulls": False},
-                "unit": "percent"
+                "unit": "percent",
             },
-            "overrides": []
+            "overrides": [],
         },
         "gridPos": {"h": 8, "w": 12, "x": 0, "y": 19},
         "id": 5,
         "options": {"tooltip": {"mode": "multi"}},
         "targets": [
-            {"group": {"name": "Voice Infrastructure"}, "host": {"name": "/.*/"}, "application": {"name": "Synthetic Voice Probes"}, "item": {"name": "Network Packet Loss (%)"}, "refId": "NET_LOSS"},
-            {"group": {"name": "Voice Infrastructure"}, "host": {"name": "/.*/"}, "application": {"name": "Synthetic Voice Probes"}, "item": {"name": "Jitter Buffer Discard Rate (%)"}, "refId": "JB_DISCARDS"}
+            {
+                "group": {"name": "Voice Infrastructure"},
+                "host": {"name": "/.*/"},
+                "application": {"name": "Synthetic Voice Probes"},
+                "item": {"name": "Network Packet Loss (%)"},
+                "refId": "NET_LOSS",
+            },
+            {
+                "group": {"name": "Voice Infrastructure"},
+                "host": {"name": "/.*/"},
+                "application": {"name": "Synthetic Voice Probes"},
+                "item": {"name": "Jitter Buffer Discard Rate (%)"},
+                "refId": "JB_DISCARDS",
+            },
         ],
         "title": "Network Packet Loss vs Jitter Buffer Discards [SYNTHETIC — ASTERISK]",
-        "type": "timeseries"
+        "type": "timeseries",
     }
     new_panels.append(p5)
 
@@ -421,18 +520,24 @@ def update_voice_intelligence_dashboard():
         "fieldConfig": {
             "defaults": {
                 "custom": {"drawStyle": "line", "lineInterpolation": "smooth", "spanNulls": False},
-                "unit": "ms"
+                "unit": "ms",
             },
-            "overrides": []
+            "overrides": [],
         },
         "gridPos": {"h": 8, "w": 12, "x": 12, "y": 19},
         "id": 6,
         "options": {"tooltip": {"mode": "multi"}},
         "targets": [
-            {"group": {"name": "Voice Infrastructure"}, "host": {"name": "/.*/"}, "application": {"name": "Synthetic Voice Probes"}, "item": {"name": "Mouth-to-Ear Latency (RTT)"}, "refId": "RTT"}
+            {
+                "group": {"name": "Voice Infrastructure"},
+                "host": {"name": "/.*/"},
+                "application": {"name": "Synthetic Voice Probes"},
+                "item": {"name": "Mouth-to-Ear Latency (RTT)"},
+                "refId": "RTT",
+            }
         ],
         "title": "Mouth-to-Ear Voice Latency (RTT) [SYNTHETIC — ASTERISK]",
-        "type": "timeseries"
+        "type": "timeseries",
     }
     new_panels.append(p6)
 
@@ -442,7 +547,7 @@ def update_voice_intelligence_dashboard():
         "gridPos": {"h": 1, "w": 24, "x": 0, "y": 27},
         "id": 7,
         "title": "Carrier Trunk Capacity & Cross-Domain Correlated Probes",
-        "type": "row"
+        "type": "row",
     }
     new_panels.append(row7)
 
@@ -460,21 +565,32 @@ def update_voice_intelligence_dashboard():
                     "steps": [
                         {"color": "green", "value": None},
                         {"color": "yellow", "value": 400},
-                        {"color": "red", "value": 450}
-                    ]
+                        {"color": "red", "value": 450},
+                    ],
                 },
-                "unit": "short"
+                "unit": "short",
             },
-            "overrides": []
+            "overrides": [],
         },
         "gridPos": {"h": 8, "w": 8, "x": 0, "y": 28},
         "id": 8,
-        "options": {"orientation": "auto", "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": False}, "showThresholdLabels": False, "showThresholdMarkers": True},
+        "options": {
+            "orientation": "auto",
+            "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": False},
+            "showThresholdLabels": False,
+            "showThresholdMarkers": True,
+        },
         "targets": [
-            {"application": {"name": "Avaya SBCE Status"}, "group": {"name": "Voice Infrastructure"}, "host": {"name": "nawari-sbce-01"}, "item": {"name": "Active Audio Sessions"}, "refId": "SESSIONS"}
+            {
+                "application": {"name": "Avaya SBCE Status"},
+                "group": {"name": "Voice Infrastructure"},
+                "host": {"name": "nawari-sbce-01"},
+                "item": {"name": "Active Audio Sessions"},
+                "refId": "SESSIONS",
+            }
         ],
         "title": "SBCE Active Concurrent Sessions (Max 500) [REAL — SBCE SNMP]",
-        "type": "gauge"
+        "type": "gauge",
     }
     new_panels.append(p8)
 
@@ -487,10 +603,16 @@ def update_voice_intelligence_dashboard():
         "id": 10,
         "options": {"showHeader": True},
         "targets": [
-            {"group": {"name": "Voice Infrastructure"}, "host": {"name": "/.*/"}, "application": {"name": "Correlated Calls"}, "item": {"name": "Recent Correlated Calls Stream"}, "refId": "CALLS"}
+            {
+                "group": {"name": "Voice Infrastructure"},
+                "host": {"name": "/.*/"},
+                "application": {"name": "Correlated Calls"},
+                "item": {"name": "Recent Correlated Calls Stream"},
+                "refId": "CALLS",
+            }
         ],
         "title": "Recent Correlated Voice Call Sessions [CORRELATED PROBES]",
-        "type": "table"
+        "type": "table",
     }
     new_panels.append(p10)
 
@@ -498,7 +620,10 @@ def update_voice_intelligence_dashboard():
 
     with open(p, "w") as f:
         json.dump(d, f, indent=2)
-    print("Updated nawari_voice_intelligence.json with real vs synthetic separation and CM SNMP panels.")
+    print(
+        "Updated nawari_voice_intelligence.json with real vs synthetic separation and CM SNMP panels."
+    )
+
 
 if __name__ == "__main__":
     update_sbce_dashboard()

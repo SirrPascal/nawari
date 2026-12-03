@@ -50,7 +50,6 @@ class SipOptionsResult:
         return asdict(self)
 
 
-
 class MediaVerificationLevel(str, Enum):
     """Verification level for voice audio streams.
 
@@ -58,11 +57,11 @@ class MediaVerificationLevel(str, Enum):
     rapid isolation of one-way audio and missing RTP paths.
     """
 
-    UNVERIFIED = "UNVERIFIED"         # Signaling-only probe or no media statistics
-    NO_MEDIA = "NO_MEDIA"             # Channel answered, but 0 packets transmitted or received
-    TRANSMIT_ONLY = "TRANSMIT_ONLY"   # Tx > 0, Rx == 0 (One-way audio symptom: remote silence)
-    RECEIVE_ONLY = "RECEIVE_ONLY"     # Rx > 0, Tx == 0 (One-way audio symptom: local mute)
-    BIDIRECTIONAL = "BIDIRECTIONAL"   # Both Tx > 0 and Rx > 0 confirmed
+    UNVERIFIED = "UNVERIFIED"  # Signaling-only probe or no media statistics
+    NO_MEDIA = "NO_MEDIA"  # Channel answered, but 0 packets transmitted or received
+    TRANSMIT_ONLY = "TRANSMIT_ONLY"  # Tx > 0, Rx == 0 (One-way audio symptom: remote silence)
+    RECEIVE_ONLY = "RECEIVE_ONLY"  # Rx > 0, Tx == 0 (One-way audio symptom: local mute)
+    BIDIRECTIONAL = "BIDIRECTIONAL"  # Both Tx > 0 and Rx > 0 confirmed
 
 
 @dataclass
@@ -73,13 +72,13 @@ class MediaLifecycle:
     healthy bidirectional speech delivery.
     """
 
-    signaling_established: bool = False   # 1. SIP 200 / 18x progress received
-    channel_answered: bool = False        # 2. Asterisk channel state transitioned to Up
-    rtp_tx_observed: bool = False         # 3. RTP transmitted packet count > 0
-    rtp_rx_observed: bool = False         # 4. RTP received packet count > 0
-    rtcp_received: bool = False           # 5. RTCP Sender/Receiver Reports captured
-    bidirectional_media: bool = False     # 6. Both Tx and Rx verified > 0
-    quality_calculated: bool = False      # 7. Valid E-model Estimated MOS generated
+    signaling_established: bool = False  # 1. SIP 200 / 18x progress received
+    channel_answered: bool = False  # 2. Asterisk channel state transitioned to Up
+    rtp_tx_observed: bool = False  # 3. RTP transmitted packet count > 0
+    rtp_rx_observed: bool = False  # 4. RTP received packet count > 0
+    rtcp_received: bool = False  # 5. RTCP Sender/Receiver Reports captured
+    bidirectional_media: bool = False  # 6. Both Tx and Rx verified > 0
+    quality_calculated: bool = False  # 7. Valid E-model Estimated MOS generated
 
     def to_dict(self) -> dict[str, bool]:
         return asdict(self)

@@ -59,12 +59,23 @@ def zabbix_client():
 
 def test_01_template_triggers_dual_expression_recovery_mode(zabbix_client):
     """Verify that all eligible Nawari template triggers use dual-expression recovery (recovery_mode == 1)."""
-    triggers = zabbix_client.call("trigger.get", {
-        "output": ["triggerid", "description", "recovery_mode", "expression", "recovery_expression"],
-        "templateids": NAWARI_TEMPLATE_IDS,
-        "inherited": False,
-    })
-    assert len(triggers) == 68, f"Expected exactly 68 non-inherited template triggers, found {len(triggers)}"
+    triggers = zabbix_client.call(
+        "trigger.get",
+        {
+            "output": [
+                "triggerid",
+                "description",
+                "recovery_mode",
+                "expression",
+                "recovery_expression",
+            ],
+            "templateids": NAWARI_TEMPLATE_IDS,
+            "inherited": False,
+        },
+    )
+    assert len(triggers) == 68, (
+        f"Expected exactly 68 non-inherited template triggers, found {len(triggers)}"
+    )
 
     # Trigger 21712 ("System name has changed") is an informational change event where recovery_mode is 0
     eligible = [t for t in triggers if t["triggerid"] != "21712"]
@@ -81,12 +92,21 @@ def test_01_template_triggers_dual_expression_recovery_mode(zabbix_client):
 
 def test_02_template_prototypes_dual_expression_and_tags(zabbix_client):
     """Verify that all template prototypes have recovery_mode == 1 and notification_class tags."""
-    prototypes = zabbix_client.call("triggerprototype.get", {
-        "output": ["triggerid", "description", "recovery_mode", "expression", "recovery_expression"],
-        "selectTags": "extend",
-        "templateids": NAWARI_TEMPLATE_IDS,
-        "inherited": False,
-    })
+    prototypes = zabbix_client.call(
+        "triggerprototype.get",
+        {
+            "output": [
+                "triggerid",
+                "description",
+                "recovery_mode",
+                "expression",
+                "recovery_expression",
+            ],
+            "selectTags": "extend",
+            "templateids": NAWARI_TEMPLATE_IDS,
+            "inherited": False,
+        },
+    )
     assert len(prototypes) == 11, f"Expected 11 template prototypes, found {len(prototypes)}"
 
     for p in prototypes:
@@ -101,40 +121,57 @@ def test_02_template_prototypes_dual_expression_and_tags(zabbix_client):
             f"Prototype {p['triggerid']} ('{p['description']}') is missing 'notification_class' tag"
         )
         assert tags["notification_class"] in [
-            "total_outage", "service_outage", "degradation", "component_failure", "monitoring_failure", "informational"
+            "total_outage",
+            "service_outage",
+            "degradation",
+            "component_failure",
+            "monitoring_failure",
+            "informational",
         ]
 
 
 def test_03_all_template_triggers_have_notification_class_tags(zabbix_client):
     """Verify 100% notification_class tag coverage across all template triggers."""
-    triggers = zabbix_client.call("trigger.get", {
-        "output": ["triggerid", "description"],
-        "selectTags": "extend",
-        "templateids": NAWARI_TEMPLATE_IDS,
-        "inherited": False,
-    })
+    triggers = zabbix_client.call(
+        "trigger.get",
+        {
+            "output": ["triggerid", "description"],
+            "selectTags": "extend",
+            "templateids": NAWARI_TEMPLATE_IDS,
+            "inherited": False,
+        },
+    )
     for t in triggers:
         tags = {tag["tag"]: tag["value"] for tag in t.get("tags", [])}
         assert "notification_class" in tags, (
             f"Template trigger {t['triggerid']} ('{t['description']}') missing notification_class tag"
         )
         assert tags["notification_class"] in [
-            "total_outage", "service_outage", "degradation", "component_failure",
-            "monitoring_failure", "synthetic_failure", "informational"
+            "total_outage",
+            "service_outage",
+            "degradation",
+            "component_failure",
+            "monitoring_failure",
+            "synthetic_failure",
+            "informational",
         ]
 
 
 def test_04_zero_untagged_discovered_triggers_on_staging_hosts(zabbix_client):
     """Verify that all 54 discovered interface triggers on mock lab hosts inherit notification_class."""
-    discovered = zabbix_client.call("trigger.get", {
-        "output": ["triggerid", "description", "flags", "recovery_mode"],
-        "selectTags": "extend",
-        "filter": {"flags": ["4"]},
-    })
+    discovered = zabbix_client.call(
+        "trigger.get",
+        {
+            "output": ["triggerid", "description", "flags", "recovery_mode"],
+            "selectTags": "extend",
+            "filter": {"flags": ["4"]},
+        },
+    )
     assert len(discovered) == 54, f"Expected 54 discovered triggers, found {len(discovered)}"
 
     untagged = [
-        t for t in discovered
+        t
+        for t in discovered
         if not any(tag["tag"] == "notification_class" for tag in t.get("tags", []))
     ]
     assert len(untagged) == 0, f"Found {len(untagged)} untagged discovered triggers: {untagged}"
@@ -143,44 +180,59 @@ def test_04_zero_untagged_discovered_triggers_on_staging_hosts(zabbix_client):
 def test_05_hysteresis_deadband_specification(zabbix_client):
     """Verify deadband margins in key metric triggers to prevent threshold flapping."""
     # 1. ICMP Ping Loss: Problem > 20%, Recovery < 5% (deadband [5, 20])
-    trig_icmp_loss = zabbix_client.call("trigger.get", {
-        "triggerids": ["32575"],
-        "output": ["expression", "recovery_expression"],
-    })[0]
+    trig_icmp_loss = zabbix_client.call(
+        "trigger.get",
+        {
+            "triggerids": ["32575"],
+            "output": ["expression", "recovery_expression"],
+        },
+    )[0]
     assert ">20" in trig_icmp_loss["expression"]
     assert "<5" in trig_icmp_loss["recovery_expression"]
 
     # 2. SBCE CPU: Problem > 85%, Recovery < 70% (deadband [70, 85])
-    trig_cpu = zabbix_client.call("trigger.get", {
-        "triggerids": ["32626"],
-        "output": ["expression", "recovery_expression"],
-    })[0]
+    trig_cpu = zabbix_client.call(
+        "trigger.get",
+        {
+            "triggerids": ["32626"],
+            "output": ["expression", "recovery_expression"],
+        },
+    )[0]
     assert ">85" in trig_cpu["expression"]
     assert "<70" in trig_cpu["recovery_expression"]
 
     # 3. SBCE Disk: Problem > 85%, Recovery < 75% (deadband [75, 85])
-    trig_disk = zabbix_client.call("trigger.get", {
-        "triggerids": ["32628"],
-        "output": ["expression", "recovery_expression"],
-    })[0]
+    trig_disk = zabbix_client.call(
+        "trigger.get",
+        {
+            "triggerids": ["32628"],
+            "output": ["expression", "recovery_expression"],
+        },
+    )[0]
     assert ">85" in trig_disk["expression"]
     assert "<75" in trig_disk["recovery_expression"]
 
     # 4. WFO Spool Disk: Problem < 15%, Recovery > 20% (deadband [15, 20])
-    trig_wfo = zabbix_client.call("trigger.get", {
-        "triggerids": ["32737"],
-        "output": ["expression", "recovery_expression"],
-    })[0]
+    trig_wfo = zabbix_client.call(
+        "trigger.get",
+        {
+            "triggerids": ["32737"],
+            "output": ["expression", "recovery_expression"],
+        },
+    )[0]
     assert "<15" in trig_wfo["expression"]
     assert ">20" in trig_wfo["recovery_expression"]
 
 
 def test_06_gated_telemetry_isolation(zabbix_client):
     """Verify that unverified/gated telemetry metrics have ZERO active items or triggers."""
-    items = zabbix_client.call("item.get", {
-        "output": ["itemid", "name", "key_"],
-        "filter": {"key_": GATED_METRICS},
-    })
+    items = zabbix_client.call(
+        "item.get",
+        {
+            "output": ["itemid", "name", "key_"],
+            "filter": {"key_": GATED_METRICS},
+        },
+    )
     assert len(items) == 0, f"Gated telemetry items MUST NOT exist in staging Zabbix: {items}"
 
 
@@ -210,7 +262,9 @@ def test_07_change_manifest_integrity():
 
 def test_08_runtime_hysteresis_results():
     """Verify that runtime hysteresis testing passed all scenarios."""
-    assert HYSTERESIS_RESULTS_PATH.exists(), f"Missing hysteresis results at {HYSTERESIS_RESULTS_PATH}"
+    assert HYSTERESIS_RESULTS_PATH.exists(), (
+        f"Missing hysteresis results at {HYSTERESIS_RESULTS_PATH}"
+    )
     with open(HYSTERESIS_RESULTS_PATH) as f:
         res = json.load(f)
 
@@ -240,5 +294,6 @@ def test_09_sentra_repository_isolation():
         text=True,
         check=True,
     )
-    assert res_rev.stdout.strip() == "9970404", f"Sentra must be at 9970404, found {res_rev.stdout.strip()}"
-
+    assert res_rev.stdout.strip() == "9970404", (
+        f"Sentra must be at 9970404, found {res_rev.stdout.strip()}"
+    )

@@ -7,12 +7,11 @@ Preserves raw observations and treats anomalies as evidence of unusual behavior,
 
 from __future__ import annotations
 
-import math
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from enum import Enum
 from typing import Any, Optional
 
-from services.analytics.dynamic_baselines import BaselineProfile, DiurnalBaselineProfiler
+from services.analytics.dynamic_baselines import DiurnalBaselineProfiler
 from services.analytics.telemetry_foundation import TelemetryObservation
 
 
@@ -280,7 +279,11 @@ class StatisticalAnomalyDetector:
                 severity = AnomalySeverity.WARNING
                 is_anom = True
             elif abs(effective_z) >= 2.0:
-                direction = AnomalyDirection.HIGH_ABNORMAL if effective_z > 0 else AnomalyDirection.LOW_ABNORMAL
+                direction = (
+                    AnomalyDirection.HIGH_ABNORMAL
+                    if effective_z > 0
+                    else AnomalyDirection.LOW_ABNORMAL
+                )
                 severity = AnomalySeverity.INFORMATIONAL
                 is_anom = True
             else:
@@ -301,7 +304,11 @@ class StatisticalAnomalyDetector:
         # Calibrated Evidentiary Confidence
         if is_anom:
             depth_factor = min(1.0, max(0.6, profile.sample_count / 50.0))
-            dev_factor = min(1.0, abs(effective_z) / 5.0) if not cfg.absolute_delta_mode else min(1.0, delta / 1.0)
+            dev_factor = (
+                min(1.0, abs(effective_z) / 5.0)
+                if not cfg.absolute_delta_mode
+                else min(1.0, delta / 1.0)
+            )
             confidence = round(0.5 * depth_factor + 0.5 * dev_factor, 2)
         else:
             confidence = 0.95

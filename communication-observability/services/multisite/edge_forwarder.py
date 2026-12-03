@@ -35,24 +35,27 @@ class SpoolItemStatus(str, Enum):
 
 
 class SpoolItemPriority(int, Enum):
-    CRITICAL = 0    # P1/P2 Alerts, Voice Trunk Failovers, EFB Sync
-    STANDARD = 1    # Interface telemetry, Periodic SNMP counters
+    CRITICAL = 0  # P1/P2 Alerts, Voice Trunk Failovers, EFB Sync
+    STANDARD = 1  # Interface telemetry, Periodic SNMP counters
     DIAGNOSTIC = 2  # Debug traces, high-frequency ping logs
 
 
 class SpoolStorageError(Exception):
     """Base exception for edge spool disk and storage failures."""
+
     pass
 
 
 class SpoolCriticalCapacityExhaustedError(SpoolStorageError):
     """Raised when the spool is completely saturated with unprunable P0 critical records."""
+
     pass
 
 
 @dataclass
 class SpoolItem:
     """Represents a discrete telemetry payload stored in the outstation spool."""
+
     spool_id: str
     station_id: str
     payload_type: str
@@ -108,7 +111,9 @@ class EdgeSpoolDatabase:
         self.max_records = max_records
         self.max_spool_size_mb = max_spool_size_mb
         self.allow_critical_prune = allow_critical_prune
-        self.emergency_log_path = emergency_log_path or os.path.join(str(Path(self.db_path).parent), "spool_emergency.log")
+        self.emergency_log_path = emergency_log_path or os.path.join(
+            str(Path(self.db_path).parent), "spool_emergency.log"
+        )
         self.EMERGENCY_MEMORY_BUFFER_MAX: int = 1000
         self._emergency_memory_buffer: List[Dict[str, Any]] = []
         Path(self.db_path).parent.mkdir(parents=True, exist_ok=True)
@@ -139,9 +144,15 @@ class EdgeSpoolDatabase:
                     created_at_epoch INTEGER NOT NULL
                 );
             """)
-            conn.execute("CREATE INDEX IF NOT EXISTS idx_spool_status ON edge_telemetry_spool(status);")
-            conn.execute("CREATE INDEX IF NOT EXISTS idx_spool_priority ON edge_telemetry_spool(priority);")
-            conn.execute("CREATE INDEX IF NOT EXISTS idx_spool_created ON edge_telemetry_spool(created_at_epoch);")
+            conn.execute(
+                "CREATE INDEX IF NOT EXISTS idx_spool_status ON edge_telemetry_spool(status);"
+            )
+            conn.execute(
+                "CREATE INDEX IF NOT EXISTS idx_spool_priority ON edge_telemetry_spool(priority);"
+            )
+            conn.execute(
+                "CREATE INDEX IF NOT EXISTS idx_spool_created ON edge_telemetry_spool(created_at_epoch);"
+            )
             conn.commit()
         # Recover any orphaned in-flight records from prior crash/kill
         self.recover_in_flight()
@@ -159,7 +170,9 @@ class EdgeSpoolDatabase:
                 )
                 conn.commit()
                 if cur.rowcount > 0:
-                    logger.info("Recovered %d orphaned in-flight records back to BUFFERED.", cur.rowcount)
+                    logger.info(
+                        "Recovered %d orphaned in-flight records back to BUFFERED.", cur.rowcount
+                    )
                 return cur.rowcount
         except sqlite3.OperationalError:
             return 0
@@ -179,12 +192,18 @@ class EdgeSpoolDatabase:
             with open(self.emergency_log_path, "a") as f:
                 f.write(json.dumps(entry) + "\n")
         except OSError as exc:
-            logger.critical("EMERGENCY DISK LOG WRITE FAILED (disk full / IO error: %s). Preserving in emergency memory buffer.", exc)
+            logger.critical(
+                "EMERGENCY DISK LOG WRITE FAILED (disk full / IO error: %s). Preserving in emergency memory buffer.",
+                exc,
+            )
             self._emergency_memory_buffer.append(entry)
             if len(self._emergency_memory_buffer) > self.EMERGENCY_MEMORY_BUFFER_MAX:
                 self._emergency_memory_buffer.pop(0)
         except Exception as exc:
-            logger.error("Failed to write emergency log entry: %s. Preserving in emergency memory buffer.", exc)
+            logger.error(
+                "Failed to write emergency log entry: %s. Preserving in emergency memory buffer.",
+                exc,
+            )
             self._emergency_memory_buffer.append(entry)
             if len(self._emergency_memory_buffer) > self.EMERGENCY_MEMORY_BUFFER_MAX:
                 self._emergency_memory_buffer.pop(0)
@@ -204,7 +223,9 @@ class EdgeSpoolDatabase:
 
     def _enforce_capacity_guard(self, conn: sqlite3.Connection) -> None:
         """Prune lower-priority buffered records if disk size or record count limits are exceeded."""
-        cur = conn.execute("SELECT COUNT(*) as cnt FROM edge_telemetry_spool WHERE status != 'ACKNOWLEDGED';")
+        cur = conn.execute(
+            "SELECT COUNT(*) as cnt FROM edge_telemetry_spool WHERE status != 'ACKNOWLEDGED';"
+        )
         count = cur.fetchone()["cnt"]
 
         disk_bytes = self.get_disk_size_bytes()
@@ -231,12 +252,15 @@ class EdgeSpoolDatabase:
                 # Lower-priority items exhausted. Check if remaining records are unprunable CRITICAL items.
                 if not self.allow_critical_prune:
                     # Strict protection: do not silently drop P0 critical alerts; trigger backpressure!
-                    self._write_emergency_audit_event("SPOOL_SATURATION_CRITICAL_BACKPRESSURE", {
-                        "count": count,
-                        "max_records": self.max_records,
-                        "disk_bytes": disk_bytes,
-                        "max_bytes": max_bytes,
-                    })
+                    self._write_emergency_audit_event(
+                        "SPOOL_SATURATION_CRITICAL_BACKPRESSURE",
+                        {
+                            "count": count,
+                            "max_records": self.max_records,
+                            "disk_bytes": disk_bytes,
+                            "max_bytes": max_bytes,
+                        },
+                    )
                     raise SpoolCriticalCapacityExhaustedError(
                         f"SPOOL_CRITICAL_OVERFLOW: Spool capacity full of P0 critical records ({count}/{self.max_records}); "
                         f"backpressure triggered to prevent silent critical alert loss."
@@ -256,9 +280,12 @@ class EdgeSpoolDatabase:
                         """,
                         (prune_qty - pruned_count,),
                     )
-                    self._write_emergency_audit_event("CRITICAL_RECORDS_PRUNED_LAST_RESORT", {
-                        "pruned_critical_count": cur_crit.rowcount,
-                    })
+                    self._write_emergency_audit_event(
+                        "CRITICAL_RECORDS_PRUNED_LAST_RESORT",
+                        {
+                            "pruned_critical_count": cur_crit.rowcount,
+                        },
+                    )
                     logger.critical(
                         "EMERGENCY: Spool full of critical records; pruned %d oldest critical items as last resort.",
                         cur_crit.rowcount,
@@ -266,7 +293,10 @@ class EdgeSpoolDatabase:
 
             logger.warning(
                 "Spool capacity exceeded (records=%d/%d, disk=%d/%d bytes); pruned oldest low-priority items.",
-                count, self.max_records, disk_bytes, max_bytes,
+                count,
+                self.max_records,
+                disk_bytes,
+                max_bytes,
             )
 
     def enqueue(
@@ -314,11 +344,14 @@ class EdgeSpoolDatabase:
                 conn.commit()
             return spool_id
         except (sqlite3.OperationalError, sqlite3.DatabaseError) as exc:
-            self._write_emergency_audit_event("SPOOL_WRITE_FAILURE", {
-                "spool_id": spool_id,
-                "error": str(exc),
-                "payload_type": payload_type,
-            })
+            self._write_emergency_audit_event(
+                "SPOOL_WRITE_FAILURE",
+                {
+                    "spool_id": spool_id,
+                    "error": str(exc),
+                    "payload_type": payload_type,
+                },
+            )
             raise SpoolStorageError(f"SPOOL_DISK_ERROR: SQLite transaction failed: {exc}") from exc
 
     def get_pending_batch(self, limit: int = 100) -> List[SpoolItem]:
@@ -427,7 +460,9 @@ class EdgeSpoolDatabase:
     def get_stats(self) -> Dict[str, Any]:
         """Retrieve queue diagnostics."""
         with self._get_connection() as conn:
-            cur = conn.execute("SELECT status, COUNT(*) as cnt FROM edge_telemetry_spool GROUP BY status;")
+            cur = conn.execute(
+                "SELECT status, COUNT(*) as cnt FROM edge_telemetry_spool GROUP BY status;"
+            )
             counts = {r["status"]: r["cnt"] for r in cur.fetchall()}
             file_size_bytes = self.get_disk_size_bytes()
             return {
@@ -460,9 +495,14 @@ class CentralTelemetryReceiver:
     def ingest_batch(self, batch: List[Dict[str, Any]], auth_token: str) -> Dict[str, Any]:
         """Ingest batch from edge forwarder with idempotency and stream segregation."""
         if auth_token not in self.valid_tokens:
-            raise PermissionError("INVALID_OR_EXPIRED_TOKEN: Telemetry ingestion authentication failed.")
+            raise PermissionError(
+                "INVALID_OR_EXPIRED_TOKEN: Telemetry ingestion authentication failed."
+            )
 
-        if self.is_throttled or (len(self._live_telemetry_stream) + len(self._historical_replayed_stream) >= self.max_queue_depth):
+        if self.is_throttled or (
+            len(self._live_telemetry_stream) + len(self._historical_replayed_stream)
+            >= self.max_queue_depth
+        ):
             self.is_throttled = True
             return {
                 "status": "BACKPRESSURE_THROTTLED",
@@ -474,7 +514,9 @@ class CentralTelemetryReceiver:
         ingested = 0
         duplicates = 0
         for record in batch:
-            event_id = record.get("_forwarding_metadata", {}).get("spool_id") or record.get("event_id")
+            event_id = record.get("_forwarding_metadata", {}).get("spool_id") or record.get(
+                "event_id"
+            )
             if event_id and event_id in self._seen_event_ids:
                 duplicates += 1
                 continue
@@ -483,7 +525,9 @@ class CentralTelemetryReceiver:
                 self._seen_event_ids.add(event_id)
 
             # Route segregation: Live vs Replayed
-            if record.get("telemetry_quality") == "REPLAYED" or record.get("_forwarding_metadata", {}).get("is_replayed"):
+            if record.get("telemetry_quality") == "REPLAYED" or record.get(
+                "_forwarding_metadata", {}
+            ).get("is_replayed"):
                 self._historical_replayed_stream.append(record)
             else:
                 self._live_telemetry_stream.append(record)
@@ -541,9 +585,16 @@ class EdgeStoreAndForwardManager:
         if is_connected:
             # Reconnection storm protection: introduce randomized jitter (10-250ms)
             self.reconnection_storm_guard_ms = random.randint(10, 250)
-            logger.info("Station %s WAN restored; reconnection jitter set to %d ms", self.station_id, self.reconnection_storm_guard_ms)
+            logger.info(
+                "Station %s WAN restored; reconnection jitter set to %d ms",
+                self.station_id,
+                self.reconnection_storm_guard_ms,
+            )
         else:
-            logger.info("Station %s WAN link severed; transitioning to local spool buffering.", self.station_id)
+            logger.info(
+                "Station %s WAN link severed; transitioning to local spool buffering.",
+                self.station_id,
+            )
 
     def calculate_backoff_delay(self) -> float:
         """Calculate exponential backoff delay with randomized jitter."""
@@ -553,7 +604,9 @@ class EdgeStoreAndForwardManager:
         jitter = random.uniform(0.85, 1.15)
         return round(base * jitter, 2)
 
-    def synchronize_clock(self, hub_ntp_timestamp_ms: int, local_receive_ms: Optional[int] = None) -> int:
+    def synchronize_clock(
+        self, hub_ntp_timestamp_ms: int, local_receive_ms: Optional[int] = None
+    ) -> int:
         """Compute clock drift delta relative to central hub NTP time:
 
         drift_ms = hub_time - local_time
@@ -561,7 +614,9 @@ class EdgeStoreAndForwardManager:
         """
         local_ts = local_receive_ms if local_receive_ms is not None else int(time.time() * 1000)
         self.clock_drift_ms = hub_ntp_timestamp_ms - local_ts
-        logger.info("Station %s clock drift synchronized: %d ms", self.station_id, self.clock_drift_ms)
+        logger.info(
+            "Station %s clock drift synchronized: %d ms", self.station_id, self.clock_drift_ms
+        )
         return self.clock_drift_ms
 
     def record_telemetry(

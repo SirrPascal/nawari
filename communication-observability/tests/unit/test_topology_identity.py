@@ -24,9 +24,7 @@ from services.topology.models import (
     Interface,
     Layer2Link,
     OperStatus,
-    RoutingAdjacency,
     ServiceDependency,
-    Subnet,
     TopologyChange,
 )
 
@@ -180,4 +178,3 @@ def test_models_dataclass_serialization():
         after_state={"oper_status": 2},
     )
     assert change.to_dict()["change_type"] == "LINK_DOWN"
-

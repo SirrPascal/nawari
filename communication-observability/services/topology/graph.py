@@ -3,17 +3,13 @@
 from __future__ import annotations
 
 from collections import deque
-from dataclasses import asdict
 from typing import Any
 
 from services.topology.identity import (
     EvidentiaryScorer,
-    generate_device_id,
-    generate_interface_id,
     generate_link_id,
 )
 from services.topology.models import (
-    ConfidenceLevel,
     Device,
     DeviceType,
     DiscoveryProtocol,
@@ -21,7 +17,6 @@ from services.topology.models import (
     Layer2Link,
     LinkStatus,
     LinkType,
-    OperStatus,
     RoutingAdjacency,
     ServiceDependency,
     Subnet,
@@ -118,7 +113,10 @@ class TopologyGraph:
         # If existing link observed again from reciprocal direction
         if existing:
             # Check if this confirms reciprocity
-            if existing.source_interface_id == target_if_id and existing.target_interface_id == source_if_id:
+            if (
+                existing.source_interface_id == target_if_id
+                and existing.target_interface_id == source_if_id
+            ):
                 is_reciprocal = True
 
         score, _ = EvidentiaryScorer.score_link(
@@ -127,7 +125,11 @@ class TopologyGraph:
             extra_evidence=evidence_metadata,
         )
 
-        status = LinkStatus.ACTIVE if is_reciprocal or score >= 0.75 else LinkStatus.DEGRADED_UNIDIRECTIONAL
+        status = (
+            LinkStatus.ACTIVE
+            if is_reciprocal or score >= 0.75
+            else LinkStatus.DEGRADED_UNIDIRECTIONAL
+        )
 
         link = Layer2Link(
             link_id=link_id,
@@ -165,7 +167,11 @@ class TopologyGraph:
 
     def add_routing_adjacency(self, adj: RoutingAdjacency) -> RoutingAdjacency:
         self.routing_adjacencies[adj.adjacency_id] = adj
-        if adj.remote_device_id and adj.local_device_id in self.devices and adj.remote_device_id in self.devices:
+        if (
+            adj.remote_device_id
+            and adj.local_device_id in self.devices
+            and adj.remote_device_id in self.devices
+        ):
             self._device_neighbors[adj.local_device_id].add(adj.remote_device_id)
             self._device_neighbors[adj.remote_device_id].add(adj.local_device_id)
         return adj
@@ -179,9 +185,7 @@ class TopologyGraph:
         return dep
 
     def get_service_dependencies(self, service_id: str) -> list[ServiceDependency]:
-        return [
-            d for d in self.service_dependencies.values() if d.service_id == service_id
-        ]
+        return [d for d in self.service_dependencies.values() if d.service_id == service_id]
 
     # --------------------------------------------------------------------------
     # Graph Traversal: Shortest Path & Upstream Chain
@@ -266,9 +270,7 @@ class TopologyGraph:
     ) -> dict[str, list[dict[str, Any]]]:
         """Export topology graph into Grafana Node Graph compatible JSON structure."""
         filtered_devices = {
-            did: d
-            for did, d in self.devices.items()
-            if (not site_id or d.site_id == site_id)
+            did: d for did, d in self.devices.items() if (not site_id or d.site_id == site_id)
         }
 
         nodes = []
@@ -298,42 +300,43 @@ class TopologyGraph:
             )
 
         edges = []
-        for l in self.links.values():
-            src_if = self.interfaces.get(l.source_interface_id)
-            tgt_if = self.interfaces.get(l.target_interface_id)
+        for link in self.links.values():
+            src_if = self.interfaces.get(link.source_interface_id)
+            tgt_if = self.interfaces.get(link.target_interface_id)
             if not src_if or not tgt_if:
                 continue
             if src_if.device_id not in filtered_devices or tgt_if.device_id not in filtered_devices:
                 continue
 
             edge_color = "green"
-            if l.status == LinkStatus.DEGRADED_UNIDIRECTIONAL.value or l.confidence < 0.75:
+            if link.status == LinkStatus.DEGRADED_UNIDIRECTIONAL.value or link.confidence < 0.75:
                 edge_color = "orange"
-            elif l.status == LinkStatus.DEGRADED.value:
+            elif link.status == LinkStatus.DEGRADED.value:
                 edge_color = "red"
 
             speed_str = ""
             if src_if.speed_bps:
                 gbps = src_if.speed_bps / 1_000_000_000
-                speed_str = f"{gbps:.0f} Gbps" if gbps >= 1 else f"{src_if.speed_bps / 1_000_000:.0f} Mbps"
+                speed_str = (
+                    f"{gbps:.0f} Gbps" if gbps >= 1 else f"{src_if.speed_bps / 1_000_000:.0f} Mbps"
+                )
 
             edges.append(
                 {
-                    "id": l.link_id,
+                    "id": link.link_id,
                     "source": src_if.device_id,
                     "target": tgt_if.device_id,
-                    "mainStat": speed_str or l.link_type,
-                    "secondaryStat": f"{l.discovery_protocol} ({int(l.confidence * 100)}%)",
+                    "mainStat": speed_str or link.link_type,
+                    "secondaryStat": f"{link.discovery_protocol} ({int(link.confidence * 100)}%)",
                     "color": edge_color,
                     "metadata": {
                         "source_interface": src_if.if_name,
                         "target_interface": tgt_if.if_name,
-                        "discovery_protocol": l.discovery_protocol,
-                        "confidence": l.confidence,
-                        "is_bidirectional": l.is_bidirectional,
+                        "discovery_protocol": link.discovery_protocol,
+                        "confidence": link.confidence,
+                        "is_bidirectional": link.is_bidirectional,
                     },
                 }
             )
 
         return {"nodes": nodes, "edges": edges}
-

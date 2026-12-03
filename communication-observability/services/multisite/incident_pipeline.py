@@ -27,11 +27,13 @@ from typing import Any, Dict, List, Optional, Set, Tuple
 
 class InvalidStateTransitionError(ValueError):
     """Raised when an incident state transition violates the operational lifecycle matrix."""
+
     pass
 
 
 class IncidentStatus(str, Enum):
     """Lifecycle status of an operational incident."""
+
     DETECTED = "DETECTED"
     NEW = "DETECTED"  # Canonical alias for newly detected incident
     CORRELATED = "CORRELATED"
@@ -63,7 +65,7 @@ ALLOWED_INCIDENT_TRANSITIONS: Dict[IncidentStatus, Set[IncidentStatus]] = {
         IncidentStatus.RESOLVED,
     },
     IncidentStatus.ACKNOWLEDGED: {
-        IncidentStatus.DETECTED,              # Unacknowledge / reject
+        IncidentStatus.DETECTED,  # Unacknowledge / reject
         IncidentStatus.INVESTIGATING,
         IncidentStatus.REMEDIATING,
         IncidentStatus.SUPPRESSED,
@@ -78,21 +80,21 @@ ALLOWED_INCIDENT_TRANSITIONS: Dict[IncidentStatus, Set[IncidentStatus]] = {
     },
     IncidentStatus.REMEDIATING: {
         IncidentStatus.VERIFYING,
-        IncidentStatus.INVESTIGATING,          # Failed remediation -> fall back to investigating
-        IncidentStatus.BLOCKED_APPROVAL_DENIED, # Approval revoked or denied
-        IncidentStatus.RESOLVED,               # Direct resolution if playbook confirms fix
+        IncidentStatus.INVESTIGATING,  # Failed remediation -> fall back to investigating
+        IncidentStatus.BLOCKED_APPROVAL_DENIED,  # Approval revoked or denied
+        IncidentStatus.RESOLVED,  # Direct resolution if playbook confirms fix
     },
     IncidentStatus.VERIFYING: {
-        IncidentStatus.RESOLVED,               # Verification passed
-        IncidentStatus.REMEDIATING,            # Verification failed -> re-attempt remediation
-        IncidentStatus.INVESTIGATING,          # Verification failed -> escalate back to investigation
+        IncidentStatus.RESOLVED,  # Verification passed
+        IncidentStatus.REMEDIATING,  # Verification failed -> re-attempt remediation
+        IncidentStatus.INVESTIGATING,  # Verification failed -> escalate back to investigation
     },
     IncidentStatus.RESOLVED: {
-        IncidentStatus.CLOSED,                 # Operational sign-off
-        IncidentStatus.REOPENED,               # Recurrence / failed resolution
+        IncidentStatus.CLOSED,  # Operational sign-off
+        IncidentStatus.REOPENED,  # Recurrence / failed resolution
     },
     IncidentStatus.CLOSED: {
-        IncidentStatus.REOPENED,               # Incident reopened post-closure
+        IncidentStatus.REOPENED,  # Incident reopened post-closure
     },
     IncidentStatus.REOPENED: {
         IncidentStatus.CORRELATED,
@@ -106,37 +108,39 @@ ALLOWED_INCIDENT_TRANSITIONS: Dict[IncidentStatus, Set[IncidentStatus]] = {
         IncidentStatus.CLOSED,
     },
     IncidentStatus.BLOCKED_APPROVAL_DENIED: {
-        IncidentStatus.INVESTIGATING,          # Return to investigation after denial
-        IncidentStatus.CLOSED,                 # Closed as rejected/no action
+        IncidentStatus.INVESTIGATING,  # Return to investigation after denial
+        IncidentStatus.CLOSED,  # Closed as rejected/no action
     },
 }
 
 
 class IncidentSeverity(str, Enum):
     """Operational priority / severity tier of an incident."""
+
     P1_CRITICAL = "P1_CRITICAL"  # Mission-critical service outage (DCS, Flight Ops, Core Voice)
-    P2_HIGH = "P2_HIGH"          # Business-critical service degradation (BHS, Cargo, WAN Failover)
-    P3_MEDIUM = "P3_MEDIUM"      # Redundant link down, corporate IT degradation
-    P4_LOW = "P4_LOW"            # Non-impacting warning, informational anomaly
+    P2_HIGH = "P2_HIGH"  # Business-critical service degradation (BHS, Cargo, WAN Failover)
+    P3_MEDIUM = "P3_MEDIUM"  # Redundant link down, corporate IT degradation
+    P4_LOW = "P4_LOW"  # Non-impacting warning, informational anomaly
 
 
 @dataclass
 class OperationalAlert:
     """Normalized incoming alert from monitoring sources (Zabbix, Voice, Edge, Phase 11)."""
+
     alert_id: str
-    source: str               # ZABBIX, VOICE_SYNTHETIC, EDGE_PROXY, ANOMALY_DETECTOR
-    entity_id: str             # Device or Circuit ID (e.g. SW-DC1-01, CIR-MBA-01)
-    metric_name: str           # e.g. icmpping, ifOperStatus, sip_pdd, mos
+    source: str  # ZABBIX, VOICE_SYNTHETIC, EDGE_PROXY, ANOMALY_DETECTOR
+    entity_id: str  # Device or Circuit ID (e.g. SW-DC1-01, CIR-MBA-01)
+    metric_name: str  # e.g. icmpping, ifOperStatus, sip_pdd, mos
     observed_value: Any
     severity: IncidentSeverity
     summary: str
-    event_timestamp: str       # ISO UTC timestamp at capture
+    event_timestamp: str  # ISO UTC timestamp at capture
     receipt_timestamp: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
     station_id: Optional[str] = None
     service_id: Optional[str] = None
     parent_entity_id: Optional[str] = None  # Upstream router/switch for topology suppression
-    is_replayed: bool = False               # True if replayed from offline buffer
-    in_maintenance: bool = False            # True if entity is in scheduled maintenance
+    is_replayed: bool = False  # True if replayed from offline buffer
+    in_maintenance: bool = False  # True if entity is in scheduled maintenance
     maintenance_window_end: Optional[str] = None
 
     def fingerprint(self) -> str:
@@ -166,23 +170,29 @@ class OperationalAlert:
 @dataclass
 class EscalationPolicy:
     """Configurable escalation deadlines and target groups per severity tier."""
-    deadline_minutes: Dict[IncidentSeverity, int] = field(default_factory=lambda: {
-        IncidentSeverity.P1_CRITICAL: 15,
-        IncidentSeverity.P2_HIGH: 30,
-        IncidentSeverity.P3_MEDIUM: 60,
-        IncidentSeverity.P4_LOW: 120,
-    })
-    target_roles: Dict[IncidentSeverity, str] = field(default_factory=lambda: {
-        IncidentSeverity.P1_CRITICAL: "NOC_DUTY_MANAGER",
-        IncidentSeverity.P2_HIGH: "NOC_LEAD_ENGINEER",
-        IncidentSeverity.P3_MEDIUM: "STATION_SUPPORT_LEAD",
-        IncidentSeverity.P4_LOW: "TIER1_OPERATOR",
-    })
+
+    deadline_minutes: Dict[IncidentSeverity, int] = field(
+        default_factory=lambda: {
+            IncidentSeverity.P1_CRITICAL: 15,
+            IncidentSeverity.P2_HIGH: 30,
+            IncidentSeverity.P3_MEDIUM: 60,
+            IncidentSeverity.P4_LOW: 120,
+        }
+    )
+    target_roles: Dict[IncidentSeverity, str] = field(
+        default_factory=lambda: {
+            IncidentSeverity.P1_CRITICAL: "NOC_DUTY_MANAGER",
+            IncidentSeverity.P2_HIGH: "NOC_LEAD_ENGINEER",
+            IncidentSeverity.P3_MEDIUM: "STATION_SUPPORT_LEAD",
+            IncidentSeverity.P4_LOW: "TIER1_OPERATOR",
+        }
+    )
 
 
 @dataclass
 class IncidentRecord:
     """Canonical model for an enterprise operational incident."""
+
     incident_id: str
     title: str
     severity: IncidentSeverity
@@ -202,8 +212,8 @@ class IncidentRecord:
     is_escalated: bool = False
     escalated_to: Optional[str] = None
     escalation_count: int = 0
-    remediation_action_id: Optional[str] = None    # Phase 12 action lineage
-    audit_block_hash: Optional[str] = None         # Hash from audit ledger
+    remediation_action_id: Optional[str] = None  # Phase 12 action lineage
+    audit_block_hash: Optional[str] = None  # Hash from audit ledger
     is_suppressed: bool = False
     suppression_reason: Optional[str] = None
     is_flapping: bool = False
@@ -212,12 +222,14 @@ class IncidentRecord:
     uuid_str: str = field(default_factory=lambda: str(uuid.uuid4()))
 
     def add_work_note(self, author: str, message: str) -> None:
-        self.work_notes.append({
-            "note_id": str(uuid.uuid4()),
-            "timestamp": datetime.now(timezone.utc).isoformat(),
-            "author": author,
-            "message": message,
-        })
+        self.work_notes.append(
+            {
+                "note_id": str(uuid.uuid4()),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+                "author": author,
+                "message": message,
+            }
+        )
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -263,7 +275,7 @@ class AlertCorrelationEngine:
         self.flap_window_seconds = flap_window_seconds
         self.flap_threshold_count = flap_threshold_count
         self.escalation_policy = escalation_policy or EscalationPolicy()
-        
+
         self._alert_history: Dict[str, List[datetime]] = {}
         self._down_entities: Set[str] = set()
         self._lock = threading.Lock()
@@ -298,7 +310,7 @@ class AlertCorrelationEngine:
         active_incidents: Dict[str, IncidentRecord],
     ) -> Tuple[IncidentRecord, str]:
         """Process alert thread-safely: returns (IncidentRecord, action).
-        
+
         Actions: 'CREATED', 'DEDUPLICATED', 'SUPPRESSED', or 'REOPENED'.
         """
         now = datetime.now(timezone.utc)
@@ -324,7 +336,9 @@ class AlertCorrelationEngine:
                 is_suppressed=True,
                 suppression_reason="MUTED_BY_MAINTENANCE_WINDOW",
             )
-            inc.add_work_note("AlertCorrelationEngine", "Alert muted due to scheduled active maintenance window.")
+            inc.add_work_note(
+                "AlertCorrelationEngine", "Alert muted due to scheduled active maintenance window."
+            )
             return inc, "SUPPRESSED"
 
         # 2. Topology-Aware Parent Down Suppression
@@ -340,7 +354,10 @@ class AlertCorrelationEngine:
                 is_suppressed=True,
                 suppression_reason=f"PARENT_DOWN_SUPPRESSION: Upstream entity '{alert.parent_entity_id}' is down.",
             )
-            inc.add_work_note("AlertCorrelationEngine", f"Alert suppressed because upstream parent '{alert.parent_entity_id}' is down.")
+            inc.add_work_note(
+                "AlertCorrelationEngine",
+                f"Alert suppressed because upstream parent '{alert.parent_entity_id}' is down.",
+            )
             return inc, "SUPPRESSED"
 
         # 3. Check for Recurrence on Recently Resolved Incident (within 1 hour)
@@ -355,7 +372,7 @@ class AlertCorrelationEngine:
                         inc.correlated_alert_ids.append(alert.alert_id)
                         inc.add_work_note(
                             "AlertCorrelationEngine",
-                            f"RECURRENCE DETECTED: Alert {alert.alert_id} recurred within 1 hour of resolution. Incident REOPENED."
+                            f"RECURRENCE DETECTED: Alert {alert.alert_id} recurred within 1 hour of resolution. Incident REOPENED.",
                         )
                         self.register_entity_down(alert.entity_id)
                         return inc, "REOPENED"
@@ -367,7 +384,9 @@ class AlertCorrelationEngine:
             if inc.root_cause_alert.fingerprint() == alert.fingerprint():
                 # Duplicate alert on active incident -> correlate
                 inc.correlated_alert_ids.append(alert.alert_id)
-                inc.add_work_note("AlertCorrelationEngine", f"Correlated repeating alert '{alert.alert_id}'.")
+                inc.add_work_note(
+                    "AlertCorrelationEngine", f"Correlated repeating alert '{alert.alert_id}'."
+                )
                 return inc, "DEDUPLICATED"
 
         # 5. Check Flapping
@@ -389,7 +408,10 @@ class AlertCorrelationEngine:
             is_flapping=is_flapping,
         )
         if is_flapping:
-            inc.add_work_note("AlertCorrelationEngine", f"Entity '{alert.entity_id}' is FLAPPING. Notifications dampened.")
+            inc.add_work_note(
+                "AlertCorrelationEngine",
+                f"Entity '{alert.entity_id}' is FLAPPING. Notifications dampened.",
+            )
 
         if alert.severity in (IncidentSeverity.P1_CRITICAL, IncidentSeverity.P2_HIGH):
             self.register_entity_down(alert.entity_id)
@@ -411,7 +433,11 @@ class IncidentManager:
 
     def get_active_incidents(self) -> List[IncidentRecord]:
         with self._lock:
-            return [i for i in self._incidents.values() if i.status not in (IncidentStatus.RESOLVED, IncidentStatus.CLOSED)]
+            return [
+                i
+                for i in self._incidents.values()
+                if i.status not in (IncidentStatus.RESOLVED, IncidentStatus.CLOSED)
+            ]
 
     def ingest_alert(self, alert: OperationalAlert) -> Tuple[IncidentRecord, str]:
         """Ingest raw alert thread-safely."""
@@ -432,7 +458,10 @@ class IncidentManager:
             inc.assigned_owner = operator_id
             inc.owner_role = role
             inc.acknowledged_at = datetime.now(timezone.utc).isoformat()
-            inc.add_work_note(operator_id, f"Incident acknowledged by {operator_id} ({role}). Initial SLA timer stopped.")
+            inc.add_work_note(
+                operator_id,
+                f"Incident acknowledged by {operator_id} ({role}). Initial SLA timer stopped.",
+            )
             return True
 
     def reject_acknowledgement(self, incident_id: str, operator_id: str, reason: str) -> bool:
@@ -444,10 +473,15 @@ class IncidentManager:
             inc.status = IncidentStatus.DETECTED
             inc.assigned_owner = None
             inc.acknowledged_at = None
-            inc.add_work_note(operator_id, f"Acknowledgement rejected by {operator_id}: {reason}. Returned to DETECTED queue.")
+            inc.add_work_note(
+                operator_id,
+                f"Acknowledgement rejected by {operator_id}: {reason}. Returned to DETECTED queue.",
+            )
             return True
 
-    def transition_state(self, incident_id: str, new_status: IncidentStatus, operator_id: str, note: str) -> bool:
+    def transition_state(
+        self, incident_id: str, new_status: IncidentStatus, operator_id: str, note: str
+    ) -> bool:
         """Advance incident state through formal lifecycle with matrix validation."""
         with self._lock:
             inc = self._incidents.get(incident_id)
@@ -478,24 +512,34 @@ class IncidentManager:
             inc.add_work_note(operator_id, f"Transitioned state to {new_status.value}. {note}")
             return True
 
-    def check_sla_escalations(self, current_time: Optional[datetime] = None) -> List[IncidentRecord]:
+    def check_sla_escalations(
+        self, current_time: Optional[datetime] = None
+    ) -> List[IncidentRecord]:
         """Check active incidents for SLA acknowledgment expiry and escalate."""
         now = current_time or datetime.now(timezone.utc)
         escalated: List[IncidentRecord] = []
 
         with self._lock:
             for inc in self._incidents.values():
-                if inc.status in (IncidentStatus.DETECTED, IncidentStatus.CORRELATED, IncidentStatus.REOPENED) and not inc.is_escalated:
+                if (
+                    inc.status
+                    in (IncidentStatus.DETECTED, IncidentStatus.CORRELATED, IncidentStatus.REOPENED)
+                    and not inc.is_escalated
+                ):
                     if inc.sla_escalation_deadline:
                         deadline = datetime.fromisoformat(inc.sla_escalation_deadline)
                         if now >= deadline:
                             inc.is_escalated = True
                             inc.escalation_count += 1
-                            target_role = self.correlation_engine.escalation_policy.target_roles.get(inc.severity, "NOC_DUTY_MANAGER")
+                            target_role = (
+                                self.correlation_engine.escalation_policy.target_roles.get(
+                                    inc.severity, "NOC_DUTY_MANAGER"
+                                )
+                            )
                             inc.escalated_to = target_role
                             inc.add_work_note(
                                 "IncidentManager:EscalationEngine",
-                                f"SLA breached: Incident unacknowledged past deadline ({inc.sla_escalation_deadline}). Escalated to {target_role}."
+                                f"SLA breached: Incident unacknowledged past deadline ({inc.sla_escalation_deadline}). Escalated to {target_role}.",
                             )
                             escalated.append(inc)
 

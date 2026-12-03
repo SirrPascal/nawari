@@ -1,24 +1,19 @@
 """Integration test suite for Stage 7A Endpoint Agent Lifecycle & Platform Abstraction."""
 
 import asyncio
-import json
-import os
 import tempfile
-import time
-from pathlib import Path
 
-import pytest
 
 from services.endpoint.config import AgentConfig, TargetPolicy
-from services.endpoint.core.identity import IdentityManager, mask_agent_id
+from services.endpoint.core.identity import mask_agent_id
 from services.endpoint.core.lifecycle import AgentStatus
 from services.endpoint.models import ServiceProtocol, TelemetricEnvironment
-from services.endpoint.os_platform import get_platform_adapter
 from services.endpoint.runner import EndpointAgentRunner
 
 
 def test_stage7a_e2e_agent_lifecycle_and_persistence():
     """Verify complete end-to-end agent initialization, probe execution, spooling, and restart."""
+
     async def _test():
         with tempfile.TemporaryDirectory() as tmpdir:
             config = AgentConfig(
@@ -83,6 +78,7 @@ def test_stage7a_e2e_agent_lifecycle_and_persistence():
 
 def test_stage7a_scheduler_execution_and_clean_shutdown():
     """Verify continuous probe execution, stats collection, and clean termination."""
+
     async def _test():
         with tempfile.TemporaryDirectory() as tmpdir:
             config = AgentConfig(

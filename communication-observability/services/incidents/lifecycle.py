@@ -17,18 +17,23 @@ from services.incidents.models import (
 
 class InvalidStateTransitionError(Exception):
     """Raised when an illegal lifecycle transition is attempted."""
+
     pass
 
 
 class IncidentLifecycleController:
     MIN_NOMINAL_CYCLES_FOR_RECOVERY: int = 3
     ESCALATION_CRITICAL_SECONDS: float = 15.0 * 60.0  # 15 minutes
-    ESCALATION_HIGH_SECONDS: float = 30.0 * 60.0      # 30 minutes
+    ESCALATION_HIGH_SECONDS: float = 30.0 * 60.0  # 30 minutes
 
     # Permitted stage transitions
     VALID_TRANSITIONS: dict[IncidentStage, set[IncidentStage]] = {
         IncidentStage.DETECTED: {IncidentStage.CREATED},
-        IncidentStage.CREATED: {IncidentStage.ENRICHED, IncidentStage.CLASSIFIED, IncidentStage.ACKNOWLEDGED},
+        IncidentStage.CREATED: {
+            IncidentStage.ENRICHED,
+            IncidentStage.CLASSIFIED,
+            IncidentStage.ACKNOWLEDGED,
+        },
         IncidentStage.ENRICHED: {IncidentStage.CLASSIFIED, IncidentStage.ACKNOWLEDGED},
         IncidentStage.CLASSIFIED: {IncidentStage.ACKNOWLEDGED, IncidentStage.INVESTIGATING},
         IncidentStage.ACKNOWLEDGED: {IncidentStage.INVESTIGATING, IncidentStage.RECOVERING},
@@ -109,7 +114,10 @@ class IncidentLifecycleController:
         incident.nominal_cycles += 1
         incident.updated_at = now
 
-        if incident.status == IncidentStage.RECOVERING and incident.nominal_cycles >= cls.MIN_NOMINAL_CYCLES_FOR_RECOVERY:
+        if (
+            incident.status == IncidentStage.RECOVERING
+            and incident.nominal_cycles >= cls.MIN_NOMINAL_CYCLES_FOR_RECOVERY
+        ):
             cls.transition_to(incident, IncidentStage.RESOLVED)
 
         return incident.nominal_cycles
@@ -134,7 +142,11 @@ class IncidentLifecycleController:
         Determines whether the incident is in an unacknowledged breach window.
         Returns: (needs_escalation, reason)
         """
-        if incident.status in (IncidentStage.ACKNOWLEDGED, IncidentStage.RESOLVED, IncidentStage.CLOSED):
+        if incident.status in (
+            IncidentStage.ACKNOWLEDGED,
+            IncidentStage.RESOLVED,
+            IncidentStage.CLOSED,
+        ):
             return False, "Acknowledged or resolved"
 
         elapsed = time.time() - incident.created_at

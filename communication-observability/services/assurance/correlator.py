@@ -8,7 +8,7 @@ root-cause hypotheses and actionable service assurance reports.
 from __future__ import annotations
 
 import time
-from typing import Any, List, Optional
+from typing import Any, Optional
 
 from services.assurance.models import (
     EvidenceDomain,
@@ -106,7 +106,11 @@ class CrossDomainCorrelator:
                 "one_way_delay_ms": media.estimated_one_way_delay_ms,
             }
             event_time = voice_event.collection_timestamp or now_epoch
-            is_stale = (now_epoch - event_time) > 900.0 if (event_time > 0 and now_epoch > event_time) else False
+            is_stale = (
+                (now_epoch - event_time) > 900.0
+                if (event_time > 0 and now_epoch > event_time)
+                else False
+            )
             is_physical = (
                 any(k in voice_event.event_source.lower() for k in ("physical", "production"))
                 or "physical" in voice_event.device_id.lower()
@@ -131,7 +135,9 @@ class CrossDomainCorrelator:
             is_physical = True
 
         environment = (
-            TelemetricEnvironment.PHYSICAL_PRODUCTION if is_physical else TelemetricEnvironment.MOCK_SIMULATED
+            TelemetricEnvironment.PHYSICAL_PRODUCTION
+            if is_physical
+            else TelemetricEnvironment.MOCK_SIMULATED
         )
 
         # -------------------------------------------------------------
@@ -144,9 +150,13 @@ class CrossDomainCorrelator:
 
         for p in active_problems:
             name = p.get("name", "").lower()
-            if any(k in name for k in ("link down", "operstatus", "interface down", "link down on")):
+            if any(
+                k in name for k in ("link down", "operstatus", "interface down", "link down on")
+            ):
                 link_problems.append(p)
-            elif any(k in name for k in ("high cpu", "cpu utilization", "processor load", "memory")):
+            elif any(
+                k in name for k in ("high cpu", "cpu utilization", "processor load", "memory")
+            ):
                 cpu_problems.append(p)
             elif any(k in name for k in ("voice", "synthetic", "mos", "one-way")):
                 voice_problems.append(p)
@@ -219,13 +229,15 @@ class CrossDomainCorrelator:
                 healthy_endpoints.append(r)
 
         endpoint_summary["degraded_endpoints"] = len(degraded_endpoints)
-        endpoint_summary["isolated_endpoint_failures"] = [r.metadata.hostname for r, _ in degraded_endpoints]
+        endpoint_summary["isolated_endpoint_failures"] = [
+            r.metadata.hostname for r, _ in degraded_endpoints
+        ]
 
         if degraded_endpoints:
             for rep, reasons in degraded_endpoints:
                 net = rep.local_network
                 is_wifi = net.interface_type == InterfaceType.WIFI and net.wifi is not None
-                is_isolated = len(healthy_endpoints) >= 1 or (len(degraded_endpoints) == 1 and len(reports) == 1)
+                len(healthy_endpoints) >= 1 or (len(degraded_endpoints) == 1 and len(reports) == 1)
 
                 has_direct_proof = (
                     is_wifi
@@ -234,7 +246,9 @@ class CrossDomainCorrelator:
                     and net.wifi.signal_quality_pct < 30.0
                 ) or (len(healthy_endpoints) >= 1)
 
-                status = HypothesisStatus.CONFIRMED if has_direct_proof else HypothesisStatus.PROBABLE
+                status = (
+                    HypothesisStatus.CONFIRMED if has_direct_proof else HypothesisStatus.PROBABLE
+                )
                 ev_items = [
                     EvidenceItem(
                         domain=EvidenceDomain.ENDPOINT,
@@ -251,7 +265,9 @@ class CrossDomainCorrelator:
                             domain=EvidenceDomain.ENDPOINT,
                             source=f"endpoint.{rep.metadata.hostname}.wifi",
                             identifier=f"Wi-Fi PHY Quality: {net.wifi.signal_quality_pct}%",
-                            severity="HIGH" if (net.wifi.signal_quality_pct or 0) < 30 else "WARNING",
+                            severity="HIGH"
+                            if (net.wifi.signal_quality_pct or 0) < 30
+                            else "WARNING",
                             description=f"Wi-Fi link signal quality {net.wifi.signal_quality_pct}%, RSSI {net.wifi.rssi_dbm} dBm.",
                             value=net.wifi.signal_quality_pct,
                         )
@@ -272,7 +288,9 @@ class CrossDomainCorrelator:
                     IncidentHypothesis(
                         status=status,
                         root_cause_domain=RootCauseDomain.LOCAL_ENDPOINT,
-                        title=f"Local Edge Degradation on {rep.metadata.hostname} (Wi-Fi / LAN)" if status == HypothesisStatus.CONFIRMED else f"Probable Local Endpoint Degradation: {rep.metadata.hostname}",
+                        title=f"Local Edge Degradation on {rep.metadata.hostname} (Wi-Fi / LAN)"
+                        if status == HypothesisStatus.CONFIRMED
+                        else f"Probable Local Endpoint Degradation: {rep.metadata.hostname}",
                         summary=f"First-hop edge network degradation isolated to endpoint {rep.metadata.hostname}. Default gateway or Wi-Fi PHY is impaired while peer infrastructure remains operational.",
                         confidence=0.92 if status == HypothesisStatus.CONFIRMED else 0.82,
                         evidence=ev_items,
@@ -290,11 +308,15 @@ class CrossDomainCorrelator:
         dns_failures = []
         for r in reports:
             for p in r.dns_probes:
-                is_failed = p.status not in (
-                    DnsResolutionStatus.NOERROR,
-                    DnsResolutionStatus.SUCCESS,
-                    DnsResolutionStatus.NOERROR_EMPTY,
-                ) or p.resolution_time_ms > 500.0
+                is_failed = (
+                    p.status
+                    not in (
+                        DnsResolutionStatus.NOERROR,
+                        DnsResolutionStatus.SUCCESS,
+                        DnsResolutionStatus.NOERROR_EMPTY,
+                    )
+                    or p.resolution_time_ms > 500.0
+                )
                 if is_failed:
                     dns_failures.append((r, p))
 
@@ -302,10 +324,19 @@ class CrossDomainCorrelator:
         if dns_failures:
             transport_ok = any(r.local_network.gateway_is_reachable for r, _ in dns_failures)
             has_explicit_rcode = any(
-                p.status in (DnsResolutionStatus.NXDOMAIN, DnsResolutionStatus.SERVFAIL, DnsResolutionStatus.REFUSED)
+                p.status
+                in (
+                    DnsResolutionStatus.NXDOMAIN,
+                    DnsResolutionStatus.SERVFAIL,
+                    DnsResolutionStatus.REFUSED,
+                )
                 for _, p in dns_failures
             )
-            status = HypothesisStatus.CONFIRMED if (has_explicit_rcode and transport_ok) else HypothesisStatus.PROBABLE
+            status = (
+                HypothesisStatus.CONFIRMED
+                if (has_explicit_rcode and transport_ok)
+                else HypothesisStatus.PROBABLE
+            )
 
             dns_evidence = []
             for rep, p in dns_failures:
@@ -324,7 +355,9 @@ class CrossDomainCorrelator:
                 IncidentHypothesis(
                     status=status,
                     root_cause_domain=RootCauseDomain.DNS_INFRASTRUCTURE,
-                    title="Corporate DNS Infrastructure Resolution Failure" if status == HypothesisStatus.CONFIRMED else "Probable DNS Server Resolution Failure",
+                    title="Corporate DNS Infrastructure Resolution Failure"
+                    if status == HypothesisStatus.CONFIRMED
+                    else "Probable DNS Server Resolution Failure",
                     summary="Endpoints experiencing DNS resolution failures (NXDOMAIN, SERVFAIL, or timeout) while local network gateway and IP transport are functional.",
                     confidence=0.94 if status == HypothesisStatus.CONFIRMED else 0.84,
                     evidence=dns_evidence,
@@ -348,7 +381,9 @@ class CrossDomainCorrelator:
 
                 for hop in path.hops:
                     if hop.status != HopResponseStatus.TIMEOUT_COPP:
-                        if hop.loss_pct >= 20.0 or (path.end_to_end_loss_pct >= 20.0 and hop.hop_index == path.total_hops):
+                        if hop.loss_pct >= 20.0 or (
+                            path.end_to_end_loss_pct >= 20.0 and hop.hop_index == path.total_hops
+                        ):
                             path_bottlenecks.append((r, path, hop))
                             path_summary["hops_with_loss"] += 1
                         elif hop.rtt_avg_ms and hop.rtt_avg_ms > 60.0:
@@ -386,7 +421,9 @@ class CrossDomainCorrelator:
                 IncidentHypothesis(
                     status=status,
                     root_cause_domain=RootCauseDomain.NETWORK_TRANSIT_PATH,
-                    title="Network Infrastructure Failure: Transit Hop Packet Loss Correlated with Core Alarm" if status == HypothesisStatus.CONFIRMED else "Probable WAN Transit Hop Degradation",
+                    title="Network Infrastructure Failure: Transit Hop Packet Loss Correlated with Core Alarm"
+                    if status == HypothesisStatus.CONFIRMED
+                    else "Probable WAN Transit Hop Degradation",
                     summary="Network path trace indicates packet loss or severe latency jump localized to transit router hops, coinciding with core network telemetry.",
                     confidence=0.93 if status == HypothesisStatus.CONFIRMED else 0.81,
                     evidence=path_evidence,
@@ -405,16 +442,31 @@ class CrossDomainCorrelator:
         if reports:
             for r in reports:
                 for s in r.service_probes:
-                    if "5061" in s.target_id or "sbce" in s.target_id or "voice" in s.target_id or s.port == 5061:
+                    if (
+                        "5061" in s.target_id
+                        or "sbce" in s.target_id
+                        or "voice" in s.target_id
+                        or s.port == 5061
+                    ):
                         if s.is_reachable:
                             tcp_voice_ok = True
 
         if voice_event is not None and signaling is not None:
-            sig_failed = signaling.outcome in (CallOutcome.FAILED, CallOutcome.TIMEOUT, CallOutcome.CONGESTION) or (
-                signaling.sip_status_code is not None and signaling.sip_status_code >= 400 and signaling.sip_status_code != 486
+            sig_failed = signaling.outcome in (
+                CallOutcome.FAILED,
+                CallOutcome.TIMEOUT,
+                CallOutcome.CONGESTION,
+            ) or (
+                signaling.sip_status_code is not None
+                and signaling.sip_status_code >= 400
+                and signaling.sip_status_code != 486
             )
             # Only trigger VOICE_SIGNALING when underlying transport is proven operational via endpoint probing
-            if sig_failed and tcp_voice_ok and not (cpu_problems or link_problems or infra.get("link_down", False)):
+            if (
+                sig_failed
+                and tcp_voice_ok
+                and not (cpu_problems or link_problems or infra.get("link_down", False))
+            ):
                 has_sip_err = signaling.sip_status_code in (500, 502, 503, 504, 408)
                 status = HypothesisStatus.CONFIRMED if has_sip_err else HypothesisStatus.PROBABLE
 
@@ -434,7 +486,7 @@ class CrossDomainCorrelator:
                         severity="INFO",
                         description="Underlying TCP/TLS transport socket to PBX/SBCE port 5061 is operational.",
                         value=1,
-                    )
+                    ),
                 ]
 
                 hypotheses.append(
@@ -459,10 +511,14 @@ class CrossDomainCorrelator:
         if voice_event is not None and signaling is not None and media is not None:
             if signaling.outcome == CallOutcome.ANSWERED:
                 # One-way audio
-                if media.verification_level in (
-                    MediaVerificationLevel.TRANSMIT_ONLY,
-                    MediaVerificationLevel.RECEIVE_ONLY,
-                ) or media.verification_level == MediaVerificationLevel.NO_MEDIA:
+                if (
+                    media.verification_level
+                    in (
+                        MediaVerificationLevel.TRANSMIT_ONLY,
+                        MediaVerificationLevel.RECEIVE_ONLY,
+                    )
+                    or media.verification_level == MediaVerificationLevel.NO_MEDIA
+                ):
                     hypotheses.append(
                         IncidentHypothesis(
                             status=HypothesisStatus.PROBABLE,
@@ -496,7 +552,11 @@ class CrossDomainCorrelator:
                         )
                     )
                 # Media quality degradation (high jitter / packet loss / low MOS)
-                elif media.estimated_mos and media.estimated_mos < 3.8 and not (link_problems or cpu_problems):
+                elif (
+                    media.estimated_mos
+                    and media.estimated_mos < 3.8
+                    and not (link_problems or cpu_problems)
+                ):
                     # If endpoint reports show path issues, classify as VOICE_MEDIA; otherwise classic NETWORK_LINK queueing
                     hypotheses.append(
                         IncidentHypothesis(
@@ -532,11 +592,15 @@ class CrossDomainCorrelator:
                 if s.http_status_code is not None or s.http_ttfb_ms is not None:
                     tcp_fast = s.tcp_connect_time_ms is not None and s.tcp_connect_time_ms < 200.0
                     tls_fast = s.tls_handshake_time_ms is None or s.tls_handshake_time_ms < 300.0
-                    if (s.http_status_code and s.http_status_code >= 500) or (s.http_ttfb_ms and s.http_ttfb_ms > 1000.0):
+                    if (s.http_status_code and s.http_status_code >= 500) or (
+                        s.http_ttfb_ms and s.http_ttfb_ms > 1000.0
+                    ):
                         app_failures.append((r, s, tcp_fast and tls_fast))
 
         if app_failures:
-            has_5xx = any(s.http_status_code and s.http_status_code >= 500 for _, s, _ in app_failures)
+            has_5xx = any(
+                s.http_status_code and s.http_status_code >= 500 for _, s, _ in app_failures
+            )
             status = HypothesisStatus.CONFIRMED if has_5xx else HypothesisStatus.PROBABLE
 
             app_evidence = []
@@ -546,7 +610,9 @@ class CrossDomainCorrelator:
                         domain=EvidenceDomain.SERVICE,
                         source=f"endpoint.{rep.metadata.hostname}.service",
                         identifier=f"HTTP Failure: {s.target_id} ({s.http_status_code or 'TTFB Spike'})",
-                        severity="HIGH" if (s.http_status_code and s.http_status_code >= 500) else "WARNING",
+                        severity="HIGH"
+                        if (s.http_status_code and s.http_status_code >= 500)
+                        else "WARNING",
                         description=f"HTTP service {s.target_id} returned status {s.http_status_code} with TTFB {s.http_ttfb_ms or 0:.1f}ms.",
                         value=s.http_status_code,
                     )
@@ -567,7 +633,9 @@ class CrossDomainCorrelator:
                 IncidentHypothesis(
                     status=status,
                     root_cause_domain=RootCauseDomain.APPLICATION_SERVICE,
-                    title="Application Backend Failure (HTTP 5xx Server Error)" if status == HypothesisStatus.CONFIRMED else "Probable Application Service Degradation (High TTFB)",
+                    title="Application Backend Failure (HTTP 5xx Server Error)"
+                    if status == HypothesisStatus.CONFIRMED
+                    else "Probable Application Service Degradation (High TTFB)",
                     summary="L3/L4 network transport, TCP connection, and TLS session establishment are healthy, but application service returns HTTP 5xx errors or high TTFB latency.",
                     confidence=0.95 if status == HypothesisStatus.CONFIRMED else 0.83,
                     evidence=app_evidence,
@@ -585,10 +653,13 @@ class CrossDomainCorrelator:
         if voice_event is not None and signaling is not None and media is not None:
             # Network Link Failure on SBCE or switch
             if (
-                signaling.outcome in (CallOutcome.FAILED, CallOutcome.TIMEOUT, CallOutcome.CONGESTION)
+                signaling.outcome
+                in (CallOutcome.FAILED, CallOutcome.TIMEOUT, CallOutcome.CONGESTION)
                 or media.verification_level == MediaVerificationLevel.NO_MEDIA
             ) and (link_problems or infra.get("link_down", False)):
-                has_direct_proof = infra.get("direct_causality", False) or "EHOSTUNREACH" in (signaling.hangup_cause_txt or "")
+                has_direct_proof = infra.get("direct_causality", False) or "EHOSTUNREACH" in (
+                    signaling.hangup_cause_txt or ""
+                )
                 evidence = [
                     EvidenceItem(
                         domain=EvidenceDomain.SIGNALING,
@@ -612,10 +683,16 @@ class CrossDomainCorrelator:
                     )
                 hypotheses.append(
                     IncidentHypothesis(
-                        status=HypothesisStatus.CONFIRMED if has_direct_proof else HypothesisStatus.PROBABLE,
+                        status=HypothesisStatus.CONFIRMED
+                        if has_direct_proof
+                        else HypothesisStatus.PROBABLE,
                         root_cause_domain=RootCauseDomain.NETWORK_LINK,
-                        title="Voice Failure Due to Network Interface Outage" if has_direct_proof else "Probable Network-Path Failure: Interface Outage Correlated with Call Timeout",
-                        summary="Direct network socket error confirmed link failure" if has_direct_proof else "Multiple independent indicators support network transport failure: SBCE interface link down alarm observed alongside synthetic call timeout.",
+                        title="Voice Failure Due to Network Interface Outage"
+                        if has_direct_proof
+                        else "Probable Network-Path Failure: Interface Outage Correlated with Call Timeout",
+                        summary="Direct network socket error confirmed link failure"
+                        if has_direct_proof
+                        else "Multiple independent indicators support network transport failure: SBCE interface link down alarm observed alongside synthetic call timeout.",
                         confidence=0.95 if has_direct_proof else 0.85,
                         evidence=evidence,
                         remediation_recommendations=[
@@ -631,7 +708,9 @@ class CrossDomainCorrelator:
                 signaling.setup_time_ms > 3000
                 or signaling.outcome in (CallOutcome.CONGESTION, CallOutcome.TIMEOUT)
                 or (media.estimated_mos and media.estimated_mos < 3.5)
-            ) and (cpu_problems or (infra.get("cpu_utilization") and infra["cpu_utilization"] > 85)):
+            ) and (
+                cpu_problems or (infra.get("cpu_utilization") and infra["cpu_utilization"] > 85)
+            ):
                 evidence = [
                     EvidenceItem(
                         domain=EvidenceDomain.SIGNALING,
@@ -779,7 +858,7 @@ class CrossDomainCorrelator:
                             source="voice.synthetic",
                             identifier="Telemetry Staleness",
                             severity="WARNING",
-                            description=f"Telemetry age exceeds 15 minutes ({int((now_epoch - event_time)/60)}m elapsed).",
+                            description=f"Telemetry age exceeds 15 minutes ({int((now_epoch - event_time) / 60)}m elapsed).",
                             value=int(now_epoch - event_time),
                         )
                     ],
@@ -814,7 +893,9 @@ class CrossDomainCorrelator:
                                 domain=EvidenceDomain.NETWORK,
                                 source="topology.change_detector",
                                 identifier=f"Topological Change: {ch_type} on {target_id}",
-                                severity="CRITICAL" if ("DOWN" in ch_type or "LOST" in ch_type) else "HIGH",
+                                severity="CRITICAL"
+                                if ("DOWN" in ch_type or "LOST" in ch_type)
+                                else "HIGH",
                                 description=f"Corroborated by physical network change ({ch_type}) on {target_type} {target_id}.",
                                 value=ch_type,
                             )
@@ -823,8 +904,10 @@ class CrossDomainCorrelator:
             # If no hypotheses yet and we have high-impact link/neighbour changes
             if not hypotheses:
                 down_changes = [
-                    c for c in changes
-                    if getattr(c, "change_type", "") in ("LINK_DOWN", "NEIGHBOUR_LOST", "UPLINK_FLAP")
+                    c
+                    for c in changes
+                    if getattr(c, "change_type", "")
+                    in ("LINK_DOWN", "NEIGHBOUR_LOST", "UPLINK_FLAP")
                 ]
                 if down_changes:
                     ch0 = down_changes[0]
@@ -864,7 +947,9 @@ class CrossDomainCorrelator:
                     summary="Telemetry patterns did not match known failure signatures. Further telemetry collection required.",
                     confidence=0.50,
                     evidence=[],
-                    remediation_recommendations=["Review raw logs and device alarms for abnormal disconnect reasons."],
+                    remediation_recommendations=[
+                        "Review raw logs and device alarms for abnormal disconnect reasons."
+                    ],
                 )
             )
 
@@ -872,7 +957,11 @@ class CrossDomainCorrelator:
         # 5. Compute Overall Health State & Health Score
         # -------------------------------------------------------------
         primary = max(hypotheses, key=lambda h: h.confidence)
-        if is_stale and primary.status != HypothesisStatus.HEALTHY and not (link_problems or cpu_problems):
+        if (
+            is_stale
+            and primary.status != HypothesisStatus.HEALTHY
+            and not (link_problems or cpu_problems)
+        ):
             health_state = ServiceHealthState.UNKNOWN
             health_score = 50.0
         elif primary.status == HypothesisStatus.HEALTHY:
@@ -890,7 +979,11 @@ class CrossDomainCorrelator:
             RootCauseDomain.DNS_INFRASTRUCTURE,
         ) and (
             (signaling and signaling.outcome != CallOutcome.ANSWERED)
-            or (media and media.verification_level in (MediaVerificationLevel.TRANSMIT_ONLY, MediaVerificationLevel.RECEIVE_ONLY))
+            or (
+                media
+                and media.verification_level
+                in (MediaVerificationLevel.TRANSMIT_ONLY, MediaVerificationLevel.RECEIVE_ONLY)
+            )
             or primary.status == HypothesisStatus.CONFIRMED
         ):
             health_state = ServiceHealthState.CRITICAL

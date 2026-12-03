@@ -48,29 +48,45 @@ def main(api, audit_path, backup_dir, dashboards, mode):
             raise RuntimeError("Pre-deletion audit lacks live reference fields")
         if any(int(audit[name][column]) or int(live[name][column]) for column in fields):
             raise RuntimeError("Group has an audited or current reference: " + name)
-    groups = api.call("hostgroup.get", {"output": ["groupid", "name"],
-                                        "filter": {"name": list(TARGETS)},
-                                        "selectHosts": ["hostid"]})
-    if (len(groups) != len(TARGETS)
-            or any(group["hosts"] or str(group["groupid"]) != live[group["name"]]["groupid"]
-                   for group in groups)):
+    groups = api.call(
+        "hostgroup.get",
+        {
+            "output": ["groupid", "name"],
+            "filter": {"name": list(TARGETS)},
+            "selectHosts": ["hostid"],
+        },
+    )
+    if len(groups) != len(TARGETS) or any(
+        group["hosts"] or str(group["groupid"]) != live[group["name"]]["groupid"]
+        for group in groups
+    ):
         raise RuntimeError("Target group set or host count changed")
-    if str(api.call("action.get", {"countOutput": True,
-                                   "filter": {"eventsource": 0, "status": 0}})) != "0":
+    if (
+        str(
+            api.call("action.get", {"countOutput": True, "filter": {"eventsource": 0, "status": 0}})
+        )
+        != "0"
+    ):
         raise RuntimeError("Notification hold changed")
     hosts_before = api.call("host.get", {"countOutput": True})
-    print(json.dumps({"mode": mode,
-                      "groups": {group["name"]: group["groupid"] for group in groups},
-                      "hosts_before": hosts_before}))
+    print(
+        json.dumps(
+            {
+                "mode": mode,
+                "groups": {group["name"]: group["groupid"] for group in groups},
+                "hosts_before": hosts_before,
+            }
+        )
+    )
     if mode == "apply":
         api.call("hostgroup.delete", [group["groupid"] for group in groups])
-        remaining = api.call("hostgroup.get", {"output": ["groupid"],
-                                                "filter": {"name": list(TARGETS)}})
+        remaining = api.call(
+            "hostgroup.get", {"output": ["groupid"], "filter": {"name": list(TARGETS)}}
+        )
         hosts_after = api.call("host.get", {"countOutput": True})
         if remaining or hosts_after != hosts_before:
             raise RuntimeError("Post-deletion verification failed")
-        print(json.dumps({"deleted": sorted(TARGETS),
-                          "hosts_after": hosts_after}))
+        print(json.dumps({"deleted": sorted(TARGETS), "hosts_after": hosts_after}))
 
 
 if __name__ == "__main__":
@@ -78,11 +94,17 @@ if __name__ == "__main__":
     parser.add_argument("mode", choices=("dry-run", "apply"))
     parser.add_argument("audit", type=Path)
     parser.add_argument("backup_dir", type=Path)
-    parser.add_argument("--dashboards", type=Path,
-                        default=Path("/opt/nawari/docker/grafana/dashboards"))
+    parser.add_argument(
+        "--dashboards", type=Path, default=Path("/opt/nawari/docker/grafana/dashboards")
+    )
     parser.add_argument("--api", default=API)
     parser.add_argument("--env", default="/opt/nawari/.env")
     args = parser.parse_args()
     env = read_env(args.env)
-    main(Zabbix(args.api, env["ZBX_API_USER"], env["ZBX_API_PASSWORD"]),
-         args.audit, args.backup_dir, args.dashboards, args.mode)
+    main(
+        Zabbix(args.api, env["ZBX_API_USER"], env["ZBX_API_PASSWORD"]),
+        args.audit,
+        args.backup_dir,
+        args.dashboards,
+        args.mode,
+    )

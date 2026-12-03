@@ -6,8 +6,6 @@ Two-Person Authorization -> Execution Engine -> Independent Verification ->
 Rollback & Escalation -> Immutable Chained Audit Trail.
 """
 
-import time
-import pytest
 from services.actions.action_framework import (
     ActionRegistry,
     ActionRiskTier,
@@ -112,13 +110,18 @@ def test_end_to_end_controlled_remediation_success():
         event_type="ACTION_APPROVED",
         payload={"token_id": approval_token.token_id, "role": "NOC_MANAGER"},
     )
-    itsm.append_work_note(incident.incident_id, f"Action {action.action_id} authorized by noc_manager_bob")
+    itsm.append_work_note(
+        incident.incident_id, f"Action {action.action_id} authorized by noc_manager_bob"
+    )
 
     # 6. Step 5: Action Execution & Independent Verification
     completed_action = exec_service.execute_action(action)
     assert completed_action.state == ActionState.COMPLETED
     assert completed_action.verification_evidence["postcondition_status"] is True
-    assert "INDEPENDENT_SERVICE_RESTORATION_VERIFIED" in completed_action.verification_evidence["verification_details"]
+    assert (
+        "INDEPENDENT_SERVICE_RESTORATION_VERIFIED"
+        in completed_action.verification_evidence["verification_details"]
+    )
 
     audit_ledger.record_event(
         action_id=action.action_id,
@@ -189,6 +192,8 @@ def test_post_action_verification_failure_triggers_rollback_and_escalation():
     assert "Operational changes reverted cleanly" in result_action.execution_log[-1]
 
     # Incident remains OPEN! Exit code 0 is never sufficient; failure to restore leaves incident open.
-    itsm.append_work_note(incident.incident_id, "Remediation verification failed; changes rolled back; escalating to Tier-3")
+    itsm.append_work_note(
+        incident.incident_id,
+        "Remediation verification failed; changes rolled back; escalating to Tier-3",
+    )
     assert incident.state == "OPEN"
-
