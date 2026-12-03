@@ -1,2 +1,2 @@
 # The account can only stage an immutable source archive. It cannot run Docker.
-nawari-runner ALL=(root) NOPASSWD: /usr/local/bin/nawari-stage-release --sha [0-9a-f]* --archive /home/nawari-runner/actions-runner/_work/_temp/nawari-release.tar
+gh-runner ALL=(root) NOPASSWD: /usr/local/bin/nawari-stage-release --sha [0-9a-f]* --archive /opt/actions-runner/_work/_temp/nawari-release.tar

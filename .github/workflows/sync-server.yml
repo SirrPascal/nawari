@@ -20,7 +20,7 @@ jobs:
           github.event.workflow_run.head_branch == 'main' &&
           github.event.workflow_run.head_repository.full_name == github.repository &&
           vars.NAWARI_AUTO_SYNC_ENABLED == 'true' }}
-    runs-on: [self-hosted, linux, x64, nawari-prod]
+    runs-on: [self-hosted, linux, x64]
     environment: production-sync
     timeout-minutes: 20
     steps:
