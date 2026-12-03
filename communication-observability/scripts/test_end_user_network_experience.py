@@ -13,7 +13,6 @@ from __future__ import annotations
 import json
 import logging
 import sys
-import time
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -58,21 +57,29 @@ def main() -> None:
     client = ZabbixClient(settings)
     client.connect()
 
-    tmpls = client.call("template.get", {
-        "filter": {"host": ["Template_Nawari_End_User_Network_Experience"]},
-        "selectItems": ["itemid", "name", "key_"],
-        "selectTriggers": ["triggerid", "description"],
-    })
+    tmpls = client.call(
+        "template.get",
+        {
+            "filter": {"host": ["Template_Nawari_End_User_Network_Experience"]},
+            "selectItems": ["itemid", "name", "key_"],
+            "selectTriggers": ["triggerid", "description"],
+        },
+    )
     if not tmpls:
         raise RuntimeError("Template_Nawari_End_User_Network_Experience not found in Zabbix")
     logger.info(f"Verified Zabbix Template: {tmpls[0]['name']} (ID: {tmpls[0]['templateid']})")
-    logger.info(f"  Items: {len(tmpls[0].get('items', []))}, Triggers: {len(tmpls[0].get('triggers', []))}")
+    logger.info(
+        f"  Items: {len(tmpls[0].get('items', []))}, Triggers: {len(tmpls[0].get('triggers', []))}"
+    )
 
-    hosts = client.call("host.get", {
-        "filter": {"host": ["KQ-LT-WIN-01", "KQ-LT-MAC-01"]},
-        "output": ["hostid", "host", "name"],
-        "selectHostGroups": ["name"],
-    })
+    hosts = client.call(
+        "host.get",
+        {
+            "filter": {"host": ["KQ-LT-WIN-01", "KQ-LT-MAC-01"]},
+            "output": ["hostid", "host", "name"],
+            "selectHostGroups": ["name"],
+        },
+    )
     logger.info(f"Verified Zabbix Pilot Hosts: {[h['host'] for h in hosts]}")
 
     detector = CorporatePresenceDetector()
@@ -128,10 +135,18 @@ def main() -> None:
         ),
     )
     res1 = service.evaluate_fleet([win_snap, mac_snap])
-    logger.info(f"Fleet Status: Total={res1.total_endpoints}, Healthy={res1.healthy_count}, Degraded={res1.degraded_count}")
+    logger.info(
+        f"Fleet Status: Total={res1.total_endpoints}, Healthy={res1.healthy_count}, Degraded={res1.degraded_count}"
+    )
     logger.info(f"Primary Hypothesis: {res1.hypotheses[0]['hypothesis']}")
     assert res1.healthy_count == 2
-    scenarios_tested.append({"scenario": "Nominal Healthy Fleet", "passed": True, "hypothesis": res1.hypotheses[0]['hypothesis']})
+    scenarios_tested.append(
+        {
+            "scenario": "Nominal Healthy Fleet",
+            "passed": True,
+            "hypothesis": res1.hypotheses[0]["hypothesis"],
+        }
+    )
 
     # Scenario 2: Wi-Fi Access Point / RF Congestion
     print("\n--- [SCENARIO 2] Wi-Fi AP RF Congestion (2 laptops on AP-PRIDE-02) ---")
@@ -179,9 +194,17 @@ def main() -> None:
     )
     res2 = service.evaluate_fleet([ap_win, ap_mac])
     logger.info(f"Fleet Status: Degraded={res2.degraded_count}, Hypotheses={len(res2.hypotheses)}")
-    logger.info(f"Derived Root Cause: {res2.hypotheses[0]['hypothesis']} on {res2.hypotheses[0]['target_infrastructure']}")
-    assert res2.hypotheses[0]['hypothesis'] == DiagnosticHypothesis.ACCESS_POINT_RF_ISSUE.value
-    scenarios_tested.append({"scenario": "Wi-Fi AP RF Congestion", "passed": True, "hypothesis": res2.hypotheses[0]['hypothesis']})
+    logger.info(
+        f"Derived Root Cause: {res2.hypotheses[0]['hypothesis']} on {res2.hypotheses[0]['target_infrastructure']}"
+    )
+    assert res2.hypotheses[0]["hypothesis"] == DiagnosticHypothesis.ACCESS_POINT_RF_ISSUE.value
+    scenarios_tested.append(
+        {
+            "scenario": "Wi-Fi AP RF Congestion",
+            "passed": True,
+            "hypothesis": res2.hypotheses[0]["hypothesis"],
+        }
+    )
 
     # Scenario 3: Corporate DNS Resolver Failure
     print("\n--- [SCENARIO 3] Corporate DNS Resolver Outage ---")
@@ -228,9 +251,17 @@ def main() -> None:
         ),
     )
     res3 = service.evaluate_fleet([dns_win, dns_mac])
-    logger.info(f"Derived Root Cause: {res3.hypotheses[0]['hypothesis']} -> {res3.hypotheses[0]['target_infrastructure']}")
-    assert res3.hypotheses[0]['hypothesis'] == DiagnosticHypothesis.DNS_INFRASTRUCTURE_ISSUE.value
-    scenarios_tested.append({"scenario": "Corporate DNS Resolver Outage", "passed": True, "hypothesis": res3.hypotheses[0]['hypothesis']})
+    logger.info(
+        f"Derived Root Cause: {res3.hypotheses[0]['hypothesis']} -> {res3.hypotheses[0]['target_infrastructure']}"
+    )
+    assert res3.hypotheses[0]["hypothesis"] == DiagnosticHypothesis.DNS_INFRASTRUCTURE_ISSUE.value
+    scenarios_tested.append(
+        {
+            "scenario": "Corporate DNS Resolver Outage",
+            "passed": True,
+            "hypothesis": res3.hypotheses[0]["hypothesis"],
+        }
+    )
 
     # Scenario 4: User-Initiated Clean Shutdown (Event 1074)
     print("\n--- [SCENARIO 4] Clean OS Shutdown Anti-False-Positive Filter ---")
@@ -249,9 +280,17 @@ def main() -> None:
         ],
     )
     eval4 = classifier.classify(shutdown_snap)
-    logger.info(f"Evaluated State: {eval4.lifecycle_state.value} (Confidence: {eval4.confidence_score})")
+    logger.info(
+        f"Evaluated State: {eval4.lifecycle_state.value} (Confidence: {eval4.confidence_score})"
+    )
     assert eval4.lifecycle_state == EndpointLifecycleState.EXPECTED_SHUTDOWN
-    scenarios_tested.append({"scenario": "Clean OS Shutdown Filter", "passed": True, "state": eval4.lifecycle_state.value})
+    scenarios_tested.append(
+        {
+            "scenario": "Clean OS Shutdown Filter",
+            "passed": True,
+            "state": eval4.lifecycle_state.value,
+        }
+    )
 
     # Scenario 5: Off-Net / Remote Worker
     print("\n--- [SCENARIO 5] Off-Net / Remote Home Worker Filter ---")
@@ -277,10 +316,14 @@ def main() -> None:
         ),
     )
     eval5 = classifier.classify(remote_snap)
-    logger.info(f"Evaluated Presence: {eval5.presence_state.value}, Lifecycle: {eval5.lifecycle_state.value}")
+    logger.info(
+        f"Evaluated Presence: {eval5.presence_state.value}, Lifecycle: {eval5.lifecycle_state.value}"
+    )
     assert eval5.presence_state == CorporatePresenceState.OFF_NET_REMOTE
     assert eval5.lifecycle_state == EndpointLifecycleState.OUTSIDE_CORPORATE_NETWORK
-    scenarios_tested.append({"scenario": "Off-Net Remote Worker", "passed": True, "state": eval5.lifecycle_state.value})
+    scenarios_tested.append(
+        {"scenario": "Off-Net Remote Worker", "passed": True, "state": eval5.lifecycle_state.value}
+    )
 
     # Persist Snapshot Evidence
     evidence = {
@@ -305,4 +348,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-

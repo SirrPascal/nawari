@@ -6,7 +6,6 @@ Unit tests for Nawari Central Hub Application Daemon.
 import json
 import time
 import urllib.request
-import pytest
 
 from services.hub_daemon import HubDaemon, parse_environment
 from services.endpoint.models import TelemetricEnvironment

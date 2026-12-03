@@ -110,4 +110,3 @@ def test_version_checkpointing_and_rollback(governance_setup):
     events = [r.event_type for r in gov.audit_log]
     assert AuditEventType.BASELINE_UPDATED in events
     assert AuditEventType.MODEL_ROLLBACK in events
-

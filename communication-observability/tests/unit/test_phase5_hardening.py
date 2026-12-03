@@ -284,7 +284,9 @@ def test_priority5_sip_outcomes_mapping():
         )
 
         assert res.outcome == expected_outcome, f"Failed for cause {cause}: got {res.outcome}"
-        assert res.signaling.sip_status_code == expected_sip, f"Failed for cause {cause}: got {res.signaling.sip_status_code}"
+        assert res.signaling.sip_status_code == expected_sip, (
+            f"Failed for cause {cause}: got {res.signaling.sip_status_code}"
+        )
 
 
 # ------------------------------------------------------------------------------
@@ -345,8 +347,12 @@ def test_priority7_mouth_to_ear_estimated_mos_and_invariants():
     assert 3.5 <= mos <= 4.2
 
     # Codec Comparison: G.711 vs G.729A under identical network conditions
-    r_g711, mos_g711, _ = RtpAnalyzer.calculate_estimated_mos(jitter_ms=5.0, loss_pct=0.0, rtt_ms=20.0, codec="G.711u")
-    r_g729, mos_g729, _ = RtpAnalyzer.calculate_estimated_mos(jitter_ms=5.0, loss_pct=0.0, rtt_ms=20.0, codec="G.729A")
+    r_g711, mos_g711, _ = RtpAnalyzer.calculate_estimated_mos(
+        jitter_ms=5.0, loss_pct=0.0, rtt_ms=20.0, codec="G.711u"
+    )
+    r_g729, mos_g729, _ = RtpAnalyzer.calculate_estimated_mos(
+        jitter_ms=5.0, loss_pct=0.0, rtt_ms=20.0, codec="G.729A"
+    )
     assert r_g711 > r_g729, "G.711 uncompressed should have higher R-factor than G.729 compressed"
     assert mos_g711 > mos_g729
 
@@ -356,4 +362,3 @@ def test_priority7_mouth_to_ear_estimated_mos_and_invariants():
     assert m_missing.estimated_mos is None
     assert m_missing.mos_score is None
     assert m_missing.r_factor is None
-

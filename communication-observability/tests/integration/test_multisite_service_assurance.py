@@ -1,18 +1,13 @@
 """Integration tests for Nawari Multi-Site Architecture and Service Assurance (Workstreams 13A & 13B)."""
 
-import pytest
 from services.multisite.service_catalog import (
-    BusinessService,
     ServiceCatalog,
-    ServiceScope,
-    ServiceTier,
     SLIEvaluationEngine,
     SLOSpecification,
     TelemetryQuality,
 )
 from services.multisite.site_registry import (
     MultiSiteRegistry,
-    SiteTier,
 )
 
 
@@ -23,8 +18,16 @@ def test_multisite_outstation_failure_isolation_and_service_assurance():
     engine = SLIEvaluationEngine()
 
     # Register SLO for Global DCS and Mombasa Local DCS
-    engine.register_slo(SLOSpecification(service_id="SVC-DCS-GLOBAL", target_slo_percent=99.95, measurement_window_days=30))
-    engine.register_slo(SLOSpecification(service_id="SVC-DCS-MBA", target_slo_percent=99.95, measurement_window_days=30))
+    engine.register_slo(
+        SLOSpecification(
+            service_id="SVC-DCS-GLOBAL", target_slo_percent=99.95, measurement_window_days=30
+        )
+    )
+    engine.register_slo(
+        SLOSpecification(
+            service_id="SVC-DCS-MBA", target_slo_percent=99.95, measurement_window_days=30
+        )
+    )
 
     # Initial state: 10,000 minutes of healthy operation across fleet
     engine.record_interval("SVC-DCS-GLOBAL", duration_minutes=10000.0, health_index=1.0)
@@ -68,8 +71,16 @@ def test_multisite_outstation_failure_isolation_and_service_assurance():
     assert services_by_id["SVC-DCS-MBA"]["health_index"] <= 0.20
 
     # 3. Record a 60-minute duration under this state into the SLI Engine
-    engine.record_interval("SVC-DCS-GLOBAL", duration_minutes=60.0, health_index=services_by_id["SVC-DCS-GLOBAL"]["health_index"])
-    engine.record_interval("SVC-DCS-MBA", duration_minutes=60.0, health_index=services_by_id["SVC-DCS-MBA"]["health_index"])
+    engine.record_interval(
+        "SVC-DCS-GLOBAL",
+        duration_minutes=60.0,
+        health_index=services_by_id["SVC-DCS-GLOBAL"]["health_index"],
+    )
+    engine.record_interval(
+        "SVC-DCS-MBA",
+        duration_minutes=60.0,
+        health_index=services_by_id["SVC-DCS-MBA"]["health_index"],
+    )
 
     # Global DCS SLI remains compliant
     global_sli = engine.evaluate_sli("SVC-DCS-GLOBAL")
@@ -99,4 +110,3 @@ def test_replayed_outstation_telemetry_does_not_corrupt_live_sli():
     assert res.health_index == 0.0
     assert res.status == "CRITICAL_DOWN"
     assert any("REPLAYED telemetry" in note for note in res.evaluation_notes)
-

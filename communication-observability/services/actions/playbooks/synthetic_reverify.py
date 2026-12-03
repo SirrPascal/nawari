@@ -18,7 +18,9 @@ class SyntheticReverificationPlaybook(BasePlaybook):
     NAME: str = "synthetic_reverify"
     VERSION: str = "1.0.0"
     RISK_TIER: ActionRiskTier = ActionRiskTier.LOW_RISK
-    DESCRIPTION: str = "Triggers targeted Asterisk synthetic call to verify signaling and audio path."
+    DESCRIPTION: str = (
+        "Triggers targeted Asterisk synthetic call to verify signaling and audio path."
+    )
     IS_RECOMMENDATION_ONLY_DEFAULT: bool = False
 
     @classmethod
@@ -31,7 +33,10 @@ class SyntheticReverificationPlaybook(BasePlaybook):
 
     @classmethod
     def capture_pre_state(cls, context: dict[str, Any]) -> dict[str, Any]:
-        return {"pre_call_time": time.time(), "target_extension": context.get("target_extension", "1001")}
+        return {
+            "pre_call_time": time.time(),
+            "target_extension": context.get("target_extension", "1001"),
+        }
 
     @classmethod
     def execute(cls, context: dict[str, Any]) -> dict[str, Any]:
@@ -61,11 +66,17 @@ class SyntheticReverificationPlaybook(BasePlaybook):
         """Verifies that the synthetic call completed successfully with acceptable quality."""
         res = context.get("probe_result", {})
         if res.get("sip_status_code") != 200:
-            return False, f"POSTCONDITION_FAILED: SIP status code is {res.get('sip_status_code')}, expected 200 OK"
+            return (
+                False,
+                f"POSTCONDITION_FAILED: SIP status code is {res.get('sip_status_code')}, expected 200 OK",
+            )
 
         mos = res.get("mos", 0.0)
         if mos < 3.80:
-            return False, f"POSTCONDITION_FAILED: Voice MOS is {mos:.2f}, below recovery threshold 3.80"
+            return (
+                False,
+                f"POSTCONDITION_FAILED: Voice MOS is {mos:.2f}, below recovery threshold 3.80",
+            )
 
         return True, "VERIFIED_CLEAN_CALL"
 

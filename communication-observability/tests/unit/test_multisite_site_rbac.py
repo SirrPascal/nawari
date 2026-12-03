@@ -9,14 +9,11 @@ from services.multisite.site_rbac import (
     ActionOperationalEnvelope,
     ActionRiskTier,
     InsufficientRolePermission,
-    RBACScope,
     ScopeAuthorizationError,
     SiteAwareRBACEngine,
     ThreeIdentityCardinalityViolation,
     TokenExpiredOrReplayed,
     TokenTamperedOrInvalid,
-    UserProfile,
-    UserRole,
 )
 
 
@@ -45,11 +42,14 @@ def sample_envelope():
 
 def test_station_and_regional_geographic_scoping(rbac_engine):
     # 1. Mombasa station lead can access MBA-STATION
-    assert rbac_engine.authorize_operator_action(
-        user_id="USR-MOMBASA-LEAD",
-        target_station_id="MBA-STATION",
-        target_domain="VOICE",
-    ) is True
+    assert (
+        rbac_engine.authorize_operator_action(
+            user_id="USR-MOMBASA-LEAD",
+            target_station_id="MBA-STATION",
+            target_domain="VOICE",
+        )
+        is True
+    )
 
     # 2. Mombasa station lead is strictly DENIED access to Kisumu station
     with pytest.raises(ScopeAuthorizationError) as exc_info:
@@ -60,14 +60,20 @@ def test_station_and_regional_geographic_scoping(rbac_engine):
     assert "not authorized for target station 'KIS-STATION'" in str(exc_info.value)
 
     # 3. Regional manager East Africa can access MBA and KIS
-    assert rbac_engine.authorize_operator_action(
-        user_id="USR-REGIONAL-EA",
-        target_station_id="MBA-STATION",
-    ) is True
-    assert rbac_engine.authorize_operator_action(
-        user_id="USR-REGIONAL-EA",
-        target_station_id="KIS-STATION",
-    ) is True
+    assert (
+        rbac_engine.authorize_operator_action(
+            user_id="USR-REGIONAL-EA",
+            target_station_id="MBA-STATION",
+        )
+        is True
+    )
+    assert (
+        rbac_engine.authorize_operator_action(
+            user_id="USR-REGIONAL-EA",
+            target_station_id="KIS-STATION",
+        )
+        is True
+    )
 
     # Regional manager East Africa cannot access London Heathrow
     with pytest.raises(ScopeAuthorizationError):
@@ -77,18 +83,24 @@ def test_station_and_regional_geographic_scoping(rbac_engine):
         )
 
     # 4. Global Admin has unrestricted access everywhere
-    assert rbac_engine.authorize_operator_action(
-        user_id="USR-GLOBAL-ADMIN",
-        target_station_id="LHR-STATION",
-    ) is True
+    assert (
+        rbac_engine.authorize_operator_action(
+            user_id="USR-GLOBAL-ADMIN",
+            target_station_id="LHR-STATION",
+        )
+        is True
+    )
 
 
 def test_domain_specialization_scoping(rbac_engine):
     # Voice specialist can operate in VOICE domain
-    assert rbac_engine.authorize_operator_action(
-        user_id="USR-VOICE-ENG",
-        target_domain="VOICE",
-    ) is True
+    assert (
+        rbac_engine.authorize_operator_action(
+            user_id="USR-VOICE-ENG",
+            target_domain="VOICE",
+        )
+        is True
+    )
 
     # Voice specialist CANNOT touch NETWORK infrastructure
     with pytest.raises(ScopeAuthorizationError) as exc_info:
@@ -131,7 +143,9 @@ def test_production_action_blocked_in_simulation_mode(rbac_engine, sample_envelo
             target_station_id="MBA-STATION",
             target_env="PRODUCTION",  # Target env is production
         )
-    assert "Production action blocked: system is running in simulation/staging mode" in str(exc.value)
+    assert "Production action blocked: system is running in simulation/staging mode" in str(
+        exc.value
+    )
 
 
 def test_three_distinct_identities_cardinality_enforcement(rbac_engine, sample_envelope):

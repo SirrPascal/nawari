@@ -277,4 +277,3 @@ class FeatureExtractor:
                     )
                 )
         return observations
-

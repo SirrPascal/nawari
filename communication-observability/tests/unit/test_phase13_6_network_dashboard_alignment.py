@@ -17,20 +17,11 @@ Automated unit test suite for Nawari Phase 13.6:
 import json
 from pathlib import Path
 import subprocess
-import pytest
 import yaml
 
-from services.api.client.zabbix_client import ZabbixClient
-from services.api.config import ZabbixSettings
 from services.api.provisioning.notification_reconciler import (
-    ADMIN_USER_GROUP,
     TOTAL_OUTAGE_USER_GROUP,
     ACTION_TOTAL_OUTAGE,
-    ACTION_COMM_SERVICE,
-    ACTION_SYNTHETIC_VOICE,
-    ACTION_NETWORK_DEGRADATION,
-    ACTION_COMPONENT_FAILURE,
-    ACTION_MONITORING_FAILURE,
     DESIGNATED_ADMINISTRATORS,
     SERVICE_DESK_RECIPIENT,
     classify_trigger_description,
@@ -79,7 +70,9 @@ def test_01_network_dashboard_inventory_completeness():
     assert NET_OBS_DIR.is_dir(), f"{NET_OBS_DIR} must exist"
 
     found_files = sorted([p.name for p in NET_OBS_DIR.glob("*.json")])
-    assert found_files == sorted(EXPECTED_NETWORK_DASHBOARDS), f"Mismatch in network dashboards: {set(found_files) ^ set(EXPECTED_NETWORK_DASHBOARDS)}"
+    assert found_files == sorted(EXPECTED_NETWORK_DASHBOARDS), (
+        f"Mismatch in network dashboards: {set(found_files) ^ set(EXPECTED_NETWORK_DASHBOARDS)}"
+    )
 
     for fname in EXPECTED_NETWORK_DASHBOARDS:
         fpath = NET_OBS_DIR / fname
@@ -117,7 +110,9 @@ def test_02_network_hostname_and_target_correctness():
                 elif isinstance(h, str):
                     hname = h
 
-                assert hname not in forbidden_hostnames, f"Forbidden host '{hname}' found in {fname} panel '{p.get('title')}'"
+                assert hname not in forbidden_hostnames, (
+                    f"Forbidden host '{hname}' found in {fname} panel '{p.get('title')}'"
+                )
 
 
 def test_03_zabbix_datasource_and_query_integrity():
@@ -137,11 +132,15 @@ def test_03_zabbix_datasource_and_query_integrity():
             else:
                 p_ds = p.get("datasource", {})
                 if isinstance(p_ds, dict) and p_ds.get("uid"):
-                    assert p_ds.get("uid") == "PA67C5EADE9207728", f"Unexpected panel datasource UID in {fname} panel '{p.get('title')}'"
+                    assert p_ds.get("uid") == "PA67C5EADE9207728", (
+                        f"Unexpected panel datasource UID in {fname} panel '{p.get('title')}'"
+                    )
                 for t in p.get("targets", []):
                     ds = t.get("datasource", {})
                     if isinstance(ds, dict) and ds.get("uid"):
-                        assert ds.get("uid") == "PA67C5EADE9207728", f"Unexpected target datasource UID in {fname} panel '{p.get('title')}'"
+                        assert ds.get("uid") == "PA67C5EADE9207728", (
+                            f"Unexpected target datasource UID in {fname} panel '{p.get('title')}'"
+                        )
 
 
 def test_04_network_panel_descriptions_100_percent_coverage():
@@ -159,16 +158,27 @@ def test_04_network_panel_descriptions_100_percent_coverage():
             desc = p.get("description", "")
             title = p.get("title", "")
 
-            assert len(desc) >= 40, f"Panel '{title}' in {fname} has short/missing description (len={len(desc)})"
+            assert len(desc) >= 40, (
+                f"Panel '{title}' in {fname} has short/missing description (len={len(desc)})"
+            )
             has_missing_clause = any(
-                k in desc.lower() for k in [
-                    "missing data", "no data", "missing telemetry",
-                    "data is missing", "uncollected", "not collected"
+                k in desc.lower()
+                for k in [
+                    "missing data",
+                    "no data",
+                    "missing telemetry",
+                    "data is missing",
+                    "uncollected",
+                    "not collected",
                 ]
             )
-            assert has_missing_clause, f"Panel '{title}' in {fname} missing explanation of missing data"
+            assert has_missing_clause, (
+                f"Panel '{title}' in {fname} missing explanation of missing data"
+            )
 
-    assert total_panels == 87, f"Expected 87 visualization panels in Network Observability, found {total_panels}"
+    assert total_panels == 87, (
+        f"Expected 87 visualization panels in Network Observability, found {total_panels}"
+    )
 
 
 def test_05_native_zabbix_problems_panel_in_network_overview():
@@ -181,7 +191,9 @@ def test_05_native_zabbix_problems_panel_in_network_overview():
     assert 9 in panels, "Panel 9 must exist in Network Infrastructure Overview"
 
     p9 = panels[9]
-    assert p9.get("type") == "alexanderzobnin-zabbix-problems-panel", "Panel 9 must be alexanderzobnin-zabbix-problems-panel"
+    assert p9.get("type") == "alexanderzobnin-zabbix-problems-panel", (
+        "Panel 9 must be alexanderzobnin-zabbix-problems-panel"
+    )
     assert "Live Network Alert Feed" in p9.get("title", "")
     assert "Zabbix Problems" in p9.get("title", "")
 
@@ -213,11 +225,17 @@ def test_06_interface_traffic_health_metrics_and_null_preservation():
 
     # Panel 8: Packet Error Rates
     p8 = panels[8]
-    assert "ifInErrors" in p8.get("description", "") or "errors/sec" in p8.get("description", "").lower()
+    assert (
+        "ifInErrors" in p8.get("description", "")
+        or "errors/sec" in p8.get("description", "").lower()
+    )
 
     # Panel 9: Packet Discard Rates
     p9 = panels[9]
-    assert "ifInDiscards" in p9.get("description", "") or "packets per second" in p9.get("description", "").lower()
+    assert (
+        "ifInDiscards" in p9.get("description", "")
+        or "packets per second" in p9.get("description", "").lower()
+    )
 
 
 def test_07_total_outage_user_groups_and_recipients():
@@ -317,36 +335,86 @@ def test_08_total_outage_action_templates_and_duration_macro():
 def test_09_trigger_notification_class_tagging():
     """Verify trigger classification logic correctly maps all alert types."""
     # Total outage triggers
-    assert classify_trigger_description("Avaya SM: Session Manager Host Unavailable") == "total_outage"
-    assert classify_trigger_description("Avaya CM: Communication Manager Processor Unreachable") == "total_outage"
+    assert (
+        classify_trigger_description("Avaya SM: Session Manager Host Unavailable") == "total_outage"
+    )
+    assert (
+        classify_trigger_description("Avaya CM: Communication Manager Processor Unreachable")
+        == "total_outage"
+    )
     assert classify_trigger_description("Avaya SBCE: Appliance Unreachable") == "total_outage"
-    assert classify_trigger_description("Avaya G450: Media Gateway Chassis Unreachable") == "total_outage"
+    assert (
+        classify_trigger_description("Avaya G450: Media Gateway Chassis Unreachable")
+        == "total_outage"
+    )
     assert classify_trigger_description("SIP Trunk: Endpoint Unreachable") == "total_outage"
-    assert classify_trigger_description("Network Generic Device: Unavailable by ICMP ping") == "total_outage"
+    assert (
+        classify_trigger_description("Network Generic Device: Unavailable by ICMP ping")
+        == "total_outage"
+    )
 
     # Service outage triggers
-    assert classify_trigger_description("Avaya SM: SIP Entity Down (Communication Manager)") == "service_outage"
-    assert classify_trigger_description("Avaya SM: SIP Entity DENY NEW SERVICE (Avaya SBCE)") == "service_outage"
-    assert classify_trigger_description("Avaya G450: Media Gateway Unregistered from Communication Manager") == "service_outage"
-    assert classify_trigger_description("SIP Trunk: Consecutive OPTIONS Probe Failures") == "service_outage"
+    assert (
+        classify_trigger_description("Avaya SM: SIP Entity Down (Communication Manager)")
+        == "service_outage"
+    )
+    assert (
+        classify_trigger_description("Avaya SM: SIP Entity DENY NEW SERVICE (Avaya SBCE)")
+        == "service_outage"
+    )
+    assert (
+        classify_trigger_description(
+            "Avaya G450: Media Gateway Unregistered from Communication Manager"
+        )
+        == "service_outage"
+    )
+    assert (
+        classify_trigger_description("SIP Trunk: Consecutive OPTIONS Probe Failures")
+        == "service_outage"
+    )
 
     # Synthetic failure triggers
-    assert classify_trigger_description("Synthetic voice test failed or congested") == "synthetic_failure"
-    assert classify_trigger_description("One-way audio detected on synthetic voice test") == "synthetic_failure"
-    assert classify_trigger_description("Degraded voice quality on synthetic probe (MOS < 3.8)") == "synthetic_failure"
+    assert (
+        classify_trigger_description("Synthetic voice test failed or congested")
+        == "synthetic_failure"
+    )
+    assert (
+        classify_trigger_description("One-way audio detected on synthetic voice test")
+        == "synthetic_failure"
+    )
+    assert (
+        classify_trigger_description("Degraded voice quality on synthetic probe (MOS < 3.8)")
+        == "synthetic_failure"
+    )
 
     # Degradation triggers
-    assert classify_trigger_description("Avaya SBCE: High CPU utilization (> {$CPU.UTIL.WARN}%)") == "degradation"
-    assert classify_trigger_description("Avaya CM: Real-Call Packet Loss High (> 2.5% in Last Hour)") == "degradation"
-    assert classify_trigger_description("High packet loss to default gateway (>20%)") == "degradation"
+    assert (
+        classify_trigger_description("Avaya SBCE: High CPU utilization (> {$CPU.UTIL.WARN}%)")
+        == "degradation"
+    )
+    assert (
+        classify_trigger_description("Avaya CM: Real-Call Packet Loss High (> 2.5% in Last Hour)")
+        == "degradation"
+    )
+    assert (
+        classify_trigger_description("High packet loss to default gateway (>20%)") == "degradation"
+    )
 
     # Component failure triggers
-    assert classify_trigger_description("Avaya G450: Power Supply Unit Failure") == "component_failure"
+    assert (
+        classify_trigger_description("Avaya G450: Power Supply Unit Failure") == "component_failure"
+    )
     assert classify_trigger_description("Interface eth0: Link down") == "component_failure"
 
     # Monitoring failure triggers
-    assert classify_trigger_description("Nawari Generic SNMP Base: SNMP agent is not responding") == "monitoring_failure"
-    assert classify_trigger_description("Avaya SM: Management Telemetry Stale or Loss of Monitoring") == "monitoring_failure"
+    assert (
+        classify_trigger_description("Nawari Generic SNMP Base: SNMP agent is not responding")
+        == "monitoring_failure"
+    )
+    assert (
+        classify_trigger_description("Avaya SM: Management Telemetry Stale or Loss of Monitoring")
+        == "monitoring_failure"
+    )
 
 
 def test_10_production_boundary_and_sentra_isolation():

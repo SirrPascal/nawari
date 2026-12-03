@@ -19,7 +19,6 @@ Verifies:
 
 import json
 from pathlib import Path
-import pytest
 import yaml
 
 ROOT_DIR = Path(__file__).resolve().parent.parent.parent
@@ -54,7 +53,7 @@ FORBIDDEN_LEGACY_HOSTS = {
     "nawari-g450-01",
     "nawari-cms-01",
     "nawari-wfo-01",
-    "avaya-cm-01.nawari.local"
+    "avaya-cm-01.nawari.local",
 }
 
 
@@ -92,19 +91,31 @@ def test_01_reconciled_45_versus_59_trigger_inventory():
 
     # SBCE has 11 native triggers + 4 inherited from Nawari Generic SNMP Base = 15 total in Zabbix
     total_sbce_triggers = trigger_counts["sbce"] + trigger_counts["sbce_base"]
-    assert trigger_counts["sbce"] == 11, f"SBCE native expected 11 triggers, got {trigger_counts['sbce']}"
-    assert trigger_counts["sbce_base"] == 4, f"SBCE base inherited expected 4 triggers, got {trigger_counts['sbce_base']}"
-    assert total_sbce_triggers == 15, f"SBCE effective total expected 15 triggers, got {total_sbce_triggers}"
+    assert trigger_counts["sbce"] == 11, (
+        f"SBCE native expected 11 triggers, got {trigger_counts['sbce']}"
+    )
+    assert trigger_counts["sbce_base"] == 4, (
+        f"SBCE base inherited expected 4 triggers, got {trigger_counts['sbce_base']}"
+    )
+    assert total_sbce_triggers == 15, (
+        f"SBCE effective total expected 15 triggers, got {total_sbce_triggers}"
+    )
 
     assert trigger_counts["sm"] == 12, f"SM expected 12 triggers, got {trigger_counts['sm']}"
     assert trigger_counts["cm"] == 6, f"CM expected 6 triggers, got {trigger_counts['cm']}"
     assert trigger_counts["g450"] == 7, f"G450 expected 7 triggers, got {trigger_counts['g450']}"
-    assert trigger_counts["trunk"] == 6, f"SIP Trunk expected 6 triggers, got {trigger_counts['trunk']}"
-    assert trigger_counts["probe"] == 9, f"Synthetic Voice Probe expected 9 triggers, got {trigger_counts['probe']}"
+    assert trigger_counts["trunk"] == 6, (
+        f"SIP Trunk expected 6 triggers, got {trigger_counts['trunk']}"
+    )
+    assert trigger_counts["probe"] == 9, (
+        f"Synthetic Voice Probe expected 9 triggers, got {trigger_counts['probe']}"
+    )
     assert trigger_counts["cms"] == 4, f"CMS/WFO expected 4 triggers, got {trigger_counts['cms']}"
 
     # Sum of all communication monitoring triggers = 15 (SBCE) + 12 (SM) + 6 (CM) + 7 (G450) + 6 (Trunk) + 9 (Probe) + 4 (CMS) = 59
-    assert (total_triggers + trigger_counts["sbce_base"]) == 59, f"Expected exactly 59 effective triggers, got {total_triggers + trigger_counts['sbce_base']}"
+    assert (total_triggers + trigger_counts["sbce_base"]) == 59, (
+        f"Expected exactly 59 effective triggers, got {total_triggers + trigger_counts['sbce_base']}"
+    )
 
 
 def test_02_no_forbidden_legacy_hostnames_in_communication_dashboards():
@@ -124,9 +135,11 @@ def test_02_no_forbidden_legacy_hostnames_in_communication_dashboards():
                 h = t.get("host")
                 h_name = h.get("name") if isinstance(h, dict) else str(h)
                 if h_name in FORBIDDEN_LEGACY_HOSTS:
-                    violations.append(f"{dp.name} -> Panel ID {p.get('id')} targets forbidden host '{h_name}'")
+                    violations.append(
+                        f"{dp.name} -> Panel ID {p.get('id')} targets forbidden host '{h_name}'"
+                    )
 
-    assert len(violations) == 0, f"Found forbidden legacy host targets:\n" + "\n".join(violations)
+    assert len(violations) == 0, "Found forbidden legacy host targets:\n" + "\n".join(violations)
 
 
 def test_03_authoritative_zabbix_host_targeting():
@@ -152,7 +165,9 @@ def test_03_authoritative_zabbix_host_targeting():
                     continue
                 if any(sub in h_name for sub in ("sbce", "voice-probe")):
                     continue
-                assert h_name in VALID_COMM_HOSTS, f"Panel '{p.get('title')}' in {dp.name} targets unknown host: '{h_name}'"
+                assert h_name in VALID_COMM_HOSTS, (
+                    f"Panel '{p.get('title')}' in {dp.name} targets unknown host: '{h_name}'"
+                )
 
 
 def test_04_native_zabbix_problems_panel_integration():
@@ -164,7 +179,8 @@ def test_04_native_zabbix_problems_panel_integration():
         data = json.load(f)
 
     problem_panels = [
-        p for p in data.get("panels", [])
+        p
+        for p in data.get("panels", [])
         if p.get("type") == "alexanderzobnin-zabbix-problems-panel"
     ]
     assert len(problem_panels) >= 1, "Must contain at least one native Zabbix problems panel"
@@ -225,7 +241,9 @@ def test_06_null_preservation_and_gap_honesty():
             if "spanNulls" in str(p):
                 custom = p.get("fieldConfig", {}).get("defaults", {}).get("custom", {})
                 if "spanNulls" in custom:
-                    assert custom["spanNulls"] is False, f"Panel '{p.get('title')}' in {dp.name} spans nulls"
+                    assert custom["spanNulls"] is False, (
+                        f"Panel '{p.get('title')}' in {dp.name} spans nulls"
+                    )
 
 
 def test_07_four_administrator_notification_configuration():
@@ -241,7 +259,7 @@ def test_07_four_administrator_notification_configuration():
         "john.gacomo": "John.Gacomo@kenya-airways.com",
         "robinson.wainaina": "Robinson.Wainaina@kenya-airways.com",
         "pascal.gathungu": "Pascal.Gathungu@kenya-airways.com",
-        "mercy.vaati": "Mercy.Vaati@kenya-airways.com"
+        "mercy.vaati": "Mercy.Vaati@kenya-airways.com",
     }
 
     user_map = {u["username"]: u for u in users}

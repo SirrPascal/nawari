@@ -10,7 +10,6 @@ Validates:
 7. Full loop execution from Asterisk synthetic call to correlated assurance report.
 """
 
-import os
 import time
 import pytest
 import urllib.request
@@ -20,8 +19,6 @@ from services.api.client import ZabbixClient
 from services.api.config import get_settings
 from services.assurance.correlator import CrossDomainCorrelator
 from services.assurance.models import (
-    HypothesisStatus,
-    RootCauseDomain,
     ServiceHealthState,
 )
 from services.voice.models import CallOutcome, MediaVerificationLevel, SyntheticCallRequest
@@ -50,10 +47,13 @@ def zabbix_client() -> ZabbixClient:
 
 def test_01_voice_synthetic_probe_template_provisioned(zabbix_client: ZabbixClient):
     """Verify template 'Nawari Voice Synthetic Probe by Zabbix Trapper' exists with trapper items."""
-    templates = zabbix_client.call("template.get", {
-        "filter": {"host": "Nawari Voice Synthetic Probe by Zabbix Trapper"},
-        "selectItems": ["key_", "name", "type", "value_type"],
-    })
+    templates = zabbix_client.call(
+        "template.get",
+        {
+            "filter": {"host": "Nawari Voice Synthetic Probe by Zabbix Trapper"},
+            "selectItems": ["key_", "name", "type", "value_type"],
+        },
+    )
     assert len(templates) == 1, "Expected template 'Nawari Voice Synthetic Probe by Zabbix Trapper'"
     tpl = templates[0]
 
@@ -77,10 +77,13 @@ def test_01_voice_synthetic_probe_template_provisioned(zabbix_client: ZabbixClie
 
 def test_02_voice_synthetic_probe_host_provisioned(zabbix_client: ZabbixClient):
     """Verify host 'nawari-voice-probe-01' exists and is linked to the probe template."""
-    hosts = zabbix_client.call("host.get", {
-        "filter": {"host": "nawari-voice-probe-01"},
-        "selectParentTemplates": ["host", "name"],
-    })
+    hosts = zabbix_client.call(
+        "host.get",
+        {
+            "filter": {"host": "nawari-voice-probe-01"},
+            "selectParentTemplates": ["host", "name"],
+        },
+    )
     assert len(hosts) == 1, "Expected host 'nawari-voice-probe-01' to exist in Zabbix"
     host = hosts[0]
     tpl_names = {t["name"] for t in host.get("parentTemplates", [])}
@@ -111,31 +114,41 @@ def test_03_zabbix_sender_live_trapper_ingestion(zabbix_client: ZabbixClient):
 
     resp = sender.send(metrics)
     assert resp.response == "success"
-    assert resp.processed == len(metrics), f"Expected {len(metrics)} processed, got {resp.processed} ({resp.info})"
+    assert resp.processed == len(metrics), (
+        f"Expected {len(metrics)} processed, got {resp.processed} ({resp.info})"
+    )
 
     # Verify metrics stored in PostgreSQL via Zabbix API (wait briefly for history cache flush)
-    items = zabbix_client.call("item.get", {
-        "host": "nawari-voice-probe-01",
-        "filter": {"key_": "voice.synthetic.mos"},
-    })
+    items = zabbix_client.call(
+        "item.get",
+        {
+            "host": "nawari-voice-probe-01",
+            "filter": {"key_": "voice.synthetic.mos"},
+        },
+    )
     assert len(items) == 1
     mos_item_id = items[0]["itemid"]
 
     latest_val = None
     for _ in range(10):
-        history = zabbix_client.call("history.get", {
-            "itemids": [mos_item_id],
-            "history": 0,  # float
-            "sortfield": "clock",
-            "sortorder": "DESC",
-            "limit": 5,
-        })
+        history = zabbix_client.call(
+            "history.get",
+            {
+                "itemids": [mos_item_id],
+                "history": 0,  # float
+                "sortfield": "clock",
+                "sortorder": "DESC",
+                "limit": 5,
+            },
+        )
         if history and abs(float(history[0]["value"]) - test_mos) < 0.01:
             latest_val = float(history[0]["value"])
             break
         time.sleep(0.5)
 
-    assert latest_val is not None, f"Expected {test_mos} to be flushed to history, latest was {history[0]['value'] if history else 'None'}"
+    assert latest_val is not None, (
+        f"Expected {test_mos} to be flushed to history, latest was {history[0]['value'] if history else 'None'}"
+    )
     assert abs(latest_val - test_mos) < 0.01
 
 
@@ -241,8 +254,13 @@ def test_07_live_synthetic_call_to_assurance_loop(zabbix_client: ZabbixClient):
     voice_settings = get_voice_settings()
     # Reset circuit breaker or wait for cooldown if preceding tests just called Asterisk
     state = CircuitBreakerState.load(voice_settings.circuit_breaker_state_path)
-    if state.is_tripped or (state.last_call_time > 0 and time.time() - state.last_call_time < voice_settings.cooldown_seconds):
-        time.sleep(max(0.1, voice_settings.cooldown_seconds - (time.time() - state.last_call_time) + 0.2))
+    if state.is_tripped or (
+        state.last_call_time > 0
+        and time.time() - state.last_call_time < voice_settings.cooldown_seconds
+    ):
+        time.sleep(
+            max(0.1, voice_settings.cooldown_seconds - (time.time() - state.last_call_time) + 0.2)
+        )
 
     runner = SyntheticCallRunner(settings=voice_settings)
     req = SyntheticCallRequest(target="1001", timeout_seconds=6.0)
@@ -264,6 +282,11 @@ def test_07_live_synthetic_call_to_assurance_loop(zabbix_client: ZabbixClient):
     correlator = CrossDomainCorrelator(zabbix_client=zabbix_client)
     report = correlator.correlate(event)
 
-    assert report.health_state in (ServiceHealthState.HEALTHY, ServiceHealthState.CRITICAL, ServiceHealthState.DEGRADED, ServiceHealthState.UNKNOWN)
+    assert report.health_state in (
+        ServiceHealthState.HEALTHY,
+        ServiceHealthState.CRITICAL,
+        ServiceHealthState.DEGRADED,
+        ServiceHealthState.UNKNOWN,
+    )
     assert report.primary_hypothesis is not None
     assert len(report.primary_hypothesis.remediation_recommendations) >= 0

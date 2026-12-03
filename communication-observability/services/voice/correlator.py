@@ -5,7 +5,6 @@ from typing import Any, Optional
 from services.voice.models import (
     CallOutcome,
     MediaLifecycle,
-    MediaQualityMetrics,
     MediaVerificationLevel,
     SipSignalingMetrics,
     SyntheticCallRequest,
@@ -56,7 +55,6 @@ class VoiceEventCorrelator:
                     matched_unique_ids.add(ev["Uniqueid"])
                 if ev.get("Linkedid"):
                     matched_linked_ids.add(ev["Linkedid"])
-
 
         # If no explicit action ID was on events, include all events captured during this isolated call window
         if not matched_channels and not matched_linked_ids:
@@ -144,7 +142,11 @@ class VoiceEventCorrelator:
             # Caller & Callee Identification
             if "CallerIDNum" in ev and ev["CallerIDNum"] and ev["CallerIDNum"] != "<unknown>":
                 caller_num = ev["CallerIDNum"]
-            if "ConnectedLineNum" in ev and ev["ConnectedLineNum"] and ev["ConnectedLineNum"] != "<unknown>":
+            if (
+                "ConnectedLineNum" in ev
+                and ev["ConnectedLineNum"]
+                and ev["ConnectedLineNum"] != "<unknown>"
+            ):
                 dest_num = ev["ConnectedLineNum"]
 
             # Dialplan executions
@@ -202,7 +204,7 @@ class VoiceEventCorrelator:
             success = True
         elif congestion or hangup_cause in {34, 38, 41, 42}:
             outcome = CallOutcome.CONGESTION
-            success = (request.target == "1004")
+            success = request.target == "1004"
         elif hangup_cause in {18, 19}:
             outcome = CallOutcome.TIMEOUT
             success = False
@@ -244,7 +246,9 @@ class VoiceEventCorrelator:
             rtp_tx_observed=(media_metrics.packets_sent > 0),
             rtp_rx_observed=(media_metrics.packets_received > 0),
             rtcp_received=has_rtcp,
-            bidirectional_media=(media_metrics.verification_level == MediaVerificationLevel.BIDIRECTIONAL),
+            bidirectional_media=(
+                media_metrics.verification_level == MediaVerificationLevel.BIDIRECTIONAL
+            ),
             quality_calculated=media_metrics.is_valid,
         )
 

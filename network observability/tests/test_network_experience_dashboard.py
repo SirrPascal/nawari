@@ -46,7 +46,7 @@ class DashboardUnitTests(unittest.TestCase):
             self.dashboard = json.load(f)
 
     def test_dashboard_metadata_and_structure(self):
-        self.assertEqual(self.dashboard.get("title"), "Nawari — Network Experience (Local Pilot)")
+        self.assertEqual(self.dashboard.get("title"), "Endpoints | Local Pilot [Prometheus Unconfigured]")
         self.assertEqual(self.dashboard.get("uid"), "nawari-net-exp-pilot")
         self.assertGreaterEqual(self.dashboard.get("schemaVersion", 0), 38)
         self.assertTrue(self.dashboard.get("editable"))

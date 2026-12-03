@@ -15,7 +15,7 @@ from __future__ import annotations
 import json
 import os
 import uuid
-from dataclasses import asdict, dataclass, field
+from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from enum import Enum
 from pathlib import Path
@@ -24,6 +24,7 @@ from typing import Any, Dict, List, Optional
 
 class NotificationChannel(str, Enum):
     """Outbound notification communication channels."""
+
     SMTP_EMAIL = "SMTP_EMAIL"
     SMS = "SMS"
     SERVICENOW_ITSM = "SERVICENOW_ITSM"
@@ -32,6 +33,7 @@ class NotificationChannel(str, Enum):
 
 class DeliveryStatus(str, Enum):
     """Status of notification delivery attempt."""
+
     PENDING = "PENDING"
     DELIVERED = "DELIVERED"
     FAILED = "FAILED"
@@ -41,6 +43,7 @@ class DeliveryStatus(str, Enum):
 @dataclass
 class NotificationMessage:
     """Outbound message record containing payload, routing, and delivery state."""
+
     message_id: str
     incident_id: str
     channel: NotificationChannel
@@ -133,7 +136,11 @@ class NotificationRouter:
 
     def format_email_body(self, incident_dict: Dict[str, Any]) -> str:
         """Format an HTML-structured operational alert email."""
-        mode_banner = "" if self.is_production_mode else "<p style='color:orange;'><b>[SIMULATED NOTIFICATION - NOT FOR LIVE PRODUCTION]</b></p>"
+        mode_banner = (
+            ""
+            if self.is_production_mode
+            else "<p style='color:orange;'><b>[SIMULATED NOTIFICATION - NOT FOR LIVE PRODUCTION]</b></p>"
+        )
         return (
             f"<html><body>"
             f"{mode_banner}"
@@ -157,7 +164,9 @@ class NotificationRouter:
             f"Service: {incident_dict.get('service_id', 'INFRA')}. Action required."
         )
 
-    def dispatch_incident_notifications(self, incident_dict: Dict[str, Any]) -> List[NotificationMessage]:
+    def dispatch_incident_notifications(
+        self, incident_dict: Dict[str, Any]
+    ) -> List[NotificationMessage]:
         """Formulate and dispatch notifications based on severity and station scope."""
         station_id = incident_dict.get("station_id") or "JKIA-HUB"
         severity = incident_dict.get("severity", "P3_MEDIUM")
@@ -253,7 +262,10 @@ class NotificationRouter:
         """Retry all pending or failed messages in outbox."""
         retried = 0
         for msg in list(self._outbox):
-            if msg.status in (DeliveryStatus.FAILED, DeliveryStatus.PENDING) and msg.retry_count < msg.max_retries:
+            if (
+                msg.status in (DeliveryStatus.FAILED, DeliveryStatus.PENDING)
+                and msg.retry_count < msg.max_retries
+            ):
                 msg.retry_count += 1
                 if not self.simulate_network_failures and not self.simulate_itsm_timeout:
                     msg.status = DeliveryStatus.DELIVERED
@@ -305,7 +317,9 @@ class NotificationRouter:
             with open(self.spool_file_path, "r") as f:
                 data = json.load(f)
             self._outbox = [NotificationMessage.from_dict(d) for d in data.get("outbox", [])]
-            self._dead_letter_queue = [NotificationMessage.from_dict(d) for d in data.get("dead_letter_queue", [])]
+            self._dead_letter_queue = [
+                NotificationMessage.from_dict(d) for d in data.get("dead_letter_queue", [])
+            ]
             self._itsm_tickets = data.get("itsm_tickets", {})
         except Exception:
             pass

@@ -11,11 +11,10 @@ Governs:
 from __future__ import annotations
 
 import logging
-import os
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from enum import Enum
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, Optional
 import yaml
 
 logger = logging.getLogger("nawari.multisite.packaging")
@@ -36,12 +35,14 @@ class PackagingTarget(str, Enum):
 
 class ProductionGatingViolation(PermissionError):
     """Raised when an attempt is made to initialize a production profile without Phase 8.2 certification."""
+
     pass
 
 
 @dataclass
 class SystemdServiceConfig:
     """Configuration for systemd service generation."""
+
     unit_name: str
     description: str
     target: PackagingTarget
@@ -62,7 +63,9 @@ class DeploymentProfileManager:
         if profiles_dir:
             self.profiles_dir = Path(profiles_dir)
         else:
-            self.profiles_dir = Path(__file__).resolve().parent.parent.parent / "deploy" / "profiles"
+            self.profiles_dir = (
+                Path(__file__).resolve().parent.parent.parent / "deploy" / "profiles"
+            )
 
     def load_profile(self, profile_name: str) -> Dict[str, Any]:
         """Load YAML configuration for the named profile."""
@@ -106,7 +109,9 @@ class DeploymentProfileManager:
             "live_mutation_allowed": profile.get("live_mutation_allowed", False),
         }
 
-    def assert_deployment_allowed(self, profile_name: str, is_phase_8_2_certified: bool = False) -> None:
+    def assert_deployment_allowed(
+        self, profile_name: str, is_phase_8_2_certified: bool = False
+    ) -> None:
         """Helper that raises ProductionGatingViolation if deployment is denied."""
         eligibility = self.validate_deployment_eligibility(profile_name, is_phase_8_2_certified)
         if not eligibility["allowed"]:
@@ -185,4 +190,3 @@ WantedBy=multi-user.target
             memory_max_mb=128,
             cpu_quota_pct=25,
         )
-

@@ -3,10 +3,9 @@
 from __future__ import annotations
 
 import os
-import signal
 import time
 from enum import Enum
-from typing import Any, Callable, Dict, Optional
+from typing import Any, Callable, Dict
 
 from services.endpoint.core.identity import IdentityManager, mask_agent_id
 from services.endpoint.core.logger import setup_agent_logger
@@ -19,6 +18,7 @@ logger = setup_agent_logger()
 
 class AgentStatus(str, Enum):
     """Operational state of the endpoint agent."""
+
     INITIALIZING = "INITIALIZING"
     IDLE = "IDLE"
     PROBING = "PROBING"
@@ -58,6 +58,7 @@ class AgentLifecycleManager:
         rss_bytes = 0
         try:
             import resource
+
             # ru_maxrss is in KB on Linux, bytes on macOS
             max_rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
             if os.uname().sysname == "Darwin":

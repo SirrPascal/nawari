@@ -48,7 +48,9 @@ class EndpointAgentRunner:
     ) -> None:
         self.config = config
         self.adapter = platform_adapter or get_platform_adapter()
-        self.identity_mgr = identity_manager or IdentityManager(state_path=f"{config.state_dir}/agent_identity.json")
+        self.identity_mgr = identity_manager or IdentityManager(
+            state_path=f"{config.state_dir}/agent_identity.json"
+        )
         self.spooler = DiskSpooler(
             spool_dir=config.spool_dir,
             max_records=config.max_spool_records,
@@ -68,6 +70,7 @@ class EndpointAgentRunner:
         self.uploader = uploader
         if self.uploader is None and enable_uploader:
             from services.endpoint.core.uploader import TelemetryUploader
+
             self.uploader = TelemetryUploader(
                 gateway_url=self.config.gateway_url,
                 auth_token=self.config.api_token,
@@ -81,7 +84,9 @@ class EndpointAgentRunner:
         self.http_probe = HttpProbe(default_timeout_seconds=5.0)
 
         # Stage 7C Path Analysis Engine
-        self.traceroute = ParisTraceroute(adapter=self.adapter, default_max_hops=15, default_timeout_seconds=1.0)
+        self.traceroute = ParisTraceroute(
+            adapter=self.adapter, default_max_hops=15, default_timeout_seconds=1.0
+        )
 
         self._shutdown_event = asyncio.Event()
 
@@ -135,20 +140,22 @@ class EndpointAgentRunner:
 
         elif target.protocol == ServiceProtocol.TLS:
             # TLS handshake measurement
-            res = await self.tls_probe.probe(destination, port or 5061, timeout_seconds=timeout)
+            tls_result = await self.tls_probe.probe(
+                destination, port or 5061, timeout_seconds=timeout
+            )
             return ServiceConnectivityTelemetry(
                 target_id=target.target_id,
                 target_name=target.target_name,
                 destination_ip=destination,
                 destination_port=port or 5061,
                 protocol=ServiceProtocol.TLS,
-                is_reachable=res.is_valid,
-                tls_handshake_time_ms=res.handshake_time_ms,
-                tls_version=res.tls_version,
-                tls_cipher=res.cipher_suite,
-                tls_cert_valid=res.is_valid,
-                tls_cert_days_remaining=res.cert_days_remaining,
-                error_message=res.error_message,
+                is_reachable=tls_result.is_valid,
+                tls_handshake_time_ms=tls_result.handshake_time_ms,
+                tls_version=tls_result.tls_version,
+                tls_cipher=tls_result.cipher_suite,
+                tls_cert_valid=tls_result.is_valid,
+                tls_cert_days_remaining=tls_result.cert_days_remaining,
+                error_message=tls_result.error_message,
             )
 
         elif target.protocol in (ServiceProtocol.HTTP, ServiceProtocol.HTTPS):
@@ -156,27 +163,29 @@ class EndpointAgentRunner:
             scheme = "https" if target.protocol == ServiceProtocol.HTTPS else "http"
             default_port = 443 if scheme == "https" else 80
             url = f"{scheme}://{destination}:{port or default_port}/"
-            res = await self.http_probe.probe(url, timeout_seconds=timeout)
+            http_result = await self.http_probe.probe(url, timeout_seconds=timeout)
             return ServiceConnectivityTelemetry(
                 target_id=target.target_id,
                 target_name=target.target_name,
                 destination_ip=destination,
                 destination_port=port or default_port,
                 protocol=target.protocol,
-                is_reachable=res.is_success,
-                dns_lookup_time_ms=res.dns_time_ms,
-                tcp_connect_time_ms=res.tcp_time_ms,
-                tls_handshake_time_ms=res.tls_time_ms,
-                http_status_code=res.status_code,
-                http_ttfb_ms=res.ttfb_ms,
-                http_total_time_ms=res.total_time_ms,
-                http_response_size_bytes=res.response_size_bytes,
-                error_message=res.error_message,
+                is_reachable=http_result.is_success,
+                dns_lookup_time_ms=http_result.dns_time_ms,
+                tcp_connect_time_ms=http_result.tcp_time_ms,
+                tls_handshake_time_ms=http_result.tls_time_ms,
+                http_status_code=http_result.status_code,
+                http_ttfb_ms=http_result.ttfb_ms,
+                http_total_time_ms=http_result.total_time_ms,
+                http_response_size_bytes=http_result.response_size_bytes,
+                error_message=http_result.error_message,
             )
 
         else:
             # Default / ICMP ping
-            is_reachable, rtt, loss = self.adapter.ping(destination, count=2, timeout_seconds=timeout)
+            is_reachable, rtt, loss = self.adapter.ping(
+                destination, count=2, timeout_seconds=timeout
+            )
             return ServiceConnectivityTelemetry(
                 target_id=target.target_id,
                 target_name=target.target_name,

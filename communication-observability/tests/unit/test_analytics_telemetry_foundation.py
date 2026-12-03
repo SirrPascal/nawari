@@ -1,9 +1,6 @@
 """Unit tests for Telemetry Foundation & Feature Extraction (Workstream 11A)."""
 
-import math
-import pytest
 from services.analytics.telemetry_foundation import (
-    AlignedBucket,
     DomainType,
     FeatureExtractor,
     TelemetryObservation,
@@ -139,4 +136,3 @@ def test_feature_extractor_network_and_voice():
     assert v_map["post_dial_delay_ms"].domain == DomainType.VOICE_SIGNALING
     assert v_map["mos"].value == 4.15
     assert v_map["mos"].domain == DomainType.VOICE_MEDIA
-

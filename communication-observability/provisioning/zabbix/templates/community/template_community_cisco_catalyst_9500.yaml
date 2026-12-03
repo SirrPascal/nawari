@@ -1,0 +1,84 @@
+zabbix_export:
+  version: '7.4'
+  template_groups:
+    - uuid: 97d1590356e7404d964f8c0b545cd3e1
+      name: 'Templates/Network devices'
+  templates:
+    - uuid: f4d00e4a97214c76b56af597dc5e1db3
+      template: 'Cisco Catalyst 9500 by SNMP'
+      name: 'Cisco Catalyst 9500 by SNMP'
+      description: |
+        Cisco Catalyst 9500 Series Modular & Core Switch Template.
+        Monitors StackWise Virtual redundancy, power supply health, environmental sensors,
+        and high-speed 10G/25G/40G/100G interfaces via standard IF-MIB and CISCO-STACKWISE-MIB.
+      groups:
+        - name: 'Templates/Network devices'
+      items:
+        - uuid: c584a5887f7d4f44b4576a7afca226cf
+          name: 'Cisco Cat9500: Chassis Environmental State'
+          type: SNMP_AGENT
+          snmp_oid: '1.3.6.1.4.1.9.9.13.1.5.1.3.1'
+          key: 'cisco.cat9500.env.state'
+          delay: 2m
+          value_type: UNSIGNED
+          description: 'Overall chassis environmental monitoring state (1 = normal, 2 = warning, 3 = critical).'
+          tags:
+            - tag: class
+              value: hardware
+            - tag: target
+              value: environment
+      discovery_rules:
+        - uuid: 32ed8e8adf0941dfb3626e13d9c10dad
+          name: 'Stack member discovery'
+          type: SNMP_AGENT
+          snmp_oid: 'discovery[{#SWITCH_NUM},1.3.6.1.4.1.9.9.500.1.2.1.1.1,{#SWITCH_ROLE},1.3.6.1.4.1.9.9.500.1.2.1.1.3]'
+          key: cisco.cat9500.stack.discovery
+          delay: 5m
+          description: 'Discovers StackWise Virtual / Stack members in Catalyst 9500 switch cluster.'
+          item_prototypes:
+            - uuid: 99021feabca34d0c88098dd648fa1dc9
+              name: 'Switch {#SWITCH_NUM}: Stack Status'
+              type: SNMP_AGENT
+              snmp_oid: '1.3.6.1.4.1.9.9.500.1.2.1.1.6.{#SNMPINDEX}'
+              key: 'cisco.cat9500.stack.status[{#SNMPINDEX}]'
+              delay: 1m
+              value_type: UNSIGNED
+              description: 'Operational status of stack switch {#SWITCH_NUM} (1 = active, 2 = standby, 3 = member).'
+              tags:
+                - tag: switch
+                  value: '{#SWITCH_NUM}'
+                - tag: component
+                  value: stack
+              trigger_prototypes:
+                - uuid: f57afedd497e4d6484fcbe2ca8c852d8
+                  name: 'Switch {#SWITCH_NUM}: Stack state degraded'
+                  priority: HIGH
+                  expression: 'last(/Cisco Catalyst 9500 by SNMP/cisco.cat9500.stack.status[{#SNMPINDEX}])>3'
+                  description: 'Stack member {#SWITCH_NUM} is in a degraded or split-brain state.'
+        - uuid: 15a73fbbd8314e83abf58161474f06be
+          name: 'Power supply discovery'
+          type: SNMP_AGENT
+          snmp_oid: 'discovery[{#PSU_DESCR},1.3.6.1.4.1.9.9.13.1.5.1.2]'
+          key: cisco.cat9500.psu.discovery
+          delay: 5m
+          description: 'Discovers redundant power supplies in the chassis.'
+          item_prototypes:
+            - uuid: bba921f4d2f147c0ac9df5943ccb600c
+              name: 'PSU [{#PSU_DESCR}]: State'
+              type: SNMP_AGENT
+              snmp_oid: '1.3.6.1.4.1.9.9.13.1.5.1.3.{#SNMPINDEX}'
+              key: 'cisco.cat9500.psu.state[{#SNMPINDEX}]'
+              delay: 2m
+              value_type: UNSIGNED
+              description: 'Operational state of power supply {#PSU_DESCR} (1 = normal, 2 = warning, 3 = critical, 4 = shutdown).'
+              tags:
+                - tag: psu
+                  value: '{#PSU_DESCR}'
+                - tag: component
+                  value: power
+              trigger_prototypes:
+                - uuid: 8faf339bde9847888764a6d3efa904e2
+                  name: 'PSU [{#PSU_DESCR}]: Power supply failure'
+                  priority: HIGH
+                  expression: 'last(/Cisco Catalyst 9500 by SNMP/cisco.cat9500.psu.state[{#SNMPINDEX}])>1'
+                  description: 'Power supply {#PSU_DESCR} has failed or lost AC input.'

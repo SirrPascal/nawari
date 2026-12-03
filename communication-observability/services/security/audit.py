@@ -108,21 +108,33 @@ class AuditLogger:
         expected_head_hash: Optional[str] = None,
     ) -> Tuple[bool, str]:
         if expected_record_count is not None and len(self._records) != expected_record_count:
-            return False, f"Truncation detected: expected {expected_record_count} records, found {len(self._records)}"
+            return (
+                False,
+                f"Truncation detected: expected {expected_record_count} records, found {len(self._records)}",
+            )
 
         expected_prev_hash = GENESIS_HASH
         for i, rec in enumerate(self._records):
             if rec.index != i:
-                return False, f"Broken sequence index at position {i}: expected {i}, got {rec.index} (reordering or deletion detected)"
+                return (
+                    False,
+                    f"Broken sequence index at position {i}: expected {i}, got {rec.index} (reordering or deletion detected)",
+                )
             if rec.prev_hash != expected_prev_hash:
-                return False, f"Hash chain broken at index {i}: prev_hash mismatch (deletion or alteration detected)"
+                return (
+                    False,
+                    f"Hash chain broken at index {i}: prev_hash mismatch (deletion or alteration detected)",
+                )
             calculated = rec.calculate_hash()
             if rec.signature != calculated:
                 return False, f"Signature mismatch at index {i}: record content modified!"
             expected_prev_hash = rec.signature
 
         if expected_head_hash is not None and self._latest_hash != expected_head_hash:
-            return False, f"Head hash mismatch: expected {expected_head_hash}, got {self._latest_hash} (tail truncation detected)"
+            return (
+                False,
+                f"Head hash mismatch: expected {expected_head_hash}, got {self._latest_hash} (tail truncation detected)",
+            )
 
         return True, f"Integrity verified: all {len(self._records)} records valid and untampered."
 

@@ -74,6 +74,7 @@ $$H_i = \text{SHA-256}(i \parallel H_{i-1} \parallel T_i \parallel \text{ActorID
 The ledger integrity can be verified at any time:
 ```python
 from services.multisite.api_governance import HardenedAuditLedger
+
 ledger = HardenedAuditLedger()
 ledger.load_from_disk("/var/log/nawari/audit_ledger.json")
 result = ledger.verify_integrity()

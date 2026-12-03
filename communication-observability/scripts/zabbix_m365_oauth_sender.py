@@ -11,7 +11,6 @@ Usage (invoked by Zabbix Server):
 from __future__ import annotations
 
 import logging
-import os
 import sys
 from pathlib import Path
 
@@ -23,7 +22,6 @@ if str(PROJECT_ROOT) not in sys.path:
 from services.integrations.m365_email_provider import (
     M365EmailConfig,
     M365EmailProvider,
-    mask_secret,
 )
 
 logging.basicConfig(
@@ -73,7 +71,9 @@ def main() -> int:
     )
 
     if result.success:
-        logger.info(f"Successfully delivered notification to {sendto} (Attempt {result.attempts_used})")
+        logger.info(
+            f"Successfully delivered notification to {sendto} (Attempt {result.attempts_used})"
+        )
         return 0
     else:
         logger.error(f"Failed to deliver notification to {sendto}: {result.error}")
@@ -82,4 +82,3 @@ def main() -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
-

@@ -5,10 +5,7 @@ from datetime import datetime, timedelta, timezone
 import pytest
 
 from services.multisite.incident_pipeline import (
-    AlertCorrelationEngine,
-    EscalationPolicy,
     IncidentManager,
-    IncidentRecord,
     IncidentSeverity,
     IncidentStatus,
     InvalidStateTransitionError,
@@ -90,7 +87,7 @@ def test_unrelated_alerts_remain_separate():
 
 def test_parent_down_topology_suppression():
     mgr = IncidentManager()
-    
+
     # 1. Core switch fails (parent)
     parent_alert = OperationalAlert(
         alert_id="ALT-PARENT",
@@ -240,7 +237,7 @@ def test_incident_recurrence_after_resolution_reopens():
         station_id="MBA-STATION",
     )
     inc, _ = mgr.ingest_alert(alert1)
-    
+
     # Resolve incident
     mgr.transition_state(inc.incident_id, IncidentStatus.RESOLVED, "noc_lead", "Service restored")
     assert inc.status == IncidentStatus.RESOLVED
@@ -320,38 +317,56 @@ def test_incident_lifecycle_formal_state_transitions_and_forbidden_jumps():
     assert inc.status == IncidentStatus.DETECTED
 
     # 1. Forward progression
-    mgr.transition_state(iid, IncidentStatus.CORRELATED, "correlator", "Alert grouped with related alarms")
+    mgr.transition_state(
+        iid, IncidentStatus.CORRELATED, "correlator", "Alert grouped with related alarms"
+    )
     assert inc.status == IncidentStatus.CORRELATED
 
-    mgr.transition_state(iid, IncidentStatus.ACKNOWLEDGED, "duty_operator", "NOC operator took ownership")
+    mgr.transition_state(
+        iid, IncidentStatus.ACKNOWLEDGED, "duty_operator", "NOC operator took ownership"
+    )
     assert inc.status == IncidentStatus.ACKNOWLEDGED
 
-    mgr.transition_state(iid, IncidentStatus.INVESTIGATING, "net_eng", "Investigating link topology and optics")
+    mgr.transition_state(
+        iid, IncidentStatus.INVESTIGATING, "net_eng", "Investigating link topology and optics"
+    )
     assert inc.status == IncidentStatus.INVESTIGATING
 
-    mgr.transition_state(iid, IncidentStatus.REMEDIATING, "net_eng", "Applying interface bounce via playbook")
+    mgr.transition_state(
+        iid, IncidentStatus.REMEDIATING, "net_eng", "Applying interface bounce via playbook"
+    )
     assert inc.status == IncidentStatus.REMEDIATING
 
     # 2. Failed remediation handling: fall back to investigating
-    mgr.transition_state(iid, IncidentStatus.INVESTIGATING, "net_eng", "Bounce failed; escalating investigation")
+    mgr.transition_state(
+        iid, IncidentStatus.INVESTIGATING, "net_eng", "Bounce failed; escalating investigation"
+    )
     assert inc.status == IncidentStatus.INVESTIGATING
 
     # Re-enter remediation
-    mgr.transition_state(iid, IncidentStatus.REMEDIATING, "net_eng", "Applying alternate fiber route failover")
+    mgr.transition_state(
+        iid, IncidentStatus.REMEDIATING, "net_eng", "Applying alternate fiber route failover"
+    )
     assert inc.status == IncidentStatus.REMEDIATING
 
-    mgr.transition_state(iid, IncidentStatus.VERIFYING, "net_eng", "Monitoring post-failover ping telemetry")
+    mgr.transition_state(
+        iid, IncidentStatus.VERIFYING, "net_eng", "Monitoring post-failover ping telemetry"
+    )
     assert inc.status == IncidentStatus.VERIFYING
 
     # 3. Verification failure handling: retry remediation
-    mgr.transition_state(iid, IncidentStatus.REMEDIATING, "net_eng", "Verification detected packet loss; retuning")
+    mgr.transition_state(
+        iid, IncidentStatus.REMEDIATING, "net_eng", "Verification detected packet loss; retuning"
+    )
     assert inc.status == IncidentStatus.REMEDIATING
 
     mgr.transition_state(iid, IncidentStatus.VERIFYING, "net_eng", "Verifying retuned route")
     assert inc.status == IncidentStatus.VERIFYING
 
     # Verification passes -> RESOLVED
-    mgr.transition_state(iid, IncidentStatus.RESOLVED, "net_eng", "Route clean; 0 packet loss confirmed")
+    mgr.transition_state(
+        iid, IncidentStatus.RESOLVED, "net_eng", "Route clean; 0 packet loss confirmed"
+    )
     assert inc.status == IncidentStatus.RESOLVED
     assert inc.resolved_at is not None
 
@@ -361,7 +376,9 @@ def test_incident_lifecycle_formal_state_transitions_and_forbidden_jumps():
     assert inc.closed_at is not None
 
     # 4. Reopen post-closure
-    mgr.transition_state(iid, IncidentStatus.REOPENED, "noc_lead", "Route flapped again post-closure")
+    mgr.transition_state(
+        iid, IncidentStatus.REOPENED, "noc_lead", "Route flapped again post-closure"
+    )
     assert inc.status == IncidentStatus.REOPENED
     assert inc.resolved_at is None
     assert inc.closed_at is None
@@ -377,7 +394,9 @@ def test_incident_lifecycle_formal_state_transitions_and_forbidden_jumps():
 
     # Cannot jump from CLOSED directly to REMEDIATING without reopening
     with pytest.raises(InvalidStateTransitionError):
-        mgr.transition_state(iid, IncidentStatus.REMEDIATING, "bad_actor", "Illegal direct remediate on closed")
+        mgr.transition_state(
+            iid, IncidentStatus.REMEDIATING, "bad_actor", "Illegal direct remediate on closed"
+        )
 
     # 6. Test suppression and approval denial branches on a new incident
     alt_suppress = OperationalAlert(
@@ -395,7 +414,9 @@ def test_incident_lifecycle_formal_state_transitions_and_forbidden_jumps():
     sid = inc_supp.incident_id
 
     # DETECTED -> SUPPRESSED -> CLOSED
-    mgr.transition_state(sid, IncidentStatus.SUPPRESSED, "noc_operator", "Entity in scheduled maintenance")
+    mgr.transition_state(
+        sid, IncidentStatus.SUPPRESSED, "noc_operator", "Entity in scheduled maintenance"
+    )
     assert inc_supp.status == IncidentStatus.SUPPRESSED
     mgr.transition_state(sid, IncidentStatus.CLOSED, "noc_lead", "Closed under suppression")
     assert inc_supp.status == IncidentStatus.CLOSED
@@ -415,9 +436,12 @@ def test_incident_lifecycle_formal_state_transitions_and_forbidden_jumps():
     inc_deny, _ = mgr.ingest_alert(alt_denied)
     did = inc_deny.incident_id
     mgr.transition_state(did, IncidentStatus.CORRELATED, "system", "Correlated")
-    mgr.transition_state(did, IncidentStatus.BLOCKED_APPROVAL_DENIED, "change_mgr", "Approval denied: freeze window")
+    mgr.transition_state(
+        did, IncidentStatus.BLOCKED_APPROVAL_DENIED, "change_mgr", "Approval denied: freeze window"
+    )
     assert inc_deny.status == IncidentStatus.BLOCKED_APPROVAL_DENIED
     # Can return to INVESTIGATING or CLOSE
-    mgr.transition_state(did, IncidentStatus.INVESTIGATING, "net_eng", "Investigating alternative manual workaround")
+    mgr.transition_state(
+        did, IncidentStatus.INVESTIGATING, "net_eng", "Investigating alternative manual workaround"
+    )
     assert inc_deny.status == IncidentStatus.INVESTIGATING
-

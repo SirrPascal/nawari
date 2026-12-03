@@ -21,8 +21,7 @@ without mentioning internal monitoring tool or platform names (e.g. no 'Nawari' 
 """
 
 import logging
-from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional
 
 from services.api.client.zabbix_client import ZabbixClient
 
@@ -97,7 +96,9 @@ TOTAL_OUTAGE_PROBLEM_MESSAGE = (
     "A further notification will be issued once service has been restored."
 )
 
-TOTAL_OUTAGE_ESCALATION_SUBJECT = "[TOTAL OUTAGE ESCALATION] — {HOST.NAME} — {EVENT.NAME} — Duration: {EVENT.AGE}"
+TOTAL_OUTAGE_ESCALATION_SUBJECT = (
+    "[TOTAL OUTAGE ESCALATION] — {HOST.NAME} — {EVENT.NAME} — Duration: {EVENT.AGE}"
+)
 TOTAL_OUTAGE_ESCALATION_MESSAGE = (
     "An unresolved total outage continues to affect the following device or service.\n\n"
     "Affected Device/Service: {HOST.NAME}\n"
@@ -139,71 +140,126 @@ def classify_trigger_description(desc: str, strict_service_semantics: bool = Fal
     d = desc.lower()
 
     if strict_service_semantics:
-        if any(k in d for k in [
-            "total network core transport failure",
-            "network core transport failure",
-            "network core down",
-            "total outage",
-            "core switch unreachable",
-            "unavailable by icmp ping",
-            "device unreachable by icmp ping",
-            "core cluster failure",
-            "all session managers unreachable",
-            "all carrier routes down"
-        ]):
+        if any(
+            k in d
+            for k in [
+                "total network core transport failure",
+                "network core transport failure",
+                "network core down",
+                "total outage",
+                "core switch unreachable",
+                "unavailable by icmp ping",
+                "device unreachable by icmp ping",
+                "core cluster failure",
+                "all session managers unreachable",
+                "all carrier routes down",
+            ]
+        ):
             return "total_outage"
-        elif any(k in d for k in [
-            "appliance unreachable", "host unavailable", "processor unreachable",
-            "chassis unreachable", "endpoint unreachable",
-            "sip entity down", "deny new service", "unregistered from communication manager",
-            "consecutive options probe failures", "dns srv/a resolution failure",
-            "recording pipeline health failure"
-        ]):
+        elif any(
+            k in d
+            for k in [
+                "appliance unreachable",
+                "host unavailable",
+                "processor unreachable",
+                "chassis unreachable",
+                "endpoint unreachable",
+                "sip entity down",
+                "deny new service",
+                "unregistered from communication manager",
+                "consecutive options probe failures",
+                "dns srv/a resolution failure",
+                "recording pipeline health failure",
+            ]
+        ):
             return "service_outage"
     else:
-        if any(k in d for k in [
-            "total network core transport failure",
-            "network core transport failure",
-            "network core down",
-            "total outage",
-            "core switch unreachable",
-            "appliance unreachable", "host unavailable", "processor unreachable",
-            "chassis unreachable", "endpoint unreachable", "unavailable by icmp ping"
-        ]):
+        if any(
+            k in d
+            for k in [
+                "total network core transport failure",
+                "network core transport failure",
+                "network core down",
+                "total outage",
+                "core switch unreachable",
+                "appliance unreachable",
+                "host unavailable",
+                "processor unreachable",
+                "chassis unreachable",
+                "endpoint unreachable",
+                "unavailable by icmp ping",
+            ]
+        ):
             return "total_outage"
-        elif any(k in d for k in [
-            "sip entity down", "deny new service", "unregistered from communication manager",
-            "consecutive options probe failures", "dns srv/a resolution failure",
-            "recording pipeline health failure"
-        ]):
+        elif any(
+            k in d
+            for k in [
+                "sip entity down",
+                "deny new service",
+                "unregistered from communication manager",
+                "consecutive options probe failures",
+                "dns srv/a resolution failure",
+                "recording pipeline health failure",
+            ]
+        ):
             return "service_outage"
 
-    if any(k in d for k in [
-        "synthetic voice", "synthetic probe", "one-way audio"
-    ]):
+    if any(k in d for k in ["synthetic voice", "synthetic probe", "one-way audio"]):
         return "synthetic_failure"
-    elif any(k in d for k in [
-        "snmp agent is not responding", "telemetry stale", "telemetry missing",
-        "synthetic sip options probe failure", "probe telemetry is stale",
-        "no snmp data collection"
-    ]):
+    elif any(
+        k in d
+        for k in [
+            "snmp agent is not responding",
+            "telemetry stale",
+            "telemetry missing",
+            "synthetic sip options probe failure",
+            "probe telemetry is stale",
+            "no snmp data collection",
+        ]
+    ):
         return "monitoring_failure"
-    elif any(k in d for k in [
-        "power supply unit", "fan tray", "e1/isdn", "ambient temperature",
-        "telephony alarms present", "critical enterprise alarm", "link down"
-    ]):
+    elif any(
+        k in d
+        for k in [
+            "power supply unit",
+            "fan tray",
+            "e1/isdn",
+            "ambient temperature",
+            "telephony alarms present",
+            "critical enterprise alarm",
+            "link down",
+        ]
+    ):
         return "component_failure"
-    elif any(k in d for k in [
-        "device has just been restarted", "host has been restarted",
-        "system name has changed", "certificate expiration"
-    ]):
+    elif any(
+        k in d
+        for k in [
+            "device has just been restarted",
+            "host has been restarted",
+            "system name has changed",
+            "certificate expiration",
+        ]
+    ):
         return "informational"
-    elif any(k in d for k in [
-        "utilization", "capacity", "failure rate", "discards", "packet loss",
-        "jitter", "latency", "call rate abnormal", "service level degradation",
-        "storage warning", "partially up", "icmp ping loss", "icmp response time",
-        "high bandwidth"
-    ]):
+    elif any(
+        k in d
+        for k in [
+            "utilization",
+            "capacity",
+            "failure rate",
+            "discards",
+            "packet loss",
+            "jitter",
+            "latency",
+            "call rate abnormal",
+            "service level degradation",
+            "storage warning",
+            "partially up",
+            "icmp ping loss",
+            "icmp response time",
+            "high bandwidth",
+        ]
+    ):
         return "degradation"
     return "degradation"
 
@@ -436,7 +492,7 @@ class NotificationReconciler:
         admin_group_id = self.ensure_admin_group()
         total_outage_group_id = self.ensure_group(
             TOTAL_OUTAGE_USER_GROUP,
-            "Designated recipients for total outages and service downtime recovery notifications (Four communications administrators and KQ IT Service Desk)"
+            "Designated recipients for total outages and service downtime recovery notifications (Four communications administrators and KQ IT Service Desk)",
         )
 
         all_user_ids = self.ensure_all_recipients(admin_group_id, total_outage_group_id)
@@ -453,7 +509,9 @@ class NotificationReconciler:
         if legacy_actions:
             legacy_id = str(legacy_actions[0]["actionid"])
             self.client.call("action.update", {"actionid": legacy_id, "status": 1})
-            logger.info(f"Retired legacy action '{ACTION_NAME}' (ID: {legacy_id}) to prevent duplicate notifications")
+            logger.info(
+                f"Retired legacy action '{ACTION_NAME}' (ID: {legacy_id}) to prevent duplicate notifications"
+            )
 
         return {
             "total_outage_group_id": total_outage_group_id,
@@ -469,7 +527,9 @@ class NotificationReconciler:
             hgrps = self.client.call("hostgroup.get", {"output": ["groupid"]})
             if hgrps:
                 rights = [{"id": str(g["groupid"]), "permission": 2} for g in hgrps]
-                self.client.call("usergroup.update", {"usrgrpid": group_id, "hostgroup_rights": rights})
+                self.client.call(
+                    "usergroup.update", {"usrgrpid": group_id, "hostgroup_rights": rights}
+                )
         except Exception as e:
             logger.debug(f"Failed to update hostgroup_rights for group {group_id}: {e}")
 
@@ -492,7 +552,9 @@ class NotificationReconciler:
         logger.info(f"Created user group '{group_name}' (ID: {gid})")
         return gid
 
-    def ensure_all_recipients(self, admin_group_id: str, total_outage_group_id: str) -> Dict[str, str]:
+    def ensure_all_recipients(
+        self, admin_group_id: str, total_outage_group_id: str
+    ) -> Dict[str, str]:
         """Ensure all 5 recipients exist with active media and proper group memberships."""
         mts = self.client.call("mediatype.get", {"filter": {"name": "Email"}})
         email_mt_id = str(mts[0]["mediatypeid"]) if mts else "1"
@@ -511,7 +573,7 @@ class NotificationReconciler:
                 admin["email"],
                 email_mt_id,
                 role_id,
-                [admin_group_id, total_outage_group_id]
+                [admin_group_id, total_outage_group_id],
             )
             user_ids[admin["username"]] = uid
 
@@ -524,7 +586,7 @@ class NotificationReconciler:
             sd["email"],
             email_mt_id,
             role_id,
-            [total_outage_group_id]
+            [total_outage_group_id],
         )
         user_ids[sd["username"]] = sd_uid
 
@@ -538,7 +600,7 @@ class NotificationReconciler:
         email: str,
         mediatypeid: str,
         roleid: str,
-        desired_group_ids: List[str]
+        desired_group_ids: List[str],
     ) -> str:
         """Create or update a single user with group memberships and media."""
         existing = self.client.call(
@@ -614,7 +676,9 @@ class NotificationReconciler:
             "Nawari Avaya CMS and WFO by Trapper",
         ]
 
-        tpls = self.client.call("template.get", {"filter": {"name": template_names}, "output": ["templateid", "name"]})
+        tpls = self.client.call(
+            "template.get", {"filter": {"name": template_names}, "output": ["templateid", "name"]}
+        )
         tpl_ids = [t["templateid"] for t in tpls]
 
         triggers = self.client.call(
@@ -623,10 +687,16 @@ class NotificationReconciler:
                 "templateids": tpl_ids,
                 "output": ["triggerid", "description"],
                 "selectTags": "extend",
-            }
+            },
         )
 
-        net_hosts = self.client.call("host.get", {"filter": {"host": ["core-gw-01", "mock-core-switch-01", "endpoint-probe-01"]}, "output": ["hostid", "host"]})
+        net_hosts = self.client.call(
+            "host.get",
+            {
+                "filter": {"host": ["core-gw-01", "mock-core-switch-01", "endpoint-probe-01"]},
+                "output": ["hostid", "host"],
+            },
+        )
         if net_hosts:
             host_trs = self.client.call(
                 "trigger.get",
@@ -634,7 +704,7 @@ class NotificationReconciler:
                     "hostids": [h["hostid"] for h in net_hosts],
                     "output": ["triggerid", "description"],
                     "selectTags": "extend",
-                }
+                },
             )
             triggers.extend(host_trs)
 
@@ -666,7 +736,9 @@ class NotificationReconciler:
         logger.info(f"Reconciled trigger tags: {updated_count} triggers updated. Counts: {counts}")
         return counts
 
-    def ensure_structured_actions(self, admin_group_id: str, total_outage_group_id: str) -> Dict[str, str]:
+    def ensure_structured_actions(
+        self, admin_group_id: str, total_outage_group_id: str
+    ) -> Dict[str, str]:
         """Ensure all 6 structured trigger actions exist with proper tags, templates, and recipients."""
         tech_grps = self.client.call("usergroup.get", {"filter": {"name": TECH_ADMIN_USER_GROUP}})
         tech_group_id = str(tech_grps[0]["usrgrpid"]) if tech_grps else "7"
@@ -841,7 +913,7 @@ class NotificationReconciler:
         conditions = [
             {
                 "conditiontype": 26,  # Tag value
-                "operator": 0,        # equals
+                "operator": 0,  # equals
                 "value2": "notification_class",
                 "value": tag_value,
             }
@@ -865,19 +937,21 @@ class NotificationReconciler:
         if repeat_interval_sec > 0:
             esc_sub = escalation_subject or problem_subject
             esc_msg = escalation_message or problem_message
-            operations.append({
-                "operationtype": 0,
-                "esc_step_from": 2,
-                "esc_step_to": 0,  # Repeat indefinitely until recovery
-                "esc_period": f"{repeat_interval_sec}s",
-                "opmessage_grp": [{"usrgrpid": recipient_group_id}],
-                "opmessage": {
-                    "default_msg": 0,
-                    "subject": esc_sub,
-                    "message": esc_msg,
-                    "mediatypeid": 0,
-                },
-            })
+            operations.append(
+                {
+                    "operationtype": 0,
+                    "esc_step_from": 2,
+                    "esc_step_to": 0,  # Repeat indefinitely until recovery
+                    "esc_period": f"{repeat_interval_sec}s",
+                    "opmessage_grp": [{"usrgrpid": recipient_group_id}],
+                    "opmessage": {
+                        "default_msg": 0,
+                        "subject": esc_sub,
+                        "message": esc_msg,
+                        "mediatypeid": 0,
+                    },
+                }
+            )
 
         recovery_operations = [
             {

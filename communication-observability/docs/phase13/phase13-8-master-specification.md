@@ -65,12 +65,13 @@ During runtime validation against Zabbix 7.4, an architectural nuance of Zabbix 
 - **Symptom:** Triggers fire and create problems in `problem.get`, action conditions match, but `alert.get` produces 0 alert dispatches without logging an explicit error.
 - **Resolution:** `services/api/provisioning/notification_reconciler.py` was enhanced with `ensure_group_permissions()`, granting read access (`permission: 2`) across all monitored host groups (`Avaya Infrastructure`, `Network Infrastructure`, `Voice Carriers`, `Synthetic Probes`) to both Group 14 and Group 15:
   ```python
-  client.call("usergroup.update", {
-      "usrgrpid": group_id,
-      "hostgroup_rights": [
-          {"id": hg["groupid"], "permission": 2} for hg in host_groups
-      ]
-  })
+  client.call(
+      "usergroup.update",
+      {
+          "usrgrpid": group_id,
+          "hostgroup_rights": [{"id": hg["groupid"], "permission": 2} for hg in host_groups],
+      },
+  )
   ```
 - **Verification:** Post-reconciliation, Zabbix immediately dispatched 4 alerts for Group 14 actions and 5 alerts for Group 15 actions.
 

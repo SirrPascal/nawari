@@ -21,19 +21,23 @@ from services.voice.models import (
 class DataCompleteness(str, Enum):
     """Integrity and completeness classification of voice telemetry."""
 
-    COMPLETE = "COMPLETE"                     # Full signaling and bidirectional RTCP captured
-    PARTIAL_SIGNALING_ONLY = "SIGNALING_ONLY"  # Signaling terminated before media (busy, congestion, uncompleted)
-    PARTIAL_MISSING_MEDIA = "MISSING_MEDIA"   # Call was answered, but 0 RTP or no RTCP reports were captured
-    MALFORMED = "MALFORMED"                   # Corrupt or invalid telemetry
+    COMPLETE = "COMPLETE"  # Full signaling and bidirectional RTCP captured
+    PARTIAL_SIGNALING_ONLY = (
+        "SIGNALING_ONLY"  # Signaling terminated before media (busy, congestion, uncompleted)
+    )
+    PARTIAL_MISSING_MEDIA = (
+        "MISSING_MEDIA"  # Call was answered, but 0 RTP or no RTCP reports were captured
+    )
+    MALFORMED = "MALFORMED"  # Corrupt or invalid telemetry
 
 
 class MeasurementConfidence(str, Enum):
     """Reliability assessment of media quality calculations."""
 
-    HIGH = "HIGH"       # >= 100 RTCP packets across both transmit and receive streams
-    MEDIUM = "MEDIUM"   # < 100 packets, short duration call probe
-    LOW = "LOW"         # Asymmetric telemetry or missing one stream
-    UNKNOWN = "UNKNOWN" # No RTCP data present; quality could not be measured
+    HIGH = "HIGH"  # >= 100 RTCP packets across both transmit and receive streams
+    MEDIUM = "MEDIUM"  # < 100 packets, short duration call probe
+    LOW = "LOW"  # Asymmetric telemetry or missing one stream
+    UNKNOWN = "UNKNOWN"  # No RTCP data present; quality could not be measured
 
 
 @dataclass
@@ -108,7 +112,7 @@ class MediaTelemetry:
     rtt_ms: Optional[float] = None
 
     # Delays: distinguish measured vs estimated delay
-    measured_one_way_delay_ms: Optional[float] = None   # From synchronized clocks / RTCP XR
+    measured_one_way_delay_ms: Optional[float] = None  # From synchronized clocks / RTCP XR
     estimated_one_way_delay_ms: Optional[float] = None  # Inferred via (RTT/2) + 2*jitter + 20ms
 
     # Quality: estimated via ITU-T G.107 E-model
@@ -150,9 +154,7 @@ class CanonicalVoiceEvent:
         default_factory=lambda: SignalingTelemetry(outcome=CallOutcome.FAILED)
     )
     media: MediaTelemetry = field(
-        default_factory=lambda: MediaTelemetry(
-            verification_level=MediaVerificationLevel.UNVERIFIED
-        )
+        default_factory=lambda: MediaTelemetry(verification_level=MediaVerificationLevel.UNVERIFIED)
     )
 
     def validate(self) -> None:
@@ -181,7 +183,9 @@ class CanonicalVoiceEvent:
         # Invariant: If incomplete RTCP, estimated_mos must remain None
         if self.media.data_completeness != DataCompleteness.COMPLETE:
             if self.media.estimated_mos is not None:
-                raise ValueError("estimated_mos cannot be present when data_completeness is not COMPLETE")
+                raise ValueError(
+                    "estimated_mos cannot be present when data_completeness is not COMPLETE"
+                )
 
     def to_zabbix_metrics(self, host: Optional[str] = None) -> list[Any]:
         """Convert canonical voice event fields into Zabbix trapper metrics."""
@@ -192,37 +196,70 @@ class CanonicalVoiceEvent:
 
         metrics = [
             ZabbixMetric(target_host, "voice.synthetic.outcome", self.signaling.outcome.value, now),
-            ZabbixMetric(target_host, "voice.synthetic.duration", self.signaling.duration_seconds, now),
-            ZabbixMetric(target_host, "voice.synthetic.media_status", self.media.verification_level.value, now),
+            ZabbixMetric(
+                target_host, "voice.synthetic.duration", self.signaling.duration_seconds, now
+            ),
+            ZabbixMetric(
+                target_host,
+                "voice.synthetic.media_status",
+                self.media.verification_level.value,
+                now,
+            ),
         ]
 
-        is_physical = any(k in self.event_source.lower() for k in ("physical", "production")) or "physical" in self.device_id.lower()
+        is_physical = (
+            any(k in self.event_source.lower() for k in ("physical", "production"))
+            or "physical" in self.device_id.lower()
+        )
         env_str = "PHYSICAL_PRODUCTION" if is_physical else "MOCK_SIMULATED"
         metrics.append(ZabbixMetric(target_host, "voice.synthetic.environment", env_str, now))
 
         if self.signaling.sip_status_code is not None:
-            metrics.append(ZabbixMetric(target_host, "voice.synthetic.sip_status", self.signaling.sip_status_code, now))
+            metrics.append(
+                ZabbixMetric(
+                    target_host, "voice.synthetic.sip_status", self.signaling.sip_status_code, now
+                )
+            )
 
         if self.signaling.setup_time_ms > 0:
-            metrics.append(ZabbixMetric(target_host, "voice.synthetic.setup_time", self.signaling.setup_time_ms, now))
+            metrics.append(
+                ZabbixMetric(
+                    target_host, "voice.synthetic.setup_time", self.signaling.setup_time_ms, now
+                )
+            )
 
         if self.media.estimated_mos is not None:
-            metrics.append(ZabbixMetric(target_host, "voice.synthetic.mos", self.media.estimated_mos, now))
+            metrics.append(
+                ZabbixMetric(target_host, "voice.synthetic.mos", self.media.estimated_mos, now)
+            )
 
         if self.media.r_factor is not None:
-            metrics.append(ZabbixMetric(target_host, "voice.synthetic.r_factor", self.media.r_factor, now))
+            metrics.append(
+                ZabbixMetric(target_host, "voice.synthetic.r_factor", self.media.r_factor, now)
+            )
 
         if self.media.jitter_ms is not None:
-            metrics.append(ZabbixMetric(target_host, "voice.synthetic.jitter", self.media.jitter_ms, now))
+            metrics.append(
+                ZabbixMetric(target_host, "voice.synthetic.jitter", self.media.jitter_ms, now)
+            )
 
         if self.media.loss_pct is not None:
-            metrics.append(ZabbixMetric(target_host, "voice.synthetic.packet_loss", self.media.loss_pct, now))
+            metrics.append(
+                ZabbixMetric(target_host, "voice.synthetic.packet_loss", self.media.loss_pct, now)
+            )
 
         if self.media.rtt_ms is not None:
             metrics.append(ZabbixMetric(target_host, "voice.synthetic.rtt", self.media.rtt_ms, now))
 
         if self.media.estimated_one_way_delay_ms is not None:
-            metrics.append(ZabbixMetric(target_host, "voice.synthetic.one_way_delay", self.media.estimated_one_way_delay_ms, now))
+            metrics.append(
+                ZabbixMetric(
+                    target_host,
+                    "voice.synthetic.one_way_delay",
+                    self.media.estimated_one_way_delay_ms,
+                    now,
+                )
+            )
 
         return metrics
 
@@ -267,9 +304,7 @@ class CanonicalVoiceEvent:
             completeness = DataCompleteness.COMPLETE
             total_pkts = med.packets_sent + med.packets_received
             confidence = (
-                MeasurementConfidence.HIGH
-                if total_pkts >= 100
-                else MeasurementConfidence.MEDIUM
+                MeasurementConfidence.HIGH if total_pkts >= 100 else MeasurementConfidence.MEDIUM
             )
 
         correlation = CorrelationIdentifiers(

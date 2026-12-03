@@ -21,7 +21,7 @@ class LinuxAdapter(PlatformAdapter):
     def get_capabilities(self) -> PlatformCapabilities:
         is_root = (os.geteuid() == 0) if hasattr(os, "geteuid") else False
         unprivileged_icmp = False
-        
+
         # Check kernel ping_group_range
         ping_range_file = "/proc/sys/net/ipv4/ping_group_range"
         if os.path.exists(ping_range_file):
@@ -31,7 +31,7 @@ class LinuxAdapter(PlatformAdapter):
                     if len(parts) == 2:
                         min_gid, max_gid = int(parts[0]), int(parts[1])
                         gid = os.getgid() if hasattr(os, "getgid") else 0
-                        unprivileged_icmp = (min_gid <= gid <= max_gid)
+                        unprivileged_icmp = min_gid <= gid <= max_gid
             except Exception:
                 unprivileged_icmp = False
 
@@ -117,7 +117,9 @@ class LinuxAdapter(PlatformAdapter):
 
         if interface_name.startswith("lo"):
             result["type"] = InterfaceType.LOOPBACK
-        elif interface_name.startswith("wl") or os.path.exists(f"/sys/class/net/{interface_name}/wireless"):
+        elif interface_name.startswith("wl") or os.path.exists(
+            f"/sys/class/net/{interface_name}/wireless"
+        ):
             result["type"] = InterfaceType.WIFI
         else:
             result["type"] = InterfaceType.ETHERNET
@@ -216,21 +218,26 @@ class LinuxAdapter(PlatformAdapter):
     ) -> List[Dict[str, Any]]:
         """Execute unprivileged traceroute on Linux using traceroute or tracepath."""
         if destination_ip in ("127.0.0.1", "localhost", "::1"):
-            return [{
-                "hop_index": 1,
-                "ip_address": "127.0.0.1",
-                "rtts_ms": [0.1, 0.1, 0.1],
-                "probes_sent": 3,
-                "probes_received": 3,
-                "mpls_labels": [],
-            }]
+            return [
+                {
+                    "hop_index": 1,
+                    "ip_address": "127.0.0.1",
+                    "rtts_ms": [0.1, 0.1, 0.1],
+                    "probes_sent": 3,
+                    "probes_received": 3,
+                    "mpls_labels": [],
+                }
+            ]
 
         cmd = [
             "traceroute",
             "-n",
-            "-m", str(min(max(1, max_hops), 64)),
-            "-q", "3",
-            "-w", str(max(1, int(timeout_seconds))),
+            "-m",
+            str(min(max(1, max_hops), 64)),
+            "-q",
+            "3",
+            "-w",
+            str(max(1, int(timeout_seconds))),
         ]
         if target_port:
             cmd.extend(["-p", str(target_port)])
@@ -308,12 +315,14 @@ class LinuxAdapter(PlatformAdapter):
 
                 i += 1
 
-            hops.append({
-                "hop_index": hop_index,
-                "ip_address": ip_addr,
-                "rtts_ms": rtts,
-                "probes_sent": max(probes_sent, len(rtts)),
-                "probes_received": len(rtts),
-                "mpls_labels": mpls_labels,
-            })
+            hops.append(
+                {
+                    "hop_index": hop_index,
+                    "ip_address": ip_addr,
+                    "rtts_ms": rtts,
+                    "probes_sent": max(probes_sent, len(rtts)),
+                    "probes_received": len(rtts),
+                    "mpls_labels": mpls_labels,
+                }
+            )
         return hops

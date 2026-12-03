@@ -14,7 +14,7 @@ import sys
 import time
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
@@ -27,20 +27,35 @@ from services.voice.zabbix_sender import ZabbixSender, ZabbixMetric
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 logger = logging.getLogger("phase13_8b_runtime_hysteresis")
 
-RESULTS_PATH = PROJECT_ROOT / "provisioning/zabbix/snapshots/phase13_8b_runtime_hysteresis_results.json"
+RESULTS_PATH = (
+    PROJECT_ROOT / "provisioning/zabbix/snapshots/phase13_8b_runtime_hysteresis_results.json"
+)
 
 
-def get_trigger_state(client: ZabbixClient, host_name: str, description_substr: str) -> Dict[str, Any]:
+def get_trigger_state(
+    client: ZabbixClient, host_name: str, description_substr: str
+) -> Dict[str, Any]:
     hosts = client.call("host.get", {"filter": {"host": [host_name]}})
     if not hosts:
         raise ValueError(f"Host {host_name} not found")
     host_id = hosts[0]["hostid"]
 
-    triggers = client.call("trigger.get", {
-        "hostids": [host_id],
-        "output": ["triggerid", "description", "value", "state", "recovery_mode", "expression", "recovery_expression"],
-        "selectTags": "extend",
-    })
+    triggers = client.call(
+        "trigger.get",
+        {
+            "hostids": [host_id],
+            "output": [
+                "triggerid",
+                "description",
+                "value",
+                "state",
+                "recovery_mode",
+                "expression",
+                "recovery_expression",
+            ],
+            "selectTags": "extend",
+        },
+    )
     for t in triggers:
         if description_substr.lower() in t["description"].lower():
             return t
@@ -63,19 +78,29 @@ def run_hysteresis_test() -> Dict[str, Any]:
     # Recovery: last() > 20
     # Deadband: [15, 20]
     # =========================================================================
-    logger.info(">>> Scenario 1: WFO Disk Free Hysteresis (avaya-cms-01: wfo.recording.disk_free_pct)")
-    
+    logger.info(
+        ">>> Scenario 1: WFO Disk Free Hysteresis (avaya-cms-01: wfo.recording.disk_free_pct)"
+    )
+
     # Step 1.1: Ensure initial healthy baseline
     sender.send([ZabbixMetric(host="avaya-cms-01", key="wfo.recording.disk_free_pct", value=30.0)])
     time.sleep(3)
-    t_init = get_trigger_state(client, "avaya-cms-01", "Compliance Voice Recording Spool Disk Storage")
-    logger.info("   1. Initial state (disk=30%%): trigger value=%s (0=OK, 1=PROBLEM)", t_init["value"])
+    t_init = get_trigger_state(
+        client, "avaya-cms-01", "Compliance Voice Recording Spool Disk Storage"
+    )
+    logger.info(
+        "   1. Initial state (disk=30%%): trigger value=%s (0=OK, 1=PROBLEM)", t_init["value"]
+    )
 
     # Step 1.2: Inject Problem Value (10% < 15%)
     sender.send([ZabbixMetric(host="avaya-cms-01", key="wfo.recording.disk_free_pct", value=10.0)])
     time.sleep(4)
-    t_prob = get_trigger_state(client, "avaya-cms-01", "Compliance Voice Recording Spool Disk Storage")
-    logger.info("   2. Problem injected (disk=10%%): trigger value=%s (expected 1)", t_prob["value"])
+    t_prob = get_trigger_state(
+        client, "avaya-cms-01", "Compliance Voice Recording Spool Disk Storage"
+    )
+    logger.info(
+        "   2. Problem injected (disk=10%%): trigger value=%s (expected 1)", t_prob["value"]
+    )
     assert str(t_prob["value"]) == "1", "Trigger must fire upon crossing problem threshold (< 15%)"
 
     # Step 1.3: Inject Deadband Value (18% - between 15% and 20%)
@@ -83,29 +108,45 @@ def run_hysteresis_test() -> Dict[str, Any]:
     # In dual-expression mode (recovery > 20%), 18% MUST KEEP the trigger in PROBLEM state!
     sender.send([ZabbixMetric(host="avaya-cms-01", key="wfo.recording.disk_free_pct", value=18.0)])
     time.sleep(4)
-    t_deadband = get_trigger_state(client, "avaya-cms-01", "Compliance Voice Recording Spool Disk Storage")
-    logger.info("   3. Deadband injected (disk=18%% in [15,20]): trigger value=%s (expected 1 - HELD BY HYSTERESIS)", t_deadband["value"])
-    assert str(t_deadband["value"]) == "1", "Hysteresis failure: trigger prematurely recovered inside deadband (18%)"
+    t_deadband = get_trigger_state(
+        client, "avaya-cms-01", "Compliance Voice Recording Spool Disk Storage"
+    )
+    logger.info(
+        "   3. Deadband injected (disk=18%% in [15,20]): trigger value=%s (expected 1 - HELD BY HYSTERESIS)",
+        t_deadband["value"],
+    )
+    assert str(t_deadband["value"]) == "1", (
+        "Hysteresis failure: trigger prematurely recovered inside deadband (18%)"
+    )
 
     # Step 1.4: Inject Recovery Value (25% > 20%)
     sender.send([ZabbixMetric(host="avaya-cms-01", key="wfo.recording.disk_free_pct", value=25.0)])
     time.sleep(4)
-    t_rec = get_trigger_state(client, "avaya-cms-01", "Compliance Voice Recording Spool Disk Storage")
-    logger.info("   4. Recovery injected (disk=25%% > 20%%): trigger value=%s (expected 0 - RECOVERED)", t_rec["value"])
-    assert str(t_rec["value"]) == "0", "Trigger must recover when exceeding recovery threshold (> 20%)"
+    t_rec = get_trigger_state(
+        client, "avaya-cms-01", "Compliance Voice Recording Spool Disk Storage"
+    )
+    logger.info(
+        "   4. Recovery injected (disk=25%% > 20%%): trigger value=%s (expected 0 - RECOVERED)",
+        t_rec["value"],
+    )
+    assert str(t_rec["value"]) == "0", (
+        "Trigger must recover when exceeding recovery threshold (> 20%)"
+    )
 
-    test_results.append({
-        "scenario": "WFO Disk Storage Hysteresis",
-        "host": "avaya-cms-01",
-        "metric": "wfo.recording.disk_free_pct",
-        "problem_threshold": "< 15%",
-        "recovery_threshold": "> 20%",
-        "deadband_tested": "18%",
-        "problem_fired": str(t_prob["value"]) == "1",
-        "deadband_held": str(t_deadband["value"]) == "1",
-        "recovery_fired": str(t_rec["value"]) == "0",
-        "status": "PASS"
-    })
+    test_results.append(
+        {
+            "scenario": "WFO Disk Storage Hysteresis",
+            "host": "avaya-cms-01",
+            "metric": "wfo.recording.disk_free_pct",
+            "problem_threshold": "< 15%",
+            "recovery_threshold": "> 20%",
+            "deadband_tested": "18%",
+            "problem_fired": str(t_prob["value"]) == "1",
+            "deadband_held": str(t_deadband["value"]) == "1",
+            "recovery_fired": str(t_rec["value"]) == "0",
+            "status": "PASS",
+        }
+    )
 
     # =========================================================================
     # Test Scenario 2: Synthetic Voice Outcome State Hysteresis
@@ -114,34 +155,54 @@ def run_hysteresis_test() -> Dict[str, Any]:
     # Problem: "FAILED" or "CONGESTION"
     # Recovery: "SUCCESS"
     # =========================================================================
-    logger.info(">>> Scenario 2: Synthetic Voice Outcome (nawari-voice-probe-01: voice.synthetic.outcome)")
+    logger.info(
+        ">>> Scenario 2: Synthetic Voice Outcome (nawari-voice-probe-01: voice.synthetic.outcome)"
+    )
 
     # Baseline SUCCESS
-    sender.send([ZabbixMetric(host="nawari-voice-probe-01", key="voice.synthetic.outcome", value="SUCCESS")])
+    sender.send(
+        [ZabbixMetric(host="nawari-voice-probe-01", key="voice.synthetic.outcome", value="SUCCESS")]
+    )
     time.sleep(3)
 
     # Problem FAILED
-    sender.send([ZabbixMetric(host="nawari-voice-probe-01", key="voice.synthetic.outcome", value="FAILED")])
+    sender.send(
+        [ZabbixMetric(host="nawari-voice-probe-01", key="voice.synthetic.outcome", value="FAILED")]
+    )
     time.sleep(4)
-    t_synth_prob = get_trigger_state(client, "nawari-voice-probe-01", "Synthetic voice test failed or congested")
-    logger.info("   1. Problem injected (outcome=FAILED): trigger value=%s (expected 1)", t_synth_prob["value"])
+    t_synth_prob = get_trigger_state(
+        client, "nawari-voice-probe-01", "Synthetic voice test failed or congested"
+    )
+    logger.info(
+        "   1. Problem injected (outcome=FAILED): trigger value=%s (expected 1)",
+        t_synth_prob["value"],
+    )
     assert str(t_synth_prob["value"]) == "1", "Synthetic voice failure trigger must activate"
 
     # Recovery SUCCESS
-    sender.send([ZabbixMetric(host="nawari-voice-probe-01", key="voice.synthetic.outcome", value="SUCCESS")])
+    sender.send(
+        [ZabbixMetric(host="nawari-voice-probe-01", key="voice.synthetic.outcome", value="SUCCESS")]
+    )
     time.sleep(4)
-    t_synth_rec = get_trigger_state(client, "nawari-voice-probe-01", "Synthetic voice test failed or congested")
-    logger.info("   2. Recovery injected (outcome=SUCCESS): trigger value=%s (expected 0)", t_synth_rec["value"])
+    t_synth_rec = get_trigger_state(
+        client, "nawari-voice-probe-01", "Synthetic voice test failed or congested"
+    )
+    logger.info(
+        "   2. Recovery injected (outcome=SUCCESS): trigger value=%s (expected 0)",
+        t_synth_rec["value"],
+    )
     assert str(t_synth_rec["value"]) == "0", "Synthetic voice trigger must recover"
 
-    test_results.append({
-        "scenario": "Synthetic Voice Outcome Lifecycle",
-        "host": "nawari-voice-probe-01",
-        "metric": "voice.synthetic.outcome",
-        "problem_fired": str(t_synth_prob["value"]) == "1",
-        "recovery_fired": str(t_synth_rec["value"]) == "0",
-        "status": "PASS"
-    })
+    test_results.append(
+        {
+            "scenario": "Synthetic Voice Outcome Lifecycle",
+            "host": "nawari-voice-probe-01",
+            "metric": "voice.synthetic.outcome",
+            "problem_fired": str(t_synth_prob["value"]) == "1",
+            "recovery_fired": str(t_synth_rec["value"]) == "0",
+            "status": "PASS",
+        }
+    )
 
     # =========================================================================
     # Test Scenario 3: WFO Compliance Recording Pipeline Binary Recovery
@@ -149,39 +210,55 @@ def run_hysteresis_test() -> Dict[str, Any]:
     # Host: avaya-cms-01
     # Problem: =0, Recovery: =1
     # =========================================================================
-    logger.info(">>> Scenario 3: WFO Recording Pipeline Status (avaya-cms-01: wfo.recording.pipeline_status)")
+    logger.info(
+        ">>> Scenario 3: WFO Recording Pipeline Status (avaya-cms-01: wfo.recording.pipeline_status)"
+    )
 
     sender.send([ZabbixMetric(host="avaya-cms-01", key="wfo.recording.pipeline_status", value=1)])
     time.sleep(3)
 
     sender.send([ZabbixMetric(host="avaya-cms-01", key="wfo.recording.pipeline_status", value=0)])
     time.sleep(4)
-    t_wfo_prob = get_trigger_state(client, "avaya-cms-01", "Compliance Voice Recording Pipeline Health")
-    logger.info("   1. Pipeline failure injected (=0): trigger value=%s (expected 1)", t_wfo_prob["value"])
+    t_wfo_prob = get_trigger_state(
+        client, "avaya-cms-01", "Compliance Voice Recording Pipeline Health"
+    )
+    logger.info(
+        "   1. Pipeline failure injected (=0): trigger value=%s (expected 1)", t_wfo_prob["value"]
+    )
     assert str(t_wfo_prob["value"]) == "1", "Pipeline failure must trigger problem"
 
     sender.send([ZabbixMetric(host="avaya-cms-01", key="wfo.recording.pipeline_status", value=1)])
     time.sleep(4)
-    t_wfo_rec = get_trigger_state(client, "avaya-cms-01", "Compliance Voice Recording Pipeline Health")
-    logger.info("   2. Pipeline recovery injected (=1): trigger value=%s (expected 0)", t_wfo_rec["value"])
+    t_wfo_rec = get_trigger_state(
+        client, "avaya-cms-01", "Compliance Voice Recording Pipeline Health"
+    )
+    logger.info(
+        "   2. Pipeline recovery injected (=1): trigger value=%s (expected 0)", t_wfo_rec["value"]
+    )
     assert str(t_wfo_rec["value"]) == "0", "Pipeline recovery must clear problem"
 
-    test_results.append({
-        "scenario": "WFO Recording Pipeline Lifecycle",
-        "host": "avaya-cms-01",
-        "metric": "wfo.recording.pipeline_status",
-        "problem_fired": str(t_wfo_prob["value"]) == "1",
-        "recovery_fired": str(t_wfo_rec["value"]) == "0",
-        "status": "PASS"
-    })
+    test_results.append(
+        {
+            "scenario": "WFO Recording Pipeline Lifecycle",
+            "host": "avaya-cms-01",
+            "metric": "wfo.recording.pipeline_status",
+            "problem_fired": str(t_wfo_prob["value"]) == "1",
+            "recovery_fired": str(t_wfo_rec["value"]) == "0",
+            "status": "PASS",
+        }
+    )
 
     # Restore clean state
-    sender.send([
-        ZabbixMetric(host="avaya-cms-01", key="wfo.recording.disk_free_pct", value=30.0),
-        ZabbixMetric(host="avaya-cms-01", key="wfo.recording.pipeline_status", value=1),
-        ZabbixMetric(host="nawari-voice-probe-01", key="voice.synthetic.outcome", value="SUCCESS"),
-        ZabbixMetric(host="nawari-voice-probe-01", key="voice.synthetic.mos", value=4.2),
-    ])
+    sender.send(
+        [
+            ZabbixMetric(host="avaya-cms-01", key="wfo.recording.disk_free_pct", value=30.0),
+            ZabbixMetric(host="avaya-cms-01", key="wfo.recording.pipeline_status", value=1),
+            ZabbixMetric(
+                host="nawari-voice-probe-01", key="voice.synthetic.outcome", value="SUCCESS"
+            ),
+            ZabbixMetric(host="nawari-voice-probe-01", key="voice.synthetic.mos", value=4.2),
+        ]
+    )
     time.sleep(2)
 
     report = {
@@ -202,5 +279,6 @@ def run_hysteresis_test() -> Dict[str, Any]:
 
 if __name__ == "__main__":
     rep = run_hysteresis_test()
-    print(f"\nALL RUNTIME HYSTERESIS TESTS PASSED: {rep['all_passed']} ({rep['total_scenarios']}/{rep['total_scenarios']})")
-
+    print(
+        f"\nALL RUNTIME HYSTERESIS TESTS PASSED: {rep['all_passed']} ({rep['total_scenarios']}/{rep['total_scenarios']})"
+    )

@@ -30,27 +30,31 @@ from typing import Any, Dict, List, Optional, Set, Tuple
 
 class ServiceTier(str, Enum):
     """Operational criticality tier for an aviation business service."""
+
     TIER_1_MISSION_CRITICAL = "TIER_1_MISSION_CRITICAL"  # DCS, Flight Ops, Ramp Telephony
-    TIER_2_BUSINESS_CRITICAL = "TIER_2_BUSINESS_CRITICAL" # BHS, CargoSpot, Retail Ticketing
-    TIER_3_CORPORATE = "TIER_3_CORPORATE"                # ERP, M365 Email, Corporate Wi-Fi
+    TIER_2_BUSINESS_CRITICAL = "TIER_2_BUSINESS_CRITICAL"  # BHS, CargoSpot, Retail Ticketing
+    TIER_3_CORPORATE = "TIER_3_CORPORATE"  # ERP, M365 Email, Corporate Wi-Fi
 
 
 class ServiceScope(str, Enum):
     """Scope of delivery: Enterprise-wide core vs local outstation delivery."""
-    GLOBAL = "GLOBAL"               # Enterprise-wide service
-    STATION_LOCAL = "STATION_LOCAL" # Delivery at a specific airport/station
+
+    GLOBAL = "GLOBAL"  # Enterprise-wide service
+    STATION_LOCAL = "STATION_LOCAL"  # Delivery at a specific airport/station
 
 
 class DependencyLogic(str, Enum):
     """Evaluation logic for a service's underlying component dependencies."""
+
     MANDATORY_AND = "MANDATORY_AND"  # All mandatory dependencies must be UP
-    OR_REDUNDANT = "OR_REDUNDANT"    # At least one component must be UP
-    QUORUM = "QUORUM"                # At least K of N components must be UP
-    WEIGHTED = "WEIGHTED"            # Proportional weighted sum
+    OR_REDUNDANT = "OR_REDUNDANT"  # At least one component must be UP
+    QUORUM = "QUORUM"  # At least K of N components must be UP
+    WEIGHTED = "WEIGHTED"  # Proportional weighted sum
 
 
 class TelemetryQuality(str, Enum):
     """Quality and freshness classification of incoming component telemetry."""
+
     FRESH = "FRESH"
     STALE = "STALE"
     MISSING = "MISSING"
@@ -61,30 +65,34 @@ class TelemetryQuality(str, Enum):
 @dataclass
 class ServiceComponentDependency:
     """Underlying infrastructure dependency of a business service."""
+
     component_id: str
     component_type: str  # SWITCH, ROUTER, CIRCUIT, SERVER, SIP_TRUNK, GATEWAY
     is_mandatory: bool = True  # If mandatory and down, service is down regardless of others
     weight: float = 1.0
     is_redundant: bool = False
     redundancy_group: Optional[str] = None  # e.g. "WAN_CIRCUITS", "CORE_ROUTERS"
-    is_primary: bool = False                # True if designated primary member of redundancy group
+    is_primary: bool = False  # True if designated primary member of redundancy group
     station_id: Optional[str] = None  # None if global core component
 
 
 @dataclass
 class ServiceHealthResult:
     """Detailed result of a service health evaluation with complete evidence provenance."""
+
     service_id: str
     service_name: str
     tier: ServiceTier
     scope: ServiceScope
     station_id: Optional[str]
     health_index: float  # 0.0 to 1.0
-    status: str          # HEALTHY, DEGRADED, CRITICAL_DOWN, UNKNOWN
+    status: str  # HEALTHY, DEGRADED, CRITICAL_DOWN, UNKNOWN
     is_mandatory_failed: bool
     component_evidence: Dict[str, Dict[str, Any]]
     evaluation_notes: List[str]
-    provenance_timestamp: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    provenance_timestamp: str = field(
+        default_factory=lambda: datetime.now(timezone.utc).isoformat()
+    )
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -105,6 +113,7 @@ class ServiceHealthResult:
 @dataclass
 class BusinessService:
     """Canonical representation of an aviation service within the airline catalog."""
+
     service_id: str
     name: str
     tier: ServiceTier
@@ -152,7 +161,11 @@ class ServiceCatalog:
         return [s for s in self._services.values() if s.tier == tier]
 
     def get_services_by_station(self, station_id: str) -> List[BusinessService]:
-        return [s for s in self._services.values() if s.station_id == station_id or s.scope == ServiceScope.GLOBAL]
+        return [
+            s
+            for s in self._services.values()
+            if s.station_id == station_id or s.scope == ServiceScope.GLOBAL
+        ]
 
     def get_all_services(self) -> List[BusinessService]:
         return list(self._services.values())
@@ -172,7 +185,7 @@ class ServiceCatalog:
                     if parent not in visited:
                         dfs(parent, path + [parent])
                     elif parent in rec_stack:
-                        cycle_path = path[path.index(parent):] + [parent]
+                        cycle_path = path[path.index(parent) :] + [parent]
                         cycles.append(cycle_path)
             rec_stack.remove(current)
 
@@ -216,10 +229,13 @@ class ServiceCatalog:
         redundancy_groups: Dict[str, List[Tuple[ServiceComponentDependency, bool, str, str]]] = {}
 
         for dep in service.dependencies:
-            comp_info = component_states.get(dep.component_id, {
-                "state": "MISSING",
-                "quality": TelemetryQuality.MISSING.value,
-            })
+            comp_info = component_states.get(
+                dep.component_id,
+                {
+                    "state": "MISSING",
+                    "quality": TelemetryQuality.MISSING.value,
+                },
+            )
             state = str(comp_info.get("state", "MISSING")).upper()
             quality = str(comp_info.get("quality", TelemetryQuality.FRESH.value)).upper()
 
@@ -229,7 +245,9 @@ class ServiceCatalog:
                 state_val = 0.0
                 is_up = False
                 has_unknown = True
-                notes.append(f"Component '{dep.component_id}' has REPLAYED telemetry; strictly excluded from live health.")
+                notes.append(
+                    f"Component '{dep.component_id}' has REPLAYED telemetry; strictly excluded from live health."
+                )
             elif quality == TelemetryQuality.STALE.value:
                 state_val = 0.2
                 is_up = False
@@ -271,7 +289,9 @@ class ServiceCatalog:
                 # Check Non-Redundant Mandatory / Critical Dependency Failure
                 if dep.is_mandatory and not is_up:
                     mandatory_failure = True
-                    notes.append(f"CRITICAL DEPENDENCY FAILED: Mandatory component '{dep.component_id}' is {state} ({quality}).")
+                    notes.append(
+                        f"CRITICAL DEPENDENCY FAILED: Mandatory component '{dep.component_id}' is {state} ({quality})."
+                    )
 
             evidence[dep.component_id] = {
                 "observed_state": state,
@@ -296,7 +316,9 @@ class ServiceCatalog:
             primary_member = next((m_dep for m_dep, _, _, _ in members if m_dep.is_primary), None)
             primary_is_up = True
             if primary_member is not None:
-                primary_is_up = any(m_up for m_dep, m_up, _, _ in members if m_dep == primary_member)
+                primary_is_up = any(
+                    m_up for m_dep, m_up, _, _ in members if m_dep == primary_member
+                )
 
             if up_members == 0:
                 # Complete exhaustion of redundancy group -> service critical down
@@ -348,7 +370,9 @@ class ServiceCatalog:
             for parent_id in service.parent_services:
                 parent_h = upstream_service_health.get(parent_id, 1.0)
                 if parent_h < 0.85:
-                    notes.append(f"Upstream service '{parent_id}' degraded (health={parent_h}); propagating to child service.")
+                    notes.append(
+                        f"Upstream service '{parent_id}' degraded (health={parent_h}); propagating to child service."
+                    )
                     base_health = min(base_health, parent_h)
                     if base_health < 0.40:
                         status = "CRITICAL_DOWN"
@@ -357,7 +381,9 @@ class ServiceCatalog:
 
         if has_unknown and status == "HEALTHY":
             status = "DEGRADED"
-            notes.append("Service downgraded to DEGRADED due to unconfirmed / missing component telemetry.")
+            notes.append(
+                "Service downgraded to DEGRADED due to unconfirmed / missing component telemetry."
+            )
 
         return ServiceHealthResult(
             service_id=service.service_id,
@@ -387,7 +413,9 @@ class ServiceCatalog:
         # 2. Second pass: Evaluate dependent child services
         for sid, s in self._services.items():
             if s.parent_services:
-                res = self.evaluate_service_health(sid, component_states, upstream_service_health=health_map)
+                res = self.evaluate_service_health(
+                    sid, component_states, upstream_service_health=health_map
+                )
                 results[sid] = res
                 health_map[sid] = res.health_index
 
@@ -406,268 +434,581 @@ class ServiceCatalog:
     def _seed_kenya_airways_services(self) -> None:
         """Seed canonical aviation services across Tier 1, 2, and 3."""
         # Tier 1 Global Services
-        self.register_service(BusinessService(
-            service_id="SVC-DCS-GLOBAL",
-            name="Departure Control System Core (Amadeus Altea)",
-            tier=ServiceTier.TIER_1_MISSION_CRITICAL,
-            scope=ServiceScope.GLOBAL,
-            description="Core Amadeus DCS host connectivity, check-in, and boarding gateway",
-            dependency_logic=DependencyLogic.MANDATORY_AND,
-            proposed_design_slo=99.95,
-            dependencies=[
-                ServiceComponentDependency("CIR-NBO-01", "CIRCUIT", is_mandatory=True, weight=0.5, is_redundant=False, station_id="JKIA-HUB"),
-                ServiceComponentDependency("CIR-NBO-02", "CIRCUIT", is_mandatory=False, weight=0.3, is_redundant=True, station_id="JKIA-HUB"),
-                ServiceComponentDependency("SW-DC1-01", "SWITCH", is_mandatory=True, weight=0.2, is_redundant=False, station_id="JKIA-HUB"),
-            ],
-        ))
+        self.register_service(
+            BusinessService(
+                service_id="SVC-DCS-GLOBAL",
+                name="Departure Control System Core (Amadeus Altea)",
+                tier=ServiceTier.TIER_1_MISSION_CRITICAL,
+                scope=ServiceScope.GLOBAL,
+                description="Core Amadeus DCS host connectivity, check-in, and boarding gateway",
+                dependency_logic=DependencyLogic.MANDATORY_AND,
+                proposed_design_slo=99.95,
+                dependencies=[
+                    ServiceComponentDependency(
+                        "CIR-NBO-01",
+                        "CIRCUIT",
+                        is_mandatory=True,
+                        weight=0.5,
+                        is_redundant=False,
+                        station_id="JKIA-HUB",
+                    ),
+                    ServiceComponentDependency(
+                        "CIR-NBO-02",
+                        "CIRCUIT",
+                        is_mandatory=False,
+                        weight=0.3,
+                        is_redundant=True,
+                        station_id="JKIA-HUB",
+                    ),
+                    ServiceComponentDependency(
+                        "SW-DC1-01",
+                        "SWITCH",
+                        is_mandatory=True,
+                        weight=0.2,
+                        is_redundant=False,
+                        station_id="JKIA-HUB",
+                    ),
+                ],
+            )
+        )
 
-        self.register_service(BusinessService(
-            service_id="SVC-FLIGHT-OPS",
-            name="Flight Operations & EFB Dispatch",
-            tier=ServiceTier.TIER_1_MISSION_CRITICAL,
-            scope=ServiceScope.GLOBAL,
-            description="Jeppesen FliteDeck, OFP flight plan delivery, and weather/NOTAM feeds",
-            dependency_logic=DependencyLogic.MANDATORY_AND,
-            proposed_design_slo=99.95,
-            dependencies=[
-                ServiceComponentDependency("CIR-NBO-01", "CIRCUIT", is_mandatory=True, weight=0.6, is_redundant=False, station_id="JKIA-HUB"),
-                ServiceComponentDependency("SW-DC1-02", "SWITCH", is_mandatory=True, weight=0.4, is_redundant=False, station_id="JKIA-HUB"),
-            ],
-        ))
+        self.register_service(
+            BusinessService(
+                service_id="SVC-FLIGHT-OPS",
+                name="Flight Operations & EFB Dispatch",
+                tier=ServiceTier.TIER_1_MISSION_CRITICAL,
+                scope=ServiceScope.GLOBAL,
+                description="Jeppesen FliteDeck, OFP flight plan delivery, and weather/NOTAM feeds",
+                dependency_logic=DependencyLogic.MANDATORY_AND,
+                proposed_design_slo=99.95,
+                dependencies=[
+                    ServiceComponentDependency(
+                        "CIR-NBO-01",
+                        "CIRCUIT",
+                        is_mandatory=True,
+                        weight=0.6,
+                        is_redundant=False,
+                        station_id="JKIA-HUB",
+                    ),
+                    ServiceComponentDependency(
+                        "SW-DC1-02",
+                        "SWITCH",
+                        is_mandatory=True,
+                        weight=0.4,
+                        is_redundant=False,
+                        station_id="JKIA-HUB",
+                    ),
+                ],
+            )
+        )
 
-        self.register_service(BusinessService(
-            service_id="SVC-RAMP-VOICE",
-            name="Air-to-Ground & Ramp Operations Telephony",
-            tier=ServiceTier.TIER_1_MISSION_CRITICAL,
-            scope=ServiceScope.GLOBAL,
-            description="Avaya Session Manager, SBCE SIP signaling, and Flight Dispatcher ACD extensions",
-            dependency_logic=DependencyLogic.MANDATORY_AND,
-            proposed_design_slo=99.95,
-            dependencies=[
-                ServiceComponentDependency("AVAYA-SM-01", "SERVER", is_mandatory=True, weight=0.4, is_redundant=False, station_id="JKIA-HUB"),
-                ServiceComponentDependency("AVAYA-SBCE-01", "SBCE", is_mandatory=True, weight=0.3, is_redundant=False, station_id="JKIA-HUB"),
-                ServiceComponentDependency("CIR-NBO-01", "CIRCUIT", is_mandatory=False, weight=0.3, is_redundant=True, station_id="JKIA-HUB"),
-            ],
-        ))
+        self.register_service(
+            BusinessService(
+                service_id="SVC-RAMP-VOICE",
+                name="Air-to-Ground & Ramp Operations Telephony",
+                tier=ServiceTier.TIER_1_MISSION_CRITICAL,
+                scope=ServiceScope.GLOBAL,
+                description="Avaya Session Manager, SBCE SIP signaling, and Flight Dispatcher ACD extensions",
+                dependency_logic=DependencyLogic.MANDATORY_AND,
+                proposed_design_slo=99.95,
+                dependencies=[
+                    ServiceComponentDependency(
+                        "AVAYA-SM-01",
+                        "SERVER",
+                        is_mandatory=True,
+                        weight=0.4,
+                        is_redundant=False,
+                        station_id="JKIA-HUB",
+                    ),
+                    ServiceComponentDependency(
+                        "AVAYA-SBCE-01",
+                        "SBCE",
+                        is_mandatory=True,
+                        weight=0.3,
+                        is_redundant=False,
+                        station_id="JKIA-HUB",
+                    ),
+                    ServiceComponentDependency(
+                        "CIR-NBO-01",
+                        "CIRCUIT",
+                        is_mandatory=False,
+                        weight=0.3,
+                        is_redundant=True,
+                        station_id="JKIA-HUB",
+                    ),
+                ],
+            )
+        )
 
         # Tier 1 Station-Local Services (Mombasa, Heathrow)
-        self.register_service(BusinessService(
-            service_id="SVC-DCS-MBA",
-            name="Mombasa Check-In & Gate Boarding (DCS Local)",
-            tier=ServiceTier.TIER_1_MISSION_CRITICAL,
-            scope=ServiceScope.STATION_LOCAL,
-            station_id="MBA-STATION",
-            description="Passenger check-in desks and boarding gate scanners at Moi International Airport",
-            parent_services=["SVC-DCS-GLOBAL"],
-            dependency_logic=DependencyLogic.MANDATORY_AND,
-            proposed_design_slo=99.95,
-            dependencies=[
-                ServiceComponentDependency("CIR-MBA-01", "CIRCUIT", is_mandatory=False, weight=0.6, is_redundant=True, redundancy_group="MBA_WAN_CIRCUITS", is_primary=True, station_id="MBA-STATION"),
-                ServiceComponentDependency("CIR-MBA-02", "CIRCUIT", is_mandatory=False, weight=0.3, is_redundant=True, redundancy_group="MBA_WAN_CIRCUITS", is_primary=False, station_id="MBA-STATION"),
-                ServiceComponentDependency("SW-MBA-01", "SWITCH", is_mandatory=True, weight=0.1, is_redundant=False, station_id="MBA-STATION"),
-            ],
-        ))
+        self.register_service(
+            BusinessService(
+                service_id="SVC-DCS-MBA",
+                name="Mombasa Check-In & Gate Boarding (DCS Local)",
+                tier=ServiceTier.TIER_1_MISSION_CRITICAL,
+                scope=ServiceScope.STATION_LOCAL,
+                station_id="MBA-STATION",
+                description="Passenger check-in desks and boarding gate scanners at Moi International Airport",
+                parent_services=["SVC-DCS-GLOBAL"],
+                dependency_logic=DependencyLogic.MANDATORY_AND,
+                proposed_design_slo=99.95,
+                dependencies=[
+                    ServiceComponentDependency(
+                        "CIR-MBA-01",
+                        "CIRCUIT",
+                        is_mandatory=False,
+                        weight=0.6,
+                        is_redundant=True,
+                        redundancy_group="MBA_WAN_CIRCUITS",
+                        is_primary=True,
+                        station_id="MBA-STATION",
+                    ),
+                    ServiceComponentDependency(
+                        "CIR-MBA-02",
+                        "CIRCUIT",
+                        is_mandatory=False,
+                        weight=0.3,
+                        is_redundant=True,
+                        redundancy_group="MBA_WAN_CIRCUITS",
+                        is_primary=False,
+                        station_id="MBA-STATION",
+                    ),
+                    ServiceComponentDependency(
+                        "SW-MBA-01",
+                        "SWITCH",
+                        is_mandatory=True,
+                        weight=0.1,
+                        is_redundant=False,
+                        station_id="MBA-STATION",
+                    ),
+                ],
+            )
+        )
 
-        self.register_service(BusinessService(
-            service_id="SVC-DCS-LHR",
-            name="London Heathrow T4 Check-In & Boarding",
-            tier=ServiceTier.TIER_1_MISSION_CRITICAL,
-            scope=ServiceScope.STATION_LOCAL,
-            station_id="LHR-STATION",
-            description="Passenger check-in desks and SkyTeam bag-drop at Heathrow Terminal 4",
-            parent_services=["SVC-DCS-GLOBAL"],
-            dependency_logic=DependencyLogic.MANDATORY_AND,
-            proposed_design_slo=99.95,
-            dependencies=[
-                ServiceComponentDependency("CIR-LHR-01", "CIRCUIT", is_mandatory=False, weight=0.6, is_redundant=True, redundancy_group="LHR_WAN_CIRCUITS", is_primary=True, station_id="LHR-STATION"),
-                ServiceComponentDependency("CIR-LHR-02", "CIRCUIT", is_mandatory=False, weight=0.4, is_redundant=True, redundancy_group="LHR_WAN_CIRCUITS", is_primary=False, station_id="LHR-STATION"),
-            ],
-        ))
+        self.register_service(
+            BusinessService(
+                service_id="SVC-DCS-LHR",
+                name="London Heathrow T4 Check-In & Boarding",
+                tier=ServiceTier.TIER_1_MISSION_CRITICAL,
+                scope=ServiceScope.STATION_LOCAL,
+                station_id="LHR-STATION",
+                description="Passenger check-in desks and SkyTeam bag-drop at Heathrow Terminal 4",
+                parent_services=["SVC-DCS-GLOBAL"],
+                dependency_logic=DependencyLogic.MANDATORY_AND,
+                proposed_design_slo=99.95,
+                dependencies=[
+                    ServiceComponentDependency(
+                        "CIR-LHR-01",
+                        "CIRCUIT",
+                        is_mandatory=False,
+                        weight=0.6,
+                        is_redundant=True,
+                        redundancy_group="LHR_WAN_CIRCUITS",
+                        is_primary=True,
+                        station_id="LHR-STATION",
+                    ),
+                    ServiceComponentDependency(
+                        "CIR-LHR-02",
+                        "CIRCUIT",
+                        is_mandatory=False,
+                        weight=0.4,
+                        is_redundant=True,
+                        redundancy_group="LHR_WAN_CIRCUITS",
+                        is_primary=False,
+                        station_id="LHR-STATION",
+                    ),
+                ],
+            )
+        )
 
         # Tier 2 Business-Critical Services
-        self.register_service(BusinessService(
-            service_id="SVC-BHS-GLOBAL",
-            name="Baggage Handling & Sortation (SITA BagManager)",
-            tier=ServiceTier.TIER_2_BUSINESS_CRITICAL,
-            scope=ServiceScope.GLOBAL,
-            description="SITA BagManager, WorldTracer lost luggage interface, and terminal sortation",
-            dependency_logic=DependencyLogic.MANDATORY_AND,
-            proposed_design_slo=99.50,
-            dependencies=[
-                ServiceComponentDependency("CIR-NBO-01", "CIRCUIT", is_mandatory=True, weight=0.5, is_redundant=False, station_id="JKIA-HUB"),
-                ServiceComponentDependency("SW-DC2-01", "SWITCH", is_mandatory=True, weight=0.5, is_redundant=False, station_id="JKIA-HUB"),
-            ],
-        ))
+        self.register_service(
+            BusinessService(
+                service_id="SVC-BHS-GLOBAL",
+                name="Baggage Handling & Sortation (SITA BagManager)",
+                tier=ServiceTier.TIER_2_BUSINESS_CRITICAL,
+                scope=ServiceScope.GLOBAL,
+                description="SITA BagManager, WorldTracer lost luggage interface, and terminal sortation",
+                dependency_logic=DependencyLogic.MANDATORY_AND,
+                proposed_design_slo=99.50,
+                dependencies=[
+                    ServiceComponentDependency(
+                        "CIR-NBO-01",
+                        "CIRCUIT",
+                        is_mandatory=True,
+                        weight=0.5,
+                        is_redundant=False,
+                        station_id="JKIA-HUB",
+                    ),
+                    ServiceComponentDependency(
+                        "SW-DC2-01",
+                        "SWITCH",
+                        is_mandatory=True,
+                        weight=0.5,
+                        is_redundant=False,
+                        station_id="JKIA-HUB",
+                    ),
+                ],
+            )
+        )
 
-        self.register_service(BusinessService(
-            service_id="SVC-CARGO-LOGISTICS",
-            name="Cargo Logistics Management (CargoSpot)",
-            tier=ServiceTier.TIER_2_BUSINESS_CRITICAL,
-            scope=ServiceScope.GLOBAL,
-            description="CargoSpot airway bill tracking, customs EDI links, and cargo warehouse scales",
-            dependency_logic=DependencyLogic.MANDATORY_AND,
-            proposed_design_slo=99.50,
-            dependencies=[
-                ServiceComponentDependency("CIR-NBO-03", "CIRCUIT", is_mandatory=True, weight=0.5, is_redundant=False, station_id="JKIA-HUB"),
-                ServiceComponentDependency("SW-CRG-01", "SWITCH", is_mandatory=True, weight=0.5, is_redundant=False, station_id="JKIA-HUB"),
-            ],
-        ))
+        self.register_service(
+            BusinessService(
+                service_id="SVC-CARGO-LOGISTICS",
+                name="Cargo Logistics Management (CargoSpot)",
+                tier=ServiceTier.TIER_2_BUSINESS_CRITICAL,
+                scope=ServiceScope.GLOBAL,
+                description="CargoSpot airway bill tracking, customs EDI links, and cargo warehouse scales",
+                dependency_logic=DependencyLogic.MANDATORY_AND,
+                proposed_design_slo=99.50,
+                dependencies=[
+                    ServiceComponentDependency(
+                        "CIR-NBO-03",
+                        "CIRCUIT",
+                        is_mandatory=True,
+                        weight=0.5,
+                        is_redundant=False,
+                        station_id="JKIA-HUB",
+                    ),
+                    ServiceComponentDependency(
+                        "SW-CRG-01",
+                        "SWITCH",
+                        is_mandatory=True,
+                        weight=0.5,
+                        is_redundant=False,
+                        station_id="JKIA-HUB",
+                    ),
+                ],
+            )
+        )
 
         # Tier 3 Corporate Services
-        self.register_service(BusinessService(
-            service_id="SVC-CORP-ERP",
-            name="Corporate ERP & Crew Payroll",
-            tier=ServiceTier.TIER_3_CORPORATE,
-            scope=ServiceScope.GLOBAL,
-            description="SAP/Oracle ERP back-office systems and crew scheduling administration",
-            dependency_logic=DependencyLogic.WEIGHTED,
-            proposed_design_slo=99.00,
-            dependencies=[
-                ServiceComponentDependency("SW-DC1-01", "SWITCH", is_mandatory=True, weight=1.0, is_redundant=False, station_id="JKIA-HUB"),
-            ],
-        ))
+        self.register_service(
+            BusinessService(
+                service_id="SVC-CORP-ERP",
+                name="Corporate ERP & Crew Payroll",
+                tier=ServiceTier.TIER_3_CORPORATE,
+                scope=ServiceScope.GLOBAL,
+                description="SAP/Oracle ERP back-office systems and crew scheduling administration",
+                dependency_logic=DependencyLogic.WEIGHTED,
+                proposed_design_slo=99.00,
+                dependencies=[
+                    ServiceComponentDependency(
+                        "SW-DC1-01",
+                        "SWITCH",
+                        is_mandatory=True,
+                        weight=1.0,
+                        is_redundant=False,
+                        station_id="JKIA-HUB",
+                    ),
+                ],
+            )
+        )
 
         # =====================================================================
         # Phase 13.12: Kenya Airways Enterprise Network & Communications Services
         # =====================================================================
-        self.register_service(BusinessService(
-            service_id="SVC-ENTERPRISE-NETWORK",
-            name="Kenya Airways Enterprise Network Core",
-            tier=ServiceTier.TIER_1_MISSION_CRITICAL,
-            scope=ServiceScope.GLOBAL,
-            description="Pride Centre campus core, JKIA terminal LAN, and Data Centre spine/leaf fabric",
-            dependency_logic=DependencyLogic.QUORUM,
-            quorum_count=1,
-            proposed_design_slo=99.99,
-            dependencies=[
-                ServiceComponentDependency("jkia-core-sw01", "SWITCH", is_mandatory=False, weight=0.5, is_redundant=True, redundancy_group="CORE_SWITCHES", is_primary=True, station_id="JKIA-HUB"),
-                ServiceComponentDependency("jkia-core-sw02", "SWITCH", is_mandatory=False, weight=0.5, is_redundant=True, redundancy_group="CORE_SWITCHES", is_primary=False, station_id="JKIA-HUB"),
-            ],
-        ))
+        self.register_service(
+            BusinessService(
+                service_id="SVC-ENTERPRISE-NETWORK",
+                name="Kenya Airways Enterprise Network Core",
+                tier=ServiceTier.TIER_1_MISSION_CRITICAL,
+                scope=ServiceScope.GLOBAL,
+                description="Pride Centre campus core, JKIA terminal LAN, and Data Centre spine/leaf fabric",
+                dependency_logic=DependencyLogic.QUORUM,
+                quorum_count=1,
+                proposed_design_slo=99.99,
+                dependencies=[
+                    ServiceComponentDependency(
+                        "jkia-core-sw01",
+                        "SWITCH",
+                        is_mandatory=False,
+                        weight=0.5,
+                        is_redundant=True,
+                        redundancy_group="CORE_SWITCHES",
+                        is_primary=True,
+                        station_id="JKIA-HUB",
+                    ),
+                    ServiceComponentDependency(
+                        "jkia-core-sw02",
+                        "SWITCH",
+                        is_mandatory=False,
+                        weight=0.5,
+                        is_redundant=True,
+                        redundancy_group="CORE_SWITCHES",
+                        is_primary=False,
+                        station_id="JKIA-HUB",
+                    ),
+                ],
+            )
+        )
 
-        self.register_service(BusinessService(
-            service_id="SVC-WAN-CONNECTIVITY",
-            name="WAN & Regional Outstation Connectivity",
-            tier=ServiceTier.TIER_1_MISSION_CRITICAL,
-            scope=ServiceScope.GLOBAL,
-            description="Multi-carrier MPLS and DIA connecting Pride DC with domestic, regional, and international outstations",
-            dependency_logic=DependencyLogic.QUORUM,
-            quorum_count=1,
-            proposed_design_slo=99.95,
-            parent_services=["SVC-ENTERPRISE-NETWORK"],
-            dependencies=[
-                ServiceComponentDependency("CIR-MPLS-SAFARICOM-01", "CIRCUIT", is_mandatory=False, weight=0.5, is_redundant=True, redundancy_group="WAN_CORE_CIRCUITS", is_primary=True, station_id="JKIA-HUB"),
-                ServiceComponentDependency("CIR-MPLS-TELKOM-01", "CIRCUIT", is_mandatory=False, weight=0.5, is_redundant=True, redundancy_group="WAN_CORE_CIRCUITS", is_primary=False, station_id="JKIA-HUB"),
-            ],
-        ))
+        self.register_service(
+            BusinessService(
+                service_id="SVC-WAN-CONNECTIVITY",
+                name="WAN & Regional Outstation Connectivity",
+                tier=ServiceTier.TIER_1_MISSION_CRITICAL,
+                scope=ServiceScope.GLOBAL,
+                description="Multi-carrier MPLS and DIA connecting Pride DC with domestic, regional, and international outstations",
+                dependency_logic=DependencyLogic.QUORUM,
+                quorum_count=1,
+                proposed_design_slo=99.95,
+                parent_services=["SVC-ENTERPRISE-NETWORK"],
+                dependencies=[
+                    ServiceComponentDependency(
+                        "CIR-MPLS-SAFARICOM-01",
+                        "CIRCUIT",
+                        is_mandatory=False,
+                        weight=0.5,
+                        is_redundant=True,
+                        redundancy_group="WAN_CORE_CIRCUITS",
+                        is_primary=True,
+                        station_id="JKIA-HUB",
+                    ),
+                    ServiceComponentDependency(
+                        "CIR-MPLS-TELKOM-01",
+                        "CIRCUIT",
+                        is_mandatory=False,
+                        weight=0.5,
+                        is_redundant=True,
+                        redundancy_group="WAN_CORE_CIRCUITS",
+                        is_primary=False,
+                        station_id="JKIA-HUB",
+                    ),
+                ],
+            )
+        )
 
-        self.register_service(BusinessService(
-            service_id="SVC-SIP-CARRIER",
-            name="Carrier Ingress & SIP Trunking",
-            tier=ServiceTier.TIER_1_MISSION_CRITICAL,
-            scope=ServiceScope.GLOBAL,
-            description="Redundant Session Border Controller (SBCE) cluster and upstream carrier SIP trunking",
-            dependency_logic=DependencyLogic.QUORUM,
-            quorum_count=1,
-            proposed_design_slo=99.99,
-            parent_services=["SVC-ENTERPRISE-NETWORK"],
-            dependencies=[
-                ServiceComponentDependency("avaya-sbce-01", "SBCE", is_mandatory=False, weight=0.5, is_redundant=True, redundancy_group="SBCE_HA_CLUSTER", is_primary=True, station_id="JKIA-HUB"),
-                ServiceComponentDependency("avaya-sbce-02", "SBCE", is_mandatory=False, weight=0.5, is_redundant=True, redundancy_group="SBCE_HA_CLUSTER", is_primary=False, station_id="JKIA-HUB"),
-            ],
-        ))
+        self.register_service(
+            BusinessService(
+                service_id="SVC-SIP-CARRIER",
+                name="Carrier Ingress & SIP Trunking",
+                tier=ServiceTier.TIER_1_MISSION_CRITICAL,
+                scope=ServiceScope.GLOBAL,
+                description="Redundant Session Border Controller (SBCE) cluster and upstream carrier SIP trunking",
+                dependency_logic=DependencyLogic.QUORUM,
+                quorum_count=1,
+                proposed_design_slo=99.99,
+                parent_services=["SVC-ENTERPRISE-NETWORK"],
+                dependencies=[
+                    ServiceComponentDependency(
+                        "avaya-sbce-01",
+                        "SBCE",
+                        is_mandatory=False,
+                        weight=0.5,
+                        is_redundant=True,
+                        redundancy_group="SBCE_HA_CLUSTER",
+                        is_primary=True,
+                        station_id="JKIA-HUB",
+                    ),
+                    ServiceComponentDependency(
+                        "avaya-sbce-02",
+                        "SBCE",
+                        is_mandatory=False,
+                        weight=0.5,
+                        is_redundant=True,
+                        redundancy_group="SBCE_HA_CLUSTER",
+                        is_primary=False,
+                        station_id="JKIA-HUB",
+                    ),
+                ],
+            )
+        )
 
-        self.register_service(BusinessService(
-            service_id="SVC-CORP-TELEPHONY",
-            name="Corporate Telephony Core (Avaya Aura)",
-            tier=ServiceTier.TIER_1_MISSION_CRITICAL,
-            scope=ServiceScope.GLOBAL,
-            description="Avaya Communication Manager, Session Manager duplex, and G450 Media Gateways",
-            dependency_logic=DependencyLogic.QUORUM,
-            quorum_count=1,
-            proposed_design_slo=99.95,
-            parent_services=["SVC-ENTERPRISE-NETWORK", "SVC-SIP-CARRIER"],
-            dependencies=[
-                ServiceComponentDependency("avaya-cm-01", "SERVER", is_mandatory=False, weight=0.3, is_redundant=True, redundancy_group="CM_DUPLEX", is_primary=True, station_id="JKIA-HUB"),
-                ServiceComponentDependency("avaya-cm-02", "SERVER", is_mandatory=False, weight=0.3, is_redundant=True, redundancy_group="CM_DUPLEX", is_primary=False, station_id="JKIA-HUB"),
-                ServiceComponentDependency("avaya-sm-01", "SERVER", is_mandatory=False, weight=0.2, is_redundant=True, redundancy_group="SM_DUPLEX", is_primary=True, station_id="JKIA-HUB"),
-                ServiceComponentDependency("avaya-sm-02", "SERVER", is_mandatory=False, weight=0.2, is_redundant=True, redundancy_group="SM_DUPLEX", is_primary=False, station_id="JKIA-HUB"),
-            ],
-        ))
+        self.register_service(
+            BusinessService(
+                service_id="SVC-CORP-TELEPHONY",
+                name="Corporate Telephony Core (Avaya Aura)",
+                tier=ServiceTier.TIER_1_MISSION_CRITICAL,
+                scope=ServiceScope.GLOBAL,
+                description="Avaya Communication Manager, Session Manager duplex, and G450 Media Gateways",
+                dependency_logic=DependencyLogic.QUORUM,
+                quorum_count=1,
+                proposed_design_slo=99.95,
+                parent_services=["SVC-ENTERPRISE-NETWORK", "SVC-SIP-CARRIER"],
+                dependencies=[
+                    ServiceComponentDependency(
+                        "avaya-cm-01",
+                        "SERVER",
+                        is_mandatory=False,
+                        weight=0.3,
+                        is_redundant=True,
+                        redundancy_group="CM_DUPLEX",
+                        is_primary=True,
+                        station_id="JKIA-HUB",
+                    ),
+                    ServiceComponentDependency(
+                        "avaya-cm-02",
+                        "SERVER",
+                        is_mandatory=False,
+                        weight=0.3,
+                        is_redundant=True,
+                        redundancy_group="CM_DUPLEX",
+                        is_primary=False,
+                        station_id="JKIA-HUB",
+                    ),
+                    ServiceComponentDependency(
+                        "avaya-sm-01",
+                        "SERVER",
+                        is_mandatory=False,
+                        weight=0.2,
+                        is_redundant=True,
+                        redundancy_group="SM_DUPLEX",
+                        is_primary=True,
+                        station_id="JKIA-HUB",
+                    ),
+                    ServiceComponentDependency(
+                        "avaya-sm-02",
+                        "SERVER",
+                        is_mandatory=False,
+                        weight=0.2,
+                        is_redundant=True,
+                        redundancy_group="SM_DUPLEX",
+                        is_primary=False,
+                        station_id="JKIA-HUB",
+                    ),
+                ],
+            )
+        )
 
-        self.register_service(BusinessService(
-            service_id="SVC-CONTACT-CENTER-INBOUND",
-            name="Inbound Customer Contact Center (Elite ACD)",
-            tier=ServiceTier.TIER_1_MISSION_CRITICAL,
-            scope=ServiceScope.GLOBAL,
-            description="Passenger customer care queues, flight reservation desk, and platinum loyalty ACD lines",
-            dependency_logic=DependencyLogic.MANDATORY_AND,
-            proposed_design_slo=99.90,
-            parent_services=["SVC-CORP-TELEPHONY", "SVC-SIP-CARRIER"],
-            dependencies=[
-                ServiceComponentDependency("avaya-g450-01", "GATEWAY", is_mandatory=False, weight=0.5, is_redundant=True, redundancy_group="ACD_MEDIA_GATEWAYS", is_primary=True, station_id="JKIA-HUB"),
-                ServiceComponentDependency("avaya-g450-02", "GATEWAY", is_mandatory=False, weight=0.5, is_redundant=True, redundancy_group="ACD_MEDIA_GATEWAYS", is_primary=False, station_id="JKIA-HUB"),
-            ],
-        ))
+        self.register_service(
+            BusinessService(
+                service_id="SVC-CONTACT-CENTER-INBOUND",
+                name="Inbound Customer Contact Center (Elite ACD)",
+                tier=ServiceTier.TIER_1_MISSION_CRITICAL,
+                scope=ServiceScope.GLOBAL,
+                description="Passenger customer care queues, flight reservation desk, and platinum loyalty ACD lines",
+                dependency_logic=DependencyLogic.MANDATORY_AND,
+                proposed_design_slo=99.90,
+                parent_services=["SVC-CORP-TELEPHONY", "SVC-SIP-CARRIER"],
+                dependencies=[
+                    ServiceComponentDependency(
+                        "avaya-g450-01",
+                        "GATEWAY",
+                        is_mandatory=False,
+                        weight=0.5,
+                        is_redundant=True,
+                        redundancy_group="ACD_MEDIA_GATEWAYS",
+                        is_primary=True,
+                        station_id="JKIA-HUB",
+                    ),
+                    ServiceComponentDependency(
+                        "avaya-g450-02",
+                        "GATEWAY",
+                        is_mandatory=False,
+                        weight=0.5,
+                        is_redundant=True,
+                        redundancy_group="ACD_MEDIA_GATEWAYS",
+                        is_primary=False,
+                        station_id="JKIA-HUB",
+                    ),
+                ],
+            )
+        )
 
-        self.register_service(BusinessService(
-            service_id="SVC-CONTACT-CENTER-OUTBOUND",
-            name="Outbound Contact Center & Automated Dialling",
-            tier=ServiceTier.TIER_2_BUSINESS_CRITICAL,
-            scope=ServiceScope.GLOBAL,
-            description="Flight reschedule notifications, ticket confirmation diallers, and agent blended campaigns",
-            dependency_logic=DependencyLogic.MANDATORY_AND,
-            proposed_design_slo=99.50,
-            parent_services=["SVC-CORP-TELEPHONY", "SVC-SIP-CARRIER"],
-            dependencies=[
-                ServiceComponentDependency("avaya-sm-01", "SERVER", is_mandatory=True, weight=0.5, is_redundant=False, station_id="JKIA-HUB"),
-                ServiceComponentDependency("avaya-g450-01", "GATEWAY", is_mandatory=True, weight=0.5, is_redundant=False, station_id="JKIA-HUB"),
-            ],
-        ))
+        self.register_service(
+            BusinessService(
+                service_id="SVC-CONTACT-CENTER-OUTBOUND",
+                name="Outbound Contact Center & Automated Dialling",
+                tier=ServiceTier.TIER_2_BUSINESS_CRITICAL,
+                scope=ServiceScope.GLOBAL,
+                description="Flight reschedule notifications, ticket confirmation diallers, and agent blended campaigns",
+                dependency_logic=DependencyLogic.MANDATORY_AND,
+                proposed_design_slo=99.50,
+                parent_services=["SVC-CORP-TELEPHONY", "SVC-SIP-CARRIER"],
+                dependencies=[
+                    ServiceComponentDependency(
+                        "avaya-sm-01",
+                        "SERVER",
+                        is_mandatory=True,
+                        weight=0.5,
+                        is_redundant=False,
+                        station_id="JKIA-HUB",
+                    ),
+                    ServiceComponentDependency(
+                        "avaya-g450-01",
+                        "GATEWAY",
+                        is_mandatory=True,
+                        weight=0.5,
+                        is_redundant=False,
+                        station_id="JKIA-HUB",
+                    ),
+                ],
+            )
+        )
 
-        self.register_service(BusinessService(
-            service_id="SVC-IVR-SELFSERVICE",
-            name="Interactive Voice Response (Experience Portal)",
-            tier=ServiceTier.TIER_2_BUSINESS_CRITICAL,
-            scope=ServiceScope.GLOBAL,
-            description="Avaya Experience Portal automated speech self-service, flight status IVR, and booking lookups",
-            dependency_logic=DependencyLogic.MANDATORY_AND,
-            proposed_design_slo=99.80,
-            parent_services=["SVC-CORP-TELEPHONY"],
-            dependencies=[
-                ServiceComponentDependency("avaya-sm-01", "SERVER", is_mandatory=True, weight=0.5, is_redundant=False, station_id="JKIA-HUB"),
-                ServiceComponentDependency("avaya-g450-01", "GATEWAY", is_mandatory=True, weight=0.5, is_redundant=False, station_id="JKIA-HUB"),
-            ],
-        ))
+        self.register_service(
+            BusinessService(
+                service_id="SVC-IVR-SELFSERVICE",
+                name="Interactive Voice Response (Experience Portal)",
+                tier=ServiceTier.TIER_2_BUSINESS_CRITICAL,
+                scope=ServiceScope.GLOBAL,
+                description="Avaya Experience Portal automated speech self-service, flight status IVR, and booking lookups",
+                dependency_logic=DependencyLogic.MANDATORY_AND,
+                proposed_design_slo=99.80,
+                parent_services=["SVC-CORP-TELEPHONY"],
+                dependencies=[
+                    ServiceComponentDependency(
+                        "avaya-sm-01",
+                        "SERVER",
+                        is_mandatory=True,
+                        weight=0.5,
+                        is_redundant=False,
+                        station_id="JKIA-HUB",
+                    ),
+                    ServiceComponentDependency(
+                        "avaya-g450-01",
+                        "GATEWAY",
+                        is_mandatory=True,
+                        weight=0.5,
+                        is_redundant=False,
+                        station_id="JKIA-HUB",
+                    ),
+                ],
+            )
+        )
 
-        self.register_service(BusinessService(
-            service_id="SVC-COMPLIANCE-RECORDING",
-            name="Call Recording & Compliance (Verint WFO / CMS)",
-            tier=ServiceTier.TIER_2_BUSINESS_CRITICAL,
-            scope=ServiceScope.GLOBAL,
-            description="Verint WFO regulatory call recording, PCI-DSS compliance mute/unmute, and CMS operational reporting",
-            dependency_logic=DependencyLogic.MANDATORY_AND,
-            proposed_design_slo=99.80,
-            parent_services=["SVC-CORP-TELEPHONY"],
-            dependencies=[
-                ServiceComponentDependency("avaya-cms-01", "SERVER", is_mandatory=True, weight=1.0, is_redundant=False, station_id="JKIA-HUB"),
-            ],
-        ))
+        self.register_service(
+            BusinessService(
+                service_id="SVC-COMPLIANCE-RECORDING",
+                name="Call Recording & Compliance (Verint WFO / CMS)",
+                tier=ServiceTier.TIER_2_BUSINESS_CRITICAL,
+                scope=ServiceScope.GLOBAL,
+                description="Verint WFO regulatory call recording, PCI-DSS compliance mute/unmute, and CMS operational reporting",
+                dependency_logic=DependencyLogic.MANDATORY_AND,
+                proposed_design_slo=99.80,
+                parent_services=["SVC-CORP-TELEPHONY"],
+                dependencies=[
+                    ServiceComponentDependency(
+                        "avaya-cms-01",
+                        "SERVER",
+                        is_mandatory=True,
+                        weight=1.0,
+                        is_redundant=False,
+                        station_id="JKIA-HUB",
+                    ),
+                ],
+            )
+        )
 
 
 @dataclass
 class SLOSpecification:
     """Proposed internal SLO design targets and evaluation windows."""
+
     service_id: str
-    target_slo_percent: float = 99.95      # Proposed internal SLO target (NOT confirmed contractual SLA)
-    contractual_sla_percent: float = 99.90 # Contractual design baseline
-    measurement_window_days: int = 30      # Evaluation window
+    target_slo_percent: float = (
+        99.95  # Proposed internal SLO target (NOT confirmed contractual SLA)
+    )
+    contractual_sla_percent: float = 99.90  # Contractual design baseline
+    measurement_window_days: int = 30  # Evaluation window
     scheduled_maintenance_minutes: float = 0.0
 
 
 @dataclass
 class MultiDimensionalSLIResult:
     """Multi-dimensional Service Level Indicator result."""
+
     service_id: str
     # 1. Availability SLI: Proportion of eligible operational intervals meeting availability definition
     availability_sli: float
@@ -729,7 +1070,7 @@ SLIResult = MultiDimensionalSLIResult
 
 class SLIEvaluationEngine:
     """Decoupled SLI measurement and Error Budget evaluation engine.
-    
+
     Measures Availability, Performance, Quality, and Coverage independently.
     Tracks missing/stale telemetry as UNKNOWN rather than dropping from denominator.
     """
@@ -756,15 +1097,17 @@ class SLIEvaluationEngine:
         """Record an observed operational interval for a service."""
         if service_id not in self._observations:
             self._observations[service_id] = []
-        self._observations[service_id].append({
-            "duration": duration_minutes,
-            "health": health_index,
-            "is_available": is_available,
-            "is_performance_met": is_performance_met,
-            "is_unknown": is_unknown,
-            "in_maintenance": in_maintenance,
-            "timestamp": datetime.now(timezone.utc).isoformat(),
-        })
+        self._observations[service_id].append(
+            {
+                "duration": duration_minutes,
+                "health": health_index,
+                "is_available": is_available,
+                "is_performance_met": is_performance_met,
+                "is_unknown": is_unknown,
+                "in_maintenance": in_maintenance,
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+            }
+        )
 
     def evaluate_sli(self, service_id: str) -> MultiDimensionalSLIResult:
         """Calculate multi-dimensional SLI and Error Budget for a specific service."""
@@ -772,15 +1115,43 @@ class SLIEvaluationEngine:
         records = self._observations.get(service_id, [])
 
         total_measured = sum(r["duration"] for r in records)
-        maintenance = sum(r["duration"] for r in records if r["in_maintenance"]) + spec.scheduled_maintenance_minutes
+        maintenance = (
+            sum(r["duration"] for r in records if r["in_maintenance"])
+            + spec.scheduled_maintenance_minutes
+        )
 
-        good_minutes = sum(r["duration"] for r in records if not r["in_maintenance"] and not r["is_unknown"] and r["health"] >= 0.85)
-        degraded_minutes = sum(r["duration"] for r in records if not r["in_maintenance"] and not r["is_unknown"] and 0.40 <= r["health"] < 0.85)
-        outage_minutes = sum(r["duration"] for r in records if not r["in_maintenance"] and not r["is_unknown"] and r["health"] < 0.40)
-        unknown_minutes = sum(r["duration"] for r in records if not r["in_maintenance"] and r["is_unknown"])
+        good_minutes = sum(
+            r["duration"]
+            for r in records
+            if not r["in_maintenance"] and not r["is_unknown"] and r["health"] >= 0.85
+        )
+        degraded_minutes = sum(
+            r["duration"]
+            for r in records
+            if not r["in_maintenance"] and not r["is_unknown"] and 0.40 <= r["health"] < 0.85
+        )
+        outage_minutes = sum(
+            r["duration"]
+            for r in records
+            if not r["in_maintenance"] and not r["is_unknown"] and r["health"] < 0.40
+        )
+        unknown_minutes = sum(
+            r["duration"] for r in records if not r["in_maintenance"] and r["is_unknown"]
+        )
 
-        perf_good_minutes = sum(r["duration"] for r in records if not r["in_maintenance"] and not r["is_unknown"] and r["is_performance_met"])
-        avail_good_minutes = sum(r["duration"] for r in records if not r["in_maintenance"] and not r["is_unknown"] and r["is_available"] and r["health"] >= 0.40)
+        perf_good_minutes = sum(
+            r["duration"]
+            for r in records
+            if not r["in_maintenance"] and not r["is_unknown"] and r["is_performance_met"]
+        )
+        avail_good_minutes = sum(
+            r["duration"]
+            for r in records
+            if not r["in_maintenance"]
+            and not r["is_unknown"]
+            and r["is_available"]
+            and r["health"] >= 0.40
+        )
 
         # Total valid operational minutes includes trustworthy and unknown (missing/stale) intervals.
         # Missing or stale telemetry must NOT silently disappear from the denominator!
@@ -793,11 +1164,17 @@ class SLIEvaluationEngine:
         perf_sli = (perf_good_minutes / valid_minutes * 100.0) if valid_minutes > 0 else 0.0
 
         # 3. Quality SLI: Weighted quality index (Good + 0.5 * Degraded)
-        quality_sli = ((good_minutes + 0.5 * degraded_minutes) / valid_minutes * 100.0) if valid_minutes > 0 else 0.0
+        quality_sli = (
+            ((good_minutes + 0.5 * degraded_minutes) / valid_minutes * 100.0)
+            if valid_minutes > 0
+            else 0.0
+        )
 
         # 4. Coverage: Trustworthy measurements vs Total expected operational minutes
         trustworthy_minutes = good_minutes + degraded_minutes + outage_minutes
-        coverage_percent = (trustworthy_minutes / valid_minutes * 100.0) if valid_minutes > 0 else 0.0
+        coverage_percent = (
+            (trustworthy_minutes / valid_minutes * 100.0) if valid_minutes > 0 else 0.0
+        )
 
         # Error Budget calculations (based on 30-day window)
         window_minutes = spec.measurement_window_days * 24 * 60.0

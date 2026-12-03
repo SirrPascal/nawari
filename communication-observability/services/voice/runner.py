@@ -149,7 +149,9 @@ class SyntheticCallRunner:
                     for ev in events
                     if ev.get("Event") == "Hangup" and ev.get("Channel")
                 }
-                for unclosed in (opened_channels - closed_channels):
+                for unclosed in opened_channels - closed_channels:
+                    if unclosed is None:
+                        continue
                     try:
                         ami.hangup(unclosed)
                         extra = ami.collect_events_until(
@@ -159,7 +161,6 @@ class SyntheticCallRunner:
                         events.extend(extra)
                     except Exception:
                         pass
-
 
             except AmiError as e:
                 error_msg = f"AMI Error: {e}"
@@ -184,4 +185,3 @@ class SyntheticCallRunner:
         self.safety.record_call_completion(success=result.success)
 
         return result
-

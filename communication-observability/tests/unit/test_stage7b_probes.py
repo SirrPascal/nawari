@@ -5,7 +5,6 @@ import socket
 import ssl
 from unittest.mock import MagicMock, patch
 
-import pytest
 
 from services.endpoint.models import DnsResolutionStatus
 from services.endpoint.probes.dns import DnsProbe
@@ -18,8 +17,10 @@ from services.endpoint.probes.tls import TlsHandshakeStatus, TlsProbe
 # 1. DNS Probe Tests
 # =====================================================================
 
+
 def test_dns_probe_localhost_success():
     """Verify standard DNS resolution of localhost returns NOERROR with 127.0.0.1."""
+
     async def _test():
         probe = DnsProbe(timeout_seconds=2.0)
         res = await probe.probe("localhost", record_type="A")
@@ -32,6 +33,7 @@ def test_dns_probe_localhost_success():
 
 def test_dns_probe_nxdomain():
     """Verify non-existent domain returns NXDOMAIN classification."""
+
     async def _test():
         probe = DnsProbe(timeout_seconds=2.0)
         # Use an officially reserved, non-existent RFC 2606 domain
@@ -45,7 +47,9 @@ def test_dns_probe_nxdomain():
 def test_dns_packet_builder_rfc1035():
     """Verify RFC 1035 query packet structure, QNAME encoding, and flags."""
     probe = DnsProbe()
-    pkt = probe._build_dns_query_packet(query_id=12345, query_name="sbce.kq.internal", record_type="A")
+    pkt = probe._build_dns_query_packet(
+        query_id=12345, query_name="sbce.kq.internal", record_type="A"
+    )
 
     # Header check: 12 bytes
     assert len(pkt) > 12
@@ -113,8 +117,10 @@ def test_dns_tcp_fallback_on_truncation():
 # 2. TCP Handshake Probe Tests
 # =====================================================================
 
+
 def test_tcp_probe_connect_refused():
     """Verify connecting to an unused local port returns CONNECTION_REFUSED."""
+
     async def _test():
         probe = TcpProbe(default_timeout_seconds=1.0)
         # Port 59999 is typically unused on localhost
@@ -129,6 +135,7 @@ def test_tcp_probe_connect_refused():
 
 def test_tcp_probe_timeout():
     """Verify connecting to a blackholed/non-routable IP triggers TIMEOUT."""
+
     async def _test():
         probe = TcpProbe(default_timeout_seconds=0.1)
         # 192.0.2.1 is TEST-NET-1 (RFC 5737), non-routable blackhole
@@ -141,6 +148,7 @@ def test_tcp_probe_timeout():
 
 def test_tcp_probe_port_5061_caveat():
     """Verify port 5061 TCP probe records transport connectivity, not SIP health."""
+
     async def _test():
         probe = TcpProbe(default_timeout_seconds=1.0)
         # Connecting to live Asterisk SIP TLS port 5061
@@ -158,8 +166,10 @@ def test_tcp_probe_port_5061_caveat():
 # 3. TLS Handshake Probe Tests
 # =====================================================================
 
+
 def test_tls_probe_connection_failed():
     """Verify TLS probe reports CONNECTION_FAILED when TCP port is closed."""
+
     async def _test():
         probe = TlsProbe(default_timeout_seconds=1.0)
         res = await probe.probe("127.0.0.1", 59999)
@@ -181,22 +191,30 @@ def test_tls_probe_cert_expired_and_hostname_mismatch_mapping():
     probe = TlsProbe()
 
     # Expired cert mapping
-    with patch("socket.socket") as mock_sock, patch("ssl.SSLContext.wrap_socket") as mock_wrap:
+    with patch("socket.socket"), patch("ssl.SSLContext.wrap_socket") as mock_wrap:
         mock_tls = MagicMock()
-        mock_tls.do_handshake.side_effect = ssl.SSLCertVerificationError(1, "[SSL: CERTIFICATE_VERIFY_FAILED] certificate has expired")
+        mock_tls.do_handshake.side_effect = ssl.SSLCertVerificationError(
+            1, "[SSL: CERTIFICATE_VERIFY_FAILED] certificate has expired"
+        )
         mock_wrap.return_value = mock_tls
 
-        res = probe._execute_sync_probe("test.kq.internal", 443, "test.kq.internal", timeout=1.0, verify=True)
+        res = probe._execute_sync_probe(
+            "test.kq.internal", 443, "test.kq.internal", timeout=1.0, verify=True
+        )
         assert res.status == TlsHandshakeStatus.CERTIFICATE_EXPIRED
         assert res.is_valid is False
 
     # Hostname mismatch mapping
-    with patch("socket.socket") as mock_sock, patch("ssl.SSLContext.wrap_socket") as mock_wrap:
+    with patch("socket.socket"), patch("ssl.SSLContext.wrap_socket") as mock_wrap:
         mock_tls = MagicMock()
-        mock_tls.do_handshake.side_effect = ssl.SSLCertVerificationError(1, "[SSL: CERTIFICATE_VERIFY_FAILED] Certificate hostname mismatch")
+        mock_tls.do_handshake.side_effect = ssl.SSLCertVerificationError(
+            1, "[SSL: CERTIFICATE_VERIFY_FAILED] Certificate hostname mismatch"
+        )
         mock_wrap.return_value = mock_tls
 
-        res = probe._execute_sync_probe("test.kq.internal", 443, "test.kq.internal", timeout=1.0, verify=True)
+        res = probe._execute_sync_probe(
+            "test.kq.internal", 443, "test.kq.internal", timeout=1.0, verify=True
+        )
         assert res.status == TlsHandshakeStatus.HOSTNAME_MISMATCH
         assert res.is_valid is False
 
@@ -205,8 +223,10 @@ def test_tls_probe_cert_expired_and_hostname_mismatch_mapping():
 # 4. HTTP / HTTPS Probe Tests
 # =====================================================================
 
+
 def test_http_probe_zabbix_web():
     """Verify HTTP probe against live container nawari-zabbix-web (Port 8088)."""
+
     async def _test():
         probe = HttpProbe(default_timeout_seconds=3.0)
         res = await probe.probe("http://127.0.0.1:8088/")
@@ -224,6 +244,7 @@ def test_http_probe_zabbix_web():
 
 def test_http_probe_404_error_classification():
     """Verify HTTP 404 response maps to CLIENT_ERROR_4XX."""
+
     async def _test():
         probe = HttpProbe(default_timeout_seconds=3.0)
         res = await probe.probe("http://127.0.0.1:8088/nonexistent-endpoint-404-test")
@@ -236,6 +257,7 @@ def test_http_probe_404_error_classification():
 
 def test_http_probe_invalid_scheme():
     """Verify invalid URL schemes return ERROR."""
+
     async def _test():
         probe = HttpProbe()
         res = await probe.probe("ftp://127.0.0.1/test")

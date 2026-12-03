@@ -7,7 +7,6 @@ import statistics
 from typing import Any, Dict, List, Optional
 
 from services.endpoint.models import HopResponseStatus, HopTelemetry, PathTelemetry
-from services.endpoint.path.models import RawHopProbe
 
 
 class HopAnalyzer:
@@ -55,7 +54,7 @@ class HopAnalyzer:
             )
 
         # 1. Pre-calculate basic statistics for each hop
-        stats_list = []
+        stats_list: list[dict[str, Any]] = []
         for raw in raw_hops:
             sent = raw.get("probes_sent", 3)
             rec = raw.get("probes_received", 0)
@@ -67,25 +66,29 @@ class HopAnalyzer:
             rtt_max = max(rtts) if rtts else None
             rtt_stddev = statistics.stdev(rtts) if len(rtts) > 1 else (0.0 if rtts else None)
 
-            stats_list.append({
-                "hop_index": raw.get("hop_index", len(stats_list) + 1),
-                "ip_address": raw.get("ip_address"),
-                "probes_sent": sent,
-                "probes_received": rec,
-                "loss_pct": loss_pct,
-                "rtt_min": rtt_min,
-                "rtt_avg": rtt_avg,
-                "rtt_max": rtt_max,
-                "rtt_stddev": rtt_stddev,
-                "mpls_labels": raw.get("mpls_labels", []),
-            })
+            stats_list.append(
+                {
+                    "hop_index": raw.get("hop_index", len(stats_list) + 1),
+                    "ip_address": raw.get("ip_address"),
+                    "probes_sent": sent,
+                    "probes_received": rec,
+                    "loss_pct": loss_pct,
+                    "rtt_min": rtt_min,
+                    "rtt_avg": rtt_avg,
+                    "rtt_max": rtt_max,
+                    "rtt_stddev": rtt_stddev,
+                    "mpls_labels": raw.get("mpls_labels", []),
+                }
+            )
 
         # Determine if destination was reached
         dest_reached = False
         dest_loss_pct = 100.0
         # Check last hop or any hop matching destination_ip
         for s in reversed(stats_list):
-            if s["ip_address"] == destination_ip or (s["probes_received"] > 0 and s == stats_list[-1]):
+            if s["ip_address"] == destination_ip or (
+                s["probes_received"] > 0 and s == stats_list[-1]
+            ):
                 dest_reached = s["probes_received"] > 0
                 dest_loss_pct = s["loss_pct"]
                 break
@@ -187,7 +190,9 @@ class HopAnalyzer:
                     if responsive_ips[k] != previous_responsive_ips[k]:
                         divergent_hop_index = k + 1
                         break
-                if divergent_hop_index is None and len(responsive_ips) != len(previous_responsive_ips):
+                if divergent_hop_index is None and len(responsive_ips) != len(
+                    previous_responsive_ips
+                ):
                     divergent_hop_index = min_len + 1
             else:
                 divergent_hop_index = 1
@@ -220,4 +225,3 @@ class HopAnalyzer:
             latency_onset_hop=latency_onset_hop,
             divergent_hop_index=divergent_hop_index,
         )
-

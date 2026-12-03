@@ -81,11 +81,17 @@ def test_02_production_memory_budget_under_2_2_gib():
     project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
     res = subprocess.run(
         [
-            "docker", "compose",
-            "--env-file", os.path.join(project_root, ".env"),
-            "-f", os.path.join(project_root, "docker", "compose.yaml"),
-            "-f", os.path.join(project_root, "docker", "compose.prod.yaml"),
-            "config", "--format", "json",
+            "docker",
+            "compose",
+            "--env-file",
+            os.path.join(project_root, ".env"),
+            "-f",
+            os.path.join(project_root, "docker", "compose.yaml"),
+            "-f",
+            os.path.join(project_root, "docker", "compose.prod.yaml"),
+            "config",
+            "--format",
+            "json",
         ],
         capture_output=True,
         text=True,

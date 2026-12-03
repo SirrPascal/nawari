@@ -47,7 +47,7 @@ class DarwinAdapter(PlatformAdapter):
                     gw_ip = line.split(":", 1)[1].strip()
                 elif line.startswith("interface:"):
                     iface = line.split(":", 1)[1].strip()
-            
+
             # ARP lookup for MAC if gateway is found
             gw_mac = None
             if gw_ip:
@@ -211,14 +211,16 @@ class DarwinAdapter(PlatformAdapter):
     ) -> List[Dict[str, Any]]:
         """Execute unprivileged Paris traceroute on macOS using /usr/sbin/traceroute."""
         if destination_ip in ("127.0.0.1", "localhost", "::1"):
-            return [{
-                "hop_index": 1,
-                "ip_address": "127.0.0.1",
-                "rtts_ms": [0.1, 0.1, 0.1],
-                "probes_sent": 3,
-                "probes_received": 3,
-                "mpls_labels": [],
-            }]
+            return [
+                {
+                    "hop_index": 1,
+                    "ip_address": "127.0.0.1",
+                    "rtts_ms": [0.1, 0.1, 0.1],
+                    "probes_sent": 3,
+                    "probes_received": 3,
+                    "mpls_labels": [],
+                }
+            ]
 
         traceroute_bin = "/usr/sbin/traceroute"
         if not os.path.exists(traceroute_bin):
@@ -227,9 +229,12 @@ class DarwinAdapter(PlatformAdapter):
         cmd = [
             traceroute_bin,
             "-n",
-            "-m", str(min(max(1, max_hops), 64)),
-            "-q", "3",
-            "-w", str(max(1, int(timeout_seconds))),
+            "-m",
+            str(min(max(1, max_hops), 64)),
+            "-q",
+            "3",
+            "-w",
+            str(max(1, int(timeout_seconds))),
         ]
         if fixed_flow:
             cmd.append("-e")
@@ -309,12 +314,14 @@ class DarwinAdapter(PlatformAdapter):
 
                 i += 1
 
-            hops.append({
-                "hop_index": hop_index,
-                "ip_address": ip_addr,
-                "rtts_ms": rtts,
-                "probes_sent": max(probes_sent, len(rtts)),
-                "probes_received": len(rtts),
-                "mpls_labels": mpls_labels,
-            })
+            hops.append(
+                {
+                    "hop_index": hop_index,
+                    "ip_address": ip_addr,
+                    "rtts_ms": rtts,
+                    "probes_sent": max(probes_sent, len(rtts)),
+                    "probes_received": len(rtts),
+                    "mpls_labels": mpls_labels,
+                }
+            )
         return hops

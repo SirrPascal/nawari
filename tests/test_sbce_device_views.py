@@ -45,8 +45,9 @@ def test_reusable_device_details_covers_all_14_canonical_devices() -> None:
     }
     coverage_panel, = [panel for panel in dashboard["panels"] if panel["id"] == 11]
     content = coverage_panel["options"]["content"]
-    assert "configuration, not current health or freshness" in content
-    assert "| Device | Type | Configured capabilities | Configuration |" in content
+    assert "nawari-avaya-capability-live" in content
+    assert "| Device | Type | Detail |" in content
+    assert "Configured capabilities | Configuration" not in content
 
 
 def test_device_details_queries_only_the_selected_device_and_preserves_missing_data() -> None:
@@ -56,32 +57,45 @@ def test_device_details_queries_only_the_selected_device_and_preserves_missing_d
     assert {target["host"]["filter"] for target in targets} == {
         "/^${device:regex}$/"
     }
+    assert all(
+        target.get("resultFormat") == "time_series"
+        for target in targets
+        if target.get("queryType") != "5"
+    )
 
-    gauges = [panel for panel in dashboard["panels"] if panel["type"] == "gauge"]
-    assert {panel["title"] for panel in gauges} == {
+    resource_panels = [
+        panel for panel in dashboard["panels"] if panel["id"] in (5, 6)
+    ]
+    assert {panel["title"] for panel in resource_panels} == {
         "${device:text} · CPU",
         "${device:text} · RAM",
-        "${device:text} · Root filesystem",
     }
-    resource_gauges = [
-        panel for panel in gauges if panel["title"] in {
-            "${device:text} · CPU",
-            "${device:text} · RAM",
-        }
-    ]
-    for gauge in resource_gauges:
-        defaults = gauge["fieldConfig"]["defaults"]
-        assert (defaults["unit"], defaults["min"], defaults["max"]) == (
-            "percent",
-            0,
-            100,
-        )
+    for resource_panel in resource_panels:
+        assert resource_panel["type"] == "timeseries"
+        defaults = resource_panel["fieldConfig"]["defaults"]
+        assert defaults["unit"] == "percent"
         assert defaults["noValue"] == "No recent sample"
-        assert gauge["timeFrom"] == "5m"
+        assert resource_panel["timeFrom"] == "5m"
+        link, = defaults["links"]
+        assert link["url"].startswith("/d/nawari-avaya-resources/")
+        assert "${__url_time_range}" in link["url"]
+        assert "var-device=${device}" in link["url"]
         assert any(
-            panel["type"] == "timeseries" and panel["targets"] == gauge["targets"]
+            panel["type"] == "timeseries"
+            and panel["id"] in (7, 8)
+            and panel["targets"] == resource_panel["targets"]
             for panel in dashboard["panels"]
         )
+
+    capability_dashboard = load_dashboard("nawari-avaya-resources")
+    gauges = [
+        panel for panel in capability_dashboard["panels"]
+        if panel["type"] == "gauge"
+    ]
+    assert {panel["title"] for panel in gauges} >= {
+        "CPU Utilization",
+        "RAM Utilization",
+    }
 
     reachability, = [panel for panel in dashboard["panels"] if panel["id"] == 2]
     assert "VIP Fast Reachability.*" in reachability["targets"][0]["item"]["filter"]
@@ -101,6 +115,9 @@ def test_device_details_queries_only_the_selected_device_and_preserves_missing_d
 
     interface_traffic, = [panel for panel in dashboard["panels"] if panel["id"] == 9]
     assert "Interface .*: Bits" in interface_traffic["targets"][0]["item"]["filter"]
+    for panel_id in (4, 5, 6, 16, 17, 18):
+        panel, = [item for item in dashboard["panels"] if item["id"] == panel_id]
+        assert panel["type"] == "timeseries"
 
 
 def test_all_14_device_links_open_the_reusable_context_with_time_and_variables() -> None:

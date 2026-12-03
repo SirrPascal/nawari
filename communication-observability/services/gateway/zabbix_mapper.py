@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json
-from typing import Any, Dict, List, Optional, Tuple
+from typing import List, Optional
 
 from services.endpoint.models import (
     DnsResolutionStatus,
@@ -269,8 +269,7 @@ class ZabbixEndpointMapper:
         # -------------------------------------------------------------
         if report.path_traces:
             path_lld = [
-                {"{#TARGET}": p.target_id, "{#TARGET_IP}": p.target_ip}
-                for p in report.path_traces
+                {"{#TARGET}": p.target_id, "{#TARGET_IP}": p.target_ip} for p in report.path_traces
             ]
             metrics.append(
                 ZabbixMetric(
@@ -321,10 +320,7 @@ class ZabbixEndpointMapper:
                 )
 
                 # Dynamic Hop LLD
-                hop_lld = [
-                    {"{#TARGET}": t, "{#HOP_INDEX}": str(h.hop_index)}
-                    for h in path.hops
-                ]
+                hop_lld = [{"{#TARGET}": t, "{#HOP_INDEX}": str(h.hop_index)} for h in path.hops]
                 metrics.append(
                     ZabbixMetric(
                         host=hostname,
@@ -356,7 +352,7 @@ class ZabbixEndpointMapper:
                     )
 
                     # Status mapping: 0=Responsive, 1=CoPP Rate-Limited, 2=Unreachable, 3=Anonymous MPLS
-                    status_map = {
+                    hop_status_map = {
                         HopResponseStatus.RESPONSIVE: 0,
                         HopResponseStatus.TIMEOUT_COPP: 1,
                         HopResponseStatus.UNREACHABLE: 2,
@@ -366,7 +362,7 @@ class ZabbixEndpointMapper:
                         ZabbixMetric(
                             host=hostname,
                             key=f"nawari.path.hop.status[{t},{hop_idx}]",
-                            value=status_map.get(h.status, 2),
+                            value=hop_status_map.get(h.status, 2),
                             clock=clock,
                         )
                     )
@@ -383,4 +379,3 @@ class ZabbixEndpointMapper:
                         )
 
         return metrics
-

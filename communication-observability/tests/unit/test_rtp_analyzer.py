@@ -1,7 +1,5 @@
 """Unit tests for ITU-T G.107 E-model MOS and RTCP Voice Telemetry Analyzer."""
 
-import pytest
-
 from services.voice.rtp_analyzer import RtpAnalyzer
 
 
@@ -23,7 +21,6 @@ def test_e_model_moderate_impairment():
     assert mos is not None
     assert 70.0 <= r_factor <= 88.0
     assert 3.6 <= mos <= 4.3
-
 
 
 def test_e_model_severe_impairment():
@@ -75,8 +72,8 @@ def test_ami_rtcp_event_parsing():
             "Event": "RTCPReceived",
             "Channel": "PJSIP/avaya-001",
             "FractionLost": "2",  # 2 / 256 = ~0.78%
-            "Jitter": "0.005",    # 5 ms
-            "RTT": "0.040",       # 40 ms
+            "Jitter": "0.005",  # 5 ms
+            "RTT": "0.040",  # 40 ms
             "PacketsSent": "250",
             "PacketsReceived": "248",
         },
@@ -84,8 +81,8 @@ def test_ami_rtcp_event_parsing():
             "Event": "RTCPSent",
             "Channel": "PJSIP/avaya-001",
             "FractionLost": "0",
-            "Jitter": "0.004",    # 4 ms
-            "RTT": "0.038",       # 38 ms
+            "Jitter": "0.004",  # 4 ms
+            "RTT": "0.038",  # 38 ms
             "PacketsSent": "300",
             "PacketsReceived": "298",
         },

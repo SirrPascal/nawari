@@ -1,6 +1,5 @@
 """Desired-state schema and YAML parser for Nawari monitoring declarations."""
 
-import os
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Optional
@@ -38,6 +37,7 @@ class DesiredInterfaceDetails:
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> "DesiredInterfaceDetails":
         version_raw = data.get("version", 2)
+        version: int
         if isinstance(version_raw, str):
             v_lower = version_raw.lower()
             if "3" in v_lower:
@@ -140,6 +140,7 @@ class DesiredInterface:
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> "DesiredInterface":
         type_raw = data.get("type", "agent")
+        if_type: int
         if isinstance(type_raw, str):
             t_lower = type_raw.lower()
             if "snmp" in t_lower:
@@ -185,6 +186,7 @@ class DesiredMacro:
 
         val = resolve_secret_reference(str(data.get("value", "")))
         type_raw = data.get("type", 0)
+        m_type: int
         if isinstance(type_raw, str):
             t_lower = type_raw.lower()
             m_type = MacroType.SECRET if "secret" in t_lower else MacroType.TEXT

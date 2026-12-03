@@ -78,9 +78,7 @@ class CallSafetyManager:
 
         # 3. Call Duration & Timeout Verification
         if request.timeout_seconds <= 0:
-            raise SafetyViolationError(
-                f"Timeout {request.timeout_seconds}s must be greater than 0"
-            )
+            raise SafetyViolationError(f"Timeout {request.timeout_seconds}s must be greater than 0")
         if request.timeout_seconds > self.settings.max_duration_seconds:
             raise SafetyViolationError(
                 f"Requested timeout {request.timeout_seconds}s exceeds hard limit "
@@ -107,7 +105,6 @@ class CallSafetyManager:
 
         # 6. Cooldown Verification
         self._check_cooldown()
-
 
     def _check_emergency_blacklist(self, target: str) -> None:
         """Reject emergency numbers unconditionally."""
@@ -254,7 +251,6 @@ class CallSafetyManager:
                 f"Refresh SIP OPTIONS qualification first."
             )
 
-
     def reset_circuit_breaker(self) -> None:
         """Manually reset the circuit breaker state."""
         state = CircuitBreakerState.load(self.settings.circuit_breaker_state_path)
@@ -329,5 +325,3 @@ class CallSafetyManager:
                 os.close(fd)
             except OSError:
                 pass
-
-

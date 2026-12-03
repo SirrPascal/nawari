@@ -32,7 +32,7 @@ class RoutingAdjacency:
     protocol: str  # OSPF, BGP, STATIC, CONNECTED
     local_ip: str
     remote_ip: str
-    state: str     # FULL, 2WAY, ESTABLISHED, ACTIVE, IDLE
+    state: str  # FULL, 2WAY, ESTABLISHED, ACTIVE, IDLE
     area_or_asn: str | None = None
     metric: int | None = None
     last_flap: str | None = None
@@ -48,4 +48,3 @@ class RoutingAdjacency:
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> RoutingAdjacency:
         return cls(**data)
-

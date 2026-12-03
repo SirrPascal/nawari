@@ -17,7 +17,6 @@ Verifies:
 10. Repository isolation (Sentra untouched at 9970404) and HARD_PRODUCTION_DENY preservation.
 """
 
-from datetime import datetime, timezone
 import json
 from pathlib import Path
 import re
@@ -66,7 +65,7 @@ def test_01_staging_action_definitions_and_conditions(zabbix_client):
             "selectFilter": "extend",
             "selectOperations": "extend",
             "selectRecoveryOperations": "extend",
-        }
+        },
     )
     act_map = {str(a["actionid"]): a for a in actions}
 
@@ -87,7 +86,9 @@ def test_01_staging_action_definitions_and_conditions(zabbix_client):
     for aid, (expected_name, expected_tag) in expected_actions.items():
         assert aid in act_map, f"Action {aid} must exist"
         act = act_map[aid]
-        assert str(act["status"]) == "0", f"Action {aid} ({expected_name}) must be enabled (status 0)"
+        assert str(act["status"]) == "0", (
+            f"Action {aid} ({expected_name}) must be enabled (status 0)"
+        )
         assert act["name"] == expected_name
 
         # Check tag conditions
@@ -107,19 +108,23 @@ def test_02_recipient_user_groups_and_medias(zabbix_client):
             "usrgrpids": ["7", "14", "15"],
             "output": ["usrgrpid", "name"],
             "selectUsers": ["userid", "username"],
-        }
+        },
     )
     grp_map = {str(g["usrgrpid"]): g for g in groups}
 
     # Group 15: Total Outage Recipients (5 members)
     g15_users = {str(u["userid"]) for u in grp_map["15"].get("users", [])}
     expected_g15 = {"3", "4", "5", "6", "7"}
-    assert expected_g15.issubset(g15_users), f"Group 15 must contain all 5 recipients, got {g15_users}"
+    assert expected_g15.issubset(g15_users), (
+        f"Group 15 must contain all 5 recipients, got {g15_users}"
+    )
 
     # Group 14: Voice Administrators (4 members, User 7 Service Desk excluded)
     g14_users = {str(u["userid"]) for u in grp_map["14"].get("users", [])}
     expected_g14 = {"3", "4", "5", "6"}
-    assert expected_g14.issubset(g14_users), f"Group 14 must contain the 4 voice admins, got {g14_users}"
+    assert expected_g14.issubset(g14_users), (
+        f"Group 14 must contain the 4 voice admins, got {g14_users}"
+    )
     assert "7" not in g14_users, "IT Service Desk (7) MUST NOT belong to User Group 14"
 
     # Group 7: Zabbix Administrators (Admin 1)
@@ -128,11 +133,16 @@ def test_02_recipient_user_groups_and_medias(zabbix_client):
 
     # Verify all users have active email media
     all_uids = list(expected_g15 | {"1"})
-    users = zabbix_client.call("user.get", {"userids": all_uids, "output": ["userid", "username"], "selectMedias": "extend"})
+    users = zabbix_client.call(
+        "user.get",
+        {"userids": all_uids, "output": ["userid", "username"], "selectMedias": "extend"},
+    )
     for u in users:
         medias = u.get("medias", [])
         assert len(medias) >= 1, f"User {u['username']} must have at least one media configured"
-        assert any(str(m.get("active")) == "0" for m in medias), f"User {u['username']} must have active media"
+        assert any(str(m.get("active")) == "0" for m in medias), (
+            f"User {u['username']} must have active media"
+        )
 
 
 def test_03_action_execution_evidence_manifest(execution_manifest):
@@ -200,23 +210,31 @@ def test_05_runtime_recovery_and_duration_macro_expansion(zabbix_client, executi
             "limit": 50,
             "sortfield": "alertid",
             "sortorder": "DESC",
-        }
+        },
     )
 
     unexpanded_pattern = re.compile(r"\{(HOST\.|EVENT\.)[A-Z0-9_\.]+\}")
     recovery_alerts = [a for a in alerts if "[RECOVERED]" in a.get("subject", "")]
-    assert len(recovery_alerts) >= 5, f"Expected at least 5 recovery alerts, got {len(recovery_alerts)}"
+    assert len(recovery_alerts) >= 5, (
+        f"Expected at least 5 recovery alerts, got {len(recovery_alerts)}"
+    )
 
     for a in recovery_alerts:
         subj = a.get("subject", "")
         msg = a.get("message", "")
 
         # Verify no raw macros in recovery alert subject or body
-        assert not unexpanded_pattern.search(subj), f"Unexpanded macro in subject of Alert {a['alertid']}: {subj}"
-        assert not unexpanded_pattern.search(msg), f"Unexpanded macro in message of Alert {a['alertid']}: {msg}"
+        assert not unexpanded_pattern.search(subj), (
+            f"Unexpanded macro in subject of Alert {a['alertid']}: {subj}"
+        )
+        assert not unexpanded_pattern.search(msg), (
+            f"Unexpanded macro in message of Alert {a['alertid']}: {msg}"
+        )
 
         # Verify duration string is present (e.g. 'Duration: 2s' or 'Total Downtime: 5s')
-        assert any(k in subj for k in ["Duration:", "Total Downtime:"]), f"Duration missing in subject: {subj}"
+        assert any(k in subj for k in ["Duration:", "Total Downtime:"]), (
+            f"Duration missing in subject: {subj}"
+        )
 
 
 def test_06_incident_acknowledgment_audit_and_resilience(execution_manifest):
@@ -239,18 +257,40 @@ def test_07_maintenance_window_suppression(execution_manifest):
 def test_08_service_outage_redundancy_semantics():
     """Verify service-outage redundancy semantics distinguishing single node faults from total outages."""
     # Strict service semantics mode
-    assert classify_service_outage_semantics("Core Switch: Total Network Core Transport Failure") == "total_outage"
-    assert classify_service_outage_semantics("Network Generic Device: Unavailable by ICMP ping") == "total_outage"
+    assert (
+        classify_service_outage_semantics("Core Switch: Total Network Core Transport Failure")
+        == "total_outage"
+    )
+    assert (
+        classify_service_outage_semantics("Network Generic Device: Unavailable by ICMP ping")
+        == "total_outage"
+    )
 
     # Single voice component reachability -> service_outage (NOT total_outage)
-    assert classify_service_outage_semantics("Avaya SBCE: Appliance Unreachable") == "service_outage"
-    assert classify_service_outage_semantics("Avaya G450: Media Gateway Chassis Unreachable") == "service_outage"
-    assert classify_service_outage_semantics("Avaya SM: Session Manager Host Unavailable") == "service_outage"
+    assert (
+        classify_service_outage_semantics("Avaya SBCE: Appliance Unreachable") == "service_outage"
+    )
+    assert (
+        classify_service_outage_semantics("Avaya G450: Media Gateway Chassis Unreachable")
+        == "service_outage"
+    )
+    assert (
+        classify_service_outage_semantics("Avaya SM: Session Manager Host Unavailable")
+        == "service_outage"
+    )
     assert classify_service_outage_semantics("SIP Trunk: Endpoint Unreachable") == "service_outage"
-    assert classify_service_outage_semantics("Avaya CM: Communication Manager Processor Unreachable") == "service_outage"
+    assert (
+        classify_service_outage_semantics("Avaya CM: Communication Manager Processor Unreachable")
+        == "service_outage"
+    )
 
     # Backward compatibility mode
-    assert classify_trigger_description("Avaya SBCE: Appliance Unreachable", strict_service_semantics=False) == "total_outage"
+    assert (
+        classify_trigger_description(
+            "Avaya SBCE: Appliance Unreachable", strict_service_semantics=False
+        )
+        == "total_outage"
+    )
 
     # Recovery differentiation
     res_host = differentiate_host_vs_service_recovery(
@@ -279,7 +319,7 @@ def test_09_zero_platform_branding_in_all_messages(zabbix_client):
             "limit": 100,
             "sortfield": "alertid",
             "sortorder": "DESC",
-        }
+        },
     )
 
     for a in alerts:
@@ -291,9 +331,14 @@ def test_09_zero_platform_branding_in_all_messages(zabbix_client):
 def test_10_sentra_isolation_and_safety():
     """Verify Sentra repository remains pristine on main at 9970404 with HARD_PRODUCTION_DENY."""
     assert SENTRA_ROOT.is_dir(), f"Sentra repository must exist at {SENTRA_ROOT}"
-    status = subprocess.check_output(["git", "status", "--porcelain"], cwd=SENTRA_ROOT).decode().strip()
+    status = (
+        subprocess.check_output(["git", "status", "--porcelain"], cwd=SENTRA_ROOT).decode().strip()
+    )
     assert status == "", f"Sentra repository must have clean working tree, got:\n{status}"
 
-    head = subprocess.check_output(["git", "rev-parse", "--short", "HEAD"], cwd=SENTRA_ROOT).decode().strip()
+    head = (
+        subprocess.check_output(["git", "rev-parse", "--short", "HEAD"], cwd=SENTRA_ROOT)
+        .decode()
+        .strip()
+    )
     assert head == "9970404", f"Sentra HEAD must be 9970404, got {head}"
-

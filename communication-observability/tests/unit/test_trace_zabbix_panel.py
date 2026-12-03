@@ -12,27 +12,55 @@ SAMPLE_TIME = NOW - 60
 
 @pytest.fixture
 def evidence():
-    host = {"hostid": "10001", "host": "lab-switch", "name": "Lab Switch (1)", "status": "0",
-            "hostgroups": [{"name": "Core Network"}]}
+    host = {
+        "hostid": "10001",
+        "host": "lab-switch",
+        "name": "Lab Switch (1)",
+        "status": "0",
+        "hostgroups": [{"name": "Core Network"}],
+    }
     item = {
-        "itemid": "90001", "key_": "icmppingsec", "name": "ICMP response time",
-        "value_type": "0", "units": "s", "status": "0", "state": "0", "error": "",
-        "lastvalue": "0.012", "lastclock": str(SAMPLE_TIME), "delay": "1m",
+        "itemid": "90001",
+        "key_": "icmppingsec",
+        "name": "ICMP response time",
+        "value_type": "0",
+        "units": "s",
+        "status": "0",
+        "state": "0",
+        "error": "",
+        "lastvalue": "0.012",
+        "lastclock": str(SAMPLE_TIME),
+        "delay": "1m",
     }
     target = {
-        "refId": "A", "mode": 0, "host": {"filter": host["name"]}, "item": {"filter": item["name"]},
-        "group": {"filter": "Core Network"}, "datasource": {"uid": "local-zabbix"},
+        "refId": "A",
+        "mode": 0,
+        "host": {"filter": host["name"]},
+        "item": {"filter": item["name"]},
+        "group": {"filter": "Core Network"},
+        "datasource": {"uid": "local-zabbix"},
     }
     panel = {
-        "id": 4, "type": "stat", "targets": [target], "fieldConfig": {"defaults": {"unit": "s"}},
+        "id": 4,
+        "type": "stat",
+        "targets": [target],
+        "fieldConfig": {"defaults": {"unit": "s"}},
         "options": {"reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": False}},
     }
     dashboard = {"uid": "test-dashboard", "panels": [panel]}
-    datasource = {"uid": "local-zabbix", "type": DATASOURCE_TYPE, "access": "proxy",
-                  "url": "http://zabbix-web:8080/api_jsonrpc.php"}
+    datasource = {
+        "uid": "local-zabbix",
+        "type": DATASOURCE_TYPE,
+        "access": "proxy",
+        "url": "http://zabbix-web:8080/api_jsonrpc.php",
+    }
     field = {
-        "type": "number", "name": "Value", "labels": {"item_key": item["key_"], "host": host["name"]},
-        "config": {"custom": {"units": "s", "scopedVars": {"__zbx_host_id": {"value": host["hostid"]}}}},
+        "type": "number",
+        "name": "Value",
+        "labels": {"item_key": item["key_"], "host": host["name"]},
+        "config": {
+            "custom": {"units": "s", "scopedVars": {"__zbx_host_id": {"value": host["hostid"]}}}
+        },
     }
     frame = {
         "schema": {"fields": [{"type": "time"}, field]},
@@ -68,8 +96,16 @@ def run(evidence):
 
     def execute(**options):
         return trace(
-            zabbix, grafana, host_id="10001", technical_host="lab-switch", item_key="icmppingsec",
-            dashboard_uid="test-dashboard", panel_id=4, now=NOW, fixture_target=True, **options,
+            zabbix,
+            grafana,
+            host_id="10001",
+            technical_host="lab-switch",
+            item_key="icmppingsec",
+            dashboard_uid="test-dashboard",
+            panel_id=4,
+            now=NOW,
+            fixture_target=True,
+            **options,
         )
 
     return execute, calls
@@ -87,7 +123,11 @@ def test_recent_measurement_including_measured_zero(evidence, run, sample):
     assert report["panel_result"]["value"] == sample
     assert report["panel_result"]["rendered"] is False
     assert report["provenance"] == "lab-simulation"
-    assert report["freshness"] == {"interval_seconds": 60, "max_age_seconds": 900, "age_seconds": 60}
+    assert report["freshness"] == {
+        "interval_seconds": 60,
+        "max_age_seconds": 900,
+        "age_seconds": 60,
+    }
     assert calls[-1][1]["to"] == str(SAMPLE_TIME * 1000 + 999)
 
 
@@ -149,14 +189,20 @@ def test_panel_variables_and_unit_override(evidence, run):
     _, _, target, panel, dashboard, _, _, _ = evidence
     target["host"]["filter"] = "$selected_host"
     target["item"]["filter"] = "${item}"
-    dashboard["templating"] = {"list": [
-        {"name": "selected_host", "current": {"value": "Other host"}},
-        {"name": "item", "current": {"value": "ICMP response time"}},
-    ]}
+    dashboard["templating"] = {
+        "list": [
+            {"name": "selected_host", "current": {"value": "Other host"}},
+            {"name": "item", "current": {"value": "ICMP response time"}},
+        ]
+    }
     panel["fieldConfig"] = {
         "defaults": {"unit": "ms"},
-        "overrides": [{"matcher": {"id": "byName", "options": "Value"},
-                       "properties": [{"id": "unit", "value": "s"}]}],
+        "overrides": [
+            {
+                "matcher": {"id": "byName", "options": "Value"},
+                "properties": [{"id": "unit", "value": "s"}],
+            }
+        ],
     }
     execute, calls = run
     report = execute(variable_overrides={"selected_host": "Lab Switch (1)"})
@@ -176,8 +222,13 @@ def test_datasource_query_error(evidence, run):
 
 @pytest.mark.parametrize(
     ("problem", "stage"),
-    [("value", "panel_measurement"), ("timestamp", "panel_measurement"), ("unit", "panel_unit"),
-     ("stat_override", "panel_unit"), ("identity", "series_identity")],
+    [
+        ("value", "panel_measurement"),
+        ("timestamp", "panel_measurement"),
+        ("unit", "panel_unit"),
+        ("stat_override", "panel_unit"),
+        ("identity", "series_identity"),
+    ],
 )
 def test_successful_query_with_inconsistent_evidence(evidence, run, problem, stage):
     _, _, _, panel, _, _, field, frame = evidence
@@ -189,7 +240,10 @@ def test_successful_query_with_inconsistent_evidence(evidence, run, problem, sta
         field["config"]["custom"]["units"] = "ms"
     elif problem == "stat_override":
         panel["fieldConfig"]["overrides"] = [
-            {"matcher": {"id": "byName", "options": "Value"}, "properties": [{"id": "unit", "value": "ms"}]},
+            {
+                "matcher": {"id": "byName", "options": "Value"},
+                "properties": [{"id": "unit", "value": "ms"}],
+            },
         ]
     else:
         field["labels"]["item_key"] = "icmpping"

@@ -23,18 +23,20 @@ from typing import Any, Dict, List, Optional, Tuple
 
 class TelemetrySourceType(str, Enum):
     """Categorization of monitoring sources with distinct freshness requirements."""
-    SYNTHETIC_PROBE = "SYNTHETIC_PROBE" # Synthetic TCP/HTTP probe (runs every 10-15s)
-    VOICE_PROBE = "VOICE_PROBE"         # Synthetic SIP/RTP test call (runs every 15-30s)
-    VOICE_SYNTHETIC_PROBE = "VOICE_PROBE" # Alias for voice synthetic test calls
-    SNMP_POLLING = "SNMP_POLLING"       # Zabbix interface SNMP polling (runs every 60s)
-    SNMP_POLL = "SNMP_POLLING"          # Alias for SNMP polling
-    ENDPOINT_AGENT = "ENDPOINT_AGENT"   # Desktop/terminal agent telemetry (runs every 120s)
+
+    SYNTHETIC_PROBE = "SYNTHETIC_PROBE"  # Synthetic TCP/HTTP probe (runs every 10-15s)
+    VOICE_PROBE = "VOICE_PROBE"  # Synthetic SIP/RTP test call (runs every 15-30s)
+    VOICE_SYNTHETIC_PROBE = "VOICE_PROBE"  # Alias for voice synthetic test calls
+    SNMP_POLLING = "SNMP_POLLING"  # Zabbix interface SNMP polling (runs every 60s)
+    SNMP_POLL = "SNMP_POLLING"  # Alias for SNMP polling
+    ENDPOINT_AGENT = "ENDPOINT_AGENT"  # Desktop/terminal agent telemetry (runs every 120s)
     CUSTOM = "CUSTOM"
 
 
 @dataclass
 class TelemetrySourceProfile:
     """Freshness threshold and consecutive observation requirements per source."""
+
     source_type: TelemetrySourceType
     max_freshness_seconds: float
     required_consecutive_healthy: int = 3
@@ -42,21 +44,34 @@ class TelemetrySourceProfile:
 
 # Standard source profiles for Kenya Airways monitoring fleet
 STANDARD_SOURCE_PROFILES = {
-    TelemetrySourceType.SYNTHETIC_PROBE: TelemetrySourceProfile(TelemetrySourceType.SYNTHETIC_PROBE, max_freshness_seconds=30.0, required_consecutive_healthy=3),
-    TelemetrySourceType.VOICE_PROBE: TelemetrySourceProfile(TelemetrySourceType.VOICE_PROBE, max_freshness_seconds=30.0, required_consecutive_healthy=3),
-    TelemetrySourceType.SNMP_POLLING: TelemetrySourceProfile(TelemetrySourceType.SNMP_POLLING, max_freshness_seconds=90.0, required_consecutive_healthy=3),
-    TelemetrySourceType.ENDPOINT_AGENT: TelemetrySourceProfile(TelemetrySourceType.ENDPOINT_AGENT, max_freshness_seconds=180.0, required_consecutive_healthy=3),
+    TelemetrySourceType.SYNTHETIC_PROBE: TelemetrySourceProfile(
+        TelemetrySourceType.SYNTHETIC_PROBE,
+        max_freshness_seconds=30.0,
+        required_consecutive_healthy=3,
+    ),
+    TelemetrySourceType.VOICE_PROBE: TelemetrySourceProfile(
+        TelemetrySourceType.VOICE_PROBE, max_freshness_seconds=30.0, required_consecutive_healthy=3
+    ),
+    TelemetrySourceType.SNMP_POLLING: TelemetrySourceProfile(
+        TelemetrySourceType.SNMP_POLLING, max_freshness_seconds=90.0, required_consecutive_healthy=3
+    ),
+    TelemetrySourceType.ENDPOINT_AGENT: TelemetrySourceProfile(
+        TelemetrySourceType.ENDPOINT_AGENT,
+        max_freshness_seconds=180.0,
+        required_consecutive_healthy=3,
+    ),
 }
 
 
 @dataclass
 class RecoveryObservation:
     """Individual telemetry observation recorded for recovery validation."""
+
     observation_id: str
     source_type: TelemetrySourceType
-    event_timestamp: str       # ISO UTC timestamp at capture
-    receipt_timestamp: str     # ISO UTC timestamp at gateway/verifier
-    health_value: float        # 0.0 to 1.0 (>= 0.85 considered healthy)
+    event_timestamp: str  # ISO UTC timestamp at capture
+    receipt_timestamp: str  # ISO UTC timestamp at gateway/verifier
+    health_value: float  # 0.0 to 1.0 (>= 0.85 considered healthy)
     is_replayed: bool = False  # True if replayed from offline buffer
     metric_evidence: Dict[str, Any] = field(default_factory=dict)
     uuid_str: str = field(default_factory=lambda: str(uuid.uuid4()))
@@ -68,7 +83,9 @@ class RecoveryObservation:
 class MetricAwareRecoveryVerifier:
     """Evaluates fresh observations to determine whether an incident can be safely resolved."""
 
-    def __init__(self, profiles: Optional[Dict[TelemetrySourceType, TelemetrySourceProfile]] = None) -> None:
+    def __init__(
+        self, profiles: Optional[Dict[TelemetrySourceType, TelemetrySourceProfile]] = None
+    ) -> None:
         self.profiles = profiles or STANDARD_SOURCE_PROFILES
         # incident_id -> List[RecoveryObservation]
         self._observations: Dict[str, List[RecoveryObservation]] = {}
@@ -82,8 +99,10 @@ class MetricAwareRecoveryVerifier:
         obs_list = self._observations.setdefault(incident_id, [])
         obs_list.append(observation)
 
-        profile = self.profiles.get(observation.source_type, TelemetrySourceProfile(observation.source_type, 60.0, 3))
-        
+        profile = self.profiles.get(
+            observation.source_type, TelemetrySourceProfile(observation.source_type, 60.0, 3)
+        )
+
         # Calculate event age
         event_time = datetime.fromisoformat(observation.event_timestamp)
         now = datetime.now(timezone.utc)
@@ -98,7 +117,9 @@ class MetricAwareRecoveryVerifier:
             "is_replayed": observation.is_replayed,
             "age_seconds": round(age_seconds, 2),
             "is_fresh": is_fresh,
-            "accepted_for_recovery": is_fresh and not observation.is_replayed and observation.is_healthy(),
+            "accepted_for_recovery": is_fresh
+            and not observation.is_replayed
+            and observation.is_healthy(),
         }
 
     def evaluate_recovery(
@@ -128,19 +149,25 @@ class MetricAwareRecoveryVerifier:
 
             # Check 1: Replayed data guard
             if obs.is_replayed:
-                rejection_reasons.append(f"Observation '{obs.observation_id}' rejected: REPLAYED historical telemetry cannot prove live recovery.")
+                rejection_reasons.append(
+                    f"Observation '{obs.observation_id}' rejected: REPLAYED historical telemetry cannot prove live recovery."
+                )
                 break
 
             # Check 2: Freshness window guard
             event_time = datetime.fromisoformat(obs.event_timestamp)
             age_seconds = (now - event_time).total_seconds()
             if age_seconds > profile.max_freshness_seconds:
-                rejection_reasons.append(f"Observation '{obs.observation_id}' rejected: STALE telemetry ({age_seconds:.1f}s > allowed {profile.max_freshness_seconds}s).")
+                rejection_reasons.append(
+                    f"Observation '{obs.observation_id}' rejected: STALE telemetry ({age_seconds:.1f}s > allowed {profile.max_freshness_seconds}s)."
+                )
                 break
 
             # Check 3: Health threshold
             if not obs.is_healthy():
-                rejection_reasons.append(f"Observation '{obs.observation_id}' rejected: Unhealthy state (health={obs.health_value:.2f} < 0.85).")
+                rejection_reasons.append(
+                    f"Observation '{obs.observation_id}' rejected: Unhealthy state (health={obs.health_value:.2f} < 0.85)."
+                )
                 break
 
             consecutive_fresh_healthy += 1
@@ -164,4 +191,3 @@ class MetricAwareRecoveryVerifier:
         }
 
         return is_recovered, reason, details
-

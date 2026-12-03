@@ -8,21 +8,19 @@ Validates decomposed probing against live local Docker containers:
 
 import asyncio
 import tempfile
-from pathlib import Path
 
-import pytest
 
 from services.endpoint.config import AgentConfig, TargetPolicy
 from services.endpoint.models import DnsResolutionStatus, ServiceProtocol, TelemetricEnvironment
 from services.endpoint.probes.dns import DnsProbe
 from services.endpoint.probes.http import HttpProbe, HttpStatusOutcome
 from services.endpoint.probes.tcp import TcpConnectStatus, TcpProbe
-from services.endpoint.probes.tls import TlsHandshakeStatus, TlsProbe
 from services.endpoint.runner import EndpointAgentRunner
 
 
 def test_stage7b_live_dns_resolution():
     """Verify live DNS resolution of localhost and external domains."""
+
     async def _test():
         probe = DnsProbe(timeout_seconds=3.0)
         res = await probe.probe("localhost", record_type="A")
@@ -35,6 +33,7 @@ def test_stage7b_live_dns_resolution():
 
 def test_stage7b_live_tcp_probing_across_containers():
     """Verify TCP 3-way handshake probing against Asterisk (5061), Zabbix (8088), and Postgres (5433)."""
+
     async def _test():
         tcp_probe = TcpProbe(default_timeout_seconds=2.0)
 
@@ -67,6 +66,7 @@ def test_stage7b_live_tcp_probing_across_containers():
 
 def test_stage7b_live_decomposed_http_probe():
     """Verify decomposed timing metrics against Zabbix Web UI container."""
+
     async def _test():
         http_probe = HttpProbe(default_timeout_seconds=5.0)
         res = await http_probe.probe("http://127.0.0.1:8088/")
@@ -89,6 +89,7 @@ def test_stage7b_live_decomposed_http_probe():
 
 def test_stage7b_layer_independence_verification():
     """Verify transport success is distinguished from application status."""
+
     async def _test():
         http_probe = HttpProbe(default_timeout_seconds=3.0)
         # 404 endpoint: transport (TCP) succeeds, but application returns 404
@@ -105,6 +106,7 @@ def test_stage7b_layer_independence_verification():
 
 def test_stage7b_end_to_end_agent_runner_with_probes():
     """Verify EndpointAgentRunner executes Stage 7B probes and produces validated report."""
+
     async def _test():
         with tempfile.TemporaryDirectory() as tmpdir:
             config = AgentConfig(
@@ -162,4 +164,3 @@ def test_stage7b_end_to_end_agent_runner_with_probes():
             assert len(spooled["service_probes"]) == 2
 
     asyncio.run(_test())
-

@@ -7,17 +7,21 @@ import logging
 import re
 import sys
 import time
-from typing import Any, Dict, Optional
 
 
 class SanitizingFormatter(logging.Formatter):
     """Custom formatter that automatically scrubs sensitive credentials and masks UUIDs."""
 
     TOKEN_PATTERNS = [
-        re.compile(r"(api[_-]?token|bearer|password|secret|auth)[\"']?\s*[:=]\s*[\"']?([^\"'\s]+)", re.IGNORECASE),
+        re.compile(
+            r"(api[_-]?token|bearer|password|secret|auth)[\"']?\s*[:=]\s*[\"']?([^\"'\s]+)",
+            re.IGNORECASE,
+        ),
         re.compile(r"Bearer\s+([A-Za-z0-9_\-\.]+)", re.IGNORECASE),
     ]
-    UUID_PATTERN = re.compile(r"\b([0-9a-fA-F]{4})[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{8}([0-9a-fA-F]{4})\b")
+    UUID_PATTERN = re.compile(
+        r"\b([0-9a-fA-F]{4})[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{8}([0-9a-fA-F]{4})\b"
+    )
 
     def __init__(self, json_output: bool = False) -> None:
         super().__init__()

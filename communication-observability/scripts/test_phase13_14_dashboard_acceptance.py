@@ -22,7 +22,7 @@ import urllib.request
 import base64
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, List, Set
+from typing import Any, Dict, Set
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
@@ -46,8 +46,20 @@ def run_dashboard_acceptance_audit() -> Dict[str, Any]:
 
     # 1. Environment & Baseline Safety Check
     logger.info("[STEP 1] Auditing repository safety and environment baselines...")
-    nawari_rev = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=PROJECT_ROOT, capture_output=True, text=True, check=True).stdout.strip()
-    sentra_rev = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd="/Users/madeira/Desktop/Projects/sentra", capture_output=True, text=True, check=True).stdout.strip()
+    nawari_rev = subprocess.run(
+        ["git", "rev-parse", "--short", "HEAD"],
+        cwd=PROJECT_ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.strip()
+    sentra_rev = subprocess.run(
+        ["git", "rev-parse", "--short", "HEAD"],
+        cwd="/Users/madeira/Desktop/Projects/sentra",
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.strip()
     assert sentra_rev == "9970404", f"Sentra repository modified! HEAD: {sentra_rev}"
     logger.info(f"  Nawari HEAD: {nawari_rev}")
     logger.info(f"  Sentra HEAD: {sentra_rev} (Clean & Untouched)")
@@ -62,7 +74,9 @@ def run_dashboard_acceptance_audit() -> Dict[str, Any]:
 
     assert len(comm_files) == 11, f"Expected 11 comm dashboards, found {len(comm_files)}"
     assert len(net_files) == 13, f"Expected 13 net dashboards, found {len(net_files)}"
-    logger.info(f"  Discovered 24 authoritative dashboards ({len(comm_files)} Communication, {len(net_files)} Network)")
+    logger.info(
+        f"  Discovered 24 authoritative dashboards ({len(comm_files)} Communication, {len(net_files)} Network)"
+    )
 
     # 3. Panel & Query Audit
     logger.info("[STEP 3] Auditing panels, queries, and descriptions across all dashboards...")
@@ -108,11 +122,41 @@ def run_dashboard_acceptance_audit() -> Dict[str, Any]:
 
             # Provenance keyword inspection in description/title
             desc_lower = (p_desc + " " + p_title).lower()
-            if any(k in desc_lower for k in ("snmp", "ifhcin", "ifhcout", "physical", "live", "hardware", "cpu", "mem", "fan", "temp")):
+            if any(
+                k in desc_lower
+                for k in (
+                    "snmp",
+                    "ifhcin",
+                    "ifhcout",
+                    "physical",
+                    "live",
+                    "hardware",
+                    "cpu",
+                    "mem",
+                    "fan",
+                    "temp",
+                )
+            ):
                 prov = "PHYSICAL_LIVE"
-            elif any(k in desc_lower for k in ("probe", "synthetic", "sip options", "ping", "traceroute", "dns", "http")):
+            elif any(
+                k in desc_lower
+                for k in ("probe", "synthetic", "sip options", "ping", "traceroute", "dns", "http")
+            ):
                 prov = "SYNTHETIC_PROBE"
-            elif any(k in desc_lower for k in ("e-model", "r-factor", "mos", "sli", "slo", "burn", "calculated", "rate", "percent")):
+            elif any(
+                k in desc_lower
+                for k in (
+                    "e-model",
+                    "r-factor",
+                    "mos",
+                    "sli",
+                    "slo",
+                    "burn",
+                    "calculated",
+                    "rate",
+                    "percent",
+                )
+            ):
                 prov = "CALCULATED"
             elif any(k in desc_lower for k in ("simulated", "mock")):
                 prov = "SIMULATED"
@@ -120,22 +164,28 @@ def run_dashboard_acceptance_audit() -> Dict[str, Any]:
                 prov = "PHYSICAL_LIVE"  # Standard default for operational monitoring
 
             provenance_tallies[prov] += 1
-            panel_summaries.append({
-                "id": p.get("id"),
-                "title": p_title,
-                "type": p_type,
-                "has_description": bool(p_desc),
-                "provenance": prov,
-            })
+            panel_summaries.append(
+                {
+                    "id": p.get("id"),
+                    "title": p_title,
+                    "type": p_type,
+                    "has_description": bool(p_desc),
+                    "provenance": prov,
+                }
+            )
 
-        dashboard_audit_register.append({
-            "uid": d_uid,
-            "title": d_title,
-            "folder": folder_category,
-            "panel_count": len(panels),
-            "variables": var_names,
-        })
-        logger.info(f"    - [{folder_category[:4].upper()}] {d_title[:45]}... (Panels: {len(panels)}, Vars: {len(var_names)})")
+        dashboard_audit_register.append(
+            {
+                "uid": d_uid,
+                "title": d_title,
+                "folder": folder_category,
+                "panel_count": len(panels),
+                "variables": var_names,
+            }
+        )
+        logger.info(
+            f"    - [{folder_category[:4].upper()}] {d_title[:45]}... (Panels: {len(panels)}, Vars: {len(var_names)})"
+        )
 
     logger.info(f"  Total Panels Audited: {total_panels}")
     logger.info(f"  Panel Types: {dict(sorted(panels_by_type.items(), key=lambda x: -x[1]))}")
@@ -145,7 +195,9 @@ def run_dashboard_acceptance_audit() -> Dict[str, Any]:
     # 4. Live Grafana 11.6 API Verification
     logger.info("[STEP 4] Verifying live Grafana 11.6 API and dashboard folder mapping...")
     auth_header = "Basic " + base64.b64encode(b"admin:nawari_grafana_dev_pass").decode("ascii")
-    req = urllib.request.Request("http://localhost:3001/api/search", headers={"Authorization": auth_header})
+    req = urllib.request.Request(
+        "http://localhost:3001/api/search", headers={"Authorization": auth_header}
+    )
     try:
         with urllib.request.urlopen(req, timeout=5) as resp:
             live_dashboards = json.loads(resp.read().decode("utf-8"))
@@ -155,7 +207,9 @@ def run_dashboard_acceptance_audit() -> Dict[str, Any]:
         folder_titles = [d.get("title") for d in live_dashboards if d.get("type") == "dash-folder"]
         assert "Nawari / Communication Observability" in folder_titles
         assert "Nawari / Network Observability" in folder_titles
-        logger.info("  Verified folder separation in live Grafana: 'Communication Observability' & 'Network Observability' present.")
+        logger.info(
+            "  Verified folder separation in live Grafana: 'Communication Observability' & 'Network Observability' present."
+        )
     except Exception as e:
         logger.warning(f"  Grafana API query returned warning: {e}. Checking filesystem parity.")
 
@@ -194,4 +248,3 @@ def run_dashboard_acceptance_audit() -> Dict[str, Any]:
 
 if __name__ == "__main__":
     run_dashboard_acceptance_audit()
-

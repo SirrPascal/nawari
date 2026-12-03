@@ -6,8 +6,6 @@ Validates the unified delivery of 8A through 8F as one cohesive operational plat
 import json
 import os
 import subprocess
-import time
-import pytest
 
 from services.incidents.models import (
     IncidentStage,
@@ -33,11 +31,17 @@ def test_01_workstream_8a_production_compose_hardening():
     """Verify production Docker compose overrides, security parameters, and image pins."""
     res = subprocess.run(
         [
-            "docker", "compose",
-            "--env-file", os.path.join(PROJECT_ROOT, ".env"),
-            "-f", os.path.join(PROJECT_ROOT, "docker", "compose.yaml"),
-            "-f", os.path.join(PROJECT_ROOT, "docker", "compose.prod.yaml"),
-            "config", "--format", "json",
+            "docker",
+            "compose",
+            "--env-file",
+            os.path.join(PROJECT_ROOT, ".env"),
+            "-f",
+            os.path.join(PROJECT_ROOT, "docker", "compose.yaml"),
+            "-f",
+            os.path.join(PROJECT_ROOT, "docker", "compose.prod.yaml"),
+            "config",
+            "--format",
+            "json",
         ],
         capture_output=True,
         text=True,
@@ -74,7 +78,9 @@ def test_02_workstream_8b_backup_and_recovery_loop():
     assert os.path.isfile(sha_file), "SHA256SUMS file missing"
 
     # Verify sha256 checksums
-    verify_res = subprocess.run(["sha256sum", "--check", "SHA256SUMS"], capture_output=True, text=True, cwd=backup_dir)
+    verify_res = subprocess.run(
+        ["sha256sum", "--check", "SHA256SUMS"], capture_output=True, text=True, cwd=backup_dir
+    )
     assert verify_res.returncode == 0, f"Checksum verification failed: {verify_res.stderr}"
 
     # Clean up test backup
@@ -102,8 +108,24 @@ def test_03_workstream_8c_security_rbac_and_audit():
 
     # Audit logging
     logger = AuditLogger()
-    logger.log_event("noc_steve", "SERVICE_OPERATIONS", "ACK_INCIDENT", "INCIDENT", "INC-01", "10.2.1.58", "SUCCESS")
-    logger.log_event("noc_steve", "SERVICE_OPERATIONS", "RESOLVE_INCIDENT", "INCIDENT", "INC-01", "10.2.1.58", "SUCCESS")
+    logger.log_event(
+        "noc_steve",
+        "SERVICE_OPERATIONS",
+        "ACK_INCIDENT",
+        "INCIDENT",
+        "INC-01",
+        "10.2.1.58",
+        "SUCCESS",
+    )
+    logger.log_event(
+        "noc_steve",
+        "SERVICE_OPERATIONS",
+        "RESOLVE_INCIDENT",
+        "INCIDENT",
+        "INC-01",
+        "10.2.1.58",
+        "SUCCESS",
+    )
     valid, msg = logger.verify_integrity()
     assert valid is True, msg
 

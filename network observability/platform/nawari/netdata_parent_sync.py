@@ -1,0 +1,148 @@
+"""
+Netdata Parent Streaming Authorization & Provisioning Helper.
+Work Package C: Provides verified provisioning, rotation, and revocation of UUID streaming keys on Netdata Parents.
+Enforces RFC 4122 UUID format and controls Parent stream.conf access control lists.
+"""
+
+import re
+import uuid
+from pathlib import Path
+from typing import Dict, List, Optional
+
+
+class NetdataParentProvisioner:
+    """Manages Netdata Parent streaming configuration and API key access control."""
+
+    @staticmethod
+    def validate_api_key(api_key: str) -> str:
+        """Verifies API key is a valid standard UUID."""
+        try:
+            val = uuid.UUID(api_key)
+            return str(val)
+        except (ValueError, AttributeError, TypeError):
+            raise ValueError(f"invalid_netdata_api_key_format: expected UUIDv4, got '{api_key}'")
+
+    @classmethod
+    def parse_stream_conf(cls, conf_text: str) -> Dict[str, Dict[str, str]]:
+        """Parses Netdata stream.conf into section dictionaries."""
+        sections: Dict[str, Dict[str, str]] = {}
+        current_section: Optional[str] = None
+
+        for line in conf_text.splitlines():
+            stripped = line.strip()
+            if not stripped or stripped.startswith("#"):
+                continue
+
+            sec_match = re.match(r"^\[([a-zA-Z0-9\-_]+)\]$", stripped)
+            if sec_match:
+                current_section = sec_match.group(1)
+                sections[current_section] = {}
+                continue
+
+            if current_section and "=" in stripped:
+                k, v = stripped.split("=", 1)
+                sections[current_section][k.strip()] = v.strip()
+
+        return sections
+
+    @classmethod
+    def serialize_stream_conf(cls, sections: Dict[str, Dict[str, str]]) -> str:
+        """Serializes section dictionary into standard Netdata stream.conf format."""
+        lines = [
+            "# Netdata Parent Streaming Configuration",
+            "# Managed dynamically by Nawari - DO NOT EDIT MANUALLY",
+            "",
+        ]
+        for sec_name, sec_opts in sections.items():
+            lines.append(f"[{sec_name}]")
+            for k, v in sec_opts.items():
+                lines.append(f"    {k} = {v}")
+            lines.append("")
+        return "\n".join(lines)
+
+    @classmethod
+    def provision_key(
+        cls,
+        conf_path: Path,
+        api_key: str,
+        allowed_ips: str = "127.0.0.1 172.28.*",
+        db_mode: str = "dbengine",
+        health_enabled: bool = False,
+    ) -> bool:
+        """Provisions an authorized UUID streaming key on the Netdata Parent."""
+        clean_key = cls.validate_api_key(api_key)
+        conf_path = Path(conf_path)
+
+        text = conf_path.read_text(encoding="utf-8") if conf_path.exists() else ""
+        sections = cls.parse_stream_conf(text)
+
+        sections[clean_key] = {
+            "type": "api",
+            "enabled": "yes",
+            "allow from": allowed_ips,
+            "db": db_mode,
+            "health enabled": "yes" if health_enabled else "no",
+        }
+
+        conf_path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+        conf_path.write_text(cls.serialize_stream_conf(sections), encoding="utf-8")
+        conf_path.chmod(0o600)
+        return True
+
+    @classmethod
+    def revoke_key(cls, conf_path: Path, api_key: str) -> bool:
+        """Immediately revokes an API key on the Netdata Parent by disabling or removing its section."""
+        clean_key = cls.validate_api_key(api_key)
+        conf_path = Path(conf_path)
+        if not conf_path.exists():
+            return False
+
+        text = conf_path.read_text(encoding="utf-8")
+        sections = cls.parse_stream_conf(text)
+
+        if clean_key not in sections:
+            return False
+
+        # Set enabled = no to strictly reject incoming streams
+        sections[clean_key]["enabled"] = "no"
+        conf_path.write_text(cls.serialize_stream_conf(sections), encoding="utf-8")
+        conf_path.chmod(0o600)
+        return True
+
+    @classmethod
+    def is_key_authorized(cls, conf_path: Path, api_key: str) -> bool:
+        """Checks if a key is present and enabled on the Netdata Parent."""
+        clean_key = cls.validate_api_key(api_key)
+        conf_path = Path(conf_path)
+        if not conf_path.exists():
+            return False
+
+        text = conf_path.read_text(encoding="utf-8")
+        sections = cls.parse_stream_conf(text)
+        if clean_key not in sections:
+            return False
+        return sections[clean_key].get("enabled", "").lower() in ("yes", "true", "1")
+
+    @classmethod
+    def generate_child_stream_conf(
+        cls,
+        parent_destination: str,
+        api_key: str,
+        ca_cert_path: str = "/etc/netdata/ssl/ca-cert.pem",
+        skip_verify: bool = False,
+    ) -> str:
+        """Generates locked-down child stream.conf with verified TLS."""
+        clean_key = cls.validate_api_key(api_key)
+        return (
+            "# Generated by Nawari Endpoint Provisioner - DO NOT EDIT MANUALLY\n"
+            "# File permissions must be 0600 (root:wheel on macOS, SYSTEM/Admin on Windows)\n"
+            "[stream]\n"
+            "    enabled = yes\n"
+            f"    destination = {parent_destination}\n"
+            f"    api key = {clean_key}\n"
+            f"    ssl skip certificate verification = {'yes' if skip_verify else 'no'}\n"
+            f"    CAfile = {ca_cert_path}\n"
+            "    timeout seconds = 10\n"
+            "    reconnect delay seconds = 5\n"
+            "    send charts matching = system.* net.* disk.* mem.*\n"
+        )

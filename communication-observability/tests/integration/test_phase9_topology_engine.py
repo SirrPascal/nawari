@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import json
 from http import HTTPStatus
 from pathlib import Path
 import pytest
@@ -172,7 +171,9 @@ def test_topology_api_path_and_blast_radius(enterprise_topology_api):
 
     # 2. Blast radius of core switch failure
     params_dev = {"device_id": ["dev-sw-core-01"]}
-    blast_status, bdata = api.dispatch("GET", "/api/v1/topology/blast-radius", query_params=params_dev)
+    blast_status, bdata = api.dispatch(
+        "GET", "/api/v1/topology/blast-radius", query_params=params_dev
+    )
     assert blast_status == HTTPStatus.OK
     assert bdata["root_cause_type"] == "DEVICE"
     assert bdata["total_impacted_devices"] >= 2
@@ -181,7 +182,9 @@ def test_topology_api_path_and_blast_radius(enterprise_topology_api):
 
     # 3. Blast radius of interface failure
     params_if = {"interface_id": ["if-core-1"]}
-    if_blast_status, if_bdata = api.dispatch("GET", "/api/v1/topology/blast-radius", query_params=params_if)
+    if_blast_status, if_bdata = api.dispatch(
+        "GET", "/api/v1/topology/blast-radius", query_params=params_if
+    )
     assert if_blast_status == HTTPStatus.OK
     assert if_bdata["root_cause_type"] == "INTERFACE"
 
@@ -227,7 +230,9 @@ def test_topology_assurance_correlation():
 
 def test_topology_sql_schema_file():
     """Verify SQL schema file exists, has correct tables and constraints."""
-    schema_path = Path("/Users/madeira/Desktop/Projects/nawari/docker/postgresql/initdb/05-topology-schema.sql")
+    schema_path = Path(
+        "/Users/madeira/Desktop/Projects/nawari/docker/postgresql/initdb/05-topology-schema.sql"
+    )
     assert schema_path.exists()
     content = schema_path.read_text()
 

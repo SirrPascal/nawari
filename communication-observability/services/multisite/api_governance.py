@@ -17,11 +17,11 @@ import logging
 import os
 import time
 import uuid
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from datetime import datetime, timezone
 from enum import Enum
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Set
+from typing import Any, Dict, List, Optional
 
 logger = logging.getLogger("nawari.multisite.api_governance")
 
@@ -47,6 +47,7 @@ class WALActionState(str, Enum):
 # 1. Token Bucket Rate Limiter & Idempotency Registry
 # ---------------------------------------------------------------------------
 
+
 class TokenBucketRateLimiter:
     """Thread-safe token bucket rate limiter per client/station key."""
 
@@ -58,7 +59,9 @@ class TokenBucketRateLimiter:
     def acquire(self, client_key: str, tokens: int = 1) -> bool:
         """Attempt to consume tokens. Returns True if permitted, False if rate limited."""
         now = time.time()
-        bucket = self._buckets.setdefault(client_key, {"tokens": float(self.capacity), "last_refill": now})
+        bucket = self._buckets.setdefault(
+            client_key, {"tokens": float(self.capacity), "last_refill": now}
+        )
 
         # Refill tokens based on elapsed time
         elapsed = now - bucket["last_refill"]
@@ -86,7 +89,9 @@ class IdempotencyRegistry:
         self.ttl = ttl_seconds
         self._records: Dict[str, Dict[str, Any]] = {}
 
-    def check_or_register(self, idempotency_key: str, request_hash: str) -> Optional[Dict[str, Any]]:
+    def check_or_register(
+        self, idempotency_key: str, request_hash: str
+    ) -> Optional[Dict[str, Any]]:
         """If key exists and is valid, return cached response; otherwise register in-progress."""
         now = time.time()
         # Clean expired keys
@@ -116,9 +121,11 @@ class IdempotencyRegistry:
 # 2. Hardened Chained Audit Ledger
 # ---------------------------------------------------------------------------
 
+
 @dataclass
 class AuditBlock:
     """Represents a single immutable, cryptographically hashed block in the audit chain."""
+
     index: int
     timestamp_utc: str
     previous_hash: str
@@ -230,7 +237,11 @@ class HardenedAuditLedger:
     def verify_integrity(self) -> Dict[str, Any]:
         """Exhaustively verify chain cryptographic integrity."""
         if not self._chain:
-            return {"valid": True, "blocks_verified": 0, "corruption_type": AuditChainCorruptionType.NONE.value}
+            return {
+                "valid": True,
+                "blocks_verified": 0,
+                "corruption_type": AuditChainCorruptionType.NONE.value,
+            }
 
         for i, block in enumerate(self._chain):
             # Index check
@@ -249,7 +260,7 @@ class HardenedAuditLedger:
                     "valid": False,
                     "failed_index": i,
                     "corruption_type": AuditChainCorruptionType.BROKEN_LINK.value,
-                    "reason": f"Block {i} previous_hash does not match block {i-1} hash.",
+                    "reason": f"Block {i} previous_hash does not match block {i - 1} hash.",
                 }
 
             # Block payload hash check
@@ -283,7 +294,9 @@ class HardenedAuditLedger:
             "head_hash": head_block.block_hash if head_block else self.GENESIS_HASH,
             "head_timestamp": head_block.timestamp_utc if head_block else None,
             "system_signature": hashlib.sha256(
-                f"NAWARI-AUDIT-ANCHOR-{len(self._chain)}-{head_block.block_hash if head_block else ''}".encode("utf-8")
+                f"NAWARI-AUDIT-ANCHOR-{len(self._chain)}-{head_block.block_hash if head_block else ''}".encode(
+                    "utf-8"
+                )
             ).hexdigest(),
         }
 
@@ -295,7 +308,11 @@ class HardenedAuditLedger:
             json.dump([b.to_dict() for b in self._chain], f, indent=2)
 
     def load_from_disk(self) -> None:
-        if not self.ledger_file or not os.path.exists(self.ledger_file) or os.path.getsize(self.ledger_file) == 0:
+        if (
+            not self.ledger_file
+            or not os.path.exists(self.ledger_file)
+            or os.path.getsize(self.ledger_file) == 0
+        ):
             return
         with open(self.ledger_file, "r") as f:
             data = json.load(f)
@@ -308,6 +325,7 @@ class HardenedAuditLedger:
 # ---------------------------------------------------------------------------
 # 3. Write-Ahead Journaling (WAL) & Crash Recovery
 # ---------------------------------------------------------------------------
+
 
 class WriteAheadActionJournal:
     """Maintains WAL on disk for mid-action crash detection and recovery reconciliation."""
@@ -358,7 +376,11 @@ class WriteAheadActionJournal:
                     entry = json.load(f)
                 state = entry.get("state")
                 # If state was left in INITIATED, PRE_EXEC_RECORDED, or STEP_IN_PROGRESS, it crashed
-                if state in (WALActionState.INITIATED.value, WALActionState.PRE_EXEC_RECORDED.value, WALActionState.STEP_IN_PROGRESS.value):
+                if state in (
+                    WALActionState.INITIATED.value,
+                    WALActionState.PRE_EXEC_RECORDED.value,
+                    WALActionState.STEP_IN_PROGRESS.value,
+                ):
                     entry["recovery_state"] = WALActionState.UNVERIFIED_CRASH.value
                     crashed.append(entry)
             except Exception as e:
@@ -369,6 +391,7 @@ class WriteAheadActionJournal:
 # ---------------------------------------------------------------------------
 # 4. Lease-Based Entity Concurrency Lock
 # ---------------------------------------------------------------------------
+
 
 class LeaseBasedEntityLock:
     """Heartbeat lease lock preventing permanent deadlock if holding process crashes."""
@@ -400,7 +423,9 @@ class LeaseBasedEntityLock:
         }
         return True
 
-    def heartbeat(self, entity_id: str, owner_id: str, extend_seconds: Optional[float] = None) -> bool:
+    def heartbeat(
+        self, entity_id: str, owner_id: str, extend_seconds: Optional[float] = None
+    ) -> bool:
         """Extend lease duration."""
         existing = self._leases.get(entity_id)
         if existing and existing["owner_id"] == owner_id:

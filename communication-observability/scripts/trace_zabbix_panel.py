@@ -54,7 +54,9 @@ def zabbix_read(token, method, params):
     if method not in ZABBIX_METHODS:
         raise ValueError("Method is outside the A01 read scope")
     response = local_json(
-        8088, token, "/api_jsonrpc.php",
+        8088,
+        token,
+        "/api_jsonrpc.php",
         {"jsonrpc": "2.0", "method": method, "params": params, "id": 1},
     )
     if "error" in response:
@@ -66,7 +68,9 @@ def read(link, operation, *args):
     try:
         return operation(*args)
     except (OSError, HTTPException, ValueError, KeyError, TypeError):
-        raise TraceStop(link, "API response unavailable or unreadable; check scoped access.", "BLOCKED") from None
+        raise TraceStop(
+            link, "API response unavailable or unreadable; check scoped access.", "BLOCKED"
+        ) from None
 
 
 def utc(epoch):
@@ -78,7 +82,12 @@ def collection_interval(delay, override):
     if match:
         count, suffix = match.groups()
         return int(count) * {"": 1, "s": 1, "m": 60, "h": 3600, "d": 86400, "w": 604800}[suffix]
-    require(override, "freshness_policy", "Provide the verified effective interval for this schedule.", "UNKNOWN")
+    require(
+        override,
+        "freshness_policy",
+        "Provide the verified effective interval for this schedule.",
+        "UNKNOWN",
+    )
     return override
 
 
@@ -87,19 +96,27 @@ def resolve_literal(expression, variables, link):
         value = variables.get(match.group(1) or match.group(2))
         require(
             isinstance(value, str) and value and not value.startswith(("$", "/")),
-            "variable_resolution", "A referenced variable needs a single literal selection.", "UNKNOWN",
+            "variable_resolution",
+            "A referenced variable needs a single literal selection.",
+            "UNKNOWN",
         )
         return value
 
     result = VARIABLE.sub(substitute, expression)
     require("$" not in result, "variable_resolution", "Unsupported variable syntax.", "UNKNOWN")
-    require(not result.startswith("/"), link, "Regex selectors are outside the single-item trace.", "UNKNOWN")
+    require(
+        not result.startswith("/"),
+        link,
+        "Regex selectors are outside the single-item trace.",
+        "UNKNOWN",
+    )
     return result
 
 
 def backend_selector(expression, variables):
     if not VARIABLE.search(expression):
         return expression
+
     # The 6.10.2 plugin escapes variable values and anchors interpolated filters.
     def escape_variable(match):
         value = variables[match.group(1) or match.group(2)]
@@ -114,19 +131,30 @@ def resolve_panel(panel, variables, report):
     require(len(targets) == 1, "panel_model", "Expected exactly one visible target.", "UNKNOWN")
     target = targets[0].copy()
     require(
-        target.get("mode", 0) == 0 and target.get("resultFormat", "time_series") == "time_series"
-        and not target.get("functions") and not target.get("itemids")
+        target.get("mode", 0) == 0
+        and target.get("resultFormat", "time_series") == "time_series"
+        and not target.get("functions")
+        and not target.get("itemids")
         and target.get("options", {}).get("useTrends") not in (True, "true"),
-        "panel_model", "Expected a numeric time-series target without query functions.", "UNKNOWN",
+        "panel_model",
+        "Expected a numeric time-series target without query functions.",
+        "UNKNOWN",
     )
     require(
-        panel.get("type") == "stat" and not panel.get("transformations")
-        and not panel.get("timeFrom") and not panel.get("timeShift")
+        panel.get("type") == "stat"
+        and not panel.get("transformations")
+        and not panel.get("timeFrom")
+        and not panel.get("timeShift")
         and panel.get("options", {}).get("textMode", "auto") in {"auto", "value"}
-        and panel.get("options", {}).get("reduceOptions") == {
-            "calcs": ["lastNotNull"], "fields": "", "values": False,
+        and panel.get("options", {}).get("reduceOptions")
+        == {
+            "calcs": ["lastNotNull"],
+            "fields": "",
+            "values": False,
         },
-        "panel_model", "Expected an untransformed lastNotNull stat with the trace time range.", "UNKNOWN",
+        "panel_model",
+        "Expected an untransformed lastNotNull stat with the trace time range.",
+        "UNKNOWN",
     )
 
     selectors = {}
@@ -137,13 +165,19 @@ def resolve_panel(panel, variables, report):
         require(selector or name not in {"host", "item"}, link, f"Missing {name} selector.")
         selectors[name] = resolve_literal(selector, variables, link)
         if VARIABLE.search(selector):
-            require(not REGEX_SPECIAL.search(VARIABLE.sub("", selector)), "variable_resolution",
-                    "Interpolation with regex-significant static text is outside this trace.", "UNKNOWN")
+            require(
+                not REGEX_SPECIAL.search(VARIABLE.sub("", selector)),
+                "variable_resolution",
+                "Interpolation with regex-significant static text is outside this trace.",
+                "UNKNOWN",
+            )
         target[name] = {"filter": backend_selector(selector, variables)}
 
     require(
         not any(selectors[name] for name in SELECTORS[3:]),
-        "panel_model", "Additional selector filters are outside this trace.", "UNKNOWN",
+        "panel_model",
+        "Additional selector filters are outside this trace.",
+        "UNKNOWN",
     )
     datasource = target.get("datasource") or panel.get("datasource") or {}
     require(isinstance(datasource, dict), "datasource", "Expected a datasource UID.")
@@ -157,7 +191,11 @@ def resolve_panel(panel, variables, report):
 def verify_frame(result, report):
     query = report["datasource_result"]
     query["status"] = result.get("status")
-    require(not result.get("error") and query["status"] in (None, 200), "datasource_query", "Grafana rejected the query.")
+    require(
+        not result.get("error") and query["status"] in (None, 200),
+        "datasource_query",
+        "Grafana rejected the query.",
+    )
     frames = result.get("frames", [])
     query["frame_count"] = len(frames)
     require(len(frames) == 1, "datasource_query", "Expected one returned series.")
@@ -165,21 +203,32 @@ def verify_frame(result, report):
     fields = frame.get("schema", {}).get("fields", [])
     columns = frame.get("data", {}).get("values", [])
     require(
-        len(fields) == len(columns) == 2 and {field.get("type") for field in fields} == {"time", "number"},
-        "datasource_query", "Expected one timestamp field and one numeric value field.",
+        len(fields) == len(columns) == 2
+        and {field.get("type") for field in fields} == {"time", "number"},
+        "datasource_query",
+        "Expected one timestamp field and one numeric value field.",
     )
     time_index = next(i for i, field in enumerate(fields) if field["type"] == "time")
     times, values = columns[time_index], columns[1 - time_index]
-    require(len(times) == len(values), "datasource_query", "Time and value fields have different lengths.")
+    require(
+        len(times) == len(values),
+        "datasource_query",
+        "Time and value fields have different lengths.",
+    )
     samples = [(stamp, value) for stamp, value in zip(times, values) if value is not None]
     require(
-        samples and all(isinstance(stamp, int) and type(value) in (int, float)
-                        and math.isfinite(value) for stamp, value in samples),
-        "datasource_query", "No usable numeric time series was returned.",
+        samples
+        and all(
+            isinstance(stamp, int) and type(value) in (int, float) and math.isfinite(value)
+            for stamp, value in samples
+        ),
+        "datasource_query",
+        "No usable numeric time series was returned.",
     )
     require(
         all(left[0] < right[0] for left, right in zip(samples, samples[1:])),
-        "datasource_query", "Sample timestamps are unordered or ambiguous.",
+        "datasource_query",
+        "Sample timestamps are unordered or ambiguous.",
     )
     field = fields[1 - time_index]
     labels = field.get("labels", {})
@@ -190,17 +239,30 @@ def verify_frame(result, report):
     query.update({"timestamp_ms": stamp, "value": value, "unit": custom.get("units")})
     require(
         str(host_id) == report["zabbix_host"]["hostid"] and labels.get("item_key") == item["key_"],
-        "series_identity", "Returned series lacks the expected host ID and item key.",
+        "series_identity",
+        "Returned series lacks the expected host ID and item key.",
     )
     expected_value = item["sample_value"]
-    value_matches = value == expected_value if item["value_type"] == "3" else math.isclose(
-        value, expected_value, rel_tol=1e-12, abs_tol=0,
+    value_matches = (
+        value == expected_value
+        if item["value_type"] == "3"
+        else math.isclose(
+            value,
+            expected_value,
+            rel_tol=1e-12,
+            abs_tol=0,
+        )
     )
     require(
         stamp // 1000 == int(item["lastclock"]) and value_matches,
-        "panel_measurement", "Latest datasource timestamp or value differs from the Zabbix snapshot.",
+        "panel_measurement",
+        "Latest datasource timestamp or value differs from the Zabbix snapshot.",
     )
-    require(query["unit"] == item["units"], "panel_unit", "Datasource unit differs from the Zabbix unit.")
+    require(
+        query["unit"] == item["units"],
+        "panel_unit",
+        "Datasource unit differs from the Zabbix unit.",
+    )
     return value, field
 
 
@@ -208,25 +270,54 @@ def verify_panel_unit(panel, field, expected):
     config = panel.get("fieldConfig", {})
     unit = config.get("defaults", {}).get("unit", "")
     require(
-        not config.get("defaults", {}).get("mappings") and not field.get("config", {}).get("mappings"),
-        "panel_model", "Value mappings are outside the supported stat.", "UNKNOWN",
+        not config.get("defaults", {}).get("mappings")
+        and not field.get("config", {}).get("mappings"),
+        "panel_model",
+        "Value mappings are outside the supported stat.",
+        "UNKNOWN",
     )
     for override in config.get("overrides", []):
         matcher = override.get("matcher", {})
-        require(matcher.get("id") == "byName", "panel_model", "Unsupported field override matcher.", "UNKNOWN")
-        if matcher.get("options") in {field.get("name"), field.get("config", {}).get("displayNameFromDS")}:
+        require(
+            matcher.get("id") == "byName",
+            "panel_model",
+            "Unsupported field override matcher.",
+            "UNKNOWN",
+        )
+        if matcher.get("options") in {
+            field.get("name"),
+            field.get("config", {}).get("displayNameFromDS"),
+        }:
             for prop in override.get("properties", []):
-                require(prop.get("id") == "unit", "panel_model", "Unsupported matching field override.", "UNKNOWN")
+                require(
+                    prop.get("id") == "unit",
+                    "panel_model",
+                    "Unsupported matching field override.",
+                    "UNKNOWN",
+                )
                 unit = prop.get("value")
     require(
         unit == expected or (not expected and unit in {"", "none"}),
-        "panel_unit", "Effective stat unit differs from the source unit.",
+        "panel_unit",
+        "Effective stat unit differs from the source unit.",
     )
     return unit
 
 
-def trace(zabbix, grafana, *, host_id, technical_host, item_key, dashboard_uid, panel_id,
-          now, variable_overrides=None, interval_override=None, fixture_target=False):
+def trace(
+    zabbix,
+    grafana,
+    *,
+    host_id,
+    technical_host,
+    item_key,
+    dashboard_uid,
+    panel_id,
+    now,
+    variable_overrides=None,
+    interval_override=None,
+    fixture_target=False,
+):
     report = {
         "environment": "local-development",
         "provenance": "lab-simulation" if fixture_target else "physical provenance unverified",
@@ -240,28 +331,72 @@ def trace(zabbix, grafana, *, host_id, technical_host, item_key, dashboard_uid, 
         "panel_result": None,
         "first_broken_link": None,
         "evidence_classification": "VERIFIED",
-        "limitations": ["The stat is evaluated from the authenticated query and saved model. Browser rendering is unverified."],
+        "limitations": [
+            "The stat is evaluated from the authenticated query and saved model. Browser rendering is unverified."
+        ],
     }
     try:
-        hosts = read("zabbix_host_access", zabbix, "host.get", {
-            "hostids": [host_id], "output": ["hostid", "host", "name", "status"],
-            "selectHostGroups": ["name"],
-        })
+        hosts = read(
+            "zabbix_host_access",
+            zabbix,
+            "host.get",
+            {
+                "hostids": [host_id],
+                "output": ["hostid", "host", "name", "status"],
+                "selectHostGroups": ["name"],
+            },
+        )
         require(
-            len(hosts) == 1 and hosts[0]["hostid"] == host_id and hosts[0]["host"] == technical_host,
-            "zabbix_host", "Host ID and technical name did not identify the same host.",
+            len(hosts) == 1
+            and hosts[0]["hostid"] == host_id
+            and hosts[0]["host"] == technical_host,
+            "zabbix_host",
+            "Host ID and technical name did not identify the same host.",
         )
         host = hosts[0]
         report["zabbix_host"].update({key: host[key] for key in ("name", "status")})
         require(host["status"] == "0", "zabbix_host", "Host is disabled.")
-        items = read("zabbix_item_access", zabbix, "item.get", {
-            "hostids": [host_id], "filter": {"key_": item_key},
-            "output": ["itemid", "key_", "name", "value_type", "units", "status", "state",
-                       "error", "lastvalue", "lastclock", "delay"],
-        })
-        require(len(items) == 1 and items[0]["key_"] == item_key, "zabbix_item", "Item key is missing or ambiguous.")
-        item = {key: items[0][key] for key in ("itemid", "key_", "name", "value_type", "units",
-                                                "status", "state", "lastclock", "delay")}
+        items = read(
+            "zabbix_item_access",
+            zabbix,
+            "item.get",
+            {
+                "hostids": [host_id],
+                "filter": {"key_": item_key},
+                "output": [
+                    "itemid",
+                    "key_",
+                    "name",
+                    "value_type",
+                    "units",
+                    "status",
+                    "state",
+                    "error",
+                    "lastvalue",
+                    "lastclock",
+                    "delay",
+                ],
+            },
+        )
+        require(
+            len(items) == 1 and items[0]["key_"] == item_key,
+            "zabbix_item",
+            "Item key is missing or ambiguous.",
+        )
+        item = {
+            key: items[0][key]
+            for key in (
+                "itemid",
+                "key_",
+                "name",
+                "value_type",
+                "units",
+                "status",
+                "state",
+                "lastclock",
+                "delay",
+            )
+        }
         # Device/API error text can include credentials or sensitive endpoint details.
         item["collection_error"] = "present (redacted)" if items[0].get("error") else None
         clock = int(item["lastclock"])
@@ -276,18 +411,38 @@ def trace(zabbix, grafana, *, host_id, technical_host, item_key, dashboard_uid, 
             except (ValueError, TypeError, OverflowError):
                 pass
         require(item["status"] == "0", "item_disabled", "Item is disabled.")
-        require(item["state"] == "0", "item_unsupported", "Item is unsupported; this does not establish device health.")
+        require(
+            item["state"] == "0",
+            "item_unsupported",
+            "Item is unsupported; this does not establish device health.",
+        )
         require(clock > 0, "sample_never_collected", "No last sample timestamp.")
-        require(item["sample_value"] is not None, "sample_invalid", "Expected a finite numeric sample.")
+        require(
+            item["sample_value"] is not None, "sample_invalid", "Expected a finite numeric sample."
+        )
         # A standard interval is authoritative. Overrides are for schedules this tool cannot resolve.
         interval = collection_interval(item["delay"], interval_override)
         max_age = max(900, 3 * interval)
-        report["freshness"] = {"interval_seconds": interval, "max_age_seconds": max_age, "age_seconds": now - clock}
-        require(clock <= now, "sample_clock_skew", "Zabbix timestamp is ahead of the observation time.")
-        require(now - clock <= max_age, "sample_stale", "Sample is older than the freshness policy allows.")
+        report["freshness"] = {
+            "interval_seconds": interval,
+            "max_age_seconds": max_age,
+            "age_seconds": now - clock,
+        }
+        require(
+            clock <= now, "sample_clock_skew", "Zabbix timestamp is ahead of the observation time."
+        )
+        require(
+            now - clock <= max_age,
+            "sample_stale",
+            "Sample is older than the freshness policy allows.",
+        )
 
-        dashboard = read("dashboard_access", grafana, f"/api/dashboards/uid/{quote(dashboard_uid, safe='')}")["dashboard"]
-        require(dashboard.get("uid") == dashboard_uid, "dashboard", "Returned dashboard UID differs.")
+        dashboard = read(
+            "dashboard_access", grafana, f"/api/dashboards/uid/{quote(dashboard_uid, safe='')}"
+        )["dashboard"]
+        require(
+            dashboard.get("uid") == dashboard_uid, "dashboard", "Returned dashboard UID differs."
+        )
         panels = [panel for panel in dashboard.get("panels", []) if panel.get("id") == panel_id]
         require(len(panels) == 1, "panel", "Expected one top-level panel with the supplied ID.")
         panel = panels[0]
@@ -297,23 +452,40 @@ def trace(zabbix, grafana, *, host_id, technical_host, item_key, dashboard_uid, 
             if not entry.get("multi") and not entry.get("includeAll")
         }
         overrides = variable_overrides or {}
-        require(overrides.keys() <= variables.keys(), "variable_resolution", "Override is unknown or is not scalar.", "UNKNOWN")
+        require(
+            overrides.keys() <= variables.keys(),
+            "variable_resolution",
+            "Override is unknown or is not scalar.",
+            "UNKNOWN",
+        )
         target = resolve_panel(panel, variables | overrides, report)
         selectors = report["resolved_selectors"]
-        require(selectors["host"] == host["name"], "host_selector", "Grafana-Zabbix matches the visible host name; selector differs.")
-        require(selectors["item"] == item["name"], "item_selector", "Selector differs from the intended item name.")
         require(
-            not selectors["group"] or selectors["group"] in {group["name"] for group in host["hostgroups"]},
-            "group_selector", "Selected group excludes the intended host.",
+            selectors["host"] == host["name"],
+            "host_selector",
+            "Grafana-Zabbix matches the visible host name; selector differs.",
+        )
+        require(
+            selectors["item"] == item["name"],
+            "item_selector",
+            "Selector differs from the intended item name.",
+        )
+        require(
+            not selectors["group"]
+            or selectors["group"] in {group["name"] for group in host["hostgroups"]},
+            "group_selector",
+            "Selected group excludes the intended host.",
         )
         uid = target["datasource"]["uid"]
         datasource = read("datasource", grafana, f"/api/datasources/uid/{quote(uid, safe='')}")
         require(
-            datasource.get("uid") == uid and datasource.get("type") == DATASOURCE_TYPE
+            datasource.get("uid") == uid
+            and datasource.get("type") == DATASOURCE_TYPE
             and datasource.get("access") == "proxy"
             and datasource.get("url") == "http://zabbix-web:8080/api_jsonrpc.php"
             and not datasource.get("jsonData", {}).get("dbConnectionEnable"),
-            "datasource", "Datasource UID, plugin, endpoint, or access mode differs from the local provisioning.",
+            "datasource",
+            "Datasource UID, plugin, endpoint, or access mode differs from the local provisioning.",
         )
         report["grafana"]["datasource_type"] = datasource["type"]
         report["grafana"]["query_filters"] = {name: target[name]["filter"] for name in SELECTORS}
@@ -327,12 +499,20 @@ def trace(zabbix, grafana, *, host_id, technical_host, item_key, dashboard_uid, 
         response = read("datasource_query", grafana, "/api/ds/query", payload)
         value, field = verify_frame(response.get("results", {}).get(target["refId"], {}), report)
         unit = verify_panel_unit(panel, field, item["units"])
-        report["panel_result"] = {"value": value, "unit": unit, "verification": "stat model and datasource", "rendered": False}
+        report["panel_result"] = {
+            "value": value,
+            "unit": unit,
+            "verification": "stat model and datasource",
+            "rendered": False,
+        }
     except TraceStop as stop:
         report["first_broken_link"] = {"stage": stop.link, "reason": str(stop)}
         report["evidence_classification"] = stop.classification
     except (KeyError, TypeError, ValueError, OverflowError, AttributeError):
-        report["first_broken_link"] = {"stage": "response_schema", "reason": "Unexpected model or response shape."}
+        report["first_broken_link"] = {
+            "stage": "response_schema",
+            "reason": "Unexpected model or response shape.",
+        }
         report["evidence_classification"] = "UNKNOWN"
     return report
 
@@ -363,10 +543,17 @@ def main():
         return local_json(3001, os.environ["GRAFANA_API_TOKEN"], path, payload)
 
     report = trace(
-        zabbix, grafana, host_id=args.host_id, technical_host=args.technical_host,
-        item_key=args.item_key, dashboard_uid=args.dashboard_uid, panel_id=args.panel_id,
-        now=int(datetime.now(timezone.utc).timestamp()), variable_overrides=variables,
-        interval_override=args.effective_interval, fixture_target=args.technical_host == "mock-core-switch-01",
+        zabbix,
+        grafana,
+        host_id=args.host_id,
+        technical_host=args.technical_host,
+        item_key=args.item_key,
+        dashboard_uid=args.dashboard_uid,
+        panel_id=args.panel_id,
+        now=int(datetime.now(timezone.utc).timestamp()),
+        variable_overrides=variables,
+        interval_override=args.effective_interval,
+        fixture_target=args.technical_host == "mock-core-switch-01",
     )
     print(json.dumps(report, indent=2, allow_nan=False))
     return int(report["first_broken_link"] is not None)

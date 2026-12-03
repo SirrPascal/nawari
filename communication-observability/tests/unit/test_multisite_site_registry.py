@@ -1,16 +1,12 @@
 """Unit tests for Nawari Multi-Site Outstation Registry (Workstream 13A)."""
 
-import pytest
 from services.multisite.site_registry import (
     FacilitySite,
     InfrastructureDomain,
     InfrastructureNode,
     MultiSiteRegistry,
-    PSTNBreakoutType,
     SiteTier,
     StationRecord,
-    WANCircuit,
-    WANCircuitType,
 )
 
 
@@ -121,8 +117,26 @@ def test_facility_sites_and_domain_tags():
         edge_proxy_ip="10.99.1.250",
         domain_tags={InfrastructureDomain.NETWORK, InfrastructureDomain.APPLICATIONS},
     )
-    facility.add_node(InfrastructureNode("SW-TST-01", "Test Switch", InfrastructureDomain.NETWORK, "10.99.1.1", "TST-T1", "SWITCH"))
-    facility.add_node(InfrastructureNode("RTR-TST-01", "Test Router", InfrastructureDomain.NETWORK, "10.99.1.254", "TST-T1", "ROUTER"))
+    facility.add_node(
+        InfrastructureNode(
+            "SW-TST-01",
+            "Test Switch",
+            InfrastructureDomain.NETWORK,
+            "10.99.1.1",
+            "TST-T1",
+            "SWITCH",
+        )
+    )
+    facility.add_node(
+        InfrastructureNode(
+            "RTR-TST-01",
+            "Test Router",
+            InfrastructureDomain.NETWORK,
+            "10.99.1.254",
+            "TST-T1",
+            "ROUTER",
+        )
+    )
     station.add_facility(facility)
     assert station.get_total_devices() == 2
     assert "TST-T1" in station.facilities

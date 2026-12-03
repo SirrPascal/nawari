@@ -1,0 +1,140 @@
+>>> Frame 1: 2026-11-17 08:15:30.100 [B1:External] IN: 198.51.100.10:5060 -> 192.0.2.131:5060 (UDP)
+INVITE sip:+254711000000@192.0.2.131:5060 SIP/2.0
+Via: SIP/2.0/UDP 198.51.100.10:5060;branch=z9hG4bK-car-ext-001
+From: "Customer" <sip:+254722123456@carrier.example.com>;tag=car-tag-991
+To: <sip:+254711000000@192.0.2.131>
+Call-ID: ext-trunk-99120-car@carrier.example.com
+CSeq: 101 INVITE
+Contact: <sip:+254722123456@198.51.100.10:5060>
+Max-Forwards: 68
+Content-Type: application/sdp
+Content-Length: 210
+
+v=0
+o=- 109283 109283 IN IP4 198.51.100.10
+s=Carrier Trunk
+c=IN IP4 198.51.100.10
+t=0 0
+m=audio 24100 RTP/AVP 0 8 101
+a=rtpmap:0 PCMU/8000
+a=rtpmap:8 PCMA/8000
+a=rtpmap:101 telephone-event/8000
+a=sendrecv
+
+<<< Frame 2: 2026-11-17 08:15:30.102 [B1:External] OUT: 192.0.2.131:5060 -> 198.51.100.10:5060 (UDP)
+SIP/2.0 100 Trying
+Via: SIP/2.0/UDP 198.51.100.10:5060;branch=z9hG4bK-car-ext-001
+From: "Customer" <sip:+254722123456@carrier.example.com>;tag=car-tag-991
+To: <sip:+254711000000@192.0.2.131>
+Call-ID: ext-trunk-99120-car@carrier.example.com
+CSeq: 101 INVITE
+Server: Avaya SBCE 8.1.3
+Content-Length: 0
+
+<<< Frame 3: 2026-11-17 08:15:30.105 [A1:Internal] OUT: 192.0.2.131:5061 -> 192.0.2.120:5061 (TLS)
+INVITE sip:1001@192.0.2.120:5061;transport=tls SIP/2.0
+Via: SIP/2.0/TLS 192.0.2.131:5061;branch=z9hG4bK-sbce-int-002
+From: "Customer" <sip:+254722123456@192.0.2.131>;tag=sbce-tag-442
+To: <sip:1001@192.0.2.120>
+Call-ID: int-sm-88219-leg2@192.0.2.131
+X-Avaya-Orig-Call-ID: ext-trunk-99120-car@carrier.example.com
+CSeq: 101 INVITE
+Contact: <sip:192.0.2.131:5061;transport=tls>
+Max-Forwards: 67
+Content-Type: application/sdp
+Content-Length: 215
+
+v=0
+o=- 551029 551029 IN IP4 192.0.2.131
+s=Avaya Core
+c=IN IP4 192.0.2.131
+t=0 0
+m=audio 30040 RTP/AVP 0 8 101
+a=rtpmap:0 PCMU/8000
+a=rtpmap:8 PCMA/8000
+a=rtpmap:101 telephone-event/8000
+a=sendrecv
+
+>>> Frame 4: 2026-11-17 08:15:30.125 [A1:Internal] IN: 192.0.2.120:5061 -> 192.0.2.131:5061 (TLS)
+SIP/2.0 180 Ringing
+Via: SIP/2.0/TLS 192.0.2.131:5061;branch=z9hG4bK-sbce-int-002
+From: "Customer" <sip:+254722123456@192.0.2.131>;tag=sbce-tag-442
+To: <sip:1001@192.0.2.120>;tag=asm-tag-771
+Call-ID: int-sm-88219-leg2@192.0.2.131
+CSeq: 101 INVITE
+Contact: <sip:1001@192.0.2.120:5061;transport=tls>
+Server: Avaya Aura Session Manager 10.1
+Content-Length: 0
+
+<<< Frame 5: 2026-11-17 08:15:30.128 [B1:External] OUT: 192.0.2.131:5060 -> 198.51.100.10:5060 (UDP)
+SIP/2.0 180 Ringing
+Via: SIP/2.0/UDP 198.51.100.10:5060;branch=z9hG4bK-car-ext-001
+From: "Customer" <sip:+254722123456@carrier.example.com>;tag=car-tag-991
+To: <sip:+254711000000@192.0.2.131>;tag=sbce-b1-tag-11
+Call-ID: ext-trunk-99120-car@carrier.example.com
+CSeq: 101 INVITE
+Contact: <sip:192.0.2.131:5060>
+Server: Avaya SBCE 8.1.3
+Content-Length: 0
+
+>>> Frame 6: 2026-11-17 08:15:32.450 [A1:Internal] IN: 192.0.2.120:5061 -> 192.0.2.131:5061 (TLS)
+SIP/2.0 200 OK
+Via: SIP/2.0/TLS 192.0.2.131:5061;branch=z9hG4bK-sbce-int-002
+From: "Customer" <sip:+254722123456@192.0.2.131>;tag=sbce-tag-442
+To: <sip:1001@192.0.2.120>;tag=asm-tag-771
+Call-ID: int-sm-88219-leg2@192.0.2.131
+CSeq: 101 INVITE
+Contact: <sip:1001@192.0.2.120:5061;transport=tls>
+Content-Type: application/sdp
+Content-Length: 212
+
+v=0
+o=- 77210 77210 IN IP4 192.0.2.120
+s=Avaya Agent Desk
+c=IN IP4 192.0.2.120
+t=0 0
+m=audio 20080 RTP/AVP 0 101
+a=rtpmap:0 PCMU/8000
+a=rtpmap:101 telephone-event/8000
+a=sendrecv
+
+<<< Frame 7: 2026-11-17 08:15:32.453 [B1:External] OUT: 192.0.2.131:5060 -> 198.51.100.10:5060 (UDP)
+SIP/2.0 200 OK
+Via: SIP/2.0/UDP 198.51.100.10:5060;branch=z9hG4bK-car-ext-001
+From: "Customer" <sip:+254722123456@carrier.example.com>;tag=car-tag-991
+To: <sip:+254711000000@192.0.2.131>;tag=sbce-b1-tag-11
+Call-ID: ext-trunk-99120-car@carrier.example.com
+CSeq: 101 INVITE
+Contact: <sip:192.0.2.131:5060>
+Content-Type: application/sdp
+Content-Length: 210
+
+v=0
+o=- 551029 551030 IN IP4 192.0.2.131
+s=Avaya SBCE Media
+c=IN IP4 192.0.2.131
+t=0 0
+m=audio 30040 RTP/AVP 0 101
+a=rtpmap:0 PCMU/8000
+a=rtpmap:101 telephone-event/8000
+a=sendrecv
+
+>>> Frame 8: 2026-11-17 08:15:32.470 [B1:External] IN: 198.51.100.10:5060 -> 192.0.2.131:5060 (UDP)
+ACK sip:192.0.2.131:5060 SIP/2.0
+Via: SIP/2.0/UDP 198.51.100.10:5060;branch=z9hG4bK-car-ext-ack
+From: "Customer" <sip:+254722123456@carrier.example.com>;tag=car-tag-991
+To: <sip:+254711000000@192.0.2.131>;tag=sbce-b1-tag-11
+Call-ID: ext-trunk-99120-car@carrier.example.com
+CSeq: 101 ACK
+Max-Forwards: 68
+Content-Length: 0
+
+<<< Frame 9: 2026-11-17 08:15:32.472 [A1:Internal] OUT: 192.0.2.131:5061 -> 192.0.2.120:5061 (TLS)
+ACK sip:1001@192.0.2.120:5061;transport=tls SIP/2.0
+Via: SIP/2.0/TLS 192.0.2.131:5061;branch=z9hG4bK-sbce-int-ack
+From: "Customer" <sip:+254722123456@192.0.2.131>;tag=sbce-tag-442
+To: <sip:1001@192.0.2.120>;tag=asm-tag-771
+Call-ID: int-sm-88219-leg2@192.0.2.131
+CSeq: 101 ACK
+Max-Forwards: 67
+Content-Length: 0

@@ -26,24 +26,24 @@ logger = logging.getLogger("nawari.multisite.site_rbac")
 
 class UserRole(str, Enum):
     # Enterprise & Regional
-    GLOBAL_ADMIN = "GLOBAL_ADMIN"                         # Enterprise Administrator
-    GLOBAL_NOC_OPERATOR = "GLOBAL_NOC_OPERATOR"           # Central NOC Operator
-    REGIONAL_ADMIN = "REGIONAL_ADMIN"                     # Regional Administrator
-    REGIONAL_MANAGER = "REGIONAL_MANAGER"                 # Alias for Regional Admin
-    COUNTRY_ADMIN = "COUNTRY_ADMIN"                       # Country Administrator
-    STATION_ADMIN = "STATION_ADMIN"                       # Station Administrator
-    STATION_DUTY_LEAD = "STATION_DUTY_LEAD"               # Alias for Station Admin
+    GLOBAL_ADMIN = "GLOBAL_ADMIN"  # Enterprise Administrator
+    GLOBAL_NOC_OPERATOR = "GLOBAL_NOC_OPERATOR"  # Central NOC Operator
+    REGIONAL_ADMIN = "REGIONAL_ADMIN"  # Regional Administrator
+    REGIONAL_MANAGER = "REGIONAL_MANAGER"  # Alias for Regional Admin
+    COUNTRY_ADMIN = "COUNTRY_ADMIN"  # Country Administrator
+    STATION_ADMIN = "STATION_ADMIN"  # Station Administrator
+    STATION_DUTY_LEAD = "STATION_DUTY_LEAD"  # Alias for Station Admin
 
     # Domain Specialists & Owners
-    NETWORK_ENGINEER = "NETWORK_ENGINEER"                 # Network Operator
-    VOICE_ENGINEER = "VOICE_ENGINEER"                     # Voice Operator
-    SERVICE_OWNER = "SERVICE_OWNER"                       # Aviation Service Owner (e.g. DCS lead)
+    NETWORK_ENGINEER = "NETWORK_ENGINEER"  # Network Operator
+    VOICE_ENGINEER = "VOICE_ENGINEER"  # Voice Operator
+    SERVICE_OWNER = "SERVICE_OWNER"  # Aviation Service Owner (e.g. DCS lead)
 
     # Auditors & Approvers
-    READ_ONLY_AUDITOR = "READ_ONLY_AUDITOR"               # Read-Only Auditor (Zero mutation)
-    SECURITY_AUDITOR = "SECURITY_AUDITOR"                 # Security & Compliance Auditor
+    READ_ONLY_AUDITOR = "READ_ONLY_AUDITOR"  # Read-Only Auditor (Zero mutation)
+    SECURITY_AUDITOR = "SECURITY_AUDITOR"  # Security & Compliance Auditor
     CONTROLLED_AUTOMATION_APPROVER = "CONTROLLED_AUTOMATION_APPROVER"  # Tier 3 Action Authorizer
-    TIER_3_AUTHORIZER = "TIER_3_AUTHORIZER"               # Alias for Automation Approver
+    TIER_3_AUTHORIZER = "TIER_3_AUTHORIZER"  # Alias for Automation Approver
     CHIEF_INFORMATION_OFFICER = "CHIEF_INFORMATION_OFFICER"
 
 
@@ -65,32 +65,38 @@ class RBACScope(str, Enum):
 
 class ScopeAuthorizationError(PermissionError):
     """Raised when an operator attempts an action outside their geographical or station scope."""
+
     pass
 
 
 class ThreeIdentityCardinalityViolation(PermissionError):
     """Raised when the cardinality |{P, A1, A2}| < 3 rule is breached."""
+
     pass
 
 
 class InsufficientRolePermission(PermissionError):
     """Raised when an operator or approver lacks the requisite role for an operation."""
+
     pass
 
 
 class TokenTamperedOrInvalid(ValueError):
     """Raised when an approval token signature does not match the bound action envelope."""
+
     pass
 
 
 class TokenExpiredOrReplayed(ValueError):
     """Raised when an approval token is expired or its single-use nonce was replayed."""
+
     pass
 
 
 @dataclass
 class UserProfile:
     """Authenticated user profile with role, station, region, country, facility, and domain scoping."""
+
     user_id: str
     username: str
     roles: List[UserRole]
@@ -153,6 +159,7 @@ class UserProfile:
 @dataclass
 class ActionOperationalEnvelope:
     """Cryptographic parameter envelope binding all context for an operational action."""
+
     action_id: str
     incident_id: str
     alert_id: str
@@ -190,6 +197,7 @@ class ActionOperationalEnvelope:
 @dataclass
 class BoundApprovalToken:
     """Signed approval token issued to an authorized approver."""
+
     token_id: str
     approver_id: str
     role: UserRole
@@ -228,7 +236,11 @@ class SiteAwareRBACEngine:
             UserProfile(
                 user_id="USR-GLOBAL-ADMIN",
                 username="global.admin@kenya-airways.com",
-                roles=[UserRole.GLOBAL_ADMIN, UserRole.CONTROLLED_AUTOMATION_APPROVER, UserRole.TIER_3_AUTHORIZER],
+                roles=[
+                    UserRole.GLOBAL_ADMIN,
+                    UserRole.CONTROLLED_AUTOMATION_APPROVER,
+                    UserRole.TIER_3_AUTHORIZER,
+                ],
                 scope_type=RBACScope.ENTERPRISE,
             )
         )
@@ -236,7 +248,11 @@ class SiteAwareRBACEngine:
             UserProfile(
                 user_id="USR-NOC-LEAD",
                 username="noc.duty.lead@kenya-airways.com",
-                roles=[UserRole.GLOBAL_NOC_OPERATOR, UserRole.CONTROLLED_AUTOMATION_APPROVER, UserRole.TIER_3_AUTHORIZER],
+                roles=[
+                    UserRole.GLOBAL_NOC_OPERATOR,
+                    UserRole.CONTROLLED_AUTOMATION_APPROVER,
+                    UserRole.TIER_3_AUTHORIZER,
+                ],
                 scope_type=RBACScope.ENTERPRISE,
             )
         )
@@ -244,7 +260,11 @@ class SiteAwareRBACEngine:
             UserProfile(
                 user_id="USR-CIO-EXEC",
                 username="cio.approver@kenya-airways.com",
-                roles=[UserRole.CHIEF_INFORMATION_OFFICER, UserRole.CONTROLLED_AUTOMATION_APPROVER, UserRole.TIER_3_AUTHORIZER],
+                roles=[
+                    UserRole.CHIEF_INFORMATION_OFFICER,
+                    UserRole.CONTROLLED_AUTOMATION_APPROVER,
+                    UserRole.TIER_3_AUTHORIZER,
+                ],
                 scope_type=RBACScope.ENTERPRISE,
             )
         )
@@ -309,7 +329,13 @@ class SiteAwareRBACEngine:
                 roles=[UserRole.REGIONAL_ADMIN, UserRole.REGIONAL_MANAGER],
                 scope_type=RBACScope.REGIONAL,
                 allowed_regions={"DOMESTIC_KENYA", "REGIONAL_EAST_AFRICA"},
-                allowed_stations={"MBA-STATION", "KIS-STATION", "EDL-STATION", "EBB-STATION", "KGL-STATION"},
+                allowed_stations={
+                    "MBA-STATION",
+                    "KIS-STATION",
+                    "EDL-STATION",
+                    "EBB-STATION",
+                    "KGL-STATION",
+                },
             )
         )
         self.register_user(
@@ -355,21 +381,27 @@ class SiteAwareRBACEngine:
             raise ScopeAuthorizationError(f"User '{user_id}' not found in authorization directory.")
 
         if user.is_revoked:
-            raise InsufficientRolePermission(f"User '{user.username}' account is REVOKED; all access denied.")
+            raise InsufficientRolePermission(
+                f"User '{user.username}' account is REVOKED; all access denied."
+            )
 
         # Read-only auditor cannot perform any mutating actions
-        if UserRole.READ_ONLY_AUDITOR in user.roles and not (UserRole.GLOBAL_ADMIN in user.roles):
-            raise InsufficientRolePermission(f"Read-only auditor '{user.username}' cannot execute operational mutations.")
+        if UserRole.READ_ONLY_AUDITOR in user.roles and UserRole.GLOBAL_ADMIN not in user.roles:
+            raise InsufficientRolePermission(
+                f"Read-only auditor '{user.username}' cannot execute operational mutations."
+            )
 
         # Environment protection: production actions cannot run in simulation/staging profile
         if target_env.upper() == "PRODUCTION" and self.is_simulation_mode:
             raise PermissionError(
-                f"Production action blocked: system is running in simulation/staging mode; "
-                f"live mutations require Phase 8.2 physical commissioning."
+                "Production action blocked: system is running in simulation/staging mode; "
+                "live mutations require Phase 8.2 physical commissioning."
             )
 
         # 1. Geographic Station & Region Scope
-        if target_station_id and not user.can_access_station(target_station_id, target_station_region, target_station_country):
+        if target_station_id and not user.can_access_station(
+            target_station_id, target_station_region, target_station_country
+        ):
             raise ScopeAuthorizationError(
                 f"User '{user.username}' is not authorized for target station '{target_station_id}'."
             )
@@ -421,7 +453,9 @@ class SiteAwareRBACEngine:
         token_id = f"TOK-{uuid.uuid4().hex[:8].upper()}"
 
         canonical_data = envelope.compute_canonical_string(nonce=nonce, expires_at=expires_at)
-        signature = hmac.new(self.secret, canonical_data.encode("utf-8"), hashlib.sha256).hexdigest()
+        signature = hmac.new(
+            self.secret, canonical_data.encode("utf-8"), hashlib.sha256
+        ).hexdigest()
 
         return BoundApprovalToken(
             token_id=token_id,
@@ -433,7 +467,9 @@ class SiteAwareRBACEngine:
             issued_at=now,
         )
 
-    def cancel_approval_token(self, token_id: str, reason: str = "Manually cancelled by operator") -> bool:
+    def cancel_approval_token(
+        self, token_id: str, reason: str = "Manually cancelled by operator"
+    ) -> bool:
         """Explicitly revoke/cancel an issued approval token."""
         self._cancelled_tokens[token_id] = reason
         logger.warning("Approval token '%s' was cancelled: %s", token_id, reason)
@@ -448,7 +484,10 @@ class SiteAwareRBACEngine:
         self._previous_secret = self.secret
         self._previous_secret_expiry = time.time() + grace_period_seconds
         self.secret = new_secret.encode("utf-8")
-        logger.info("Rotated HMAC signing secret; previous secret valid for %.1f seconds.", grace_period_seconds)
+        logger.info(
+            "Rotated HMAC signing secret; previous secret valid for %.1f seconds.",
+            grace_period_seconds,
+        )
 
     def verify_token(self, token: BoundApprovalToken, envelope: ActionOperationalEnvelope) -> bool:
         """Verify token signature, freshness, cancellation status, and anti-replay nonce."""
@@ -471,13 +510,22 @@ class SiteAwareRBACEngine:
             raise InsufficientRolePermission(f"Approver '{token.approver_id}' has been revoked.")
 
         # Re-compute expected signature
-        canonical_data = envelope.compute_canonical_string(nonce=token.nonce, expires_at=token.expires_at)
-        expected_sig = hmac.new(self.secret, canonical_data.encode("utf-8"), hashlib.sha256).hexdigest()
+        canonical_data = envelope.compute_canonical_string(
+            nonce=token.nonce, expires_at=token.expires_at
+        )
+        expected_sig = hmac.new(
+            self.secret, canonical_data.encode("utf-8"), hashlib.sha256
+        ).hexdigest()
 
         sig_valid = hmac.compare_digest(expected_sig, token.signature)
         if not sig_valid and self._previous_secret is not None:
-            if self._previous_secret_expiry is not None and time.time() <= self._previous_secret_expiry:
-                prev_sig = hmac.new(self._previous_secret, canonical_data.encode("utf-8"), hashlib.sha256).hexdigest()
+            if (
+                self._previous_secret_expiry is not None
+                and time.time() <= self._previous_secret_expiry
+            ):
+                prev_sig = hmac.new(
+                    self._previous_secret, canonical_data.encode("utf-8"), hashlib.sha256
+                ).hexdigest()
                 sig_valid = hmac.compare_digest(prev_sig, token.signature)
 
         if not sig_valid:

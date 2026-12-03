@@ -3,7 +3,6 @@ Unit tests for Nawari Phase 8 Enterprise Integrations (Workstream 8E).
 """
 
 import time
-import pytest
 
 from services.incidents.models import (
     Incident,

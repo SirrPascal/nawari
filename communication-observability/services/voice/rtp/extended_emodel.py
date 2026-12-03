@@ -85,4 +85,3 @@ class ExtendedEModelEngine:
 
         mos = max(1.0, min(4.5, mos))
         return round(r, 2), round(mos, 2)
-

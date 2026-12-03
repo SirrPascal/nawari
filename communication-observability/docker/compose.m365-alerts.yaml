@@ -1,0 +1,21 @@
+# Opt-in overlay. Configure and verify the bound files before applying it.
+services:
+  zabbix-server:
+    image: ${NAWARI_ZABBIX_GRAPH_IMAGE:?set the reviewed Zabbix Graph image digest}
+    environment:
+      NAWARI_M365_TENANT_ID: dd74aad9-c569-463a-bc17-0ba25a8fa388
+      NAWARI_M365_CLIENT_ID: a455aaa3-60f1-45e7-8aa9-3f07584250f4
+      NAWARI_M365_SENDER_MAILBOX: ${NAWARI_M365_SENDER_MAILBOX:?set the verified Exchange mailbox}
+      NAWARI_M365_CLIENT_SECRET_FILE: /run/secrets/nawari_m365_client_secret
+    volumes:
+      - type: bind
+        source: ${NAWARI_M365_CLIENT_SECRET_HOST_FILE:?set the approved client secret file path}
+        target: /run/secrets/nawari_m365_client_secret
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${NAWARI_M365_JOURNAL_HOST_DIR:?set the approved journal directory}
+        target: /var/lib/zabbix/alert-journal
+        bind:
+          create_host_path: false

@@ -17,23 +17,18 @@ Formally executes Scenarios A through I:
 import os
 import subprocess
 import tempfile
-import time
 from datetime import datetime, timezone
 import pytest
 import yaml
 
 from services.multisite.api_governance import (
     HardenedAuditLedger,
-    IdempotencyRegistry,
-    TokenBucketRateLimiter,
 )
 from services.multisite.edge_forwarder import (
     CentralTelemetryReceiver,
     EdgeStoreAndForwardManager,
-    SpoolItemPriority,
 )
 from services.multisite.incident_pipeline import (
-    AlertCorrelationEngine,
     IncidentManager,
     IncidentSeverity,
     IncidentStatus,
@@ -67,6 +62,7 @@ from services.multisite.site_registry import MultiSiteRegistry
 # ==============================================================================
 # Scenario A: Single Station WAN Outage
 # ==============================================================================
+
 
 def test_scenario_a_single_station_wan_outage():
     registry = MultiSiteRegistry(auto_seed=True)
@@ -119,6 +115,7 @@ def test_scenario_a_single_station_wan_outage():
 # Scenario B: Multi-Site Outage & Shared Upstream Dependency Correlation
 # ==============================================================================
 
+
 def test_scenario_b_multisite_outage_and_upstream_correlation():
     inc_mgr = IncidentManager()
 
@@ -165,6 +162,7 @@ def test_scenario_b_multisite_outage_and_upstream_correlation():
 # Scenario C: Edge Replay, Deduplication & Live Precedence
 # ==============================================================================
 
+
 def test_scenario_c_edge_replay_and_live_precedence():
     with tempfile.NamedTemporaryFile(suffix=".db") as tf:
         spool_path = tf.name
@@ -194,13 +192,22 @@ def test_scenario_c_edge_replay_and_live_precedence():
 
         # Ingest live observation directly: goes to live stream
         receiver.ingest_batch(
-            batch=[{"event_id": "EVT-LIVE-01", "item": "cpu", "value": 20.0, "telemetry_quality": "FRESH"}],
+            batch=[
+                {
+                    "event_id": "EVT-LIVE-01",
+                    "item": "cpu",
+                    "value": 20.0,
+                    "telemetry_quality": "FRESH",
+                }
+            ],
             auth_token="nawari-edge-shared-token-2026",
         )
         assert len(receiver.get_live_stream()) == 1
 
         # Replay attempt with duplicate batch -> rejected as duplicate
-        re_drain = receiver.ingest_batch(receiver.get_replayed_stream(), auth_token="nawari-edge-shared-token-2026")
+        re_drain = receiver.ingest_batch(
+            receiver.get_replayed_stream(), auth_token="nawari-edge-shared-token-2026"
+        )
         assert re_drain["duplicate_count"] == 2
         assert re_drain["ingested_count"] == 0
 
@@ -212,6 +219,7 @@ def test_scenario_c_edge_replay_and_live_precedence():
 # ==============================================================================
 # Scenario D: Global vs Station Service Health & Mandatory Dependencies
 # ==============================================================================
+
 
 def test_scenario_d_global_vs_station_service_health():
     catalog = ServiceCatalog(auto_seed=True)
@@ -244,6 +252,7 @@ def test_scenario_d_global_vs_station_service_health():
 # Scenario E: Complete Closed-Loop Alerting to Audit Lifecycle
 # ==============================================================================
 
+
 def test_scenario_e_closed_loop_lifecycle_to_audit():
     inc_mgr = IncidentManager()
     router = NotificationRouter(is_production_mode=False)
@@ -269,11 +278,18 @@ def test_scenario_e_closed_loop_lifecycle_to_audit():
     assert len(notifs) >= 2  # Email + SMS for P1
 
     # 3. Acknowledgement
-    ack_res = inc_mgr.acknowledge_incident(inc.incident_id, operator_id="USR-MOMBASA-LEAD", role="STATION_ADMIN")
+    ack_res = inc_mgr.acknowledge_incident(
+        inc.incident_id, operator_id="USR-MOMBASA-LEAD", role="STATION_ADMIN"
+    )
     assert ack_res is True
 
     # 4. Remediation State Transition
-    inc_mgr.transition_state(inc.incident_id, IncidentStatus.REMEDIATING, "USR-MOMBASA-LEAD", "Failing over to secondary trunk")
+    inc_mgr.transition_state(
+        inc.incident_id,
+        IncidentStatus.REMEDIATING,
+        "USR-MOMBASA-LEAD",
+        "Failing over to secondary trunk",
+    )
 
     # 5. Recovery Verification
     verifier = MetricAwareRecoveryVerifier()
@@ -295,8 +311,12 @@ def test_scenario_e_closed_loop_lifecycle_to_audit():
     assert v_details["consecutive_fresh_healthy"] == 3
 
     # 6. Resolution & Closure
-    inc_mgr.transition_state(inc.incident_id, IncidentStatus.RESOLVED, "USR-MOMBASA-LEAD", "Verified recovery confirmed")
-    inc_mgr.transition_state(inc.incident_id, IncidentStatus.CLOSED, "USR-MOMBASA-LEAD", "Closed after observation hold")
+    inc_mgr.transition_state(
+        inc.incident_id, IncidentStatus.RESOLVED, "USR-MOMBASA-LEAD", "Verified recovery confirmed"
+    )
+    inc_mgr.transition_state(
+        inc.incident_id, IncidentStatus.CLOSED, "USR-MOMBASA-LEAD", "Closed after observation hold"
+    )
     assert inc.status == IncidentStatus.CLOSED
 
     # 7. Audit Logging
@@ -322,9 +342,14 @@ def test_scenario_e_closed_loop_lifecycle_to_audit():
 # Scenario F: Notification Failures & DLQ Recovery
 # ==============================================================================
 
+
 def test_scenario_f_notification_failures_and_dlq():
     router = NotificationRouter(is_production_mode=False, simulate_network_failures=True)
-    inc_dict = {"incident_id": "INC-SMS-FAIL", "title": "SBC Unreachable", "severity": "P1_CRITICAL"}
+    inc_dict = {
+        "incident_id": "INC-SMS-FAIL",
+        "title": "SBC Unreachable",
+        "severity": "P1_CRITICAL",
+    }
 
     msgs = router.dispatch_incident_notifications(inc_dict)
     sms_msg = next(m for m in msgs if m.channel == NotificationChannel.SMS)
@@ -350,6 +375,7 @@ def test_scenario_f_notification_failures_and_dlq():
 # Scenario G: Recovery Integrity & Rejection of Replayed Data
 # ==============================================================================
 
+
 def test_scenario_g_recovery_integrity_and_replayed_rejection():
     verifier = MetricAwareRecoveryVerifier()
     inc_id = "INC-REPLAY-DRILL"
@@ -373,6 +399,7 @@ def test_scenario_g_recovery_integrity_and_replayed_rejection():
 # ==============================================================================
 # Scenario H: Three-Identity Interlock & Simulation Protection
 # ==============================================================================
+
 
 def test_scenario_h_three_identity_interlock_and_simulation_protection():
     rbac = SiteAwareRBACEngine(is_simulation_mode=True)
@@ -420,19 +447,24 @@ def test_scenario_h_three_identity_interlock_and_simulation_protection():
     # 3. Production action attempted in simulation mode -> Blocked
     with pytest.raises(PermissionError) as exc_sim:
         rbac.authorize_operator_action("USR-GLOBAL-ADMIN", target_env="PRODUCTION")
-    assert "Production action blocked: system is running in simulation/staging mode" in str(exc_sim.value)
+    assert "Production action blocked: system is running in simulation/staging mode" in str(
+        exc_sim.value
+    )
 
 
 # ==============================================================================
 # Scenario I: Dashboard Data Integrity
 # ==============================================================================
 
+
 def test_scenario_i_dashboard_data_integrity():
     engine = SLIEvaluationEngine()
 
     # Track missing / stale telemetry explicitly
     engine.record_interval("SVC-DCS-GLOBAL", duration_minutes=30.0, health_index=1.0)
-    engine.record_interval("SVC-DCS-GLOBAL", duration_minutes=30.0, is_unknown=True)  # Telemetry missing
+    engine.record_interval(
+        "SVC-DCS-GLOBAL", duration_minutes=30.0, is_unknown=True
+    )  # Telemetry missing
 
     sli = engine.evaluate_sli("SVC-DCS-GLOBAL")
     # Invariant: Missing telemetry is NOT zero or healthy, but recorded as unknown
@@ -447,21 +479,34 @@ def test_scenario_i_dashboard_data_integrity():
 # Scenario J: Full Consolidated Regression & Sentra Isolation Gate
 # ==============================================================================
 
+
 def test_scenario_j_full_platform_regression_and_sentra_isolation():
     """Scenario J: Full regression, repository isolation, and capacity budget verification."""
     sentra_dir = "/Users/madeira/Desktop/Projects/sentra"
     if os.path.exists(sentra_dir):
         # 1. Sentra isolation audit: 100% clean, no uncommitted changes
-        res_stat = subprocess.run(["git", "-C", sentra_dir, "status", "--porcelain"], capture_output=True, text=True)
+        res_stat = subprocess.run(
+            ["git", "-C", sentra_dir, "status", "--porcelain"], capture_output=True, text=True
+        )
         assert res_stat.returncode == 0
-        assert res_stat.stdout.strip() == "", f"Sentra repository has uncommitted changes: {res_stat.stdout}"
+        assert res_stat.stdout.strip() == "", (
+            f"Sentra repository has uncommitted changes: {res_stat.stdout}"
+        )
 
-        res_head = subprocess.run(["git", "-C", sentra_dir, "rev-parse", "--short", "HEAD"], capture_output=True, text=True)
+        res_head = subprocess.run(
+            ["git", "-C", sentra_dir, "rev-parse", "--short", "HEAD"],
+            capture_output=True,
+            text=True,
+        )
         assert res_head.returncode == 0
-        assert res_head.stdout.strip() == "9970404", f"Sentra repository is not at expected HEAD 9970404: {res_head.stdout}"
+        assert res_head.stdout.strip() == "9970404", (
+            f"Sentra repository is not at expected HEAD 9970404: {res_head.stdout}"
+        )
 
     # 2. Host container memory ceiling validation (<= 2252.8 MiB)
-    staging_profile_path = os.path.join(os.path.dirname(__file__), "..", "..", "deploy", "profiles", "staging.yaml")
+    staging_profile_path = os.path.join(
+        os.path.dirname(__file__), "..", "..", "deploy", "profiles", "staging.yaml"
+    )
     with open(staging_profile_path) as f:
         stg_cfg = yaml.safe_load(f)
     budget = stg_cfg.get("host_resource_budget", {})
@@ -470,6 +515,7 @@ def test_scenario_j_full_platform_regression_and_sentra_isolation():
 
     # 3. Verify all 10 Workstreams (13A-13J) modules are importable and integrated
     import services.multisite as ms
+
     assert hasattr(ms, "MultiSiteRegistry")
     assert hasattr(ms, "ServiceCatalog")
     assert hasattr(ms, "IncidentManager")
@@ -479,4 +525,3 @@ def test_scenario_j_full_platform_regression_and_sentra_isolation():
     assert hasattr(ms, "TransWanVoiceProber")
     assert hasattr(ms, "SiteAwareRBACEngine")
     assert hasattr(ms, "HardenedAuditLedger")
-

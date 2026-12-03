@@ -4,7 +4,6 @@ import pytest
 from services.analytics.anomaly_detector import (
     AnomalyDirection,
     AnomalySeverity,
-    MetricThresholdConfig,
     StatisticalAnomalyDetector,
 )
 from services.analytics.dynamic_baselines import DiurnalBaselineProfiler
@@ -171,4 +170,3 @@ def test_zero_drop_telemetry_detection():
     assert result.is_anomaly is True
     assert result.direction == AnomalyDirection.ZERO_DROP
     assert result.severity == AnomalySeverity.CRITICAL
-

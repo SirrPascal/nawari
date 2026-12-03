@@ -11,18 +11,13 @@ import asyncio
 import json
 import tempfile
 import urllib.request
-from pathlib import Path
 
-import pytest
 
 from services.endpoint.config import AgentConfig, TargetPolicy
-from services.endpoint.core.spooler import DiskSpooler
-from services.endpoint.core.uploader import TelemetryUploader
-from services.endpoint.models import ServiceProtocol, TelemetricEnvironment
+from services.endpoint.models import ServiceProtocol
 from services.endpoint.runner import EndpointAgentRunner
 from services.gateway.config import GatewayConfig
 from services.gateway.server import IngestionGatewayServer
-from services.voice.zabbix_sender import ZabbixSender
 
 
 def test_stage7d_live_gateway_with_live_zabbix_trapper():
@@ -123,7 +118,7 @@ def test_stage7d_live_runner_with_uploader_and_gateway():
             async def _run():
                 return await runner.run_once()
 
-            report = asyncio.run(_run())
+            asyncio.run(_run())
 
             # Gateway ingested report
             stats = server.get_stats()
@@ -192,4 +187,3 @@ def test_stage7d_live_spool_backlog_and_replay_on_recovery():
             assert stats["total_ingested_reports"] == 2
         finally:
             server.stop()
-

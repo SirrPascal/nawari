@@ -1,10 +1,7 @@
 """Unit tests for Dynamic Multi-Seasonal Baselines & Profiling (Workstream 11B)."""
 
 import math
-import pytest
 from services.analytics.dynamic_baselines import (
-    BaselineProfile,
-    DayType,
     DiurnalBaselineProfiler,
     RobustStats,
     WelfordStats,
@@ -154,4 +151,3 @@ def test_maintenance_window_and_snapshot_restore():
     assert p_restored.sample_count == 15
     assert p_restored.mean == 200.0
     assert p_restored.version == "1.1.0"
-

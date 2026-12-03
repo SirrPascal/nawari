@@ -140,14 +140,42 @@ def main() -> None:
         description="Nawari Central Hub Ingestion Gateway & Service Assurance Daemon",
     )
     parser.add_argument("--host", default=os.getenv("NAWARI_HOST", "0.0.0.0"), help="Bind host IP")
-    parser.add_argument("--port", type=int, default=int(os.getenv("NAWARI_PORT", "8443")), help="Bind TCP port")
-    parser.add_argument("--env", default=os.getenv("NAWARI_ENV", "staging"), help="Environment name (staging/production/simulation)")
-    parser.add_argument("--profile", default=os.getenv("NAWARI_PROFILE", "staging"), help="Deployment profile name")
-    parser.add_argument("--zabbix-host", default=os.getenv("ZABBIX_SERVER_HOST", "zabbix-server"), help="Zabbix Server host")
-    parser.add_argument("--zabbix-port", type=int, default=int(os.getenv("ZABBIX_SERVER_PORT", "10051")), help="Zabbix Server port")
-    parser.add_argument("--auth-token", default=os.getenv("NAWARI_AUTH_TOKEN"), help="API Auth Token")
-    parser.add_argument("--require-auth", action="store_true", default=os.getenv("REQUIRE_AUTH", "false").lower() in ("true", "1", "yes"), help="Enforce token auth")
-    parser.add_argument("--receipt-db-path", default=os.getenv("NAWARI_RECEIPT_DB_PATH"), help="Protected SQLite path for endpoint receipts")
+    parser.add_argument(
+        "--port", type=int, default=int(os.getenv("NAWARI_PORT", "8443")), help="Bind TCP port"
+    )
+    parser.add_argument(
+        "--env",
+        default=os.getenv("NAWARI_ENV", "staging"),
+        help="Environment name (staging/production/simulation)",
+    )
+    parser.add_argument(
+        "--profile", default=os.getenv("NAWARI_PROFILE", "staging"), help="Deployment profile name"
+    )
+    parser.add_argument(
+        "--zabbix-host",
+        default=os.getenv("ZABBIX_SERVER_HOST", "zabbix-server"),
+        help="Zabbix Server host",
+    )
+    parser.add_argument(
+        "--zabbix-port",
+        type=int,
+        default=int(os.getenv("ZABBIX_SERVER_PORT", "10051")),
+        help="Zabbix Server port",
+    )
+    parser.add_argument(
+        "--auth-token", default=os.getenv("NAWARI_AUTH_TOKEN"), help="API Auth Token"
+    )
+    parser.add_argument(
+        "--require-auth",
+        action="store_true",
+        default=os.getenv("REQUIRE_AUTH", "false").lower() in ("true", "1", "yes"),
+        help="Enforce token auth",
+    )
+    parser.add_argument(
+        "--receipt-db-path",
+        default=os.getenv("NAWARI_RECEIPT_DB_PATH"),
+        help="Protected SQLite path for endpoint receipts",
+    )
     parser.add_argument("--version", action="version", version=f"Nawari Hub {VERSION}")
 
     args = parser.parse_args()

@@ -1,0 +1,97 @@
+zabbix_export:
+  version: '7.4'
+  template_groups:
+    - uuid: 36f6103ff2634351a0295eb9cbe5012a
+      name: 'Templates/Network devices'
+  templates:
+    - uuid: a7e38290bcfa4ef6a43df9921bc1e101
+      template: 'Advanced ICMP Ping by Simple Check'
+      name: 'Advanced ICMP Ping by Simple Check'
+      description: |
+        Advanced ICMP Ping template for high-frequency reachability, loss, latency, and jitter monitoring.
+        Uses native Zabbix icmpping, icmppingsec, and icmppingloss simple checks with statistical percentiles.
+      groups:
+        - name: 'Templates/Network devices'
+      items:
+        - uuid: b8102a39dfcb40828a174092bdc89001
+          name: 'ICMP ping'
+          type: SIMPLE
+          key: icmpping
+          delay: 30s
+          value_type: UNSIGNED
+          valuemap:
+            name: 'Service state'
+          description: 'Host reachability flag (1 = reachable, 0 = unreachable).'
+          tags:
+            - tag: class
+              value: connectivity
+            - tag: target
+              value: icmp
+          triggers:
+            - uuid: c1093bcde41249b6b711094892c90001
+              name: 'Unavailable by ICMP ping'
+              priority: HIGH
+              expression: 'max(/Advanced ICMP Ping by Simple Check/icmpping,#3)=0'
+              description: 'Target has failed to respond to the last 3 consecutive ICMP ping probes.'
+              tags:
+                - tag: scope
+                  value: availability
+        - uuid: b8102a39dfcb40828a174092bdc89002
+          name: 'ICMP loss'
+          type: SIMPLE
+          key: icmppingloss
+          delay: 30s
+          value_type: FLOAT
+          units: '%'
+          description: 'Percentage of lost packets during sampling window.'
+          tags:
+            - tag: class
+              value: performance
+            - tag: target
+              value: icmp
+          triggers:
+            - uuid: c1093bcde41249b6b711094892c90002
+              name: 'High ICMP ping loss'
+              priority: WARNING
+              expression: 'min(/Advanced ICMP Ping by Simple Check/icmppingloss,5m)>{$ICMP_LOSS_WARN}'
+              description: 'ICMP packet loss exceeds configured warning threshold ({$ICMP_LOSS_WARN}%).'
+              dependencies:
+                - name: 'Unavailable by ICMP ping'
+                  expression: 'max(/Advanced ICMP Ping by Simple Check/icmpping,#3)=0'
+        - uuid: b8102a39dfcb40828a174092bdc89003
+          name: 'ICMP response time'
+          type: SIMPLE
+          key: icmppingsec
+          delay: 30s
+          value_type: FLOAT
+          units: s
+          description: 'Average round-trip response time for ICMP ping packets.'
+          tags:
+            - tag: class
+              value: performance
+            - tag: target
+              value: icmp
+          triggers:
+            - uuid: c1093bcde41249b6b711094892c90003
+              name: 'High ICMP ping response time'
+              priority: WARNING
+              expression: 'avg(/Advanced ICMP Ping by Simple Check/icmppingsec,5m)>{$ICMP_RTT_WARN}'
+              description: 'Average ICMP response time over 5 minutes exceeds {$ICMP_RTT_WARN}s.'
+              dependencies:
+                - name: 'Unavailable by ICMP ping'
+                  expression: 'max(/Advanced ICMP Ping by Simple Check/icmpping,#3)=0'
+      macros:
+        - macro: '{$ICMP_LOSS_WARN}'
+          value: '20'
+          description: 'Warning threshold for ICMP packet loss percentage.'
+        - macro: '{$ICMP_RTT_WARN}'
+          value: '0.15'
+          description: 'Warning threshold for ICMP response time in seconds (150ms).'
+      valuemaps:
+        - uuid: e2198031e4084f729f2140bbd0912001
+          name: 'Service state'
+          mappings:
+            - value: '0'
+              newvalue: Down
+            - value: '1'
+              newvalue: Up

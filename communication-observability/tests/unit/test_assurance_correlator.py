@@ -1,6 +1,5 @@
 """Unit tests for Voice Service Assurance Cross-Domain Incident Correlation Engine."""
 
-import pytest
 import time
 from services.assurance.correlator import CrossDomainCorrelator
 from services.assurance.models import (
@@ -14,7 +13,6 @@ from services.voice.telemetry_schema import (
     CanonicalVoiceEvent,
     DataCompleteness,
     EndpointIdentifiers,
-    MeasurementConfidence,
     MediaTelemetry,
     MilestoneTimestamps,
     SignalingTelemetry,
@@ -45,12 +43,16 @@ def make_voice_event(
         ),
         media=MediaTelemetry(
             verification_level=verification_level,
-            estimated_mos=mos if verification_level == MediaVerificationLevel.BIDIRECTIONAL else None,
+            estimated_mos=mos
+            if verification_level == MediaVerificationLevel.BIDIRECTIONAL
+            else None,
             jitter_ms=jitter,
             loss_pct=loss,
             rtt_ms=15.0,
             estimated_one_way_delay_ms=25.0,
-            data_completeness=DataCompleteness.COMPLETE if verification_level == MediaVerificationLevel.BIDIRECTIONAL else DataCompleteness.PARTIAL_MISSING_MEDIA,
+            data_completeness=DataCompleteness.COMPLETE
+            if verification_level == MediaVerificationLevel.BIDIRECTIONAL
+            else DataCompleteness.PARTIAL_MISSING_MEDIA,
         ),
     )
 
@@ -63,7 +65,11 @@ def test_correlation_scenario_a_network_link_failure():
         verification_level=MediaVerificationLevel.NO_MEDIA,
     )
     active_problems = [
-        {"eventid": "101", "name": "Interface B1 (DMZ/ITSP) link down on mock-avaya-sbce-01", "severity": "4"}
+        {
+            "eventid": "101",
+            "name": "Interface B1 (DMZ/ITSP) link down on mock-avaya-sbce-01",
+            "severity": "4",
+        }
     ]
 
     correlator = CrossDomainCorrelator()
@@ -112,7 +118,11 @@ def test_correlation_scenario_b_appliance_cpu_overload():
         verification_level=MediaVerificationLevel.NO_MEDIA,
     )
     active_problems = [
-        {"eventid": "202", "name": "High CPU utilization (>90%) on mock-avaya-sbce-01", "severity": "4"}
+        {
+            "eventid": "202",
+            "name": "High CPU utilization (>90%) on mock-avaya-sbce-01",
+            "severity": "4",
+        }
     ]
 
     correlator = CrossDomainCorrelator()
@@ -146,7 +156,9 @@ def test_correlation_scenario_c_one_way_audio_nat_asymmetry():
     assert primary.status == HypothesisStatus.PROBABLE
     assert primary.root_cause_domain == RootCauseDomain.FIREWALL_NAT_ASYMMETRY
     assert "One-Way Audio" in primary.title
-    assert any("firewall" in r.lower() or "rtp" in r.lower() for r in primary.remediation_recommendations)
+    assert any(
+        "firewall" in r.lower() or "rtp" in r.lower() for r in primary.remediation_recommendations
+    )
 
 
 def test_correlation_scenario_d_upstream_carrier_outage():
@@ -193,7 +205,9 @@ def test_correlation_scenario_e_voice_quality_degradation():
     assert primary.status == HypothesisStatus.PROBABLE
     assert primary.root_cause_domain == RootCauseDomain.NETWORK_LINK
     assert "Quality" in primary.title
-    assert any("dscp" in r.lower() or "qos" in r.lower() for r in primary.remediation_recommendations)
+    assert any(
+        "dscp" in r.lower() or "qos" in r.lower() for r in primary.remediation_recommendations
+    )
 
 
 def test_correlation_scenario_f_healthy_call():
@@ -238,4 +252,3 @@ def test_stale_telemetry_detection():
     assert report.is_stale is True
     assert report.health_state == ServiceHealthState.UNKNOWN
     assert any("Stale Voice Telemetry" in h.title for h in report.hypotheses)
-

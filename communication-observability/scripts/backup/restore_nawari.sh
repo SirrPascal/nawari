@@ -30,7 +30,7 @@ DB_DUMP=""
 if [ -d "${BACKUP_TARGET}" ]; then
     TARGET_DIR="${BACKUP_TARGET}"
     # Find database dump in directory
-    DB_DUMP="$(ls -1 "${TARGET_DIR}"/nawari_db_*.sql.gz 2>/dev/null | head -n 1 || true)"
+    DB_DUMP="$(find "${TARGET_DIR}" -maxdepth 1 -type f -name 'nawari_db_*.sql.gz' -print | LC_ALL=C sort | head -n 1)"
 elif [ -f "${BACKUP_TARGET}" ]; then
     DB_DUMP="${BACKUP_TARGET}"
     TARGET_DIR="$(dirname "${BACKUP_TARGET}")"
@@ -58,7 +58,7 @@ fi
 
 # 2. Verify Target Container Readiness
 echo "--> Verifying PostgreSQL container (${POSTGRES_CONTAINER}) connectivity..."
-if ! docker ps --format '{{.Names}}' | grep -q "^${POSTGRES_CONTAINER}$"; then
+if ! docker ps --format '{{.Names}}' | grep "^${POSTGRES_CONTAINER}$" >/dev/null; then
     echo "ERROR: PostgreSQL container ${POSTGRES_CONTAINER} is not running!" >&2
     exit 1
 fi
@@ -76,7 +76,7 @@ gunzip -c "${DB_DUMP}" | docker exec -i "${POSTGRES_CONTAINER}" psql -U "${POSTG
 echo "    Database restoration stream complete."
 
 # Reload Zabbix Server configuration cache if running
-if docker ps --format '{{.Names}}' | grep -q "^${ZABBIX_SERVER_CONTAINER:-nawari-zabbix-server}$"; then
+if docker ps --format '{{.Names}}' | grep "^${ZABBIX_SERVER_CONTAINER:-nawari-zabbix-server}$" >/dev/null; then
     docker exec "${ZABBIX_SERVER_CONTAINER:-nawari-zabbix-server}" zabbix_server -R config_cache_reload >/dev/null 2>&1 || true
 fi
 

@@ -14,10 +14,8 @@ ROOT_DIR = Path("/Users/madeira/Desktop/Projects/nawari")
 COMM_DIR = ROOT_DIR / "docker/grafana/dashboards/communication_observability"
 ROOT_DASH_DIR = ROOT_DIR / "docker/grafana/dashboards"
 
-DATASOURCE = {
-    "type": "alexanderzobnin-zabbix-datasource",
-    "uid": "PA67C5EADE9207728"
-}
+DATASOURCE = {"type": "alexanderzobnin-zabbix-datasource", "uid": "PA67C5EADE9207728"}
+
 
 def update_comm_overview():
     path = COMM_DIR / "nawari_communication_overview.json"
@@ -26,80 +24,175 @@ def update_comm_overview():
 
     for p in d.get("panels", []):
         pid = p.get("id")
-        title = p.get("title", "")
+        p.get("title", "")
 
         # Panel 2: Availability grid
         if pid == 2:
             p["targets"] = [
-                {"group": {"name": "Voice Infrastructure"}, "host": {"name": "avaya-sbce-01"}, "item": {"name": "SBCE Appliance Reachability"}, "refId": "SBCE"},
-                {"group": {"name": "Voice Infrastructure"}, "host": {"name": "avaya-sm-01"}, "item": {"name": "Session Manager SNMP Availability"}, "refId": "SM"},
-                {"group": {"name": "Voice Infrastructure"}, "host": {"name": "avaya-cm-01"}, "item": {"name": "Communication Manager SNMP Availability"}, "refId": "CM"},
-                {"group": {"name": "Voice Infrastructure"}, "host": {"name": "avaya-g450-01"}, "item": {"name": "G450 ICMP Reachability"}, "refId": "G450"},
-                {"group": {"name": "Voice Infrastructure"}, "host": {"name": "avaya-cms-01"}, "item": {"name": "Compliance Voice Recording Pipeline Health"}, "refId": "CMS"}
+                {
+                    "group": {"name": "Voice Infrastructure"},
+                    "host": {"name": "avaya-sbce-01"},
+                    "item": {"name": "SBCE Appliance Reachability"},
+                    "refId": "SBCE",
+                },
+                {
+                    "group": {"name": "Voice Infrastructure"},
+                    "host": {"name": "avaya-sm-01"},
+                    "item": {"name": "Session Manager SNMP Availability"},
+                    "refId": "SM",
+                },
+                {
+                    "group": {"name": "Voice Infrastructure"},
+                    "host": {"name": "avaya-cm-01"},
+                    "item": {"name": "Communication Manager SNMP Availability"},
+                    "refId": "CM",
+                },
+                {
+                    "group": {"name": "Voice Infrastructure"},
+                    "host": {"name": "avaya-g450-01"},
+                    "item": {"name": "G450 ICMP Reachability"},
+                    "refId": "G450",
+                },
+                {
+                    "group": {"name": "Voice Infrastructure"},
+                    "host": {"name": "avaya-cms-01"},
+                    "item": {"name": "Compliance Voice Recording Pipeline Health"},
+                    "refId": "CMS",
+                },
             ]
 
         # Panel 3: Active telephony alarms
         elif pid == 3:
             p["targets"] = [
-                {"group": {"name": "Voice Infrastructure"}, "host": {"name": "avaya-cm-01"}, "item": {"name": "Active Alarms Count"}, "refId": "CM_ALARMS"},
-                {"group": {"name": "Voice Infrastructure"}, "host": {"name": "avaya-sm-01"}, "item": {"name": "Session Manager Active Alarms Count"}, "refId": "SM_ALARMS"}
+                {
+                    "group": {"name": "Voice Infrastructure"},
+                    "host": {"name": "avaya-cm-01"},
+                    "item": {"name": "Active Alarms Count"},
+                    "refId": "CM_ALARMS",
+                },
+                {
+                    "group": {"name": "Voice Infrastructure"},
+                    "host": {"name": "avaya-sm-01"},
+                    "item": {"name": "Session Manager Active Alarms Count"},
+                    "refId": "SM_ALARMS",
+                },
             ]
 
         # Panel 5: Active SIP Calls
         elif pid == 5:
             p["targets"] = [
-                {"group": {"name": "Voice Infrastructure"}, "host": {"name": "avaya-sbce-01"}, "item": {"name": "Active SIP Calls"}, "refId": "ACTIVE_SESSIONS"}
+                {
+                    "group": {"name": "Voice Infrastructure"},
+                    "host": {"name": "avaya-sbce-01"},
+                    "item": {"name": "Active SIP Calls"},
+                    "refId": "ACTIVE_SESSIONS",
+                }
             ]
 
         # Panel 6: Carrier SIP Trunk Registration Status
         elif pid == 6:
             p["targets"] = [
-                {"group": {"name": "Voice Infrastructure"}, "host": {"name": "sip-trunk-carrier-01"}, "item": {"name": "SIP Trunk Endpoint Reachability"}, "refId": "SAFARICOM"},
-                {"group": {"name": "Voice Infrastructure"}, "host": {"name": "sip-trunk-carrier-01"}, "item": {"name": "SIP Trunk OPTIONS Probe Status"}, "refId": "AIRTEL"}
+                {
+                    "group": {"name": "Voice Infrastructure"},
+                    "host": {"name": "sip-trunk-carrier-01"},
+                    "item": {"name": "SIP Trunk Endpoint Reachability"},
+                    "refId": "SAFARICOM",
+                },
+                {
+                    "group": {"name": "Voice Infrastructure"},
+                    "host": {"name": "sip-trunk-carrier-01"},
+                    "item": {"name": "SIP Trunk OPTIONS Probe Status"},
+                    "refId": "AIRTEL",
+                },
             ]
 
         # Panel 7: Hourly Call Processing Rate (CM)
         elif pid == 7:
             p["targets"] = [
-                {"group": {"name": "Voice Infrastructure"}, "host": {"name": "avaya-cm-01"}, "item": {"name": "Call Rate Total Attempts (Hourly Measurement Interval)"}, "refId": "ATTEMPTS"},
-                {"group": {"name": "Voice Infrastructure"}, "host": {"name": "avaya-cm-01"}, "item": {"name": "Call Rate Completed Calls (Hourly Measurement Interval)"}, "refId": "COMPLETED"}
+                {
+                    "group": {"name": "Voice Infrastructure"},
+                    "host": {"name": "avaya-cm-01"},
+                    "item": {"name": "Call Rate Total Attempts (Hourly Measurement Interval)"},
+                    "refId": "ATTEMPTS",
+                },
+                {
+                    "group": {"name": "Voice Infrastructure"},
+                    "host": {"name": "avaya-cm-01"},
+                    "item": {"name": "Call Rate Completed Calls (Hourly Measurement Interval)"},
+                    "refId": "COMPLETED",
+                },
             ]
 
         # Panel 9: Contact Centre Service Level
         elif pid == 9:
             p["targets"] = [
-                {"group": {"name": "Voice Infrastructure"}, "host": {"name": "avaya-cms-01"}, "item": {"name": "Contact Centre Queue Service Level Attainment"}, "refId": "CMS_SLA"}
+                {
+                    "group": {"name": "Voice Infrastructure"},
+                    "host": {"name": "avaya-cms-01"},
+                    "item": {"name": "Contact Centre Queue Service Level Attainment"},
+                    "refId": "CMS_SLA",
+                }
             ]
 
         # Panel 10: Queue Depth & Offered/Answered
         elif pid == 10:
             p["targets"] = [
-                {"group": {"name": "Voice Infrastructure"}, "host": {"name": "avaya-cms-01"}, "item": {"name": "CMS Inbound Calls Offered"}, "refId": "WAITING"},
-                {"group": {"name": "Voice Infrastructure"}, "host": {"name": "avaya-cms-01"}, "item": {"name": "CMS Inbound Calls Answered"}, "refId": "OLDEST"}
+                {
+                    "group": {"name": "Voice Infrastructure"},
+                    "host": {"name": "avaya-cms-01"},
+                    "item": {"name": "CMS Inbound Calls Offered"},
+                    "refId": "WAITING",
+                },
+                {
+                    "group": {"name": "Voice Infrastructure"},
+                    "host": {"name": "avaya-cms-01"},
+                    "item": {"name": "CMS Inbound Calls Answered"},
+                    "refId": "OLDEST",
+                },
             ]
 
         # Panel 11: Agent Staffing / Calls Abandoned
         elif pid == 11:
             p["targets"] = [
-                {"group": {"name": "Voice Infrastructure"}, "host": {"name": "avaya-cms-01"}, "item": {"name": "CMS Inbound Calls Abandoned"}, "refId": "AGENTS"}
+                {
+                    "group": {"name": "Voice Infrastructure"},
+                    "host": {"name": "avaya-cms-01"},
+                    "item": {"name": "CMS Inbound Calls Abandoned"},
+                    "refId": "AGENTS",
+                }
             ]
 
         # Panel 13: Real-Call MOS (Uninstrumented)
         elif pid == 13:
             p["targets"] = [
-                {"group": {"name": "Voice Infrastructure"}, "host": {"name": "avaya-cm-01"}, "item": {"name": "avCmRealCallEstimatedMos"}, "refId": "REAL_MOS"}
+                {
+                    "group": {"name": "Voice Infrastructure"},
+                    "host": {"name": "avaya-cm-01"},
+                    "item": {"name": "avCmRealCallEstimatedMos"},
+                    "refId": "REAL_MOS",
+                }
             ]
 
         # Panel 14: Real-Call Packet Loss %
         elif pid == 14:
             p["targets"] = [
-                {"group": {"name": "Voice Infrastructure"}, "host": {"name": "avaya-cm-01"}, "item": {"name": "Real-Call Packet Loss (Last Hour)"}, "refId": "CM_LOSS"}
+                {
+                    "group": {"name": "Voice Infrastructure"},
+                    "host": {"name": "avaya-cm-01"},
+                    "item": {"name": "Real-Call Packet Loss (Last Hour)"},
+                    "refId": "CM_LOSS",
+                }
             ]
 
         # Panel 15: Synthetic Voice MOS
         elif pid == 15:
             p["targets"] = [
-                {"group": {"name": "Voice Infrastructure"}, "host": {"name": "nawari-voice-probe-01"}, "item": {"name": "Synthetic call Estimated MOS"}, "refId": "SYNTH_MOS"}
+                {
+                    "group": {"name": "Voice Infrastructure"},
+                    "host": {"name": "nawari-voice-probe-01"},
+                    "item": {"name": "Synthetic call Estimated MOS"},
+                    "refId": "SYNTH_MOS",
+                }
             ]
 
         # Panel 16: Active Voice Infrastructure Problems [ZABBIX NATIVE EVENT ENGINE]
@@ -120,7 +213,7 @@ def update_comm_overview():
                     {"text": "Host", "value": "host"},
                     {"text": "Problem", "value": "problem"},
                     {"text": "Duration", "value": "duration"},
-                    {"text": "Ack", "value": "ack"}
+                    {"text": "Ack", "value": "ack"},
                 ],
                 "fontSize": "100%",
                 "highlightBackground": True,
@@ -130,13 +223,15 @@ def update_comm_overview():
                 "showActions": True,
                 "showTags": True,
                 "sortProblems": "default",
-                "subTab": "problems"
+                "subTab": "problems",
             }
             p["targets"] = [
                 {
                     "application": {"filter": ""},
                     "datasource": DATASOURCE,
-                    "group": {"filter": "/Voice Infrastructure|Avaya Infrastructure|Edge SBC|SIP Carrier Trunks|Communications Applications/"},
+                    "group": {
+                        "filter": "/Voice Infrastructure|Avaya Infrastructure|Edge SBC|SIP Carrier Trunks|Communications Applications/"
+                    },
                     "host": {"filter": "/.*/"},
                     "item": {"filter": ""},
                     "itemTag": {"filter": ""},
@@ -145,7 +240,7 @@ def update_comm_overview():
                     "refId": "A",
                     "resultFormat": "problems",
                     "tags": {"filter": ""},
-                    "trigger": {"filter": ""}
+                    "trigger": {"filter": ""},
                 }
             ]
 
@@ -180,7 +275,10 @@ def update_communication_manager():
     for p in d.get("panels", []):
         for t in p.get("targets", []):
             h = t.get("host")
-            if isinstance(h, dict) and h.get("name") in ("nawari-cm-01", "avaya-cm-01.nawari.local"):
+            if isinstance(h, dict) and h.get("name") in (
+                "nawari-cm-01",
+                "avaya-cm-01.nawari.local",
+            ):
                 h["name"] = "avaya-cm-01"
             elif h in ("nawari-cm-01", "avaya-cm-01.nawari.local"):
                 t["host"] = "avaya-cm-01"
@@ -253,7 +351,11 @@ def update_recording_wfo():
             it = t.get("item", {})
             if isinstance(it, dict):
                 iname = it.get("name", "")
-                if iname == "Recorder-to-CM CTI Link State" or iname == "Active Concurrent Recording Sessions" or iname == "Recording Capture Failure Count":
+                if (
+                    iname == "Recorder-to-CM CTI Link State"
+                    or iname == "Active Concurrent Recording Sessions"
+                    or iname == "Recording Capture Failure Count"
+                ):
                     it["name"] = "Compliance Voice Recording Pipeline Health"
                 elif iname == "Recording Storage Partition Utilization":
                     it["name"] = "Compliance Voice Recording Spool Free Storage"
@@ -321,4 +423,3 @@ if __name__ == "__main__":
     update_sip_trunks()
     update_root_symlinks()
     print("All communication dashboards updated successfully!")
-

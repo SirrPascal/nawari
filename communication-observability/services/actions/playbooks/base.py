@@ -66,4 +66,3 @@ class BasePlaybook(ABC):
             "playbook": cls.NAME,
             "context_snapshot": dict(context),
         }
-

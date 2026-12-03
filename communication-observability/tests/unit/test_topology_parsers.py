@@ -153,4 +153,3 @@ def test_route_and_routing_adjacency_parsing():
     assert bgp_adj[0].protocol == "BGP"
     assert bgp_adj[0].state == "ESTABLISHED"
     assert bgp_adj[0].area_or_asn == "36914"
-

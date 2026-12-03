@@ -7,7 +7,6 @@ Monitoring Detection -> Incident Creation -> Multi-Channel Notifications (SMTP/S
 """
 
 from datetime import datetime, timezone
-import pytest
 
 from services.multisite.incident_pipeline import (
     IncidentManager,
@@ -75,12 +74,22 @@ def test_closed_loop_incident_to_recovery_pipeline():
     assert inc.assigned_owner == "noc_lead_01"
 
     # 5. Move to INVESTIGATING and REMEDIATING
-    mgr.transition_state(inc.incident_id, IncidentStatus.INVESTIGATING, "noc_lead_01", "Starting diagnosis and topology path check.")
+    mgr.transition_state(
+        inc.incident_id,
+        IncidentStatus.INVESTIGATING,
+        "noc_lead_01",
+        "Starting diagnosis and topology path check.",
+    )
     assert inc.status == IncidentStatus.INVESTIGATING
 
-    mgr.transition_state(inc.incident_id, IncidentStatus.REMEDIATING, "noc_lead_01", "Executing approved Phase 12 remediation playbook.")
+    mgr.transition_state(
+        inc.incident_id,
+        IncidentStatus.REMEDIATING,
+        "noc_lead_01",
+        "Executing approved Phase 12 remediation playbook.",
+    )
     assert inc.status == IncidentStatus.REMEDIATING
-    
+
     # Link Phase 12 Remediation Action Lineage
     simulated_action_id = "ACT-REM-12345"
     simulated_audit_hash = "f5a8b9c7d6e5f4a3b2c1d0e9f8a7b6c5d4e3f2a1b0c9d8e7f6a5b4c3d2e1f0a9"
@@ -88,7 +97,12 @@ def test_closed_loop_incident_to_recovery_pipeline():
     inc.audit_block_hash = simulated_audit_hash
 
     # 6. Move to VERIFYING
-    mgr.transition_state(inc.incident_id, IncidentStatus.VERIFYING, "noc_lead_01", "Remediation step executed; awaiting independent fresh telemetry verification.")
+    mgr.transition_state(
+        inc.incident_id,
+        IncidentStatus.VERIFYING,
+        "noc_lead_01",
+        "Remediation step executed; awaiting independent fresh telemetry verification.",
+    )
     assert inc.status == IncidentStatus.VERIFYING
 
     # 7. Verification Invariant Check 1: Replayed telemetry rejected
@@ -109,9 +123,15 @@ def test_closed_loop_incident_to_recovery_pipeline():
 
     # 8. Verification Invariant Check 2: Fresh live observations arrive
     t_live = datetime.now(timezone.utc).isoformat()
-    obs1 = RecoveryObservation("OBS-LIVE-01", TelemetrySourceType.SYNTHETIC_PROBE, t_live, t_live, health_value=1.0)
-    obs2 = RecoveryObservation("OBS-LIVE-02", TelemetrySourceType.SYNTHETIC_PROBE, t_live, t_live, health_value=1.0)
-    obs3 = RecoveryObservation("OBS-LIVE-03", TelemetrySourceType.SYNTHETIC_PROBE, t_live, t_live, health_value=0.98)
+    obs1 = RecoveryObservation(
+        "OBS-LIVE-01", TelemetrySourceType.SYNTHETIC_PROBE, t_live, t_live, health_value=1.0
+    )
+    obs2 = RecoveryObservation(
+        "OBS-LIVE-02", TelemetrySourceType.SYNTHETIC_PROBE, t_live, t_live, health_value=1.0
+    )
+    obs3 = RecoveryObservation(
+        "OBS-LIVE-03", TelemetrySourceType.SYNTHETIC_PROBE, t_live, t_live, health_value=0.98
+    )
     verifier.record_observation(inc.incident_id, obs1)
     verifier.record_observation(inc.incident_id, obs2)
     verifier.record_observation(inc.incident_id, obs3)
@@ -122,11 +142,21 @@ def test_closed_loop_incident_to_recovery_pipeline():
     assert "VERIFIED_RECOVERY" in rec_reason
 
     # 9. Formally Transition to RESOLVED then CLOSED
-    mgr.transition_state(inc.incident_id, IncidentStatus.RESOLVED, "noc_lead_01", f"Service recovery confirmed: {rec_reason}")
+    mgr.transition_state(
+        inc.incident_id,
+        IncidentStatus.RESOLVED,
+        "noc_lead_01",
+        f"Service recovery confirmed: {rec_reason}",
+    )
     assert inc.status == IncidentStatus.RESOLVED
     assert inc.resolved_at is not None
 
-    mgr.transition_state(inc.incident_id, IncidentStatus.CLOSED, "noc_lead_01", "Post-incident verification complete.")
+    mgr.transition_state(
+        inc.incident_id,
+        IncidentStatus.CLOSED,
+        "noc_lead_01",
+        "Post-incident verification complete.",
+    )
     assert inc.status == IncidentStatus.CLOSED
     assert inc.closed_at is not None
 
@@ -136,4 +166,3 @@ def test_closed_loop_incident_to_recovery_pipeline():
     assert inc_dict["remediation_action_id"] == simulated_action_id
     assert inc.audit_block_hash == simulated_audit_hash
     assert len(inc.work_notes) >= 5
-

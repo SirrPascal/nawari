@@ -38,6 +38,7 @@ sys.path.insert(0, str(PROJECT_ROOT))
 
 try:
     from services.api.config import load_env_file
+
     load_env_file(PROJECT_ROOT / ".env")
 except ImportError:
     pass
@@ -104,65 +105,141 @@ class PhysicalSBCEProber:
 
     def _build_snmp_args(self) -> list[str]:
         # Normalize protocol tokens
-        auth_proto = "SHA" if "SHA" in self.target.auth_proto.upper() and "256" not in self.target.auth_proto else self.target.auth_proto
+        auth_proto = (
+            "SHA"
+            if "SHA" in self.target.auth_proto.upper() and "256" not in self.target.auth_proto
+            else self.target.auth_proto
+        )
         priv_proto = "AES" if "AES" in self.target.priv_proto.upper() else "DES"
 
         return [
             "-v3",
-            "-l", "authPriv",
-            "-u", self.target.user,
-            "-a", auth_proto,
-            "-A", self.target.auth_pass,
-            "-x", priv_proto,
-            "-X", self.target.priv_pass,
-            "-t", str(self.target.timeout),
-            "-r", str(self.target.retries),
+            "-l",
+            "authPriv",
+            "-u",
+            self.target.user,
+            "-a",
+            auth_proto,
+            "-A",
+            self.target.auth_pass,
+            "-x",
+            priv_proto,
+            "-X",
+            self.target.priv_pass,
+            "-t",
+            str(self.target.timeout),
+            "-r",
+            str(self.target.retries),
             f"{self.target.ip}:{self.target.port}",
         ]
 
     @staticmethod
     def clean_val(v: str) -> str:
         v = v.strip()
-        for prefix in ["STRING:", "INTEGER:", "Counter64:", "Counter32:", "Gauge32:", "OID:", "Timeticks:"]:
+        for prefix in [
+            "STRING:",
+            "INTEGER:",
+            "Counter64:",
+            "Counter32:",
+            "Gauge32:",
+            "OID:",
+            "Timeticks:",
+        ]:
             if v.startswith(prefix):
-                v = v[len(prefix):].strip()
-        return v.strip().strip('"\\\'')
+                v = v[len(prefix) :].strip()
+        return v.strip().strip("\"\\'")
 
     def execute_snmp_get(self, oid: str, key_label: str) -> OIDResult:
         """Query single OID and categorize precise outcome."""
         if not self._snmpget_cmd:
-            return OIDResult(oid=oid, key=key_label, status=ProbeStatus.NETWORK_UNREACHABLE, error_message="snmpget binary not found")
+            return OIDResult(
+                oid=oid,
+                key=key_label,
+                status=ProbeStatus.NETWORK_UNREACHABLE,
+                error_message="snmpget binary not found",
+            )
 
         cmd = [self._snmpget_cmd] + self._build_snmp_args() + [oid]
         try:
-            res = subprocess.run(cmd, capture_output=True, text=True, timeout=self.target.timeout + 2)
+            res = subprocess.run(
+                cmd, capture_output=True, text=True, timeout=self.target.timeout + 2
+            )
             stdout = res.stdout.strip()
             stderr = res.stderr.strip()
 
             if res.returncode == 0:
                 if "No Such Object" in stdout or "No Such Instance" in stdout:
-                    return OIDResult(oid=oid, key=key_label, status=ProbeStatus.UNSUPPORTED, raw_value=stdout, error_message="OID not implemented by agent")
+                    return OIDResult(
+                        oid=oid,
+                        key=key_label,
+                        status=ProbeStatus.UNSUPPORTED,
+                        raw_value=stdout,
+                        error_message="OID not implemented by agent",
+                    )
                 val = stdout.split("=", 1)[-1].strip() if "=" in stdout else stdout
-                return OIDResult(oid=oid, key=key_label, status=ProbeStatus.SUCCESS, raw_value=stdout, cleaned_value=self.clean_val(val))
+                return OIDResult(
+                    oid=oid,
+                    key=key_label,
+                    status=ProbeStatus.SUCCESS,
+                    raw_value=stdout,
+                    cleaned_value=self.clean_val(val),
+                )
 
             # Analyze error string from stderr / stdout
             combined_err = f"{stdout} {stderr}".lower()
             if "timeout" in combined_err or "no response" in combined_err:
-                return OIDResult(oid=oid, key=key_label, status=ProbeStatus.TIMEOUT, error_message="Request timed out")
+                return OIDResult(
+                    oid=oid,
+                    key=key_label,
+                    status=ProbeStatus.TIMEOUT,
+                    error_message="Request timed out",
+                )
             elif "authentication failure" in combined_err or "wrong digest" in combined_err:
-                return OIDResult(oid=oid, key=key_label, status=ProbeStatus.AUTH_FAILURE, error_message="USM Authentication failed")
+                return OIDResult(
+                    oid=oid,
+                    key=key_label,
+                    status=ProbeStatus.AUTH_FAILURE,
+                    error_message="USM Authentication failed",
+                )
             elif "decryption error" in combined_err or "privacy" in combined_err:
-                return OIDResult(oid=oid, key=key_label, status=ProbeStatus.PRIV_MISMATCH, error_message="Privacy decryption failed")
+                return OIDResult(
+                    oid=oid,
+                    key=key_label,
+                    status=ProbeStatus.PRIV_MISMATCH,
+                    error_message="Privacy decryption failed",
+                )
             elif "unknown host" in combined_err or "no route" in combined_err:
-                return OIDResult(oid=oid, key=key_label, status=ProbeStatus.NETWORK_UNREACHABLE, error_message="Network unreachable")
+                return OIDResult(
+                    oid=oid,
+                    key=key_label,
+                    status=ProbeStatus.NETWORK_UNREACHABLE,
+                    error_message="Network unreachable",
+                )
             elif "no such instance" in combined_err or "no such object" in combined_err:
-                return OIDResult(oid=oid, key=key_label, status=ProbeStatus.UNSUPPORTED, error_message="OID not implemented")
+                return OIDResult(
+                    oid=oid,
+                    key=key_label,
+                    status=ProbeStatus.UNSUPPORTED,
+                    error_message="OID not implemented",
+                )
 
-            return OIDResult(oid=oid, key=key_label, status=ProbeStatus.TIMEOUT, error_message=stderr or "Unknown error")
+            return OIDResult(
+                oid=oid,
+                key=key_label,
+                status=ProbeStatus.TIMEOUT,
+                error_message=stderr or "Unknown error",
+            )
         except subprocess.TimeoutExpired:
-            return OIDResult(oid=oid, key=key_label, status=ProbeStatus.TIMEOUT, error_message="Command execution timed out")
+            return OIDResult(
+                oid=oid,
+                key=key_label,
+                status=ProbeStatus.TIMEOUT,
+                error_message="Command execution timed out",
+            )
         except Exception as e:
-            return OIDResult(oid=oid, key=key_label, status=ProbeStatus.NETWORK_UNREACHABLE, error_message=str(e))
+            return OIDResult(
+                oid=oid, key=key_label, status=ProbeStatus.NETWORK_UNREACHABLE, error_message=str(e)
+            )
 
     def execute_snmp_walk(self, oid: str) -> list[str]:
         """Perform an SNMP WALK query."""
@@ -170,7 +247,9 @@ class PhysicalSBCEProber:
             return []
         cmd = [self._snmpwalk_cmd] + self._build_snmp_args() + [oid]
         try:
-            res = subprocess.run(cmd, capture_output=True, text=True, timeout=self.target.timeout * 3)
+            res = subprocess.run(
+                cmd, capture_output=True, text=True, timeout=self.target.timeout * 3
+            )
             if res.returncode == 0:
                 return [line.strip() for line in res.stdout.splitlines() if line.strip()]
             return []
@@ -196,9 +275,13 @@ class PhysicalSBCEProber:
                     "Do NOT interpret this as unsupported OIDs."
                 )
             elif sys_descr_res.status == ProbeStatus.AUTH_FAILURE:
-                report.warnings.append("Authentication failure: Verify AVAYA_SBCE_SNMP_AUTH_PASS and authprotocol.")
+                report.warnings.append(
+                    "Authentication failure: Verify AVAYA_SBCE_SNMP_AUTH_PASS and authprotocol."
+                )
             elif sys_descr_res.status == ProbeStatus.PRIV_MISMATCH:
-                report.warnings.append("Privacy failure: Verify AVAYA_SBCE_SNMP_PRIV_PASS and privprotocol (AES vs DES).")
+                report.warnings.append(
+                    "Privacy failure: Verify AVAYA_SBCE_SNMP_PRIV_PASS and privprotocol (AES vs DES)."
+                )
             elif sys_descr_res.status == ProbeStatus.NETWORK_UNREACHABLE:
                 report.warnings.append(f"Network unreachable to {self.target.ip}. Check routing.")
             return report
@@ -230,21 +313,23 @@ class PhysicalSBCEProber:
         status_counts = {}
         for oid, label in target_evals:
             res = self.execute_snmp_get(oid, label)
-            report.oid_evaluations.append({
-                "oid": res.oid,
-                "key": res.key,
-                "status": res.status.value,
-                "value": res.cleaned_value or "N/A",
-                "error": res.error_message or "",
-            })
+            report.oid_evaluations.append(
+                {
+                    "oid": res.oid,
+                    "key": res.key,
+                    "status": res.status.value,
+                    "value": res.cleaned_value or "N/A",
+                    "error": res.error_message or "",
+                }
+            )
             status_counts[res.status.value] = status_counts.get(res.status.value, 0) + 1
 
         report.findings_summary = status_counts
 
         # 3. IF-MIB Interface Walk
         if_names = self.execute_snmp_walk("1.3.6.1.2.1.31.1.1.1.1")  # ifName
-        if_descrs = self.execute_snmp_walk("1.3.6.1.2.1.2.2.1.2")     # ifDescr
-        if_oper = self.execute_snmp_walk("1.3.6.1.2.1.2.2.1.8")       # ifOperStatus
+        if_descrs = self.execute_snmp_walk("1.3.6.1.2.1.2.2.1.2")  # ifDescr
+        if_oper = self.execute_snmp_walk("1.3.6.1.2.1.2.2.1.8")  # ifOperStatus
 
         indices: set[str] = set()
         name_map = {}
@@ -272,12 +357,14 @@ class PhysicalSBCEProber:
                 oper_map[idx] = "UP" if "1" in val or "up" in val.lower() else "DOWN"
 
         for idx in sorted(indices, key=lambda x: int(x) if x.isdigit() else x):
-            report.interfaces.append({
-                "index": idx,
-                "ifName": name_map.get(idx, ""),
-                "ifDescr": descr_map.get(idx, ""),
-                "status": oper_map.get(idx, "UNKNOWN"),
-            })
+            report.interfaces.append(
+                {
+                    "index": idx,
+                    "ifName": name_map.get(idx, ""),
+                    "ifDescr": descr_map.get(idx, ""),
+                    "status": oper_map.get(idx, "UNKNOWN"),
+                }
+            )
 
         # 4. Storage Walk
         hr_types = self.execute_snmp_walk("1.3.6.1.2.1.25.2.3.1.2")
@@ -297,7 +384,9 @@ class PhysicalSBCEProber:
                 if idx in storage_map:
                     storage_map[idx]["type"] = self.clean_val(right).split("::")[-1]
 
-        for idx, entry in sorted(storage_map.items(), key=lambda x: int(x[0]) if x[0].isdigit() else x[0]):
+        for idx, entry in sorted(
+            storage_map.items(), key=lambda x: int(x[0]) if x[0].isdigit() else x[0]
+        ):
             report.storage_entries.append(entry)
 
         # 5. Avaya Enterprise Tree
@@ -320,7 +409,9 @@ def format_markdown_report(r: ValidationReport) -> str:
         md.append(f"* **System Description (`sysDescr`):** `{r.sys_descr}`")
         md.append(f"* **Enterprise OID (`sysObjectID`):** `{r.sys_object_id}`")
         md.append(f"* **System Uptime (`sysUpTime`):** `{r.sys_uptime}`")
-        md.append(f"* **Avaya Enterprise MIB (.1.3.6.1.4.1.6889):** {'PRESENT' if r.avaya_enterprise_detected else 'NOT_DETECTED'}")
+        md.append(
+            f"* **Avaya Enterprise MIB (.1.3.6.1.4.1.6889):** {'PRESENT' if r.avaya_enterprise_detected else 'NOT_DETECTED'}"
+        )
 
         md.append("\n## 2. Resource OID Evaluations")
         md.append("| OID | Target Metric | Status | Observed Value |")
@@ -333,7 +424,9 @@ def format_markdown_report(r: ValidationReport) -> str:
             md.append("| Index | `ifName` | `ifDescr` | Status |")
             md.append("| :--- | :--- | :--- | :--- |")
             for iface in r.interfaces:
-                md.append(f"| {iface['index']} | `{iface['ifName']}` | `{iface['ifDescr']}` | {iface['status']} |")
+                md.append(
+                    f"| {iface['index']} | `{iface['ifName']}` | `{iface['ifDescr']}` | {iface['status']} |"
+                )
         else:
             md.append("*No interfaces enumerated.*")
 
@@ -357,16 +450,39 @@ def format_markdown_report(r: ValidationReport) -> str:
 def main():
     parser = argparse.ArgumentParser(
         description="Nawari Phase 4.1 Physical Avaya SBCE Prober",
-        epilog="Credentials are read automatically from AVAYA_SBCE_SNMP_AUTH_PASS and AVAYA_SBCE_SNMP_PRIV_PASS environment variables."
+        epilog="Credentials are read automatically from AVAYA_SBCE_SNMP_AUTH_PASS and AVAYA_SBCE_SNMP_PRIV_PASS environment variables.",
     )
-    parser.add_argument("--target-ip", default=os.environ.get("AVAYA_SBCE_HOST", "10.2.156.131"), help="Target SBCE IP")
-    parser.add_argument("--port", type=int, default=int(os.environ.get("AVAYA_SBCE_SNMP_PORT", "161")), help="SNMP Port")
-    parser.add_argument("--user", default=os.environ.get("AVAYA_SBCE_SNMP_SEC_NAME", "Admin"), help="SNMPv3 Security Name")
-    parser.add_argument("--auth-proto", default=os.environ.get("AVAYA_SBCE_SNMP_AUTH_PROTO", "SHA256"), help="Auth protocol (SHA/SHA256)")
-    parser.add_argument("--priv-proto", default=os.environ.get("AVAYA_SBCE_SNMP_PRIV_PROTO", "AES128"), help="Priv protocol (DES/AES)")
+    parser.add_argument(
+        "--target-ip",
+        default=os.environ.get("AVAYA_SBCE_HOST", "10.2.156.131"),
+        help="Target SBCE IP",
+    )
+    parser.add_argument(
+        "--port",
+        type=int,
+        default=int(os.environ.get("AVAYA_SBCE_SNMP_PORT", "161")),
+        help="SNMP Port",
+    )
+    parser.add_argument(
+        "--user",
+        default=os.environ.get("AVAYA_SBCE_SNMP_SEC_NAME", "Admin"),
+        help="SNMPv3 Security Name",
+    )
+    parser.add_argument(
+        "--auth-proto",
+        default=os.environ.get("AVAYA_SBCE_SNMP_AUTH_PROTO", "SHA256"),
+        help="Auth protocol (SHA/SHA256)",
+    )
+    parser.add_argument(
+        "--priv-proto",
+        default=os.environ.get("AVAYA_SBCE_SNMP_PRIV_PROTO", "AES128"),
+        help="Priv protocol (DES/AES)",
+    )
     parser.add_argument("--timeout", type=int, default=3, help="SNMP query timeout in seconds")
     parser.add_argument("--retries", type=int, default=1, help="SNMP query retry count")
-    parser.add_argument("--format", choices=["json", "markdown"], default="markdown", help="Output report format")
+    parser.add_argument(
+        "--format", choices=["json", "markdown"], default="markdown", help="Output report format"
+    )
     parser.add_argument("--out", type=Path, help="Write output to file path")
 
     args = parser.parse_args()

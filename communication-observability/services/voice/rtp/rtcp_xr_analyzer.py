@@ -11,21 +11,21 @@ class RTCPXRVoIPMetrics:
     """RFC 3611 Section 4.7 VoIP Metrics Block data structure."""
 
     # Loss and Discard Rates
-    loss_rate_pct: float = 0.0               # Fraction of packets lost in transit
-    discard_rate_pct: float = 0.0            # Fraction of packets discarded by jitter buffer
-    burst_density_pct: float = 0.0          # Loss/discard density during bursts
-    gap_density_pct: float = 0.0            # Loss density during non-burst gaps
-    burst_duration_ms: float = 0.0          # Mean burst duration in milliseconds
-    gap_duration_ms: float = 0.0            # Mean gap duration in milliseconds
+    loss_rate_pct: float = 0.0  # Fraction of packets lost in transit
+    discard_rate_pct: float = 0.0  # Fraction of packets discarded by jitter buffer
+    burst_density_pct: float = 0.0  # Loss/discard density during bursts
+    gap_density_pct: float = 0.0  # Loss density during non-burst gaps
+    burst_duration_ms: float = 0.0  # Mean burst duration in milliseconds
+    gap_duration_ms: float = 0.0  # Mean gap duration in milliseconds
 
     # Delay Metrics
-    round_trip_delay_ms: float = 0.0        # Measured network round trip time
-    end_system_delay_ms: float = 0.0        # Algorithmic + jitter buffer holding delay
+    round_trip_delay_ms: float = 0.0  # Measured network round trip time
+    end_system_delay_ms: float = 0.0  # Algorithmic + jitter buffer holding delay
 
     # Acoustic and Signal Quality
-    signal_level_dbm: float = -20.0         # Signal level in dBm
-    noise_level_dbm: float = -60.0          # Background noise level in dBm
-    rerl_db: float = 40.0                   # Residual Echo Return Loss in dB
+    signal_level_dbm: float = -20.0  # Signal level in dBm
+    noise_level_dbm: float = -60.0  # Background noise level in dBm
+    rerl_db: float = 40.0  # Residual Echo Return Loss in dB
 
     # Quality Calculations
     r_factor: Optional[float] = None
@@ -107,7 +107,8 @@ class RTCPXRAnalyzer:
             )
 
         if not diagnostics:
-            diagnostics.append("Media parameters nominal and compliant with ITU-T voice quality standards")
+            diagnostics.append(
+                "Media parameters nominal and compliant with ITU-T voice quality standards"
+            )
 
         return diagnostics
-

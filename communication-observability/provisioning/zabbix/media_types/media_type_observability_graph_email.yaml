@@ -1,0 +1,69 @@
+zabbix_export:
+  version: '8.0'
+  media_types:
+    - name: Observability Graph Email
+      type: SCRIPT
+      script_name: zabbix_graph_mail_sender.py
+      status: DISABLED
+      attempts: '1'
+      max_sessions: '1'
+      parameters:
+        - sortorder: '0'
+          value: '{ALERT.SENDTO}'
+        - sortorder: '1'
+          value: '{ALERT.SUBJECT}'
+        - sortorder: '2'
+          value: '{ALERT.MESSAGE}'
+      description: |
+        Microsoft Graph transport for the Zabbix notification action.
+        HTTP 202 records an accepted submission. Verify delivery in Exchange separately.
+        A single Zabbix attempt prevents automatic repeats after an ambiguous submission.
+      message_templates:
+        - event_source: TRIGGERS
+          operation_mode: PROBLEM
+          subject: '[{EVENT.SEVERITY}] [PROBLEM] {HOST.NAME} · {EVENT.NAME}'
+          message: |
+            Engine: Zabbix
+            Problem: {EVENT.NAME}
+            Severity: {EVENT.SEVERITY}
+            Device: {HOST.NAME} ({HOST.IP})
+            Classification: {EVENT.TAGS."notification_class"}
+            Detected: {EVENT.DATE} {EVENT.TIME}
+            Trigger: {TRIGGER.NAME}
+            Trigger evidence: {EVENT.OPDATA}
+            Event: {EVENT.ID}
+            Investigation: {TRIGGER.DESCRIPTION}
+            Grafana: {TRIGGER.URL}&time={EVENT.TIMESTAMP}000&time.window=3600000
+            Zabbix: {$NAWARI_ZABBIX_BASE_URL}/tr_events.php?triggerid={TRIGGER.ID}&eventid={EVENT.ID}
+        - event_source: TRIGGERS
+          operation_mode: RECOVERY
+          subject: '[RECOVERY] {HOST.NAME} · {EVENT.NAME}'
+          message: |
+            Engine: Zabbix
+            Recovered condition: {EVENT.NAME}
+            Device: {HOST.NAME} ({HOST.IP})
+            Severity: {EVENT.SEVERITY}
+            Detected: {EVENT.DATE} {EVENT.TIME}
+            Recovered: {EVENT.RECOVERY.DATE} {EVENT.RECOVERY.TIME}
+            Duration: {EVENT.DURATION}
+            Original event: {EVENT.ID}
+            Recovery event: {EVENT.RECOVERY.ID}
+            Review current telemetry for the affected condition.
+            Grafana: {TRIGGER.URL}&from={EVENT.TIMESTAMP}000&to={EVENT.RECOVERY.TIMESTAMP}000
+            Zabbix: {$NAWARI_ZABBIX_BASE_URL}/tr_events.php?triggerid={TRIGGER.ID}&eventid={EVENT.ID}
+        - event_source: TRIGGERS
+          operation_mode: UPDATE
+          subject: '[UPDATE] {HOST.NAME} · {EVENT.NAME}'
+          message: |
+            Engine: Zabbix
+            Device: {HOST.NAME} ({HOST.IP})
+            Severity: {EVENT.SEVERITY}
+            Status: {EVENT.STATUS}
+            Acknowledged: {EVENT.ACK.STATUS}
+            Updated by: {USER.FULLNAME}
+            Updated at: {EVENT.UPDATE.DATE} {EVENT.UPDATE.TIME}
+            Action: {EVENT.UPDATE.ACTION}
+            Operator note: {EVENT.UPDATE.MESSAGE}
+            Original event: {EVENT.ID}
+            Grafana: {TRIGGER.URL}&time={EVENT.TIMESTAMP}000&time.window=3600000
+            Zabbix: {$NAWARI_ZABBIX_BASE_URL}/tr_events.php?triggerid={TRIGGER.ID}&eventid={EVENT.ID}

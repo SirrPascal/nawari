@@ -11,9 +11,6 @@ from services.api.client.exceptions import (
     ZabbixAPIError,
     ZabbixAuthError,
     ZabbixConnectionError,
-    ZabbixError,
-    ZabbixNotFoundError,
-    ZabbixTimeoutError,
     ZabbixValidationError,
 )
 from services.api.client.models import HostGroup, Template
@@ -58,15 +55,13 @@ class ZabbixClient:
         # User/password auth via user.login
         logger.info(f"Authenticating with Zabbix as user '{self.user}'...")
         res = self.call(
-            "user.login",
-            {"username": self.user, "password": self.password},
-            requires_auth=False
+            "user.login", {"username": self.user, "password": self.password}, requires_auth=False
         )
         if not res or not isinstance(res, str):
             raise ZabbixAuthError("Failed to obtain authentication token from Zabbix user.login")
         self._session_auth = res
         logger.info("Zabbix user.login successful; session established.")
-        return self._session_auth
+        return res
 
     def disconnect(self) -> None:
         """Logout active session if applicable."""
@@ -129,8 +124,10 @@ class ZabbixClient:
                 last_exception = e
                 if isinstance(e, urllib.error.HTTPError):
                     if e.code in [401, 403]:
-                        raise ZabbixAuthError(f"HTTP {e.code}: Authentication rejected by Zabbix Web")
-                
+                        raise ZabbixAuthError(
+                            f"HTTP {e.code}: Authentication rejected by Zabbix Web"
+                        )
+
                 logger.warning(
                     f"Zabbix call '{method}' failed on attempt {attempt}/{self.max_retries}: {e}"
                 )
@@ -186,20 +183,21 @@ class ZabbixClient:
             params["filter"] = {"host": names}
         result = self.call("template.get", params)
         templates = [
-            Template(templateid=t["templateid"], host=t["host"], name=t["name"])
-            for t in result
+            Template(templateid=t["templateid"], host=t["host"], name=t["name"]) for t in result
         ]
         # If any requested names are missing by host, try visible name lookup
         if names:
             found_hosts = {t.host for t in templates}
             missing = [n for n in names if n not in found_hosts]
             if missing:
-                extra = self.call("template.get", {
-                    "output": ["templateid", "host", "name"],
-                    "filter": {"name": missing}
-                })
+                extra = self.call(
+                    "template.get",
+                    {"output": ["templateid", "host", "name"], "filter": {"name": missing}},
+                )
                 for t in extra:
-                    templates.append(Template(templateid=t["templateid"], host=t["host"], name=t["name"]))
+                    templates.append(
+                        Template(templateid=t["templateid"], host=t["host"], name=t["name"])
+                    )
         return templates
 
     # --------------------------------------------------------------------------
@@ -215,14 +213,19 @@ class ZabbixClient:
         select_tags: bool = True,
     ) -> list[dict[str, Any]]:
         """Fetch hosts with full sub-entities."""
-        params: dict[str, Any] = {
-            "output": ["hostid", "host", "name", "status", "description"]
-        }
+        params: dict[str, Any] = {"output": ["hostid", "host", "name", "status", "description"]}
         if hostnames:
             params["filter"] = {"host": hostnames}
         if select_interfaces:
             params["selectInterfaces"] = [
-                "interfaceid", "main", "type", "useip", "ip", "dns", "port", "details"
+                "interfaceid",
+                "main",
+                "type",
+                "useip",
+                "ip",
+                "dns",
+                "port",
+                "details",
             ]
         if select_macros:
             params["selectMacros"] = ["hostmacroid", "macro", "value", "type", "description"]
@@ -241,14 +244,14 @@ class ZabbixClient:
         result = self.call("host.create", payload)
         hostids = result.get("hostids", [])
         if not hostids:
-            raise ZabbixAPIError(0, f"Host creation failed to return hostid")
+            raise ZabbixAPIError(0, "Host creation failed to return hostid")
         return str(hostids[0])
 
     def update_host(self, hostid: str, payload: dict[str, Any]) -> str:
         """Update existing host."""
         data = dict(payload)
         data["hostid"] = hostid
-        result = self.call("host.update", data)
+        self.call("host.update", data)
         return hostid
 
     def delete_host(self, hostid: str) -> None:
@@ -271,4 +274,3 @@ class ZabbixClient:
         data["interfaceid"] = interfaceid
         self.call("hostinterface.update", data)
         return interfaceid
-

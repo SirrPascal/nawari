@@ -113,6 +113,7 @@ ROLE_GRAFANA_FOLDERS: dict[Role, Set[str]] = {
 
 class PermissionDeniedError(Exception):
     """Raised when an operation is attempted without the required permission."""
+
     pass
 
 

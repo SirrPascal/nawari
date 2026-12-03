@@ -7,6 +7,7 @@ import os
 import sqlite3
 import tempfile
 import time
+from unittest.mock import patch
 import pytest
 from services.multisite.edge_forwarder import (
     CentralTelemetryReceiver,
@@ -14,7 +15,6 @@ from services.multisite.edge_forwarder import (
     EdgeStoreAndForwardManager,
     SpoolCriticalCapacityExhaustedError,
     SpoolItemPriority,
-    SpoolItemStatus,
     SpoolStorageError,
 )
 
@@ -263,14 +263,24 @@ def test_critical_spool_saturation_backpressure_and_emergency_log(temp_spool_db)
 
     # Enqueue 3 critical items to completely fill capacity
     for i in range(3):
-        db.enqueue("MBA-STATION", "alert", {"p1_alert": f"Trunk_{i}"}, priority=SpoolItemPriority.CRITICAL.value)
+        db.enqueue(
+            "MBA-STATION",
+            "alert",
+            {"p1_alert": f"Trunk_{i}"},
+            priority=SpoolItemPriority.CRITICAL.value,
+        )
 
     stats = db.get_stats()
     assert stats["buffered_count"] == 3
 
     # Attempting to enqueue a 4th critical item with 0 lower-priority items must trigger explicit backpressure
     with pytest.raises(SpoolCriticalCapacityExhaustedError) as exc_info:
-        db.enqueue("MBA-STATION", "alert", {"p1_alert": "Trunk_OVERFLOW"}, priority=SpoolItemPriority.CRITICAL.value)
+        db.enqueue(
+            "MBA-STATION",
+            "alert",
+            {"p1_alert": "Trunk_OVERFLOW"},
+            priority=SpoolItemPriority.CRITICAL.value,
+        )
 
     assert "SPOOL_CRITICAL_OVERFLOW" in str(exc_info.value)
     # Verify emergency disk log was created with durable trace
@@ -286,16 +296,12 @@ def test_critical_spool_saturation_backpressure_and_emergency_log(temp_spool_db)
 def test_sqlite_operational_write_failure_raises_spool_storage_error(temp_spool_db):
     db = EdgeSpoolDatabase(db_path=temp_spool_db)
 
-    # Make SQLite database file read-only to simulate disk / filesystem write failure
-    os.chmod(temp_spool_db, 0o400)
-
-    try:
+    # A patched SQLite failure is deterministic even when CI runs as root.
+    with patch.object(db, "_get_connection", side_effect=sqlite3.OperationalError("disk full")):
         with pytest.raises(SpoolStorageError) as exc_info:
             db.enqueue("KIS-STATION", "metric", {"val": 99})
 
-        assert "SPOOL_DISK_ERROR" in str(exc_info.value)
-    finally:
-        os.chmod(temp_spool_db, 0o600)
+    assert "SPOOL_DISK_ERROR" in str(exc_info.value)
 
 
 def test_central_receiver_queue_depth_saturation_backpressure():
@@ -319,6 +325,7 @@ def test_emergency_log_disk_full_fallback_to_memory_buffer(temp_spool_db):
     the process does NOT crash and preserves the audit events in an in-memory ring buffer.
     """
     from unittest.mock import patch
+
     emergency_log = f"{temp_spool_db}.emergency.log"
     db = EdgeSpoolDatabase(
         db_path=temp_spool_db,
@@ -334,7 +341,12 @@ def test_emergency_log_disk_full_fallback_to_memory_buffer(temp_spool_db):
     # Mock open() to raise OSError(28, "No space left on device") when writing to emergency log
     with patch("builtins.open", side_effect=OSError(28, "No space left on device")):
         with pytest.raises(SpoolCriticalCapacityExhaustedError):
-            db.enqueue("MBA-STATION", "alert", {"p1": "A3_OVERFLOW"}, priority=SpoolItemPriority.CRITICAL.value)
+            db.enqueue(
+                "MBA-STATION",
+                "alert",
+                {"p1": "A3_OVERFLOW"},
+                priority=SpoolItemPriority.CRITICAL.value,
+            )
 
     # Process did not crash; event was safely preserved in memory buffer
     mem_buffer = db.get_emergency_memory_buffer()
@@ -356,9 +368,17 @@ def test_crash_recovery_in_flight_idempotent_central_receipt(temp_spool_db):
     receiver = CentralTelemetryReceiver(valid_auth_tokens={"nawari-edge-shared-token-2026"})
 
     # Record 3 events
-    s1 = mgr.record_telemetry("voice_rtcp", {"mos": 4.2, "jitter_ms": 12}, priority=SpoolItemPriority.STANDARD.value)
-    s2 = mgr.record_telemetry("voice_rtcp", {"mos": 4.1, "jitter_ms": 15}, priority=SpoolItemPriority.STANDARD.value)
-    s3 = mgr.record_telemetry("p1_alert", {"component": "SW-MBA-01", "state": "DOWN"}, priority=SpoolItemPriority.CRITICAL.value)
+    mgr.record_telemetry(
+        "voice_rtcp", {"mos": 4.2, "jitter_ms": 12}, priority=SpoolItemPriority.STANDARD.value
+    )
+    mgr.record_telemetry(
+        "voice_rtcp", {"mos": 4.1, "jitter_ms": 15}, priority=SpoolItemPriority.STANDARD.value
+    )
+    mgr.record_telemetry(
+        "p1_alert",
+        {"component": "SW-MBA-01", "state": "DOWN"},
+        priority=SpoolItemPriority.CRITICAL.value,
+    )
 
     # Drain to receiver
     res_fwd = mgr.drain_and_forward(batch_size=10, central_receiver=receiver)
@@ -371,7 +391,9 @@ def test_crash_recovery_in_flight_idempotent_central_receipt(temp_spool_db):
     # Now simulate a network / edge crash scenario:
     # Set status back to IN_FLIGHT directly in DB to simulate crash right before batch ACK completed
     with mgr.spool_db._get_connection() as conn:
-        conn.execute("UPDATE edge_telemetry_spool SET status = 'IN_FLIGHT', batch_id = 'BATCH-CRASH-01';")
+        conn.execute(
+            "UPDATE edge_telemetry_spool SET status = 'IN_FLIGHT', batch_id = 'BATCH-CRASH-01';"
+        )
         conn.commit()
 
     # Daemon restarts: new manager instance pointing to same DB
@@ -413,7 +435,12 @@ def test_spool_50mb_size_limit_saturation_with_critical_p0_records(temp_spool_db
     # Initial record creates SQLite file (~8 KB minimum for SQLite DB + WAL)
     # The existing file size exceeds 0.0001 MB
     with pytest.raises(SpoolCriticalCapacityExhaustedError) as exc_info:
-        db.enqueue("MBA-STATION", "alert", {"p1": "MISSION_CRITICAL_FAILURE"}, priority=SpoolItemPriority.CRITICAL.value)
+        db.enqueue(
+            "MBA-STATION",
+            "alert",
+            {"p1": "MISSION_CRITICAL_FAILURE"},
+            priority=SpoolItemPriority.CRITICAL.value,
+        )
 
     assert "SPOOL_CRITICAL_OVERFLOW" in str(exc_info.value)
     assert os.path.exists(emergency_log)
@@ -422,4 +449,3 @@ def test_spool_50mb_size_limit_saturation_with_critical_p0_records(temp_spool_db
     assert "SPOOL_SATURATION_CRITICAL_BACKPRESSURE" in content
     if os.path.exists(emergency_log):
         os.remove(emergency_log)
-

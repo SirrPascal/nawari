@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import Any, Optional
+from typing import Optional
 
 
 class SIPMessageType(str, Enum):
@@ -187,4 +187,3 @@ class SIPParser:
             body=body_text if body_text and body_text.strip() else None,
             raw_message=raw_text,
         )
-

@@ -35,7 +35,7 @@ def benchmark_startup_time() -> Dict[str, Any]:
             spool_dir=f"{tmpdir}/spool",
             targets=[TargetPolicy("t1", "T1", "127.0.0.1", protocol=ServiceProtocol.ICMP)],
         )
-        runner = EndpointAgentRunner(config=config)
+        EndpointAgentRunner(config=config)
         t_init = time.monotonic() - t0
         rss_init = get_current_rss_mb()
         return {
@@ -84,7 +84,9 @@ def benchmark_logging_overhead() -> Dict[str, Any]:
     logger = setup_agent_logger("bench.logger")
     t0 = time.monotonic()
     for i in range(1000):
-        logger.info(f"Test record #{i} with token=secret123 and agent=e4b3c2a1-0000-4000-8000-123456789abc")
+        logger.info(
+            f"Test record #{i} with token=secret123 and agent=e4b3c2a1-0000-4000-8000-123456789abc"
+        )
     duration = time.monotonic() - t0
     return {
         "thousand_log_lines_ms": round(duration * 1000, 2),
@@ -96,7 +98,7 @@ def main() -> None:
     print("======================================================================")
     print("NAWARI ENDPOINT AGENT EMPIRICAL RESOURCE BENCHMARK (STAGE 7A)")
     print("======================================================================")
-    
+
     startup_metrics = benchmark_startup_time()
     print(f"Startup & Init Latency : {startup_metrics['initialization_time_ms']} ms")
     print(f"Baseline Idle RSS      : {startup_metrics['idle_rss_mb']} MiB")
@@ -109,7 +111,9 @@ def main() -> None:
     print(f"Spooled Records        : {active_metrics['spool_count']} records")
 
     log_metrics = benchmark_logging_overhead()
-    print(f"Logging Overhead (1000): {log_metrics['thousand_log_lines_ms']} ms ({log_metrics['microseconds_per_log_line']} µs/line)")
+    print(
+        f"Logging Overhead (1000): {log_metrics['thousand_log_lines_ms']} ms ({log_metrics['microseconds_per_log_line']} µs/line)"
+    )
     print("======================================================================")
 
 

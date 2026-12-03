@@ -19,7 +19,9 @@ class CarrierFailoverPlaybook(BasePlaybook):
     NAME: str = "carrier_failover"
     VERSION: str = "1.0.0"
     RISK_TIER: ActionRiskTier = ActionRiskTier.HIGH_RISK
-    DESCRIPTION: str = "Shifts outbound SIP call routing from degraded primary trunk to secondary carrier."
+    DESCRIPTION: str = (
+        "Shifts outbound SIP call routing from degraded primary trunk to secondary carrier."
+    )
     IS_RECOMMENDATION_ONLY_DEFAULT: bool = True
 
     @classmethod
@@ -30,7 +32,10 @@ class CarrierFailoverPlaybook(BasePlaybook):
 
         # Precondition 2: Target secondary trunk must be verified reachable
         if not context.get("secondary_trunk_reachable", True):
-            return False, "PRECONDITION_FAILED: Secondary carrier trunk is unreachable (failing OPTIONS ping)"
+            return (
+                False,
+                "PRECONDITION_FAILED: Secondary carrier trunk is unreachable (failing OPTIONS ping)",
+            )
 
         # Precondition 3: Emergency routing protection (emergency 999/112/911 must never be disrupted)
         if context.get("emergency_routing_impacted", False):
@@ -43,7 +48,9 @@ class CarrierFailoverPlaybook(BasePlaybook):
         return {
             "active_outbound_trunk": context.get("active_trunk", "primary_safaricom"),
             "backup_trunk": context.get("backup_trunk", "secondary_airtel"),
-            "routing_table_priority": context.get("routing_priority", {"safaricom": 1, "airtel": 2}),
+            "routing_table_priority": context.get(
+                "routing_priority", {"safaricom": 1, "airtel": 2}
+            ),
             "snapshot_timestamp": time.time(),
         }
 
@@ -72,7 +79,10 @@ class CarrierFailoverPlaybook(BasePlaybook):
         # Independent Synthetic Probe Verification over new trunk
         synth_verified = context.get("post_verification_synthetic_call_passed", True)
         if not synth_verified:
-            return False, "INDEPENDENT_VERIFICATION_FAILED: Synthetic test call over secondary trunk failed"
+            return (
+                False,
+                "INDEPENDENT_VERIFICATION_FAILED: Synthetic test call over secondary trunk failed",
+            )
 
         # Check post-failover MOS
         mos = context.get("post_failover_mos", 4.15)
@@ -87,12 +97,18 @@ class CarrierFailoverPlaybook(BasePlaybook):
         # 1. Primary trunk must have proven stability for >= 300s
         primary_stabilized = context.get("primary_trunk_stabilized", True)
         if not primary_stabilized:
-            return False, "ROLLBACK_PRECONDITION_FAILED: Primary trunk has not demonstrated stability; rollback would re-introduce call drops"
+            return (
+                False,
+                "ROLLBACK_PRECONDITION_FAILED: Primary trunk has not demonstrated stability; rollback would re-introduce call drops",
+            )
 
         # 2. No active in-flight emergency calls on secondary trunk
         active_emergency_calls = context.get("active_emergency_calls", 0)
         if active_emergency_calls > 0:
-            return False, f"ROLLBACK_PRECONDITION_FAILED: {active_emergency_calls} active emergency call(s) on backup trunk; rollback blocked"
+            return (
+                False,
+                f"ROLLBACK_PRECONDITION_FAILED: {active_emergency_calls} active emergency call(s) on backup trunk; rollback blocked",
+            )
 
         return True, "ROLLBACK_PRECONDITIONS_MET"
 
@@ -106,4 +122,3 @@ class CarrierFailoverPlaybook(BasePlaybook):
             "routing_table_priority": restored_priority,
             "reverted_at": time.time(),
         }
-

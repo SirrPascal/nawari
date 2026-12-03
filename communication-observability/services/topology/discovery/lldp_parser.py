@@ -18,7 +18,7 @@ class LLDPNeighbor:
     remote_port_desc: str | None = None
     remote_sys_desc: str | None = None
     chassis_id_subtype: int = 4  # 4=macAddress default
-    port_id_subtype: int = 5     # 5=interfaceName default
+    port_id_subtype: int = 5  # 5=interfaceName default
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -84,13 +84,13 @@ class LLDPParser:
         # Table indices typically: .column.timeMark.localIfIndex.remIndex
         indexed_data: dict[tuple[int, int], dict[str, Any]] = {}
 
-        oid_pattern = re.compile(
-            r"^1\.0\.8802\.1\.1\.2\.1\.4\.1\.1\.(\d+)\.\d+\.(\d+)\.(\d+)$"
-        )
+        oid_pattern = re.compile(r"^1\.0\.8802\.1\.1\.2\.1\.4\.1\.1\.(\d+)\.\d+\.(\d+)\.(\d+)$")
 
         for vb in raw_entries:
             oid = vb.get("oid", "")
             val = vb.get("value")
+            if val is None:
+                continue
             match = oid_pattern.match(oid)
             if not match:
                 continue
@@ -135,4 +135,3 @@ class LLDPParser:
                     )
                 )
         return neighbors
-

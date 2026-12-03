@@ -65,7 +65,9 @@ class ITSMAdapter(BaseEnterpriseAdapter):
             incident.external_ticket_id = ticket_id
             return ticket_record
 
-        return self.execute_with_resilience("create_ticket", _do_create, idempotency_key=idempotency_key)
+        return self.execute_with_resilience(
+            "create_ticket", _do_create, idempotency_key=idempotency_key
+        )
 
     def update_ticket(self, incident: Incident, note: str) -> AdapterResult:
         if not incident.external_ticket_id:
@@ -83,7 +85,9 @@ class ITSMAdapter(BaseEnterpriseAdapter):
             ticket["state"] = "In Progress"
             return ticket
 
-        return self.execute_with_resilience("update_ticket", _do_update, idempotency_key=idempotency_key)
+        return self.execute_with_resilience(
+            "update_ticket", _do_update, idempotency_key=idempotency_key
+        )
 
     def resolve_ticket(self, incident: Incident, resolution_notes: str) -> AdapterResult:
         if not incident.external_ticket_id:
@@ -101,7 +105,9 @@ class ITSMAdapter(BaseEnterpriseAdapter):
             ticket["mttr_seconds"] = incident.mttr_seconds
             return ticket
 
-        return self.execute_with_resilience("resolve_ticket", _do_resolve, idempotency_key=idempotency_key)
+        return self.execute_with_resilience(
+            "resolve_ticket", _do_resolve, idempotency_key=idempotency_key
+        )
 
     def get_ticket(self, ticket_id: str) -> Optional[Dict[str, Any]]:
         return self._tickets.get(ticket_id)

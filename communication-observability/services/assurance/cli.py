@@ -6,14 +6,11 @@ actionable service assurance diagnostics.
 """
 
 import argparse
-import json
 import sys
-import time
-from typing import Optional
 
 from services.api.client import ZabbixClient
 from services.assurance.correlator import CrossDomainCorrelator
-from services.assurance.models import HypothesisStatus, ServiceHealthState
+from services.assurance.models import ServiceHealthState
 from services.voice.models import SyntheticCallRequest
 from services.voice.runner import SyntheticCallRunner
 from services.voice.telemetry_schema import CanonicalVoiceEvent
@@ -73,21 +70,27 @@ def format_assurance_report(report_dict: dict) -> str:
             f"Hops w/ Loss={path_summary.get('hops_with_loss')}"
         )
 
-    lines.extend([
-        "--------------------------------------------------------------------------------",
-        "CORRELATED INCIDENT HYPOTHESES:",
-    ])
+    lines.extend(
+        [
+            "--------------------------------------------------------------------------------",
+            "CORRELATED INCIDENT HYPOTHESES:",
+        ]
+    )
 
     for idx, hyp in enumerate(report_dict.get("hypotheses", []), 1):
         status = hyp.get("status")
         domain = hyp.get("root_cause_domain")
         conf = hyp.get("confidence", 0.0)
-        lines.append(f"  [{idx}] {hyp.get('title')} (Status: {status}, Domain: {domain}, Confidence: {conf*100:.0f}%)")
+        lines.append(
+            f"  [{idx}] {hyp.get('title')} (Status: {status}, Domain: {domain}, Confidence: {conf * 100:.0f}%)"
+        )
         lines.append(f"      Summary: {hyp.get('summary')}")
         if hyp.get("evidence"):
             lines.append("      Evidence:")
             for ev in hyp.get("evidence", []):
-                lines.append(f"        - [{ev.get('domain')}] {ev.get('identifier')}: {ev.get('description')}")
+                lines.append(
+                    f"        - [{ev.get('domain')}] {ev.get('identifier')}: {ev.get('description')}"
+                )
         if hyp.get("remediation_recommendations"):
             lines.append("      Recommendations:")
             for rec in hyp.get("remediation_recommendations", []):
@@ -110,7 +113,9 @@ def cmd_audit(args: argparse.Namespace) -> int:
 
     # 1. Execute synthetic probe
     call_result = runner.execute_call(req)
-    print(f"[*] Synthetic call completed: outcome={call_result.outcome.value}, duration={call_result.duration_seconds:.2f}s")
+    print(
+        f"[*] Synthetic call completed: outcome={call_result.outcome.value}, duration={call_result.duration_seconds:.2f}s"
+    )
 
     # 2. Convert to Canonical Voice Telemetry Event
     event = CanonicalVoiceEvent.from_call_result(call_result, device_id=args.host)
@@ -129,11 +134,14 @@ def cmd_audit(args: argparse.Namespace) -> int:
     if not args.offline:
         try:
             from services.api.config import get_settings
+
             settings = get_settings()
             client = ZabbixClient(settings.zabbix)
             client.connect()
         except Exception as e:
-            print(f"[*] Note: Zabbix API client unauthenticated ({e}); proceeding with local correlation.")
+            print(
+                f"[*] Note: Zabbix API client unauthenticated ({e}); proceeding with local correlation."
+            )
 
     correlator = CrossDomainCorrelator(zabbix_client=client)
     report = correlator.correlate(event)
@@ -151,15 +159,29 @@ def main() -> None:
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     # Audit command
-    audit_parser = subparsers.add_parser("audit", help="Run end-to-end synthetic probe and service assurance audit")
-    audit_parser.add_argument("--target", default="1001", help="Diagnostic destination number (default: 1001)")
+    audit_parser = subparsers.add_parser(
+        "audit", help="Run end-to-end synthetic probe and service assurance audit"
+    )
+    audit_parser.add_argument(
+        "--target", default="1001", help="Diagnostic destination number (default: 1001)"
+    )
     audit_parser.add_argument("--timeout", type=float, default=10.0, help="Call timeout in seconds")
     audit_parser.add_argument("--dry_run", action="store_true", help="Execute in dry-run mode")
-    audit_parser.add_argument("--host", default="nawari-voice-probe-01", help="Zabbix host name for probe")
-    audit_parser.add_argument("--zabbix_server", default="127.0.0.1", help="Zabbix server IP (default: 127.0.0.1)")
-    audit_parser.add_argument("--zabbix_port", type=int, default=10051, help="Zabbix trapper port (default: 10051)")
-    audit_parser.add_argument("--no_zabbix_publish", action="store_true", help="Skip publishing to Zabbix trapper")
-    audit_parser.add_argument("--offline", action="store_true", help="Skip querying live Zabbix API")
+    audit_parser.add_argument(
+        "--host", default="nawari-voice-probe-01", help="Zabbix host name for probe"
+    )
+    audit_parser.add_argument(
+        "--zabbix_server", default="127.0.0.1", help="Zabbix server IP (default: 127.0.0.1)"
+    )
+    audit_parser.add_argument(
+        "--zabbix_port", type=int, default=10051, help="Zabbix trapper port (default: 10051)"
+    )
+    audit_parser.add_argument(
+        "--no_zabbix_publish", action="store_true", help="Skip publishing to Zabbix trapper"
+    )
+    audit_parser.add_argument(
+        "--offline", action="store_true", help="Skip querying live Zabbix API"
+    )
     audit_parser.add_argument("--json", action="store_true", help="Output report as formatted JSON")
 
     args = parser.parse_args()

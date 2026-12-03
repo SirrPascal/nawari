@@ -83,7 +83,9 @@ class TelemetryUploader:
             or not receipts.keys() <= sent_ids
         ):
             return 0
-        acknowledged = {identifier for identifier, outcome in receipts.items() if outcome == TARGET_ACCEPTED}
+        acknowledged = {
+            identifier for identifier, outcome in receipts.items() if outcome == TARGET_ACCEPTED
+        }
         return self.spooler.acknowledge(acknowledged)
 
     def _send(self, path: str, payload: Dict[str, Any], timeout: float) -> Dict[str, Any]:

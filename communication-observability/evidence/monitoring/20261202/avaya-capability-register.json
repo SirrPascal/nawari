@@ -1,0 +1,5253 @@
+{
+  "observed_at_utc": "2026-12-02T16:34:38.210669+00:00",
+  "source": "production Zabbix item and interface metadata",
+  "devices": [
+    {
+      "source_id": "11037",
+      "observed_host_id": "11037",
+      "display_name": "Hdq-AVSBC (10.2.156.131)",
+      "ip": "10.2.156.131",
+      "device_type": "SBCE",
+      "entity_kind": "appliance",
+      "zabbix_host": "nawari-avaya-sbce-10.2.156.131-10.2.156.131",
+      "configured_capabilities": [
+        "availability",
+        "interfaces",
+        "management",
+        "resources",
+        "sip",
+        "storage",
+        "traps"
+      ],
+      "configured_classification_basis": "item_name_heuristic",
+      "profile_capabilities": [
+        "management",
+        "traps"
+      ],
+      "configured_profile_drift": true,
+      "supported_capabilities": [],
+      "support_status": "UNVERIFIED",
+      "snmp_interface": "UNAVAILABLE",
+      "snmp_applicability": "UNVERIFIED",
+      "snmp_item_count": 8,
+      "virtual_endpoint_snmp_mismatch": false,
+      "snmp_error_kind": "timeout",
+      "collection": {
+        "COLLECTING": 2,
+        "COLLECTION FAILED": 8,
+        "CONFIGURED UNSAMPLED": 10
+      },
+      "polling_fresh": 2,
+      "polling_configured": 10,
+      "collection_coverage": 0.2,
+      "last_success_utc": "2026-12-02T16:33:57+00:00",
+      "alert_readiness": "UNVERIFIED",
+      "items": [
+        {
+          "itemid": "84228",
+          "name": "SBCE Allocated Licenses Utilization",
+          "type": "2",
+          "configured": true,
+          "capabilities": [],
+          "collection_mode": "event_driven",
+          "expected_poll_seconds": null,
+          "status": "CONFIGURED UNSAMPLED",
+          "last_success_utc": null,
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "84229",
+          "name": "Active SIP Calls",
+          "type": "2",
+          "configured": true,
+          "capabilities": [
+            "sip"
+          ],
+          "collection_mode": "event_driven",
+          "expected_poll_seconds": null,
+          "status": "CONFIGURED UNSAMPLED",
+          "last_success_utc": null,
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "84230",
+          "name": "Active SIP Registrations",
+          "type": "2",
+          "configured": true,
+          "capabilities": [
+            "sip"
+          ],
+          "collection_mode": "event_driven",
+          "expected_poll_seconds": null,
+          "status": "CONFIGURED UNSAMPLED",
+          "last_success_utc": null,
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "84231",
+          "name": "Active SRTP Encrypted Calls",
+          "type": "2",
+          "configured": true,
+          "capabilities": [],
+          "collection_mode": "event_driven",
+          "expected_poll_seconds": null,
+          "status": "CONFIGURED UNSAMPLED",
+          "last_success_utc": null,
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "84232",
+          "name": "Direct-Media Bypass Calls",
+          "type": "2",
+          "configured": true,
+          "capabilities": [],
+          "collection_mode": "event_driven",
+          "expected_poll_seconds": null,
+          "status": "CONFIGURED UNSAMPLED",
+          "last_success_utc": null,
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "84233",
+          "name": "Dynamic License Utilization",
+          "type": "2",
+          "configured": true,
+          "capabilities": [
+            "sip"
+          ],
+          "collection_mode": "event_driven",
+          "expected_poll_seconds": null,
+          "status": "CONFIGURED UNSAMPLED",
+          "last_success_utc": null,
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "84234",
+          "name": "SBCE Aggregate Interface Error Rate",
+          "type": "2",
+          "configured": true,
+          "capabilities": [
+            "interfaces"
+          ],
+          "collection_mode": "event_driven",
+          "expected_poll_seconds": null,
+          "status": "CONFIGURED UNSAMPLED",
+          "last_success_utc": null,
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "84235",
+          "name": "SBCE SIP Failure Rate",
+          "type": "2",
+          "configured": true,
+          "capabilities": [
+            "sip"
+          ],
+          "collection_mode": "event_driven",
+          "expected_poll_seconds": null,
+          "status": "CONFIGURED UNSAMPLED",
+          "last_success_utc": null,
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "84236",
+          "name": "SBCE Appliance Reachability",
+          "type": "3",
+          "configured": true,
+          "capabilities": [
+            "availability"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:33:38+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "84237",
+          "name": "SBCE Management Interface Reachability",
+          "type": "3",
+          "configured": true,
+          "capabilities": [
+            "availability",
+            "interfaces",
+            "management"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:33:57+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "84238",
+          "name": "Appliance 1-minute load average",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "resources"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTION FAILED",
+          "last_success_utc": null,
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "84239",
+          "name": "Appliance CPU utilization",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "resources"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTION FAILED",
+          "last_success_utc": null,
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "84240",
+          "name": "Appliance root filesystem space utilization",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "storage"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 300,
+          "status": "COLLECTION FAILED",
+          "last_success_utc": null,
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "84241",
+          "name": "Appliance available physical memory",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "resources"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTION FAILED",
+          "last_success_utc": null,
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "84242",
+          "name": "Appliance total physical memory",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "resources"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 3600,
+          "status": "COLLECTION FAILED",
+          "last_success_utc": null,
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94496",
+          "name": "System uptime",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "resources"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTION FAILED",
+          "last_success_utc": null,
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94500",
+          "name": "Appliance cached memory",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "resources"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTION FAILED",
+          "last_success_utc": null,
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94255",
+          "name": "Avaya SBCE Enterprise Alarms",
+          "type": "17",
+          "configured": true,
+          "capabilities": [
+            "traps"
+          ],
+          "collection_mode": "event_driven",
+          "expected_poll_seconds": null,
+          "status": "CONFIGURED UNSAMPLED",
+          "last_success_utc": null,
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94258",
+          "name": "Avaya SBCE SNMP Traps (Fallback)",
+          "type": "17",
+          "configured": true,
+          "capabilities": [
+            "traps"
+          ],
+          "collection_mode": "event_driven",
+          "expected_poll_seconds": null,
+          "status": "CONFIGURED UNSAMPLED",
+          "last_success_utc": null,
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94504",
+          "name": "Appliance memory buffers",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "resources"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTION FAILED",
+          "last_success_utc": null,
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        }
+      ]
+    },
+    {
+      "source_id": "10864",
+      "observed_host_id": "10864",
+      "display_name": "SIPAVSBCE2 (10.2.156.132)",
+      "ip": "10.2.156.132",
+      "device_type": "SBCE",
+      "entity_kind": "appliance",
+      "zabbix_host": "avaya-sbce-01",
+      "configured_capabilities": [
+        "availability",
+        "interfaces",
+        "management",
+        "resources",
+        "sip",
+        "traps"
+      ],
+      "configured_classification_basis": "item_name_heuristic",
+      "profile_capabilities": [
+        "availability",
+        "interfaces",
+        "management",
+        "resources",
+        "traps"
+      ],
+      "configured_profile_drift": true,
+      "supported_capabilities": [],
+      "support_status": "UNVERIFIED",
+      "snmp_interface": "AVAILABLE",
+      "snmp_applicability": "UNVERIFIED",
+      "snmp_item_count": 61,
+      "virtual_endpoint_snmp_mismatch": false,
+      "snmp_error_kind": null,
+      "collection": {
+        "COLLECTING": 68,
+        "CONFIGURED UNSAMPLED": 9
+      },
+      "polling_fresh": 67,
+      "polling_configured": 67,
+      "collection_coverage": 1.0,
+      "last_success_utc": "2026-12-02T16:34:13+00:00",
+      "alert_readiness": "UNVERIFIED",
+      "items": [
+        {
+          "itemid": "70255",
+          "name": "ICMP ping",
+          "type": "3",
+          "configured": true,
+          "capabilities": [
+            "availability"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "70256",
+          "name": "ICMP loss",
+          "type": "3",
+          "configured": true,
+          "capabilities": [
+            "availability"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "70257",
+          "name": "ICMP response time",
+          "type": "3",
+          "configured": true,
+          "capabilities": [
+            "availability"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "70258",
+          "name": "SBCE Allocated Licenses Utilization",
+          "type": "2",
+          "configured": true,
+          "capabilities": [],
+          "collection_mode": "event_driven",
+          "expected_poll_seconds": null,
+          "status": "CONFIGURED UNSAMPLED",
+          "last_success_utc": null,
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "70259",
+          "name": "Active SIP Calls",
+          "type": "2",
+          "configured": true,
+          "capabilities": [
+            "sip"
+          ],
+          "collection_mode": "event_driven",
+          "expected_poll_seconds": null,
+          "status": "CONFIGURED UNSAMPLED",
+          "last_success_utc": null,
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "70260",
+          "name": "Active SIP Registrations",
+          "type": "2",
+          "configured": true,
+          "capabilities": [
+            "sip"
+          ],
+          "collection_mode": "event_driven",
+          "expected_poll_seconds": null,
+          "status": "CONFIGURED UNSAMPLED",
+          "last_success_utc": null,
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "70261",
+          "name": "Active SRTP Encrypted Calls",
+          "type": "2",
+          "configured": true,
+          "capabilities": [],
+          "collection_mode": "event_driven",
+          "expected_poll_seconds": null,
+          "status": "CONFIGURED UNSAMPLED",
+          "last_success_utc": null,
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "70262",
+          "name": "Direct-Media Bypass Calls",
+          "type": "2",
+          "configured": true,
+          "capabilities": [],
+          "collection_mode": "event_driven",
+          "expected_poll_seconds": null,
+          "status": "CONFIGURED UNSAMPLED",
+          "last_success_utc": null,
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "70263",
+          "name": "Dynamic License Utilization",
+          "type": "2",
+          "configured": true,
+          "capabilities": [
+            "sip"
+          ],
+          "collection_mode": "event_driven",
+          "expected_poll_seconds": null,
+          "status": "CONFIGURED UNSAMPLED",
+          "last_success_utc": null,
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "70264",
+          "name": "SBCE Aggregate Interface Error Rate",
+          "type": "2",
+          "configured": true,
+          "capabilities": [
+            "interfaces"
+          ],
+          "collection_mode": "event_driven",
+          "expected_poll_seconds": null,
+          "status": "CONFIGURED UNSAMPLED",
+          "last_success_utc": null,
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "70265",
+          "name": "SBCE SIP Failure Rate",
+          "type": "2",
+          "configured": true,
+          "capabilities": [
+            "sip"
+          ],
+          "collection_mode": "event_driven",
+          "expected_poll_seconds": null,
+          "status": "CONFIGURED UNSAMPLED",
+          "last_success_utc": null,
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "70266",
+          "name": "SBCE Appliance Reachability",
+          "type": "3",
+          "configured": true,
+          "capabilities": [
+            "availability"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "70267",
+          "name": "SBCE Management Interface Reachability",
+          "type": "3",
+          "configured": true,
+          "capabilities": [
+            "availability",
+            "interfaces",
+            "management"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:07+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "70268",
+          "name": "Appliance 1-minute load average",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "resources"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "70269",
+          "name": "Appliance CPU utilization",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "resources"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "70271",
+          "name": "Appliance available physical memory",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "resources"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "70272",
+          "name": "Appliance total physical memory",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "resources"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 3600,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:02:45+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94495",
+          "name": "System uptime",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "resources"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94499",
+          "name": "Appliance cached memory",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "resources"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94270",
+          "name": "Interface M1: Administrative status",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "interfaces"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 300,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:32:45+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94271",
+          "name": "Interface M2: Administrative status",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "interfaces"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 300,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:32:45+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94272",
+          "name": "Interface A1: Administrative status",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "interfaces"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 300,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:32:45+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94254",
+          "name": "Avaya SBCE Enterprise Alarms",
+          "type": "17",
+          "configured": true,
+          "capabilities": [
+            "traps"
+          ],
+          "collection_mode": "event_driven",
+          "expected_poll_seconds": null,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T15:23:25+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94257",
+          "name": "Avaya SBCE SNMP Traps (Fallback)",
+          "type": "17",
+          "configured": true,
+          "capabilities": [
+            "traps"
+          ],
+          "collection_mode": "event_driven",
+          "expected_poll_seconds": null,
+          "status": "CONFIGURED UNSAMPLED",
+          "last_success_utc": null,
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94273",
+          "name": "Interface A2: Administrative status",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "interfaces"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 300,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:32:45+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94274",
+          "name": "Interface B1: Administrative status",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "interfaces"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 300,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:32:45+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94275",
+          "name": "Interface B2: Administrative status",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "interfaces"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 300,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:32:45+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94276",
+          "name": "Interface M1: Inbound packets discarded",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "interfaces"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94277",
+          "name": "Interface M2: Inbound packets discarded",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "interfaces"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94278",
+          "name": "Interface A1: Inbound packets discarded",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "interfaces"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94279",
+          "name": "Interface A2: Inbound packets discarded",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "interfaces"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94280",
+          "name": "Interface B1: Inbound packets discarded",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "interfaces"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94281",
+          "name": "Interface B2: Inbound packets discarded",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "interfaces"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94282",
+          "name": "Interface M1: Inbound errors",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "interfaces"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94283",
+          "name": "Interface M2: Inbound errors",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "interfaces"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94284",
+          "name": "Interface A1: Inbound errors",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "interfaces"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94285",
+          "name": "Interface A2: Inbound errors",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "interfaces"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94286",
+          "name": "Interface B1: Inbound errors",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "interfaces"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94287",
+          "name": "Interface B2: Inbound errors",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "interfaces"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94288",
+          "name": "Interface M1: Bits received",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "interfaces"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94289",
+          "name": "Interface M2: Bits received",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "interfaces"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94290",
+          "name": "Interface A1: Bits received",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "interfaces"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94291",
+          "name": "Interface A2: Bits received",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "interfaces"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94292",
+          "name": "Interface B1: Bits received",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "interfaces"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94293",
+          "name": "Interface B2: Bits received",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "interfaces"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94294",
+          "name": "Interface M1: Outbound packets discarded",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "interfaces"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94295",
+          "name": "Interface M2: Outbound packets discarded",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "interfaces"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94296",
+          "name": "Interface A1: Outbound packets discarded",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "interfaces"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94297",
+          "name": "Interface A2: Outbound packets discarded",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "interfaces"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94298",
+          "name": "Interface B1: Outbound packets discarded",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "interfaces"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "70273",
+          "name": "Appliance memory utilization",
+          "type": "15",
+          "configured": true,
+          "capabilities": [
+            "resources"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:13+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94299",
+          "name": "Interface B2: Outbound packets discarded",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "interfaces"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94300",
+          "name": "Interface M1: Outbound errors",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "interfaces"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94301",
+          "name": "Interface M2: Outbound errors",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "interfaces"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94302",
+          "name": "Interface A1: Outbound errors",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "interfaces"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94303",
+          "name": "Interface A2: Outbound errors",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "interfaces"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94304",
+          "name": "Interface B1: Outbound errors",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "interfaces"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94305",
+          "name": "Interface B2: Outbound errors",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "interfaces"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94306",
+          "name": "Interface M1: Bits sent",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "interfaces"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94307",
+          "name": "Interface M2: Bits sent",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "interfaces"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94308",
+          "name": "Interface A1: Bits sent",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "interfaces"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94309",
+          "name": "Interface A2: Bits sent",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "interfaces"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94310",
+          "name": "Interface B1: Bits sent",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "interfaces"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94311",
+          "name": "Interface B2: Bits sent",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "interfaces"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94312",
+          "name": "Interface M1: Speed",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "interfaces"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 300,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:32:45+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94313",
+          "name": "Interface M2: Speed",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "interfaces"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 300,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:32:45+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94314",
+          "name": "Interface A1: Speed",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "interfaces"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 300,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:32:45+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94315",
+          "name": "Interface A2: Speed",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "interfaces"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 300,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:32:45+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94316",
+          "name": "Interface B1: Speed",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "interfaces"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 300,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:32:45+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94317",
+          "name": "Interface B2: Speed",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "interfaces"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 300,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:32:45+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94318",
+          "name": "Interface M1: Operational status",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "interfaces"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94319",
+          "name": "Interface M2: Operational status",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "interfaces"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94320",
+          "name": "Interface A1: Operational status",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "interfaces"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94321",
+          "name": "Interface A2: Operational status",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "interfaces"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94322",
+          "name": "Interface B1: Operational status",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "interfaces"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94323",
+          "name": "Interface B2: Operational status",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "interfaces"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94503",
+          "name": "Appliance memory buffers",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "resources"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:33:45+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        }
+      ]
+    },
+    {
+      "source_id": "11239",
+      "observed_host_id": "11239",
+      "display_name": "Hdq-AVSMGR (10.2.156.21)",
+      "ip": "10.2.156.21",
+      "device_type": "System Manager",
+      "entity_kind": "appliance",
+      "zabbix_host": "avaya-smgr-01",
+      "configured_capabilities": [
+        "availability",
+        "interfaces",
+        "management",
+        "resources",
+        "storage",
+        "traps"
+      ],
+      "configured_classification_basis": "item_name_heuristic",
+      "profile_capabilities": [
+        "availability",
+        "interfaces",
+        "resources",
+        "storage"
+      ],
+      "configured_profile_drift": true,
+      "supported_capabilities": [],
+      "support_status": "UNVERIFIED",
+      "snmp_interface": "AVAILABLE",
+      "snmp_applicability": "UNVERIFIED",
+      "snmp_item_count": 16,
+      "virtual_endpoint_snmp_mismatch": false,
+      "snmp_error_kind": null,
+      "collection": {
+        "COLLECTING": 22,
+        "CONFIGURED UNSAMPLED": 1
+      },
+      "polling_fresh": 21,
+      "polling_configured": 21,
+      "collection_coverage": 1.0,
+      "last_success_utc": "2026-12-02T16:34:13+00:00",
+      "alert_readiness": "UNVERIFIED",
+      "items": [
+        {
+          "itemid": "94410",
+          "name": "Hdq-AVSMGR Root Filesystem Used Space",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "storage"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:00+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94411",
+          "name": "Hdq-AVSMGR Serviceability Alarm State",
+          "type": "20",
+          "configured": true,
+          "capabilities": [],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 120,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:33:00+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94518",
+          "name": "Hdq-AVSMGR Total Physical Memory",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "resources"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:00+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94519",
+          "name": "Hdq-AVSMGR Available Physical Memory",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "resources"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:00+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94420",
+          "name": "Hdq-AVSMGR Interface eth0 Inbound Traffic",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "interfaces"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:00+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94520",
+          "name": "Hdq-AVSMGR Cached Memory",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "resources"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:00+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94324",
+          "name": "ICMP ping",
+          "type": "3",
+          "configured": true,
+          "capabilities": [
+            "availability"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:00+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94325",
+          "name": "ICMP packet loss",
+          "type": "3",
+          "configured": true,
+          "capabilities": [
+            "availability"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:00+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94326",
+          "name": "ICMP response time",
+          "type": "3",
+          "configured": true,
+          "capabilities": [
+            "availability"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:00+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94327",
+          "name": "System contact",
+          "type": "20",
+          "configured": true,
+          "capabilities": [],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 3600,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:09:00+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94328",
+          "name": "System description",
+          "type": "20",
+          "configured": true,
+          "capabilities": [],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 3600,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:09:00+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94329",
+          "name": "System location",
+          "type": "20",
+          "configured": true,
+          "capabilities": [],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 3600,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:09:00+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94330",
+          "name": "System name",
+          "type": "20",
+          "configured": true,
+          "capabilities": [],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:00+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94331",
+          "name": "System object ID",
+          "type": "20",
+          "configured": true,
+          "capabilities": [],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 3600,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:09:00+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94332",
+          "name": "System uptime",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "resources"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:00+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94333",
+          "name": "SNMP agent availability",
+          "type": "5",
+          "configured": true,
+          "capabilities": [
+            "management"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:13+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94334",
+          "name": "Avaya System Manager Enterprise Alarms",
+          "type": "17",
+          "configured": true,
+          "capabilities": [
+            "traps"
+          ],
+          "collection_mode": "event_driven",
+          "expected_poll_seconds": null,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T13:06:40+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94335",
+          "name": "Avaya System Manager SNMP Traps (Fallback)",
+          "type": "17",
+          "configured": true,
+          "capabilities": [
+            "traps"
+          ],
+          "collection_mode": "event_driven",
+          "expected_poll_seconds": null,
+          "status": "CONFIGURED UNSAMPLED",
+          "last_success_utc": null,
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94360",
+          "name": "Hdq-AVSMGR Host CPU Utilization",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "resources"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:00+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94362",
+          "name": "Hdq-AVSMGR TCP Established Sockets",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "resources"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:00+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94421",
+          "name": "Hdq-AVSMGR Interface eth0 Outbound Traffic",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "interfaces"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:00+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94521",
+          "name": "Hdq-AVSMGR Memory Buffers",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "resources"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:00+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94361",
+          "name": "Hdq-AVSMGR Active Memory Utilization",
+          "type": "15",
+          "configured": true,
+          "capabilities": [
+            "resources"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:33:41+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        }
+      ]
+    },
+    {
+      "source_id": "10865",
+      "observed_host_id": "10865",
+      "display_name": "Hdq-AVSM1 (10.2.156.22)",
+      "ip": "10.2.156.22",
+      "device_type": "Session Manager",
+      "entity_kind": "appliance",
+      "zabbix_host": "avaya-sm-01",
+      "configured_capabilities": [
+        "availability",
+        "interfaces",
+        "resources",
+        "sip",
+        "storage",
+        "traps"
+      ],
+      "configured_classification_basis": "item_name_heuristic",
+      "profile_capabilities": [
+        "availability",
+        "interfaces",
+        "resources",
+        "sip",
+        "storage"
+      ],
+      "configured_profile_drift": true,
+      "supported_capabilities": [],
+      "support_status": "UNVERIFIED",
+      "snmp_interface": "AVAILABLE",
+      "snmp_applicability": "UNVERIFIED",
+      "snmp_item_count": 13,
+      "virtual_endpoint_snmp_mismatch": false,
+      "snmp_error_kind": null,
+      "collection": {
+        "COLLECTING": 22,
+        "CONFIGURED UNSAMPLED": 7
+      },
+      "polling_fresh": 21,
+      "polling_configured": 21,
+      "collection_coverage": 1.0,
+      "last_success_utc": "2026-12-02T16:34:37+00:00",
+      "alert_readiness": "UNVERIFIED",
+      "items": [
+        {
+          "itemid": "94422",
+          "name": "Hdq-AVSM1 Interface eth0 Inbound Traffic",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "interfaces"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:33:46+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94423",
+          "name": "Hdq-AVSM1 Interface eth0 Outbound Traffic",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "interfaces"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:33:46+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94424",
+          "name": "Hdq-AVSM1 Signaling eth1 Inbound Traffic",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "interfaces"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:33:46+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94476",
+          "name": "SIP Signaling Endpoint Reachability (10.2.156.23)",
+          "type": "3",
+          "configured": true,
+          "capabilities": [
+            "availability",
+            "sip"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 30,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:16+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94507",
+          "name": "Session Manager total physical memory",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "resources"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:33:46+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94412",
+          "name": "Hdq-AVSM1 Root Filesystem Used Space",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "storage"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:33:46+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94425",
+          "name": "Hdq-AVSM1 Signaling eth1 Outbound Traffic",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "interfaces"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:33:46+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94413",
+          "name": "Hdq-AVSM1 Serviceability Alarm State",
+          "type": "20",
+          "configured": true,
+          "capabilities": [],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 120,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:32:46+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "70284",
+          "name": "ICMP ping",
+          "type": "3",
+          "configured": true,
+          "capabilities": [
+            "availability"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:33:46+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "70285",
+          "name": "ICMP loss",
+          "type": "3",
+          "configured": true,
+          "capabilities": [
+            "availability"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:33:46+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "70286",
+          "name": "ICMP response time",
+          "type": "3",
+          "configured": true,
+          "capabilities": [
+            "availability"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:33:46+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "70287",
+          "name": "Session Manager Active Alarms Count",
+          "type": "2",
+          "configured": true,
+          "capabilities": [],
+          "collection_mode": "event_driven",
+          "expected_poll_seconds": null,
+          "status": "CONFIGURED UNSAMPLED",
+          "last_success_utc": null,
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "70288",
+          "name": "Session Manager SIP Signalling Failure Rate",
+          "type": "2",
+          "configured": true,
+          "capabilities": [
+            "sip"
+          ],
+          "collection_mode": "event_driven",
+          "expected_poll_seconds": null,
+          "status": "CONFIGURED UNSAMPLED",
+          "last_success_utc": null,
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "70289",
+          "name": "SIP OPTIONS Response Time \u2014 Avaya CM",
+          "type": "2",
+          "configured": true,
+          "capabilities": [
+            "sip"
+          ],
+          "collection_mode": "event_driven",
+          "expected_poll_seconds": null,
+          "status": "CONFIGURED UNSAMPLED",
+          "last_success_utc": null,
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "70290",
+          "name": "SIP Entity State \u2014 Avaya Communication Manager",
+          "type": "2",
+          "configured": true,
+          "capabilities": [
+            "sip"
+          ],
+          "collection_mode": "event_driven",
+          "expected_poll_seconds": null,
+          "status": "CONFIGURED UNSAMPLED",
+          "last_success_utc": null,
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "70291",
+          "name": "SIP Entity State \u2014 Avaya SBCE Pride",
+          "type": "2",
+          "configured": true,
+          "capabilities": [
+            "sip"
+          ],
+          "collection_mode": "event_driven",
+          "expected_poll_seconds": null,
+          "status": "CONFIGURED UNSAMPLED",
+          "last_success_utc": null,
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "70292",
+          "name": "Synthetic SIP OPTIONS Probe Status",
+          "type": "2",
+          "configured": true,
+          "capabilities": [
+            "sip"
+          ],
+          "collection_mode": "event_driven",
+          "expected_poll_seconds": null,
+          "status": "CONFIGURED UNSAMPLED",
+          "last_success_utc": null,
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "70293",
+          "name": "Session Manager SNMP Availability",
+          "type": "3",
+          "configured": true,
+          "capabilities": [],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:33:46+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "70294",
+          "name": "Session Manager Host CPU Utilization",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "resources"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:33:46+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "70295",
+          "name": "Session Manager System Uptime",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "resources"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:33:46+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "70296",
+          "name": "TCP Established Sockets",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "resources"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:33:46+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94477",
+          "name": "SIP Signaling TCP Port 5060 (10.2.156.23)",
+          "type": "3",
+          "configured": true,
+          "capabilities": [
+            "sip"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 30,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:37+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94510",
+          "name": "Session Manager available physical memory",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "resources"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:33:46+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94478",
+          "name": "SIP TLS TCP Port 5061 (10.2.156.23)",
+          "type": "3",
+          "configured": true,
+          "capabilities": [
+            "sip"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 30,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:08+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94513",
+          "name": "Session Manager cached memory",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "resources"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:33:46+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "70297",
+          "name": "Session Manager Active Memory Utilization",
+          "type": "15",
+          "configured": true,
+          "capabilities": [
+            "resources"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:37+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94363",
+          "name": "Hdq-AVSM1 Enterprise Alarms",
+          "type": "17",
+          "configured": true,
+          "capabilities": [
+            "traps"
+          ],
+          "collection_mode": "event_driven",
+          "expected_poll_seconds": null,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T09:32:29+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94364",
+          "name": "Hdq-AVSM1 SNMP Traps (Fallback)",
+          "type": "17",
+          "configured": true,
+          "capabilities": [
+            "traps"
+          ],
+          "collection_mode": "event_driven",
+          "expected_poll_seconds": null,
+          "status": "CONFIGURED UNSAMPLED",
+          "last_success_utc": null,
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94516",
+          "name": "Session Manager memory buffers",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "resources"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:33:46+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        }
+      ]
+    },
+    {
+      "source_id": "11240",
+      "observed_host_id": "11240",
+      "display_name": "DR-AVSM2 (10.2.156.24)",
+      "ip": "10.2.156.24",
+      "device_type": "Session Manager",
+      "entity_kind": "appliance",
+      "zabbix_host": "avaya-sm-02",
+      "configured_capabilities": [
+        "availability",
+        "interfaces",
+        "resources",
+        "sip",
+        "storage",
+        "traps"
+      ],
+      "configured_classification_basis": "item_name_heuristic",
+      "profile_capabilities": [
+        "availability",
+        "interfaces",
+        "resources",
+        "sip",
+        "storage"
+      ],
+      "configured_profile_drift": true,
+      "supported_capabilities": [],
+      "support_status": "UNVERIFIED",
+      "snmp_interface": "AVAILABLE",
+      "snmp_applicability": "UNVERIFIED",
+      "snmp_item_count": 13,
+      "virtual_endpoint_snmp_mismatch": false,
+      "snmp_error_kind": null,
+      "collection": {
+        "COLLECTING": 19,
+        "CONFIGURED UNSAMPLED": 8
+      },
+      "polling_fresh": 19,
+      "polling_configured": 19,
+      "collection_coverage": 1.0,
+      "last_success_utc": "2026-12-02T16:34:31+00:00",
+      "alert_readiness": "UNVERIFIED",
+      "items": [
+        {
+          "itemid": "94480",
+          "name": "SIP Signaling TCP Port 5060 (10.2.156.25)",
+          "type": "3",
+          "configured": true,
+          "capabilities": [
+            "sip"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 30,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:10+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94508",
+          "name": "Session Manager total physical memory",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "resources"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:01+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94426",
+          "name": "DR-AVSM2 Interface eth0 Inbound Traffic",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "interfaces"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:01+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94414",
+          "name": "DR-AVSM2 Root Filesystem Used Space",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "storage"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:01+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94415",
+          "name": "DR-AVSM2 Serviceability Alarm State",
+          "type": "20",
+          "configured": true,
+          "capabilities": [],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 120,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:33:01+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94427",
+          "name": "DR-AVSM2 Interface eth0 Outbound Traffic",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "interfaces"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:01+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94428",
+          "name": "DR-AVSM2 Signaling eth1 Inbound Traffic",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "interfaces"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:01+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94429",
+          "name": "DR-AVSM2 Signaling eth1 Outbound Traffic",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "interfaces"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:01+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94481",
+          "name": "SIP TLS TCP Port 5061 (10.2.156.25)",
+          "type": "3",
+          "configured": true,
+          "capabilities": [
+            "sip"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 30,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:11+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94511",
+          "name": "Session Manager available physical memory",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "resources"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:01+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94514",
+          "name": "Session Manager cached memory",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "resources"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:01+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94336",
+          "name": "Session Manager Active Alarms Count",
+          "type": "2",
+          "configured": true,
+          "capabilities": [],
+          "collection_mode": "event_driven",
+          "expected_poll_seconds": null,
+          "status": "CONFIGURED UNSAMPLED",
+          "last_success_utc": null,
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94337",
+          "name": "Session Manager SIP Signalling Failure Rate",
+          "type": "2",
+          "configured": true,
+          "capabilities": [
+            "sip"
+          ],
+          "collection_mode": "event_driven",
+          "expected_poll_seconds": null,
+          "status": "CONFIGURED UNSAMPLED",
+          "last_success_utc": null,
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94338",
+          "name": "SIP OPTIONS Response Time \u2014 Avaya CM",
+          "type": "2",
+          "configured": true,
+          "capabilities": [
+            "sip"
+          ],
+          "collection_mode": "event_driven",
+          "expected_poll_seconds": null,
+          "status": "CONFIGURED UNSAMPLED",
+          "last_success_utc": null,
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94339",
+          "name": "SIP Entity State \u2014 Avaya Communication Manager",
+          "type": "2",
+          "configured": true,
+          "capabilities": [
+            "sip"
+          ],
+          "collection_mode": "event_driven",
+          "expected_poll_seconds": null,
+          "status": "CONFIGURED UNSAMPLED",
+          "last_success_utc": null,
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94340",
+          "name": "SIP Entity State \u2014 Avaya SBCE Pride",
+          "type": "2",
+          "configured": true,
+          "capabilities": [
+            "sip"
+          ],
+          "collection_mode": "event_driven",
+          "expected_poll_seconds": null,
+          "status": "CONFIGURED UNSAMPLED",
+          "last_success_utc": null,
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94341",
+          "name": "Synthetic SIP OPTIONS Probe Status",
+          "type": "2",
+          "configured": true,
+          "capabilities": [
+            "sip"
+          ],
+          "collection_mode": "event_driven",
+          "expected_poll_seconds": null,
+          "status": "CONFIGURED UNSAMPLED",
+          "last_success_utc": null,
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94342",
+          "name": "Session Manager SNMP Availability",
+          "type": "3",
+          "configured": true,
+          "capabilities": [],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:01+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94343",
+          "name": "Session Manager Host CPU Utilization",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "resources"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:01+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94344",
+          "name": "Session Manager System Uptime",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "resources"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:01+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94345",
+          "name": "TCP Established Sockets",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "resources"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:01+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94347",
+          "name": "ICMP ping",
+          "type": "3",
+          "configured": true,
+          "capabilities": [
+            "availability"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:01+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94348",
+          "name": "Avaya Session Manager Enterprise Alarms",
+          "type": "17",
+          "configured": true,
+          "capabilities": [
+            "traps"
+          ],
+          "collection_mode": "event_driven",
+          "expected_poll_seconds": null,
+          "status": "CONFIGURED UNSAMPLED",
+          "last_success_utc": null,
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94349",
+          "name": "Avaya Session Manager SNMP Traps (Fallback)",
+          "type": "17",
+          "configured": true,
+          "capabilities": [
+            "traps"
+          ],
+          "collection_mode": "event_driven",
+          "expected_poll_seconds": null,
+          "status": "CONFIGURED UNSAMPLED",
+          "last_success_utc": null,
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94479",
+          "name": "SIP Signaling Endpoint Reachability (10.2.156.25)",
+          "type": "3",
+          "configured": true,
+          "capabilities": [
+            "availability",
+            "sip"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 30,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:31+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94517",
+          "name": "Session Manager memory buffers",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "resources"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:01+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94346",
+          "name": "Session Manager Active Memory Utilization",
+          "type": "15",
+          "configured": true,
+          "capabilities": [
+            "resources"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:26+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        }
+      ]
+    },
+    {
+      "source_id": "11241",
+      "observed_host_id": "11241",
+      "display_name": "Hdq-AVAADS (10.2.156.33)",
+      "ip": "10.2.156.33",
+      "device_type": "Application server",
+      "entity_kind": "appliance",
+      "zabbix_host": "avaya-aads-01",
+      "configured_capabilities": [
+        "availability",
+        "interfaces",
+        "management",
+        "resources",
+        "storage",
+        "traps"
+      ],
+      "configured_classification_basis": "item_name_heuristic",
+      "profile_capabilities": [
+        "availability",
+        "interfaces",
+        "resources",
+        "storage"
+      ],
+      "configured_profile_drift": true,
+      "supported_capabilities": [],
+      "support_status": "UNVERIFIED",
+      "snmp_interface": "AVAILABLE",
+      "snmp_applicability": "UNVERIFIED",
+      "snmp_item_count": 16,
+      "virtual_endpoint_snmp_mismatch": false,
+      "snmp_error_kind": null,
+      "collection": {
+        "COLLECTING": 21,
+        "CONFIGURED UNSAMPLED": 2
+      },
+      "polling_fresh": 21,
+      "polling_configured": 21,
+      "collection_coverage": 1.0,
+      "last_success_utc": "2026-12-02T16:34:02+00:00",
+      "alert_readiness": "UNVERIFIED",
+      "items": [
+        {
+          "itemid": "94522",
+          "name": "Hdq-AVAADS Total Physical Memory",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "resources"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:02+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94416",
+          "name": "Hdq-AVAADS Root Filesystem Used Space",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "storage"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:02+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94417",
+          "name": "Hdq-AVAADS Serviceability Alarm State",
+          "type": "20",
+          "configured": true,
+          "capabilities": [],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 120,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:33:02+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94430",
+          "name": "Hdq-AVAADS Interface eth0 Inbound Traffic",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "interfaces"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:02+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94431",
+          "name": "Hdq-AVAADS Interface eth0 Outbound Traffic",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "interfaces"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:02+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94523",
+          "name": "Hdq-AVAADS Available Physical Memory",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "resources"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:02+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94524",
+          "name": "Hdq-AVAADS Cached Memory",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "resources"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:02+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94365",
+          "name": "ICMP ping",
+          "type": "3",
+          "configured": true,
+          "capabilities": [
+            "availability"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:02+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94366",
+          "name": "ICMP packet loss",
+          "type": "3",
+          "configured": true,
+          "capabilities": [
+            "availability"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:02+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94367",
+          "name": "ICMP response time",
+          "type": "3",
+          "configured": true,
+          "capabilities": [
+            "availability"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:02+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94368",
+          "name": "System contact",
+          "type": "20",
+          "configured": true,
+          "capabilities": [],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 3600,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:09:02+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94369",
+          "name": "System description",
+          "type": "20",
+          "configured": true,
+          "capabilities": [],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 3600,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:09:02+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94370",
+          "name": "System location",
+          "type": "20",
+          "configured": true,
+          "capabilities": [],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 3600,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:09:02+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94371",
+          "name": "System name",
+          "type": "20",
+          "configured": true,
+          "capabilities": [],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:02+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94372",
+          "name": "System object ID",
+          "type": "20",
+          "configured": true,
+          "capabilities": [],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 3600,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:09:02+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94373",
+          "name": "System uptime",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "resources"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:02+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94374",
+          "name": "SNMP agent availability",
+          "type": "5",
+          "configured": true,
+          "capabilities": [
+            "management"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:33:54+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94375",
+          "name": "Hdq-AVAADS Host CPU Utilization",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "resources"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:02+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94377",
+          "name": "Hdq-AVAADS TCP Established Sockets",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "resources"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:02+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94378",
+          "name": "Hdq-AVAADS Enterprise Alarms",
+          "type": "17",
+          "configured": true,
+          "capabilities": [
+            "traps"
+          ],
+          "collection_mode": "event_driven",
+          "expected_poll_seconds": null,
+          "status": "CONFIGURED UNSAMPLED",
+          "last_success_utc": null,
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94379",
+          "name": "Hdq-AVAADS SNMP Traps (Fallback)",
+          "type": "17",
+          "configured": true,
+          "capabilities": [
+            "traps"
+          ],
+          "collection_mode": "event_driven",
+          "expected_poll_seconds": null,
+          "status": "CONFIGURED UNSAMPLED",
+          "last_success_utc": null,
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94376",
+          "name": "Hdq-AVAADS Active Memory Utilization",
+          "type": "15",
+          "configured": true,
+          "capabilities": [
+            "resources"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:33:56+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94525",
+          "name": "Hdq-AVAADS Memory Buffers",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "resources"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:02+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        }
+      ]
+    },
+    {
+      "source_id": "11242",
+      "observed_host_id": "11242",
+      "display_name": "Hdq-AVAWG (10.2.156.48)",
+      "ip": "10.2.156.48",
+      "device_type": "Application server",
+      "entity_kind": "appliance",
+      "zabbix_host": "avaya-awg-01",
+      "configured_capabilities": [
+        "availability",
+        "interfaces",
+        "management",
+        "resources",
+        "storage",
+        "traps"
+      ],
+      "configured_classification_basis": "item_name_heuristic",
+      "profile_capabilities": [
+        "availability",
+        "interfaces",
+        "resources",
+        "storage"
+      ],
+      "configured_profile_drift": true,
+      "supported_capabilities": [],
+      "support_status": "UNVERIFIED",
+      "snmp_interface": "AVAILABLE",
+      "snmp_applicability": "UNVERIFIED",
+      "snmp_item_count": 16,
+      "virtual_endpoint_snmp_mismatch": false,
+      "snmp_error_kind": null,
+      "collection": {
+        "COLLECTING": 21,
+        "CONFIGURED UNSAMPLED": 2
+      },
+      "polling_fresh": 21,
+      "polling_configured": 21,
+      "collection_coverage": 1.0,
+      "last_success_utc": "2026-12-02T16:34:11+00:00",
+      "alert_readiness": "UNVERIFIED",
+      "items": [
+        {
+          "itemid": "94526",
+          "name": "Hdq-AVAWG Total Physical Memory",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "resources"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:03+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94418",
+          "name": "Hdq-AVAWG Root Filesystem Used Space",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "storage"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:03+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94419",
+          "name": "Hdq-AVAWG Serviceability Alarm State",
+          "type": "20",
+          "configured": true,
+          "capabilities": [],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 120,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:33:03+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94527",
+          "name": "Hdq-AVAWG Available Physical Memory",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "resources"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:03+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94432",
+          "name": "Hdq-AVAWG Interface eth0 Inbound Traffic",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "interfaces"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:03+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94528",
+          "name": "Hdq-AVAWG Cached Memory",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "resources"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:03+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94380",
+          "name": "ICMP ping",
+          "type": "3",
+          "configured": true,
+          "capabilities": [
+            "availability"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:03+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94381",
+          "name": "ICMP packet loss",
+          "type": "3",
+          "configured": true,
+          "capabilities": [
+            "availability"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:03+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94382",
+          "name": "ICMP response time",
+          "type": "3",
+          "configured": true,
+          "capabilities": [
+            "availability"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:03+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94383",
+          "name": "System contact",
+          "type": "20",
+          "configured": true,
+          "capabilities": [],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 3600,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:09:03+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94384",
+          "name": "System description",
+          "type": "20",
+          "configured": true,
+          "capabilities": [],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 3600,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:09:03+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94385",
+          "name": "System location",
+          "type": "20",
+          "configured": true,
+          "capabilities": [],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 3600,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:09:03+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94386",
+          "name": "System name",
+          "type": "20",
+          "configured": true,
+          "capabilities": [],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:03+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94387",
+          "name": "System object ID",
+          "type": "20",
+          "configured": true,
+          "capabilities": [],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 3600,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:09:03+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94388",
+          "name": "System uptime",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "resources"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:03+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94389",
+          "name": "SNMP agent availability",
+          "type": "5",
+          "configured": true,
+          "capabilities": [
+            "management"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:09+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94390",
+          "name": "Hdq-AVAWG Host CPU Utilization",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "resources"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:03+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94391",
+          "name": "Hdq-AVAWG Active Memory Utilization",
+          "type": "15",
+          "configured": true,
+          "capabilities": [
+            "resources"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:11+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94392",
+          "name": "Hdq-AVAWG TCP Established Sockets",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "resources"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:03+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94393",
+          "name": "Hdq-AVAWG Enterprise Alarms",
+          "type": "17",
+          "configured": true,
+          "capabilities": [
+            "traps"
+          ],
+          "collection_mode": "event_driven",
+          "expected_poll_seconds": null,
+          "status": "CONFIGURED UNSAMPLED",
+          "last_success_utc": null,
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94394",
+          "name": "Hdq-AVAWG SNMP Traps (Fallback)",
+          "type": "17",
+          "configured": true,
+          "capabilities": [
+            "traps"
+          ],
+          "collection_mode": "event_driven",
+          "expected_poll_seconds": null,
+          "status": "CONFIGURED UNSAMPLED",
+          "last_success_utc": null,
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94433",
+          "name": "Hdq-AVAWG Interface eth0 Outbound Traffic",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "interfaces"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:03+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94529",
+          "name": "Hdq-AVAWG Memory Buffers",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "resources"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:03+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        }
+      ]
+    },
+    {
+      "source_id": "11243",
+      "observed_host_id": "11243",
+      "display_name": "Hdq-AVBRZ (10.2.156.51)",
+      "ip": "10.2.156.51",
+      "device_type": "Application server",
+      "entity_kind": "appliance",
+      "zabbix_host": "avaya-brz-01",
+      "configured_capabilities": [
+        "availability",
+        "management",
+        "resources",
+        "traps"
+      ],
+      "configured_classification_basis": "item_name_heuristic",
+      "profile_capabilities": [
+        "availability",
+        "management"
+      ],
+      "configured_profile_drift": true,
+      "supported_capabilities": [],
+      "support_status": "UNVERIFIED",
+      "snmp_interface": "UNAVAILABLE",
+      "snmp_applicability": "UNVERIFIED",
+      "snmp_item_count": 12,
+      "virtual_endpoint_snmp_mismatch": false,
+      "snmp_error_kind": "timeout",
+      "collection": {
+        "COLLECTING": 4,
+        "COLLECTION FAILED": 13,
+        "CONFIGURED UNSAMPLED": 2
+      },
+      "polling_fresh": 4,
+      "polling_configured": 17,
+      "collection_coverage": 0.235,
+      "last_success_utc": "2026-12-02T16:34:24+00:00",
+      "alert_readiness": "UNVERIFIED",
+      "items": [
+        {
+          "itemid": "94530",
+          "name": "Hdq-AVBRZ Total Physical Memory",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "resources"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTION FAILED",
+          "last_success_utc": null,
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94531",
+          "name": "Hdq-AVBRZ Available Physical Memory",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "resources"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTION FAILED",
+          "last_success_utc": null,
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94532",
+          "name": "Hdq-AVBRZ Cached Memory",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "resources"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTION FAILED",
+          "last_success_utc": null,
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94395",
+          "name": "ICMP ping",
+          "type": "3",
+          "configured": true,
+          "capabilities": [
+            "availability"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:04+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94396",
+          "name": "ICMP packet loss",
+          "type": "3",
+          "configured": true,
+          "capabilities": [
+            "availability"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:04+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94397",
+          "name": "ICMP response time",
+          "type": "3",
+          "configured": true,
+          "capabilities": [
+            "availability"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:04+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94398",
+          "name": "System contact",
+          "type": "20",
+          "configured": true,
+          "capabilities": [],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 3600,
+          "status": "COLLECTION FAILED",
+          "last_success_utc": null,
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94399",
+          "name": "System description",
+          "type": "20",
+          "configured": true,
+          "capabilities": [],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 3600,
+          "status": "COLLECTION FAILED",
+          "last_success_utc": null,
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94400",
+          "name": "System location",
+          "type": "20",
+          "configured": true,
+          "capabilities": [],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 3600,
+          "status": "COLLECTION FAILED",
+          "last_success_utc": null,
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94401",
+          "name": "System name",
+          "type": "20",
+          "configured": true,
+          "capabilities": [],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTION FAILED",
+          "last_success_utc": null,
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94402",
+          "name": "System object ID",
+          "type": "20",
+          "configured": true,
+          "capabilities": [],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 3600,
+          "status": "COLLECTION FAILED",
+          "last_success_utc": null,
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94403",
+          "name": "System uptime",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "resources"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTION FAILED",
+          "last_success_utc": null,
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94404",
+          "name": "SNMP agent availability",
+          "type": "5",
+          "configured": true,
+          "capabilities": [
+            "management"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:24+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94405",
+          "name": "Hdq-AVBRZ Host CPU Utilization",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "resources"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTION FAILED",
+          "last_success_utc": null,
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94407",
+          "name": "Hdq-AVBRZ TCP Established Sockets",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "resources"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTION FAILED",
+          "last_success_utc": null,
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94408",
+          "name": "Hdq-AVBRZ Enterprise Alarms",
+          "type": "17",
+          "configured": true,
+          "capabilities": [
+            "traps"
+          ],
+          "collection_mode": "event_driven",
+          "expected_poll_seconds": null,
+          "status": "CONFIGURED UNSAMPLED",
+          "last_success_utc": null,
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94409",
+          "name": "Hdq-AVBRZ SNMP Traps (Fallback)",
+          "type": "17",
+          "configured": true,
+          "capabilities": [
+            "traps"
+          ],
+          "collection_mode": "event_driven",
+          "expected_poll_seconds": null,
+          "status": "CONFIGURED UNSAMPLED",
+          "last_success_utc": null,
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94533",
+          "name": "Hdq-AVBRZ Memory Buffers",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "resources"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTION FAILED",
+          "last_success_utc": null,
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94406",
+          "name": "Hdq-AVBRZ Active Memory Utilization",
+          "type": "15",
+          "configured": true,
+          "capabilities": [
+            "resources"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTION FAILED",
+          "last_success_utc": null,
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        }
+      ]
+    },
+    {
+      "source_id": "11246",
+      "observed_host_id": "11246",
+      "display_name": "Hdq-AVEMS (10.2.156.38)",
+      "ip": "10.2.156.38",
+      "device_type": "SBCE manager",
+      "entity_kind": "appliance",
+      "zabbix_host": "Hdq-AVEMS",
+      "configured_capabilities": [
+        "availability",
+        "management",
+        "traps"
+      ],
+      "configured_classification_basis": "item_name_heuristic",
+      "profile_capabilities": [
+        "availability",
+        "management"
+      ],
+      "configured_profile_drift": true,
+      "supported_capabilities": [],
+      "support_status": "UNVERIFIED",
+      "snmp_interface": "UNKNOWN",
+      "snmp_applicability": "UNVERIFIED",
+      "snmp_item_count": 0,
+      "virtual_endpoint_snmp_mismatch": false,
+      "snmp_error_kind": null,
+      "collection": {
+        "COLLECTING": 6,
+        "CONFIGURED UNSAMPLED": 2
+      },
+      "polling_fresh": 6,
+      "polling_configured": 6,
+      "collection_coverage": 1.0,
+      "last_success_utc": "2026-12-02T16:34:32+00:00",
+      "alert_readiness": "UNVERIFIED",
+      "items": [
+        {
+          "itemid": "94470",
+          "name": "Hdq-AVEMS SNMP Traps (Fallback)",
+          "type": "17",
+          "configured": true,
+          "capabilities": [
+            "traps"
+          ],
+          "collection_mode": "event_driven",
+          "expected_poll_seconds": null,
+          "status": "CONFIGURED UNSAMPLED",
+          "last_success_utc": null,
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94465",
+          "name": "ICMP ping",
+          "type": "3",
+          "configured": true,
+          "capabilities": [
+            "availability"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:10+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94466",
+          "name": "ICMP loss",
+          "type": "3",
+          "configured": true,
+          "capabilities": [
+            "availability"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:10+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94467",
+          "name": "ICMP response time",
+          "type": "3",
+          "configured": true,
+          "capabilities": [
+            "availability"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:10+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94471",
+          "name": "Hdq-AVEMS Enterprise Alarms",
+          "type": "17",
+          "configured": true,
+          "capabilities": [
+            "traps"
+          ],
+          "collection_mode": "event_driven",
+          "expected_poll_seconds": null,
+          "status": "CONFIGURED UNSAMPLED",
+          "last_success_utc": null,
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94468",
+          "name": "Hdq-AVEMS HTTPS Management Availability (Port 443)",
+          "type": "3",
+          "configured": true,
+          "capabilities": [
+            "management"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:28+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94472",
+          "name": "Hdq-AVEMS SNMP Agent Availability",
+          "type": "5",
+          "configured": true,
+          "capabilities": [
+            "management"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:32+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94469",
+          "name": "Hdq-AVEMS SSH Management Port (22)",
+          "type": "3",
+          "configured": true,
+          "capabilities": [
+            "management"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:29+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        }
+      ]
+    },
+    {
+      "source_id": "10867",
+      "observed_host_id": "10867",
+      "display_name": "DRv-AVG450-002 (10.2.156.50)",
+      "ip": "10.2.156.50",
+      "device_type": "Media gateway",
+      "entity_kind": "appliance",
+      "zabbix_host": "DRv-AVG450-002",
+      "configured_capabilities": [
+        "availability",
+        "interfaces",
+        "resources",
+        "sip"
+      ],
+      "configured_classification_basis": "item_name_heuristic",
+      "profile_capabilities": [
+        "availability",
+        "interfaces"
+      ],
+      "configured_profile_drift": true,
+      "supported_capabilities": [],
+      "support_status": "UNVERIFIED",
+      "snmp_interface": "AVAILABLE",
+      "snmp_applicability": "UNVERIFIED",
+      "snmp_item_count": 6,
+      "virtual_endpoint_snmp_mismatch": false,
+      "snmp_error_kind": null,
+      "collection": {
+        "COLLECTING": 8,
+        "COLLECTION FAILED": 2,
+        "CONFIGURED UNSAMPLED": 4
+      },
+      "polling_fresh": 8,
+      "polling_configured": 10,
+      "collection_coverage": 0.8,
+      "last_success_utc": "2026-12-02T16:33:48+00:00",
+      "alert_readiness": "UNVERIFIED",
+      "items": [
+        {
+          "itemid": "70317",
+          "name": "Gateway CM Registration State",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "sip"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTION FAILED",
+          "last_success_utc": null,
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "70322",
+          "name": "E1/ISDN Primary Trunk Port Operational Status",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "sip"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTION FAILED",
+          "last_success_utc": null,
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "70313",
+          "name": "ICMP ping",
+          "type": "3",
+          "configured": true,
+          "capabilities": [
+            "availability"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:33:48+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "70314",
+          "name": "ICMP loss",
+          "type": "3",
+          "configured": true,
+          "capabilities": [
+            "availability"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:33:48+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "70315",
+          "name": "ICMP response time",
+          "type": "3",
+          "configured": true,
+          "capabilities": [
+            "availability"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:33:48+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "70316",
+          "name": "Chassis System Uptime",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "resources"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:33:48+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "70318",
+          "name": "Primary Power Supply Status",
+          "type": "2",
+          "configured": true,
+          "capabilities": [],
+          "collection_mode": "event_driven",
+          "expected_poll_seconds": null,
+          "status": "CONFIGURED UNSAMPLED",
+          "last_success_utc": null,
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "70319",
+          "name": "Secondary Power Supply Status (Redundant)",
+          "type": "2",
+          "configured": true,
+          "capabilities": [],
+          "collection_mode": "event_driven",
+          "expected_poll_seconds": null,
+          "status": "CONFIGURED UNSAMPLED",
+          "last_success_utc": null,
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "70320",
+          "name": "Chassis Fan Tray State",
+          "type": "2",
+          "configured": true,
+          "capabilities": [],
+          "collection_mode": "event_driven",
+          "expected_poll_seconds": null,
+          "status": "CONFIGURED UNSAMPLED",
+          "last_success_utc": null,
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "70321",
+          "name": "Internal Chassis Temperature Alarm State",
+          "type": "2",
+          "configured": true,
+          "capabilities": [],
+          "collection_mode": "event_driven",
+          "expected_poll_seconds": null,
+          "status": "CONFIGURED UNSAMPLED",
+          "last_success_utc": null,
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "70323",
+          "name": "G450 ICMP Reachability",
+          "type": "3",
+          "configured": true,
+          "capabilities": [
+            "availability"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:33:48+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94487",
+          "name": "Gigabit Port 10/6 Operational Status",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "interfaces"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:33:48+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94488",
+          "name": "Gigabit Port 10/6 Inbound Bits",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "interfaces"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:33:48+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94489",
+          "name": "Gigabit Port 10/6 Outbound Bits",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "interfaces"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:33:48+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        }
+      ]
+    },
+    {
+      "source_id": "11244",
+      "observed_host_id": "11244",
+      "display_name": "Hdq-AVCM1 (10.2.156.26)",
+      "ip": "10.2.156.26",
+      "device_type": "Communication Manager",
+      "entity_kind": "appliance",
+      "zabbix_host": "Hdq-AVCM1",
+      "configured_capabilities": [
+        "availability",
+        "ha_role",
+        "traps"
+      ],
+      "configured_classification_basis": "item_name_heuristic",
+      "profile_capabilities": [
+        "availability",
+        "ha_role"
+      ],
+      "configured_profile_drift": true,
+      "supported_capabilities": [],
+      "support_status": "UNVERIFIED",
+      "snmp_interface": "UNKNOWN",
+      "snmp_applicability": "UNVERIFIED",
+      "snmp_item_count": 0,
+      "virtual_endpoint_snmp_mismatch": false,
+      "snmp_error_kind": null,
+      "collection": {
+        "COLLECTING": 6,
+        "CONFIGURED UNSAMPLED": 2
+      },
+      "polling_fresh": 3,
+      "polling_configured": 3,
+      "collection_coverage": 1.0,
+      "last_success_utc": "2026-12-02T16:34:05+00:00",
+      "alert_readiness": "UNVERIFIED",
+      "items": [
+        {
+          "itemid": "94434",
+          "name": "ICMP ping",
+          "type": "3",
+          "configured": true,
+          "capabilities": [
+            "availability"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:05+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94435",
+          "name": "ICMP loss",
+          "type": "3",
+          "configured": true,
+          "capabilities": [
+            "availability"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:05+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94436",
+          "name": "ICMP response time",
+          "type": "3",
+          "configured": true,
+          "capabilities": [
+            "availability"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:05+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94448",
+          "name": "Hdq-AVCM1 Duplication Link State",
+          "type": "2",
+          "configured": true,
+          "capabilities": [
+            "ha_role"
+          ],
+          "collection_mode": "event_driven",
+          "expected_poll_seconds": null,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:02+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94484",
+          "name": "Hdq-AVCM1 Server Operational Role Code",
+          "type": "2",
+          "configured": true,
+          "capabilities": [
+            "ha_role"
+          ],
+          "collection_mode": "event_driven",
+          "expected_poll_seconds": null,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:02+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94440",
+          "name": "Hdq-AVCM1 SNMP Traps (Fallback)",
+          "type": "17",
+          "configured": true,
+          "capabilities": [
+            "traps"
+          ],
+          "collection_mode": "event_driven",
+          "expected_poll_seconds": null,
+          "status": "CONFIGURED UNSAMPLED",
+          "last_success_utc": null,
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94441",
+          "name": "Hdq-AVCM1 Enterprise Alarms",
+          "type": "17",
+          "configured": true,
+          "capabilities": [
+            "traps"
+          ],
+          "collection_mode": "event_driven",
+          "expected_poll_seconds": null,
+          "status": "CONFIGURED UNSAMPLED",
+          "last_success_utc": null,
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94447",
+          "name": "Hdq-AVCM1 Server Operational Role",
+          "type": "2",
+          "configured": true,
+          "capabilities": [
+            "ha_role"
+          ],
+          "collection_mode": "event_driven",
+          "expected_poll_seconds": null,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:02+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        }
+      ]
+    },
+    {
+      "source_id": "11245",
+      "observed_host_id": "11245",
+      "display_name": "Hdq-AVCM2 (10.2.156.27)",
+      "ip": "10.2.156.27",
+      "device_type": "Communication Manager",
+      "entity_kind": "appliance",
+      "zabbix_host": "Hdq-AVCM2",
+      "configured_capabilities": [
+        "availability",
+        "ha_role",
+        "traps"
+      ],
+      "configured_classification_basis": "item_name_heuristic",
+      "profile_capabilities": [
+        "availability",
+        "ha_role"
+      ],
+      "configured_profile_drift": true,
+      "supported_capabilities": [],
+      "support_status": "UNVERIFIED",
+      "snmp_interface": "UNKNOWN",
+      "snmp_applicability": "UNVERIFIED",
+      "snmp_item_count": 0,
+      "virtual_endpoint_snmp_mismatch": false,
+      "snmp_error_kind": null,
+      "collection": {
+        "COLLECTING": 6,
+        "CONFIGURED UNSAMPLED": 2
+      },
+      "polling_fresh": 3,
+      "polling_configured": 3,
+      "collection_coverage": 1.0,
+      "last_success_utc": "2026-12-02T16:34:06+00:00",
+      "alert_readiness": "UNVERIFIED",
+      "items": [
+        {
+          "itemid": "94437",
+          "name": "ICMP ping",
+          "type": "3",
+          "configured": true,
+          "capabilities": [
+            "availability"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:06+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94438",
+          "name": "ICMP loss",
+          "type": "3",
+          "configured": true,
+          "capabilities": [
+            "availability"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:06+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94439",
+          "name": "ICMP response time",
+          "type": "3",
+          "configured": true,
+          "capabilities": [
+            "availability"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:06+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94449",
+          "name": "Hdq-AVCM2 Server Operational Role",
+          "type": "2",
+          "configured": true,
+          "capabilities": [
+            "ha_role"
+          ],
+          "collection_mode": "event_driven",
+          "expected_poll_seconds": null,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:02+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94450",
+          "name": "Hdq-AVCM2 Duplication Link State",
+          "type": "2",
+          "configured": true,
+          "capabilities": [
+            "ha_role"
+          ],
+          "collection_mode": "event_driven",
+          "expected_poll_seconds": null,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:02+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94442",
+          "name": "Hdq-AVCM2 SNMP Traps (Fallback)",
+          "type": "17",
+          "configured": true,
+          "capabilities": [
+            "traps"
+          ],
+          "collection_mode": "event_driven",
+          "expected_poll_seconds": null,
+          "status": "CONFIGURED UNSAMPLED",
+          "last_success_utc": null,
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94443",
+          "name": "Hdq-AVCM2 Enterprise Alarms",
+          "type": "17",
+          "configured": true,
+          "capabilities": [
+            "traps"
+          ],
+          "collection_mode": "event_driven",
+          "expected_poll_seconds": null,
+          "status": "CONFIGURED UNSAMPLED",
+          "last_success_utc": null,
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94485",
+          "name": "Hdq-AVCM2 Server Operational Role Code",
+          "type": "2",
+          "configured": true,
+          "capabilities": [
+            "ha_role"
+          ],
+          "collection_mode": "event_driven",
+          "expected_poll_seconds": null,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:02+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        }
+      ]
+    },
+    {
+      "source_id": "11039",
+      "observed_host_id": "11039",
+      "display_name": "DR-AVCM1 (10.2.156.28)",
+      "ip": "10.2.156.28",
+      "device_type": "Communication Manager",
+      "entity_kind": "appliance",
+      "zabbix_host": "DR-AVCM1",
+      "configured_capabilities": [
+        "availability",
+        "ha_role",
+        "traps"
+      ],
+      "configured_classification_basis": "item_name_heuristic",
+      "profile_capabilities": [
+        "availability",
+        "ha_role"
+      ],
+      "configured_profile_drift": true,
+      "supported_capabilities": [],
+      "support_status": "UNVERIFIED",
+      "snmp_interface": "UNKNOWN",
+      "snmp_applicability": "UNVERIFIED",
+      "snmp_item_count": 0,
+      "virtual_endpoint_snmp_mismatch": false,
+      "snmp_error_kind": null,
+      "collection": {
+        "COLLECTING": 5,
+        "CONFIGURED UNSAMPLED": 1
+      },
+      "polling_fresh": 3,
+      "polling_configured": 3,
+      "collection_coverage": 1.0,
+      "last_success_utc": "2026-12-02T16:34:02+00:00",
+      "alert_readiness": "UNVERIFIED",
+      "items": [
+        {
+          "itemid": "94444",
+          "name": "DR-AVCM1 Enterprise Alarms",
+          "type": "17",
+          "configured": true,
+          "capabilities": [
+            "traps"
+          ],
+          "collection_mode": "event_driven",
+          "expected_poll_seconds": null,
+          "status": "CONFIGURED UNSAMPLED",
+          "last_success_utc": null,
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94451",
+          "name": "DR-AVCM1 Server Operational Role",
+          "type": "2",
+          "configured": true,
+          "capabilities": [
+            "ha_role"
+          ],
+          "collection_mode": "event_driven",
+          "expected_poll_seconds": null,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:02+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94486",
+          "name": "DR-AVCM1 Server Operational Role Code",
+          "type": "2",
+          "configured": true,
+          "capabilities": [
+            "ha_role"
+          ],
+          "collection_mode": "event_driven",
+          "expected_poll_seconds": null,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:02+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94473",
+          "name": "ICMP ping",
+          "type": "3",
+          "configured": true,
+          "capabilities": [
+            "availability"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:33:40+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94474",
+          "name": "ICMP loss",
+          "type": "3",
+          "configured": true,
+          "capabilities": [
+            "availability"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:33:40+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94475",
+          "name": "ICMP response time",
+          "type": "3",
+          "configured": true,
+          "capabilities": [
+            "availability"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:33:40+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        }
+      ]
+    },
+    {
+      "source_id": "10866",
+      "observed_host_id": "10866",
+      "display_name": "CM-VIP (10.2.156.30)",
+      "ip": "10.2.156.30",
+      "device_type": "Virtual service",
+      "entity_kind": "virtual_service",
+      "zabbix_host": "Hdq-AVCM-VIP",
+      "configured_capabilities": [
+        "availability",
+        "ha_role",
+        "management",
+        "sip",
+        "traps"
+      ],
+      "configured_classification_basis": "item_name_heuristic",
+      "profile_capabilities": [
+        "availability",
+        "h323",
+        "management",
+        "sip"
+      ],
+      "configured_profile_drift": true,
+      "supported_capabilities": [],
+      "support_status": "UNVERIFIED",
+      "snmp_interface": "UNAVAILABLE",
+      "snmp_applicability": "NOT APPLICABLE",
+      "snmp_item_count": 11,
+      "virtual_endpoint_snmp_mismatch": true,
+      "snmp_error_kind": "authentication",
+      "collection": {
+        "COLLECTING": 18,
+        "COLLECTION FAILED": 11,
+        "CONFIGURED UNSAMPLED": 3
+      },
+      "polling_fresh": 12,
+      "polling_configured": 23,
+      "collection_coverage": 0.522,
+      "last_success_utc": "2026-12-02T16:34:30+00:00",
+      "alert_readiness": "UNVERIFIED",
+      "items": [
+        {
+          "itemid": "94459",
+          "name": "Cluster Duplication Status",
+          "type": "2",
+          "configured": true,
+          "capabilities": [
+            "ha_role"
+          ],
+          "collection_mode": "event_driven",
+          "expected_poll_seconds": null,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:02+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94460",
+          "name": "Standby CM Readiness State",
+          "type": "2",
+          "configured": true,
+          "capabilities": [
+            "ha_role"
+          ],
+          "collection_mode": "event_driven",
+          "expected_poll_seconds": null,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:02+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94464",
+          "name": "VIP Fast Network RTT (10s)",
+          "type": "3",
+          "configured": true,
+          "capabilities": [],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 10,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:30+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94455",
+          "name": "SIP TLS Service Availability (Port 5061)",
+          "type": "3",
+          "configured": true,
+          "capabilities": [
+            "availability",
+            "sip"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 30,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:15+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "70298",
+          "name": "ICMP ping",
+          "type": "3",
+          "configured": true,
+          "capabilities": [
+            "availability"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:33:47+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "70299",
+          "name": "ICMP loss",
+          "type": "3",
+          "configured": true,
+          "capabilities": [
+            "availability"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:33:47+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "70300",
+          "name": "ICMP response time",
+          "type": "3",
+          "configured": true,
+          "capabilities": [
+            "availability"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:33:47+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "70301",
+          "name": "Active Alarms Count",
+          "type": "20",
+          "configured": true,
+          "capabilities": [],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 3600,
+          "status": "COLLECTION FAILED",
+          "last_success_utc": null,
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "70302",
+          "name": "Call Rate Total Attempts (Hourly Measurement Interval)",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "sip"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 300,
+          "status": "COLLECTION FAILED",
+          "last_success_utc": null,
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "70303",
+          "name": "Call Rate Completed Calls (Hourly Measurement Interval)",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "sip"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 300,
+          "status": "COLLECTION FAILED",
+          "last_success_utc": null,
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "70304",
+          "name": "Real-Call Hourly Average Jitter",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "sip"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 3600,
+          "status": "COLLECTION FAILED",
+          "last_success_utc": null,
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "70305",
+          "name": "Real-Call Evaluated Calls Count",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "sip"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 3600,
+          "status": "COLLECTION FAILED",
+          "last_success_utc": null,
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "70306",
+          "name": "Negotiated Audio Codec",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "sip"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 3600,
+          "status": "COLLECTION FAILED",
+          "last_success_utc": null,
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "70307",
+          "name": "Echo Cancellation Status",
+          "type": "20",
+          "configured": true,
+          "capabilities": [],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 3600,
+          "status": "COLLECTION FAILED",
+          "last_success_utc": null,
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "70308",
+          "name": "Real-Call Packet Loss (Last Hour)",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "sip"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 3600,
+          "status": "COLLECTION FAILED",
+          "last_success_utc": null,
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "70309",
+          "name": "Voice Telemetry Network Region ID",
+          "type": "20",
+          "configured": true,
+          "capabilities": [],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 3600,
+          "status": "COLLECTION FAILED",
+          "last_success_utc": null,
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "70310",
+          "name": "Real-Call Peak Two-Way Delay (Last Hour)",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "sip"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 3600,
+          "status": "COLLECTION FAILED",
+          "last_success_utc": null,
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "70311",
+          "name": "Real-Call Peak Jitter (Last Hour)",
+          "type": "20",
+          "configured": true,
+          "capabilities": [
+            "sip"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 3600,
+          "status": "COLLECTION FAILED",
+          "last_success_utc": null,
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "70312",
+          "name": "Communication Manager SNMP Availability",
+          "type": "3",
+          "configured": true,
+          "capabilities": [],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 60,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:33:47+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94461",
+          "name": "Observed Service Interruption Duration",
+          "type": "2",
+          "configured": true,
+          "capabilities": [],
+          "collection_mode": "event_driven",
+          "expected_poll_seconds": null,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:02+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94454",
+          "name": "SIP TCP Service Availability (Port 5060)",
+          "type": "3",
+          "configured": true,
+          "capabilities": [
+            "availability",
+            "sip"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 30,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:14+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94456",
+          "name": "SMI HTTPS Management Availability (Port 443)",
+          "type": "3",
+          "configured": true,
+          "capabilities": [
+            "management"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 30,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:16+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94457",
+          "name": "H.323 TCP Connection Response Time",
+          "type": "3",
+          "configured": true,
+          "capabilities": [
+            "sip"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 30,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:17+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94462",
+          "name": "VIP Fast Reachability (10s)",
+          "type": "3",
+          "configured": true,
+          "capabilities": [
+            "availability"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 10,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:30+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94445",
+          "name": "Hdq-AVCM (Virtual Service IP) SNMP Traps (Fallback)",
+          "type": "17",
+          "configured": true,
+          "capabilities": [
+            "traps"
+          ],
+          "collection_mode": "event_driven",
+          "expected_poll_seconds": null,
+          "status": "CONFIGURED UNSAMPLED",
+          "last_success_utc": null,
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94452",
+          "name": "Hdq-AVCM Virtual Service Active Owner",
+          "type": "2",
+          "configured": true,
+          "capabilities": [
+            "ha_role"
+          ],
+          "collection_mode": "event_driven",
+          "expected_poll_seconds": null,
+          "status": "CONFIGURED UNSAMPLED",
+          "last_success_utc": null,
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94482",
+          "name": "Current Active CM Node Code",
+          "type": "2",
+          "configured": true,
+          "capabilities": [],
+          "collection_mode": "event_driven",
+          "expected_poll_seconds": null,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:02+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94446",
+          "name": "Hdq-AVCM (Virtual Service IP) Enterprise Alarms",
+          "type": "17",
+          "configured": true,
+          "capabilities": [
+            "traps"
+          ],
+          "collection_mode": "event_driven",
+          "expected_poll_seconds": null,
+          "status": "CONFIGURED UNSAMPLED",
+          "last_success_utc": null,
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94458",
+          "name": "Current Active CM Node",
+          "type": "2",
+          "configured": true,
+          "capabilities": [],
+          "collection_mode": "event_driven",
+          "expected_poll_seconds": null,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:02+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94463",
+          "name": "VIP Fast Packet Loss (10s)",
+          "type": "3",
+          "configured": true,
+          "capabilities": [],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 10,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:30+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94453",
+          "name": "H.323 TCP Service Availability (Port 1720)",
+          "type": "3",
+          "configured": true,
+          "capabilities": [
+            "availability",
+            "sip"
+          ],
+          "collection_mode": "polling",
+          "expected_poll_seconds": 30,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:13+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        },
+        {
+          "itemid": "94483",
+          "name": "Cluster Duplication Health Code",
+          "type": "2",
+          "configured": true,
+          "capabilities": [
+            "ha_role"
+          ],
+          "collection_mode": "event_driven",
+          "expected_poll_seconds": null,
+          "status": "COLLECTING",
+          "last_success_utc": "2026-12-02T16:34:02+00:00",
+          "vendor_support": "UNVERIFIED",
+          "alert_readiness": "UNVERIFIED"
+        }
+      ]
+    }
+  ]
+}

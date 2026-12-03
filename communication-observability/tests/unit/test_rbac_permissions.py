@@ -17,7 +17,6 @@ from services.security.rbac import (
 from services.security.enrollment import (
     EnrollmentManager,
     EnrollmentError,
-    RevocationError,
 )
 from services.security.audit import AuditLogger
 
@@ -109,8 +108,18 @@ def test_06_tamper_resistant_audit_log():
 
     try:
         logger = AuditLogger(log_path)
-        logger.log_event("admin", "PLATFORM_ADMIN", "CONFIG_UPDATE", "SERVICE", "zabbix", "10.2.1.58", "SUCCESS")
-        logger.log_event("secops", "SECURITY_AUDITOR", "REVOKE_ENDPOINT", "ENDPOINT", "uuid-1234", "10.2.1.59", "SUCCESS")
+        logger.log_event(
+            "admin", "PLATFORM_ADMIN", "CONFIG_UPDATE", "SERVICE", "zabbix", "10.2.1.58", "SUCCESS"
+        )
+        logger.log_event(
+            "secops",
+            "SECURITY_AUDITOR",
+            "REVOKE_ENDPOINT",
+            "ENDPOINT",
+            "uuid-1234",
+            "10.2.1.59",
+            "SUCCESS",
+        )
 
         valid, msg = logger.verify_integrity()
         assert valid is True
@@ -223,7 +232,10 @@ def test_09_gateway_live_replay_guard():
         report = build_sample_report()
         # Set timestamp 2 hours in the past (replace on frozen dataclasses)
         import dataclasses
-        past_meta = dataclasses.replace(report.metadata, timestamp_ns=int((time.time() - 7200) * 1e9))
+
+        past_meta = dataclasses.replace(
+            report.metadata, timestamp_ns=int((time.time() - 7200) * 1e9)
+        )
         report = dataclasses.replace(report, metadata=past_meta)
         payload = json.dumps(report.to_dict()).encode("utf-8")
 
@@ -244,5 +256,3 @@ def test_09_gateway_live_replay_guard():
 
     finally:
         server.stop()
-
-

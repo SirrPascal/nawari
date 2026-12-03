@@ -28,9 +28,12 @@ class DeliveryReceipts:
     def _accepted(self, identifier: str) -> bool:
         if self.path:
             with closing(sqlite3.connect(self.path)) as connection:
-                return connection.execute(
-                    "SELECT 1 FROM endpoint_receipts WHERE record_id = ?", (identifier,)
-                ).fetchone() is not None
+                return (
+                    connection.execute(
+                        "SELECT 1 FROM endpoint_receipts WHERE record_id = ?", (identifier,)
+                    ).fetchone()
+                    is not None
+                )
         return identifier in self._completed
 
     def _remember(self, identifier: str) -> None:

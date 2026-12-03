@@ -1,0 +1,14 @@
+# Zabbix 8.0.0 production cutover overlay. Apply only to the two affected
+# services after a final backup and isolated migration/restore rehearsal.
+# Keep the 7.4 database untouched for rollback by using a separate database.
+services:
+  zabbix-server:
+    image: zabbix/zabbix-server-pgsql@sha256:b323b909f16e2d71ece3d6175f08acc6be0070fdcf9d39c23356ac62984134c4
+    environment:
+      POSTGRES_DB: ${ZABBIX8_DB_NAME:-zabbix8}
+      ZBX_ENABLEMOBILEDEVICES: "1"
+
+  zabbix-web:
+    image: zabbix/zabbix-web-nginx-pgsql@sha256:f92823c1d979af78319483da64ad73a4594f0742bfaf385dfbbaa81c5a23ab45
+    environment:
+      POSTGRES_DB: ${ZABBIX8_DB_NAME:-zabbix8}

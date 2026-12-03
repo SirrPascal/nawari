@@ -13,7 +13,6 @@ import sys
 
 from services.multisite.packaging import (
     DeploymentProfileManager,
-    ProductionGatingViolation,
 )
 
 
@@ -71,4 +70,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-

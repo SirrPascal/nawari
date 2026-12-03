@@ -1,0 +1,32 @@
+groupid,name,host_count,flags
+2,Linux servers,0,0
+4,Zabbix servers,1,0
+5,Discovered hosts,1,0
+6,Virtual machines,0,0
+7,Hypervisors,0,0
+19,Applications,0,0
+20,Databases,0,0
+22,Discovered endpoints,3,0
+23,Nawari / Endpoints / Corporate,3,0
+25,Network Devices,444,0
+26,Voice Infrastructure,13,0
+27,Avaya Infrastructure,14,0
+28,Edge SBC,0,0
+29,SIP Carrier Trunks,1,0
+30,Communications Applications,0,0
+31,Telephony,1,0
+32,Contact Centre,1,0
+33,Recording Infrastructure,1,0
+34,Network Switches,156,0
+35,Routers and Routing,1,0
+36,Firewalls and Perimeter Security,60,0
+37,Wireless Infrastructure,190,0
+38,WAN Circuits and Monitored Endpoints,0,0
+39,Voice and Communications,27,0
+40,Servers and Infrastructure Services,19,0
+41,DNS and Network Security Services,0,0
+42,Cloud and External Applications,0,0
+43,Unclassified Infrastructure,4,0
+44,Voice / Session Border Controllers,2,0
+45,Network Infrastructure,415,0
+46,Monitoring Infrastructure,1,0

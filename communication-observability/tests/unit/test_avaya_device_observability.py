@@ -7,7 +7,6 @@ quality evidence hierarchy for Kenya Airways.
 """
 
 from pathlib import Path
-import pytest
 import yaml
 
 ROOT_DIR = Path(__file__).resolve().parent.parent.parent
@@ -83,7 +82,9 @@ def test_avaya_session_manager_sip_entity_monitoring():
     cm_entity = items["avaya.sm.sip_entity.status.cm"]
     desc = cm_entity.get("description", "").lower()
     assert "sip options" in desc
-    assert "does not guarantee audio media quality" in desc or "not establish call completion" in desc
+    assert (
+        "does not guarantee audio media quality" in desc or "not establish call completion" in desc
+    )
 
 
 def test_avaya_communication_manager_polling_constraints():
@@ -109,22 +110,23 @@ def test_avaya_communication_manager_polling_constraints():
         "avaya.cm.ip_voice.codec",
         "avaya.cm.ip_voice.echo_cancellation",
         "avaya.cm.ip_voice.network_region",
-        "avaya.cm.alarms.active_count"
+        "avaya.cm.alarms.active_count",
     ]
     for k in hourly_keys:
         assert k in items, f"Missing CM item {k}"
         delay = items[k].get("delay")
-        assert delay in ("1h", "3600s", "3600"), f"Item {k} delay '{delay}' violates >= 1h polling limit"
+        assert delay in ("1h", "3600s", "3600"), (
+            f"Item {k} delay '{delay}' violates >= 1h polling limit"
+        )
 
     # Call rate items (delay must be >= 5m)
-    call_rate_keys = [
-        "avaya.cm.call_rate.attempts",
-        "avaya.cm.call_rate.completed"
-    ]
+    call_rate_keys = ["avaya.cm.call_rate.attempts", "avaya.cm.call_rate.completed"]
     for k in call_rate_keys:
         assert k in items, f"Missing CM item {k}"
         delay = items[k].get("delay")
-        assert delay in ("5m", "300s", "300"), f"Item {k} delay '{delay}' violates >= 5m polling limit"
+        assert delay in ("5m", "300s", "300"), (
+            f"Item {k} delay '{delay}' violates >= 5m polling limit"
+        )
 
 
 def test_avaya_g450_media_gateway_appliance_model():
@@ -179,7 +181,10 @@ def test_avaya_observability_architecture_documents():
     with open(WFO_OBSERVABILITY) as f:
         wfo_content = f.read()
     assert "product categor" in wfo_content.lower()
-    assert "operational metadata only" in wfo_content.lower() or "audio content exclusion" in wfo_content.lower()
+    assert (
+        "operational metadata only" in wfo_content.lower()
+        or "audio content exclusion" in wfo_content.lower()
+    )
 
     assert VOICE_QUALITY_SPEC.is_file(), "Voice quality specification must exist"
     with open(VOICE_QUALITY_SPEC) as f:

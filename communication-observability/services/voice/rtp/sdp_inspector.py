@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import re
 from dataclasses import dataclass, field
 from typing import Any, Optional
 
@@ -154,4 +153,3 @@ class SDPInspector:
             "anomalies": anomalies,
             "has_anomalies": len(anomalies) > 0,
         }
-

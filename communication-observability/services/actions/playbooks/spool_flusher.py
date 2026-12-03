@@ -55,10 +55,14 @@ class SpoolFlusherPlaybook(BasePlaybook):
     @classmethod
     def check_rollback_preconditions(cls, context: dict[str, Any]) -> tuple[bool, str]:
         # Drained metrics cannot be "un-flushed" back to disk without duplicating data
-        return False, "ROLLBACK_PRECONDITION_FAILED: Ingested telemetry cannot be safely un-ingested"
+        return (
+            False,
+            "ROLLBACK_PRECONDITION_FAILED: Ingested telemetry cannot be safely un-ingested",
+        )
 
     @classmethod
     def rollback(cls, context: dict[str, Any]) -> dict[str, Any]:
         # Handled as an escalation since spool flush is non-reversible
-        return cls.escalate(context, "Cannot un-flush processed metrics; requires manual verification")
-
+        return cls.escalate(
+            context, "Cannot un-flush processed metrics; requires manual verification"
+        )

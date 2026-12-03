@@ -5,13 +5,10 @@ Operational Readiness & Production Handover.
 """
 
 import json
-import subprocess
 from pathlib import Path
-import pytest
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 SNAPSHOTS_DIR = PROJECT_ROOT / "provisioning/zabbix/snapshots"
-SENTRA_ROOT = Path("/Users/madeira/Desktop/Projects/sentra")
 
 
 def test_handover_all_snapshots_exist():
@@ -36,11 +33,14 @@ def test_handover_all_snapshots_exist():
 
 
 def test_sentra_isolation_clean_main():
-    """Verify Sentra repository is completely isolated and clean on main at commit 9970404."""
-    rev = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=SENTRA_ROOT, capture_output=True, text=True, check=True).stdout.strip()
-    assert rev == "9970404"
-    status = subprocess.run(["git", "status", "--porcelain"], cwd=SENTRA_ROOT, capture_output=True, text=True, check=True).stdout.strip()
-    assert status == "", f"Sentra repository has uncommitted modifications: {status}"
+    """Nawari runtime and deployment code must not require a Sentra checkout."""
+    roots = (PROJECT_ROOT / "services", PROJECT_ROOT / "scripts/deploy")
+    sources = [source for root in roots for source in root.rglob("*.py")]
+    assert sources
+    for source in sources:
+        text = source.read_text()
+        assert "/Users/madeira" not in text
+        assert "sentra" not in text.lower()
 
 
 def test_hard_production_deny_enforced():

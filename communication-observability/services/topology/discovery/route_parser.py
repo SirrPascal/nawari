@@ -16,8 +16,8 @@ class RouteEntry:
     dest_cidr: str
     next_hop: str
     if_index: int
-    route_type: str = "remote"      # local, remote, invalid
-    protocol: str = "connected"     # local, static, ospf, bgp, rip, other
+    route_type: str = "remote"  # local, remote, invalid
+    protocol: str = "connected"  # local, static, ospf, bgp, rip, other
     metric: int = 1
 
     def to_dict(self) -> dict[str, Any]:
@@ -105,6 +105,8 @@ class RouteParser:
         for vb in raw_entries:
             oid = vb.get("oid", "")
             val = vb.get("value")
+            if val is None:
+                continue
             match = pattern.match(oid)
             if not match:
                 continue
@@ -217,4 +219,3 @@ class RouteParser:
                 )
             )
         return adjacencies
-

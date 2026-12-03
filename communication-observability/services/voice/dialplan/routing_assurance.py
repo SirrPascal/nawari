@@ -14,9 +14,9 @@ class RoutingAssuranceEngine:
     """Validates carrier trunk route selection, detects suboptimal routing fallback, and enforces safety gates."""
 
     TRUNK_PREFERENCE_ORDER = [
-        "SAFARICOM_SIP",    # Priority 1: Primary Enterprise SIP Trunk
-        "AIRTEL_SIP",       # Priority 2: Secondary Redundant SIP Trunk
-        "TELKOM_ISDN",      # Priority 3: Legacy Fallback ISDN PRI
+        "SAFARICOM_SIP",  # Priority 1: Primary Enterprise SIP Trunk
+        "AIRTEL_SIP",  # Priority 2: Secondary Redundant SIP Trunk
+        "TELKOM_ISDN",  # Priority 3: Legacy Fallback ISDN PRI
     ]
 
     @classmethod
@@ -91,4 +91,3 @@ class RoutingAssuranceEngine:
             raise ValueError(
                 f"SAFETY VIOLATION: Destination {destination} ({info.category.value}) is not in the approved diagnostic allowlist."
             )
-

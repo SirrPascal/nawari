@@ -4,11 +4,10 @@ import logging
 from pathlib import Path
 from typing import Any, Optional
 
-from services.api.client.models import HostGroup, InterfaceType
+from services.api.client.models import InterfaceType
 from services.api.client.zabbix_client import ZabbixClient
 from services.api.config import find_project_root
 from services.api.provisioning.diff import (
-    ActionType,
     ChangeReport,
     DiffEngine,
     EntityType,
@@ -39,18 +38,21 @@ class Reconciler:
                 content = f.read()
 
             try:
-                self.client.call("configuration.import", {
-                    "format": "yaml",
-                    "source": content,
-                    "rules": {
-                        "templates": {"createMissing": True, "updateExisting": True},
-                        "template_groups": {"createMissing": True, "updateExisting": True},
-                        "templateLinkage": {"createMissing": True},
-                        "items": {"createMissing": True, "updateExisting": True},
-                        "discoveryRules": {"createMissing": True, "updateExisting": True},
-                        "triggers": {"createMissing": True, "updateExisting": True}
-                    }
-                })
+                self.client.call(
+                    "configuration.import",
+                    {
+                        "format": "yaml",
+                        "source": content,
+                        "rules": {
+                            "templates": {"createMissing": True, "updateExisting": True},
+                            "template_groups": {"createMissing": True, "updateExisting": True},
+                            "templateLinkage": {"createMissing": True},
+                            "items": {"createMissing": True, "updateExisting": True},
+                            "discoveryRules": {"createMissing": True, "updateExisting": True},
+                            "triggers": {"createMissing": True, "updateExisting": True},
+                        },
+                    },
+                )
                 imported.append(path.name)
                 logger.info(f"Successfully synced template: {path.name}")
             except Exception as e:
@@ -71,7 +73,9 @@ class Reconciler:
 
         # 2. Fetch live templates needed by desired hosts
         all_tpl_names = {t for h in desired_state.hosts for t in h.templates}
-        live_templates = self.client.get_templates(names=list(all_tpl_names)) if all_tpl_names else []
+        live_templates = (
+            self.client.get_templates(names=list(all_tpl_names)) if all_tpl_names else []
+        )
         tpl_map = {}
         for t in live_templates:
             if t.templateid:
@@ -112,7 +116,9 @@ class Reconciler:
 
         # 2. Cache required templates
         all_tpl_names = {t for h in desired_state.hosts for t in h.templates}
-        live_templates = self.client.get_templates(names=list(all_tpl_names)) if all_tpl_names else []
+        live_templates = (
+            self.client.get_templates(names=list(all_tpl_names)) if all_tpl_names else []
+        )
         tpl_map = {}
         for t in live_templates:
             if t.templateid:
@@ -146,6 +152,7 @@ class Reconciler:
     def reconcile_notifications(self) -> dict[str, Any]:
         """Reconcile designated administrators, user group, media, and alert actions."""
         from services.api.provisioning.notification_reconciler import NotificationReconciler
+
         nr = NotificationReconciler(self.client)
         return nr.reconcile_all()
 
@@ -192,12 +199,14 @@ class Reconciler:
         # Build macros
         macros = []
         for m in dh.macros:
-            macros.append({
-                "macro": m.macro,
-                "value": m.value,
-                "type": int(m.type),
-                "description": m.description,
-            })
+            macros.append(
+                {
+                    "macro": m.macro,
+                    "value": m.value,
+                    "type": int(m.type),
+                    "description": m.description,
+                }
+            )
 
         # Build tags
         tags = [{"tag": t.tag, "value": t.value} for t in dh.tags]
@@ -269,7 +278,7 @@ class Reconciler:
             if live_host and live_host[0].get("interfaces"):
                 primary_live = next(
                     (i for i in live_host[0]["interfaces"] if int(i.get("main", 0)) == 1),
-                    live_host[0]["interfaces"][0]
+                    live_host[0]["interfaces"][0],
                 )
                 desired_main = next((i for i in dh.interfaces if i.main == 1), dh.interfaces[0])
                 if_payload = {
@@ -280,4 +289,3 @@ class Reconciler:
                 if desired_main.type == InterfaceType.SNMP and desired_main.details:
                     if_payload["details"] = desired_main.details.to_dict()
                 self.client.update_interface(primary_live["interfaceid"], if_payload)
-

@@ -13,17 +13,14 @@ Implements Workstream 13F & Phase 13.13:
 from __future__ import annotations
 
 import logging
-import math
 import time
 from dataclasses import dataclass, field
 from enum import Enum
 from typing import Any, Dict, List, Optional
 
 from services.multisite.service_catalog import (
-    MultiDimensionalSLIResult,
     SLIEvaluationEngine,
     SLOSpecification,
-    TelemetryQuality,
 )
 
 logger = logging.getLogger("nawari.assurance.slo_burn_rate")
@@ -38,6 +35,7 @@ class BurnRateAlertLevel(str, Enum):
 @dataclass
 class BurnRateAlert:
     """Represents an active multi-window burn rate alert."""
+
     service_id: str
     service_name: str
     alert_level: BurnRateAlertLevel
@@ -61,7 +59,9 @@ class BurnRateAlert:
             "burn_rate": round(self.burn_rate, 2),
             "window_hours": round(self.window_hours, 1),
             "budget_consumed_pct": round(self.budget_consumed_pct, 2),
-            "time_to_exhaustion_hours": round(self.time_to_exhaustion_hours, 1) if self.time_to_exhaustion_hours else None,
+            "time_to_exhaustion_hours": round(self.time_to_exhaustion_hours, 1)
+            if self.time_to_exhaustion_hours
+            else None,
             "slo_target_pct": self.slo_target_pct,
             "current_sli_pct": round(self.current_sli_pct, 4),
             "coverage_pct": round(self.coverage_pct, 2),
@@ -128,12 +128,14 @@ class SloBurnRateEngine:
     def _init_slos(self) -> None:
         """Register authoritative SLO specifications into underlying SLI engine."""
         for sid, meta in self.AUTHORITATIVE_SLOS.items():
-            self.sli_engine.register_slo(SLOSpecification(
-                service_id=sid,
-                target_slo_percent=meta["slo"],
-                contractual_sla_percent=meta["sla"],
-                measurement_window_days=30,
-            ))
+            self.sli_engine.register_slo(
+                SLOSpecification(
+                    service_id=sid,
+                    target_slo_percent=meta["slo"],
+                    contractual_sla_percent=meta["sla"],
+                    measurement_window_days=30,
+                )
+            )
 
     def evaluate_burn_rate_alerts(
         self,
@@ -142,7 +144,7 @@ class SloBurnRateEngine:
         recent_6h_outage_minutes: float = 0.0,
     ) -> List[BurnRateAlert]:
         """Evaluate Google SRE multi-window burn rates for a service.
-        
+
         Rules:
         - 14.4x Burn Rate in 1 hour consumes 2% of 30-day budget -> CRITICAL_PAGE (Action 10/12)
         - 6.0x Burn Rate in 6 hours consumes 5% of 30-day budget -> WARNING_TICKET (Action 13)
@@ -164,56 +166,79 @@ class SloBurnRateEngine:
         window_1h_minutes = 60.0
         error_rate_1h = recent_1h_outage_minutes / window_1h_minutes
         burn_rate_1h = (error_rate_1h / unreliability) if unreliability > 0 else 0.0
-        consumed_1h_pct = (recent_1h_outage_minutes / total_budget_minutes * 100.0) if total_budget_minutes > 0 else 0.0
+        consumed_1h_pct = (
+            (recent_1h_outage_minutes / total_budget_minutes * 100.0)
+            if total_budget_minutes > 0
+            else 0.0
+        )
 
         if burn_rate_1h >= 14.4 or (recent_1h_outage_minutes >= total_budget_minutes * 0.02):
-            time_to_exhaustion = (total_budget_minutes - recent_1h_outage_minutes) / (recent_1h_outage_minutes / 1.0) if recent_1h_outage_minutes > 0 else 50.0
-            alerts.append(BurnRateAlert(
-                service_id=service_id,
-                service_name=meta["name"],
-                alert_level=BurnRateAlertLevel.CRITICAL_PAGE,
-                burn_rate=burn_rate_1h,
-                window_hours=1.0,
-                budget_consumed_pct=consumed_1h_pct,
-                time_to_exhaustion_hours=max(0.1, time_to_exhaustion),
-                slo_target_pct=meta["slo"],
-                current_sli_pct=sli_result.availability_sli,
-                coverage_pct=sli_result.coverage_percent,
-                is_coverage_deficit=is_coverage_deficit,
-                recommended_action_id=10 if "CARRIER" in service_id or "NETWORK" in service_id else 12,
-                justification=(
-                    f"CRITICAL ERROR BUDGET BURN: Service '{meta['name']}' experiencing {burn_rate_1h:.1f}x burn rate "
-                    f"in 1-hour window ({consumed_1h_pct:.1f}% budget consumed). Complete budget exhaustion in ~{time_to_exhaustion:.1f} hours."
-                ),
-            ))
+            time_to_exhaustion = (
+                (total_budget_minutes - recent_1h_outage_minutes) / (recent_1h_outage_minutes / 1.0)
+                if recent_1h_outage_minutes > 0
+                else 50.0
+            )
+            alerts.append(
+                BurnRateAlert(
+                    service_id=service_id,
+                    service_name=meta["name"],
+                    alert_level=BurnRateAlertLevel.CRITICAL_PAGE,
+                    burn_rate=burn_rate_1h,
+                    window_hours=1.0,
+                    budget_consumed_pct=consumed_1h_pct,
+                    time_to_exhaustion_hours=max(0.1, time_to_exhaustion),
+                    slo_target_pct=meta["slo"],
+                    current_sli_pct=sli_result.availability_sli,
+                    coverage_pct=sli_result.coverage_percent,
+                    is_coverage_deficit=is_coverage_deficit,
+                    recommended_action_id=10
+                    if "CARRIER" in service_id or "NETWORK" in service_id
+                    else 12,
+                    justification=(
+                        f"CRITICAL ERROR BUDGET BURN: Service '{meta['name']}' experiencing {burn_rate_1h:.1f}x burn rate "
+                        f"in 1-hour window ({consumed_1h_pct:.1f}% budget consumed). Complete budget exhaustion in ~{time_to_exhaustion:.1f} hours."
+                    ),
+                )
+            )
 
         # --- Window 2: 6-Hour Medium Window (Warning Ticket) ---
         # 6.0x burn rate means consuming 5% of the budget in 6 hours
         window_6h_minutes = 360.0
         error_rate_6h = recent_6h_outage_minutes / window_6h_minutes
         burn_rate_6h = (error_rate_6h / unreliability) if unreliability > 0 else 0.0
-        consumed_6h_pct = (recent_6h_outage_minutes / total_budget_minutes * 100.0) if total_budget_minutes > 0 else 0.0
+        consumed_6h_pct = (
+            (recent_6h_outage_minutes / total_budget_minutes * 100.0)
+            if total_budget_minutes > 0
+            else 0.0
+        )
 
-        if (burn_rate_6h >= 6.0 or (recent_6h_outage_minutes >= total_budget_minutes * 0.05)) and not alerts:
-            time_to_exhaustion = (total_budget_minutes - recent_6h_outage_minutes) / (recent_6h_outage_minutes / 6.0) if recent_6h_outage_minutes > 0 else 120.0
-            alerts.append(BurnRateAlert(
-                service_id=service_id,
-                service_name=meta["name"],
-                alert_level=BurnRateAlertLevel.WARNING_TICKET,
-                burn_rate=burn_rate_6h,
-                window_hours=6.0,
-                budget_consumed_pct=consumed_6h_pct,
-                time_to_exhaustion_hours=max(1.0, time_to_exhaustion),
-                slo_target_pct=meta["slo"],
-                current_sli_pct=sli_result.availability_sli,
-                coverage_pct=sli_result.coverage_percent,
-                is_coverage_deficit=is_coverage_deficit,
-                recommended_action_id=13,  # Warning ticket
-                justification=(
-                    f"WARNING ERROR BUDGET BURN: Service '{meta['name']}' experiencing {burn_rate_6h:.1f}x burn rate "
-                    f"in 6-hour window ({consumed_6h_pct:.1f}% budget consumed). Complete budget exhaustion in ~{time_to_exhaustion:.1f} hours."
-                ),
-            ))
+        if (
+            burn_rate_6h >= 6.0 or (recent_6h_outage_minutes >= total_budget_minutes * 0.05)
+        ) and not alerts:
+            time_to_exhaustion = (
+                (total_budget_minutes - recent_6h_outage_minutes) / (recent_6h_outage_minutes / 6.0)
+                if recent_6h_outage_minutes > 0
+                else 120.0
+            )
+            alerts.append(
+                BurnRateAlert(
+                    service_id=service_id,
+                    service_name=meta["name"],
+                    alert_level=BurnRateAlertLevel.WARNING_TICKET,
+                    burn_rate=burn_rate_6h,
+                    window_hours=6.0,
+                    budget_consumed_pct=consumed_6h_pct,
+                    time_to_exhaustion_hours=max(1.0, time_to_exhaustion),
+                    slo_target_pct=meta["slo"],
+                    current_sli_pct=sli_result.availability_sli,
+                    coverage_pct=sli_result.coverage_percent,
+                    is_coverage_deficit=is_coverage_deficit,
+                    recommended_action_id=13,  # Warning ticket
+                    justification=(
+                        f"WARNING ERROR BUDGET BURN: Service '{meta['name']}' experiencing {burn_rate_6h:.1f}x burn rate "
+                        f"in 6-hour window ({consumed_6h_pct:.1f}% budget consumed). Complete budget exhaustion in ~{time_to_exhaustion:.1f} hours."
+                    ),
+                )
+            )
 
         return alerts
-

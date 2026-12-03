@@ -1,0 +1,83 @@
+zabbix_export:
+  version: '7.4'
+  template_groups:
+    - uuid: 12d2ae01a97347f7beaa9697176056cd
+      name: 'Templates/Network devices'
+  templates:
+    - uuid: b313fa4bc90d4caca488c64895c05a90
+      template: 'Cisco WLC Discovery by SNMP'
+      name: 'Cisco WLC Discovery by SNMP'
+      description: |
+        Cisco Wireless LAN Controller Discovery and Telemetry Template.
+        Discovers Lightweight Access Points (LWAPP/CAPWAP) and monitors per-AP client load,
+        operational status, and aggregate controller wireless statistics.
+      groups:
+        - name: 'Templates/Network devices'
+      items:
+        - uuid: cd83a4bff890484dabe8cc1319eb6c93
+          name: 'Cisco WLC: Total Associated Clients'
+          type: SNMP_AGENT
+          snmp_oid: '1.3.6.1.4.1.9.9.618.1.8.4.0'
+          key: 'cisco.wlc.clients.total'
+          delay: 1m
+          value_type: UNSIGNED
+          description: 'Total number of active Wi-Fi clients currently associated across all APs.'
+          tags:
+            - tag: class
+              value: wireless
+            - tag: target
+              value: clients
+        - uuid: b0f91b150ce045ec9e936bf9313382af
+          name: 'Cisco WLC: Total Connected APs'
+          type: SNMP_AGENT
+          snmp_oid: '1.3.6.1.4.1.9.9.618.1.8.1.0'
+          key: 'cisco.wlc.aps.total'
+          delay: 2m
+          value_type: UNSIGNED
+          description: 'Total number of Lightweight Access Points registered with this controller.'
+          tags:
+            - tag: class
+              value: wireless
+            - tag: target
+              value: access_points
+      discovery_rules:
+        - uuid: 954a0e3d524440d7a523fb6f7e6aff06
+          name: 'Cisco AP discovery'
+          type: SNMP_AGENT
+          snmp_oid: 'discovery[{#AP_NAME},1.3.6.1.4.1.9.9.513.1.1.1.1.5,{#AP_MODEL},1.3.6.1.4.1.9.9.513.1.1.1.1.2,{#AP_SERIAL},1.3.6.1.4.1.9.9.513.1.1.1.1.3]'
+          key: cisco.wlc.ap.discovery
+          delay: 5m
+          description: 'Discovers all Cisco Lightweight APs joined to the controller.'
+          item_prototypes:
+            - uuid: 97657ce3164b406e8d3b793c44143a2c
+              name: 'AP [{#AP_NAME}]: Operational Status'
+              type: SNMP_AGENT
+              snmp_oid: '1.3.6.1.4.1.9.9.513.1.1.1.1.6.{#SNMPINDEX}'
+              key: 'cisco.wlc.ap.status[{#SNMPINDEX}]'
+              delay: 1m
+              value_type: UNSIGNED
+              description: 'Operational status of AP {#AP_NAME} (1 = operational, 2 = downloading, 3 = critical).'
+              tags:
+                - tag: ap
+                  value: '{#AP_NAME}'
+                - tag: model
+                  value: '{#AP_MODEL}'
+              trigger_prototypes:
+                - uuid: 3e2b5c06a7e74c6aa2dd949ab33ae409
+                  name: 'AP [{#AP_NAME}]: Not operational'
+                  priority: HIGH
+                  expression: 'last(/Cisco WLC Discovery by SNMP/cisco.wlc.ap.status[{#SNMPINDEX}])<>1'
+                  description: 'Access Point {#AP_NAME} is not in operational state.'
+            - uuid: 16862614626c4a9ebdcca931d5b48297
+              name: 'AP [{#AP_NAME}]: Associated Clients'
+              type: SNMP_AGENT
+              snmp_oid: '1.3.6.1.4.1.9.9.513.1.1.1.1.54.{#SNMPINDEX}'
+              key: 'cisco.wlc.ap.clients[{#SNMPINDEX}]'
+              delay: 1m
+              value_type: UNSIGNED
+              description: 'Number of wireless clients currently associated with AP {#AP_NAME}.'
+              tags:
+                - tag: ap
+                  value: '{#AP_NAME}'
+                - tag: model
+                  value: '{#AP_MODEL}'

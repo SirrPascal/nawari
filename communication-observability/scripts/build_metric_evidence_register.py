@@ -37,7 +37,7 @@ def classify_panel_evidence(dash_file: Path, panel: dict) -> dict:
     desc = panel.get("description", "")
     pid = panel.get("id")
     targets = panel.get("targets", [])
-    ptype = panel.get("type", "unknown")
+    panel.get("type", "unknown")
     unit = panel.get("fieldConfig", {}).get("defaults", {}).get("unit", "none")
     if not unit:
         unit = "none"
@@ -71,7 +71,11 @@ def classify_panel_evidence(dash_file: Path, panel: dict) -> dict:
     ip = "10.2.156.131"
 
     # 1. Uninstrumented Real-Call MOS
-    if "NOT INSTRUMENTED" in title or "NOT INSTRUMENTED" in desc or "uninstrumented" in desc.lower():
+    if (
+        "NOT INSTRUMENTED" in title
+        or "NOT INSTRUMENTED" in desc
+        or "uninstrumented" in desc.lower()
+    ):
         mech = "NONE"
         exact_id = "RFC 3611 RTCP-XR Block 7 / ITU-T G.107 E-Model"
         product = "Avaya one-X / Workplace / RFC 3611 Endpoints"
@@ -116,7 +120,11 @@ def classify_panel_evidence(dash_file: Path, panel: dict) -> dict:
         ip = "127.0.0.1"
 
     # 4. Avaya Communication Manager (CM 8.1)
-    elif "Communication Manager" in dash_file.name or "CM" in title or any("avaya.cm" in str(t) for t in targets):
+    elif (
+        "Communication Manager" in dash_file.name
+        or "CM" in title
+        or any("avaya.cm" in str(t) for t in targets)
+    ):
         product = "Avaya Aura Communication Manager 8.1.0"
         device = "avaya-cm-01"
         ip = "10.102.10.25"
@@ -139,7 +147,13 @@ def classify_panel_evidence(dash_file: Path, panel: dict) -> dict:
             method = "Hourly measurement interval report from list measurements call-rate total (Completed .1.3.1). Polling limit strictly 5 minutes."
             evidence = "Avaya Aura CM 8.1 MIB (avCmListMeasCallRateTotalTable group .8.1.145)"
             status = "CONFIGURED_UNVERIFIED"
-        elif "Packet Loss" in title or "Jitter" in title or "Delay" in title or "Codec" in title or "Echo" in title:
+        elif (
+            "Packet Loss" in title
+            or "Jitter" in title
+            or "Delay" in title
+            or "Codec" in title
+            or "Echo" in title
+        ):
             mech = "SNMP"
             exact_id = "1.3.6.1.4.1.6889.2.73.8.1.67 (avCmMeasIpVoStatHrData)"
             val_type = "FLOAT"
@@ -165,7 +179,9 @@ def classify_panel_evidence(dash_file: Path, panel: dict) -> dict:
         ip = "10.2.156.22"
         if "SIP Entity State" in title or "sip_entity.status" in primary_item:
             mech = "TRAP / API"
-            exact_id = "Session Manager Management API (`smstat`/`starety` export) via Zabbix Trapper"
+            exact_id = (
+                "Session Manager Management API (`smstat`/`starety` export) via Zabbix Trapper"
+            )
             val_type = "UNSIGNED"
             interval = "60s"
             freshness = "< 60s"
@@ -266,7 +282,13 @@ def classify_panel_evidence(dash_file: Path, panel: dict) -> dict:
         product = "Avaya SBCE 8.1.x"
         device = "avaya-sbce-01"
         ip = "10.2.156.131"
-        if "Active SIP" in title or "Registrations" in title or "SRTP" in title or "Direct-Media" in title or "License" in title:
+        if (
+            "Active SIP" in title
+            or "Registrations" in title
+            or "SRTP" in title
+            or "Direct-Media" in title
+            or "License" in title
+        ):
             mech = "TRAP / API"
             exact_id = "Avaya SBCE EMS Statistics REST API / `emscli --stats` Export"
             val_type = "UNSIGNED" if "License" not in title else "FLOAT"
@@ -325,7 +347,9 @@ def classify_panel_evidence(dash_file: Path, panel: dict) -> dict:
             val_type = "FLOAT"
             interval = "5m"
             freshness = "5m"
-            method = "Host storage partition utilization and linear regression Time-to-Exhaustion (TTE)."
+            method = (
+                "Host storage partition utilization and linear regression Time-to-Exhaustion (TTE)."
+            )
             nature = "REAL"
             evidence = "Standard Storage Monitoring Architecture"
             status = "CONFIGURED_UNVERIFIED"
@@ -382,7 +406,14 @@ def classify_panel_evidence(dash_file: Path, panel: dict) -> dict:
         status = "VERIFIED_INTEGRATION"
 
     # 12. Network Observability Domain Dashboards
-    elif "network" in str(dash_file) or "net" in dash_file.name or "interface" in dash_file.name or "topology" in dash_file.name or "path" in dash_file.name or "outstation" in dash_file.name:
+    elif (
+        "network" in str(dash_file)
+        or "net" in dash_file.name
+        or "interface" in dash_file.name
+        or "topology" in dash_file.name
+        or "path" in dash_file.name
+        or "outstation" in dash_file.name
+    ):
         product = "Cisco IOS-XE / Arista EOS / Linux Network Fleet"
         device = host_ref
         ip = "10.1.x.x"
@@ -469,7 +500,9 @@ def classify_panel_evidence(dash_file: Path, panel: dict) -> dict:
         else:
             mech = "SNMP"
             exact_id = "1.3.6.1.2.1.2.2.1 (IF-MIB) / 1.3.6.1.4.1.9 (Cisco Enterprise MIB)"
-            val_type = "FLOAT" if "Traffic" in title or "utilization" in desc.lower() else "UNSIGNED"
+            val_type = (
+                "FLOAT" if "Traffic" in title or "utilization" in desc.lower() else "UNSIGNED"
+            )
             interval = "30s"
             freshness = "< 30s"
             method = "Standard switch/router interface traffic, CRC errors, and packet discards."
@@ -484,7 +517,9 @@ def classify_panel_evidence(dash_file: Path, panel: dict) -> dict:
         ip = "10.3.x.x"
         mech = "TRAP / AGENT"
         exact_id = "Template Nawari Endpoint Probe by Zabbix Trapper (`template_nawari_endpoint_probe.yaml`)"
-        val_type = "FLOAT" if "Latency" in title or "Loss" in title or "Rate" in title else "UNSIGNED"
+        val_type = (
+            "FLOAT" if "Latency" in title or "Loss" in title or "Rate" in title else "UNSIGNED"
+        )
         interval = "60s"
         freshness = "< 60s"
         method = "Zabbix trapper stream pushed by local endpoint agent (Wi-Fi RSSI, gateway RTT, process state)."
@@ -548,7 +583,9 @@ def main():
 
         uid = d.get("uid", dp.stem)
         dtitle = d.get("title", dp.stem)
-        domain = "Communication Observability" if "communication" in str(dp) else "Network Observability"
+        domain = (
+            "Communication Observability" if "communication" in str(dp) else "Network Observability"
+        )
         panels = [p for p in d.get("panels", []) if p.get("type") != "row"]
 
         dash_entry = {
@@ -583,4 +620,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-

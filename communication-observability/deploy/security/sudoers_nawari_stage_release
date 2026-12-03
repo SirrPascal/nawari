@@ -1,0 +1,2 @@
+# The account can only stage an immutable source archive. It cannot run Docker.
+gh-runner ALL=(root) NOPASSWD: /usr/local/bin/nawari-stage-release --sha [0-9a-f]*

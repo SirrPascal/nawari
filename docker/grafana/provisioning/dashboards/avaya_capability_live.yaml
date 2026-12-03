@@ -1,0 +1,13 @@
+apiVersion: 1
+
+providers:
+  - name: 'Nawari - Avaya Capability Live'
+    orgId: 1
+    folder: 'Voice & Communications'
+    folderUid: 'nawari-folder-voice-comms'
+    type: file
+    disableDeletion: false
+    editable: false
+    updateIntervalSeconds: 30
+    options:
+      path: /var/lib/grafana/dashboards/avaya_capability_live

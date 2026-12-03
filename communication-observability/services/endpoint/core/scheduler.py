@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import asyncio
-import logging
 import random
 import time
 from dataclasses import dataclass, field
@@ -17,6 +16,7 @@ logger = setup_agent_logger()
 @dataclass
 class ProbeTaskStats:
     """Runtime execution statistics for a scheduled probe task."""
+
     total_runs: int = 0
     successful_runs: int = 0
     failed_runs: int = 0
@@ -44,6 +44,7 @@ class ProbeTaskStats:
 @dataclass
 class ScheduledProbe:
     """Registered probe definition in the scheduler."""
+
     probe_id: str
     name: str
     interval_seconds: float
@@ -108,7 +109,11 @@ class ProbeScheduler:
 
         for probe in self._probes.values():
             # Calculate initial randomized jitter
-            jitter = random.uniform(0.0, max_startup_jitter_seconds) if max_startup_jitter_seconds > 0 else 0.0
+            jitter = (
+                random.uniform(0.0, max_startup_jitter_seconds)
+                if max_startup_jitter_seconds > 0
+                else 0.0
+            )
             task = asyncio.create_task(self._run_probe_loop(probe, jitter))
             self._loop_tasks.append(task)
 

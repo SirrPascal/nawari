@@ -1,0 +1,65 @@
+# Disabled Zabbix 8 action.create template for one qualified operational team.
+# Resolve IDs from the verified team action and Graph media after mailbox commissioning.
+# This does not replace or enable native mobile actions 10-12.
+name: __TEAM_GRAPH_ACTION_NAME__
+eventsource: 0
+status: 1
+esc_period: 30m
+pause_suppressed: 1
+pause_symptoms: 1
+notify_if_canceled: 0
+filter:
+  evaltype: 1
+  conditions:
+    - conditiontype: 0
+      operator: 0
+      value: __HOST_GROUP_ID__
+    - conditiontype: 4
+      operator: 5
+      value: '4'
+    - conditiontype: 26
+      operator: 0
+      value: nawari_notification
+      value2: approved
+operations:
+  - operationtype: 0
+    esc_step_from: 1
+    esc_step_to: 1
+    esc_period: '0'
+    opmessage_grp:
+      - usrgrpid: __RECIPIENT_GROUP_ID__
+    opmessage_usr: []
+    opmessage:
+      default_msg: 1
+      mediatypeid: __GRAPH_MEDIA_ID__
+  - operationtype: 0
+    esc_step_from: 2
+    esc_step_to: 2
+    esc_period: '0'
+    evaltype: 1
+    opconditions:
+      - conditiontype: 14
+        operator: 0
+        value: '0'
+    opmessage_grp:
+      - usrgrpid: __RECIPIENT_GROUP_ID__
+    opmessage_usr: []
+    opmessage:
+      default_msg: 1
+      mediatypeid: __GRAPH_MEDIA_ID__
+recovery_operations:
+  - operationtype: 0
+    opmessage_grp:
+      - usrgrpid: __RECIPIENT_GROUP_ID__
+    opmessage_usr: []
+    opmessage:
+      default_msg: 1
+      mediatypeid: __GRAPH_MEDIA_ID__
+update_operations:
+  - operationtype: 0
+    opmessage_grp:
+      - usrgrpid: __RECIPIENT_GROUP_ID__
+    opmessage_usr: []
+    opmessage:
+      default_msg: 1
+      mediatypeid: __GRAPH_MEDIA_ID__

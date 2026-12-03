@@ -4,7 +4,6 @@ Supports synchronous and asynchronous AMI command execution, action-response mat
 and event stream filtering without external C dependencies.
 """
 
-import asyncio
 import socket
 import time
 import uuid
@@ -161,7 +160,9 @@ class AmiClient:
             if msg.get("ActionID") == action_id and "Response" in msg:
                 return msg
 
-        raise AmiTimeoutError(f"Timeout waiting for response to action {action} (ActionID: {action_id})")
+        raise AmiTimeoutError(
+            f"Timeout waiting for response to action {action} (ActionID: {action_id})"
+        )
 
     def login(self) -> dict[str, str]:
         """Authenticate with Asterisk using configured credentials."""
@@ -176,7 +177,9 @@ class AmiClient:
             },
         )
         if resp.get("Response") != "Success":
-            raise AmiAuthenticationError(f"AMI login failed: {resp.get('Message', 'Unknown error')}")
+            raise AmiAuthenticationError(
+                f"AMI login failed: {resp.get('Message', 'Unknown error')}"
+            )
 
         self.authenticated = True
         return resp
@@ -266,4 +269,3 @@ class AmiClient:
                     break
 
         return events
-

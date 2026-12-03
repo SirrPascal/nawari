@@ -20,7 +20,7 @@ import sys
 import time
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
@@ -34,9 +34,7 @@ from services.assurance.causality_engine import (
     ServiceImpactLevel,
 )
 from services.multisite.service_catalog import (
-    DependencyLogic,
     ServiceCatalog,
-    ServiceTier,
 )
 
 logging.basicConfig(
@@ -46,7 +44,9 @@ logging.basicConfig(
 )
 logger = logging.getLogger("phase13_12_service_correlation")
 
-SNAPSHOT_FILE = PROJECT_ROOT / "provisioning/zabbix/snapshots/phase13_12_service_correlation_evidence.json"
+SNAPSHOT_FILE = (
+    PROJECT_ROOT / "provisioning/zabbix/snapshots/phase13_12_service_correlation_evidence.json"
+)
 
 
 def run_service_correlation_verification() -> Dict[str, Any]:
@@ -56,8 +56,20 @@ def run_service_correlation_verification() -> Dict[str, Any]:
 
     # 1. Environment & Baseline Safety Check
     logger.info("[STEP 1] Auditing repository safety and environment baselines...")
-    nawari_rev = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=PROJECT_ROOT, capture_output=True, text=True, check=True).stdout.strip()
-    sentra_rev = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd="/Users/madeira/Desktop/Projects/sentra", capture_output=True, text=True, check=True).stdout.strip()
+    nawari_rev = subprocess.run(
+        ["git", "rev-parse", "--short", "HEAD"],
+        cwd=PROJECT_ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.strip()
+    sentra_rev = subprocess.run(
+        ["git", "rev-parse", "--short", "HEAD"],
+        cwd="/Users/madeira/Desktop/Projects/sentra",
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.strip()
     assert sentra_rev == "9970404", f"Sentra repository modified! HEAD: {sentra_rev}"
     logger.info(f"  Nawari HEAD: {nawari_rev}")
     logger.info(f"  Sentra HEAD: {sentra_rev} (Clean & Untouched)")
@@ -81,7 +93,9 @@ def run_service_correlation_verification() -> Dict[str, Any]:
     for s_id in expected_services:
         svc = catalog.get_service(s_id)
         assert svc is not None, f"Expected service '{s_id}' not found in catalog!"
-        logger.info(f"    - {svc.service_id}: {svc.name} (Tier: {svc.tier.value}, Dependencies: {len(svc.dependencies)})")
+        logger.info(
+            f"    - {svc.service_id}: {svc.name} (Tier: {svc.tier.value}, Dependencies: {len(svc.dependencies)})"
+        )
 
     # DAG Cycle Detection
     cycles = catalog.detect_dependency_cycles()
@@ -110,11 +124,15 @@ def run_service_correlation_verification() -> Dict[str, Any]:
     assert inc_a.causal_classification == CausalClassification.REDUNDANCY_FAILOVER
     assert inc_a.is_total_outage is False
     assert inc_a.recommended_action_id == 12  # Telephony admin, NOT total outage Action 10
-    logger.info(f"  Scenario A Result: Status={inc_a.service_impact.value}, Classification={inc_a.causal_classification.value}, TotalOutage={inc_a.is_total_outage}, Action={inc_a.recommended_action_id}")
+    logger.info(
+        f"  Scenario A Result: Status={inc_a.service_impact.value}, Classification={inc_a.causal_classification.value}, TotalOutage={inc_a.is_total_outage}, Action={inc_a.recommended_action_id}"
+    )
     logger.info(f"  Justification: {inc_a.justification}")
 
     # Scenario B: Dual SBCE Redundancy Exhaustion (Both SBCEs down -> TOTAL OUTAGE)
-    logger.info("[STEP 4] Simulating HA Pair Total Exhaustion (avaya-sbce-01 AND avaya-sbce-02 offline)...")
+    logger.info(
+        "[STEP 4] Simulating HA Pair Total Exhaustion (avaya-sbce-01 AND avaya-sbce-02 offline)..."
+    )
     dual_sbce_problems = [
         {
             "eventid": "10002",
@@ -139,7 +157,9 @@ def run_service_correlation_verification() -> Dict[str, Any]:
     assert inc_b.causal_classification == CausalClassification.ROOT_CAUSE
     assert inc_b.is_total_outage is True
     assert inc_b.recommended_action_id == 10  # Action 10: Total Outage!
-    logger.info(f"  Scenario B Result: Status={inc_b.service_impact.value}, Classification={inc_b.causal_classification.value}, TotalOutage={inc_b.is_total_outage}, Action={inc_b.recommended_action_id}")
+    logger.info(
+        f"  Scenario B Result: Status={inc_b.service_impact.value}, Classification={inc_b.causal_classification.value}, TotalOutage={inc_b.is_total_outage}, Action={inc_b.recommended_action_id}"
+    )
     logger.info(f"  Justification: {inc_b.justification}")
 
     # Scenario C: Core Switch Uplink Failure with Downstream Symptom Suppression
@@ -180,7 +200,9 @@ def run_service_correlation_verification() -> Dict[str, Any]:
     assert inc_c.primary_root_cause["host"] == "jkia-core-sw01"
     assert inc_c.causal_classification == CausalClassification.ROOT_CAUSE
     assert len(inc_c.suppressed_symptoms) == 3
-    logger.info(f"  Scenario C Result: Root Cause Host={inc_c.primary_root_cause['host']}, Suppressed Symptoms Count={len(inc_c.suppressed_symptoms)}")
+    logger.info(
+        f"  Scenario C Result: Root Cause Host={inc_c.primary_root_cause['host']}, Suppressed Symptoms Count={len(inc_c.suppressed_symptoms)}"
+    )
     for sym in inc_c.suppressed_symptoms:
         logger.info(f"    - Suppressed Downstream Symptom: {sym['host']} -> {sym['name']}")
 
@@ -195,14 +217,18 @@ def run_service_correlation_verification() -> Dict[str, Any]:
     assert f1 is False
     assert f2 is False
     assert f3 is True  # 3rd transition within 60s triggers flapping dampening!
-    logger.info(f"  Scenario D Result: Rapid state transitions (3x within 15s) correctly identified as FLAPPING_DAMPENED.")
+    logger.info(
+        "  Scenario D Result: Rapid state transitions (3x within 15s) correctly identified as FLAPPING_DAMPENED."
+    )
 
     # 4. Live Zabbix 7.4 Service Tree Provisioning
     logger.info("[STEP 7] Synchronizing Kenya Airways Service Tree to live Zabbix API...")
     client = ZabbixClient(ZabbixSettings())
     client.connect()
     sync_report = engine.sync_to_zabbix_service_tree(client)
-    logger.info(f"  Zabbix Service Tree Synced: Root ID={sync_report['root_service_id']}, Total Services={sync_report['total_zabbix_services']}")
+    logger.info(
+        f"  Zabbix Service Tree Synced: Root ID={sync_report['root_service_id']}, Total Services={sync_report['total_zabbix_services']}"
+    )
 
     # 5. Save Evidence Snapshot
     evidence_payload = {
@@ -247,4 +273,3 @@ def run_service_correlation_verification() -> Dict[str, Any]:
 
 if __name__ == "__main__":
     run_service_correlation_verification()
-

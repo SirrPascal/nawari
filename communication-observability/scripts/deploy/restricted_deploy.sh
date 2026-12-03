@@ -9,7 +9,6 @@ set -euo pipefail
 # ------------------------------------------------------------------------------
 # 0. Global Constants & Hardcoded Boundaries
 # ------------------------------------------------------------------------------
-ALLOWED_REGISTRY="ghcr.io"
 ALLOWED_IMAGE="ghcr.io/sirrpascal/nawari/nawari-core"
 DEFAULT_REPO_DIR="/opt/nawari"
 STATE_DIR="${DEFAULT_REPO_DIR}/state"
@@ -37,7 +36,8 @@ declare -A MONITORING_CONTAINER_IDS=()
 # 1. Logging and Output Helpers
 # ------------------------------------------------------------------------------
 log() {
-    local msg="[$(date -u +'%Y-%m-%d %H:%M:%S UTC')] $*"
+    local msg
+    msg="[$(date -u +'%Y-%m-%d %H:%M:%S UTC')] $*"
     echo "${msg}"
     if [ -d "$(dirname "${LOG_FILE}")" ] && [ -w "$(dirname "${LOG_FILE}")" ]; then
         echo "${msg}" >> "${LOG_FILE}" 2>/dev/null || true
@@ -45,7 +45,8 @@ log() {
 }
 
 error() {
-    local msg="[$(date -u +'%Y-%m-%d %H:%M:%S UTC')] [ERROR] $*"
+    local msg
+    msg="[$(date -u +'%Y-%m-%d %H:%M:%S UTC')] [ERROR] $*"
     echo "${msg}" >&2
     if [ -d "$(dirname "${LOG_FILE}")" ] && [ -w "$(dirname "${LOG_FILE}")" ]; then
         echo "${msg}" >> "${LOG_FILE}" 2>/dev/null || true
@@ -56,7 +57,7 @@ capture_monitoring_state() {
     local phase="$1"
     local container container_id
     for container in "${MONITORING_CONTAINERS[@]}"; do
-        if docker ps --format '{{.Names}}' | grep -q "^${container}$"; then
+        if docker ps --format '{{.Names}}' | grep "^${container}$" >/dev/null; then
             container_id=$(docker inspect --format '{{.Id}}' "${container}")
             MONITORING_CONTAINER_IDS["${container}"]="${container_id}"
             log "    ${phase}: ${container} id=${container_id}"
@@ -72,7 +73,7 @@ verify_monitoring_state() {
     local container current_id expected_id
     for container in "${MONITORING_CONTAINERS[@]}"; do
         expected_id="${MONITORING_CONTAINER_IDS[${container}]}"
-        if docker ps --format '{{.Names}}' | grep -q "^${container}$"; then
+        if docker ps --format '{{.Names}}' | grep "^${container}$" >/dev/null; then
             current_id=$(docker inspect --format '{{.Id}}' "${container}")
             if [[ "${expected_id}" == "ABSENT" || "${current_id}" != "${expected_id}" ]]; then
                 error "${phase}: protected container ${container} changed (before=${expected_id}, after=${current_id})"
@@ -169,7 +170,7 @@ for protected_file in \
     "${REPO_DIR}/docker/compose.yaml" \
     "${REPO_DIR}/docker/compose.app.yaml" \
     "${REPO_DIR}/scripts/deploy/check_gating.py"; do
-    if [[ -e "${protected_file}" ]] && find "${protected_file}" -prune -perm /022 -print -quit | grep -q .; then
+    if [[ -e "${protected_file}" ]] && find "${protected_file}" -prune -perm /022 -print -quit | grep . >/dev/null; then
         error "Deployment input is writable by group or others: ${protected_file}"
         exit 1
     fi
@@ -246,7 +247,7 @@ log "--> [Preflight] Verifying health of authoritative monitoring infrastructure
 if command -v docker >/dev/null 2>&1; then
     capture_monitoring_state "BEFORE"
     for c in "${MONITORING_CONTAINERS[@]}"; do
-        if docker ps --format '{{.Names}}' | grep -q "^${c}$"; then
+        if docker ps --format '{{.Names}}' | grep "^${c}$" >/dev/null; then
             HEALTH_STATUS=$(docker inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{else}}running{{end}}' "${c}" 2>/dev/null || echo "unknown")
             if [[ "${HEALTH_STATUS}" != "healthy" && "${HEALTH_STATUS}" != "running" ]]; then
                 error "Authoritative monitoring container '${c}' is in state '${HEALTH_STATUS}'. Deployment aborted to protect monitoring integrity."
@@ -264,7 +265,7 @@ fi
 # ------------------------------------------------------------------------------
 CURRENT_ACTIVE_IMAGE=""
 if command -v docker >/dev/null 2>&1; then
-    if docker ps --format '{{.Names}}' | grep -q "^${APP_CONTAINER_NAME}$"; then
+    if docker ps --format '{{.Names}}' | grep "^${APP_CONTAINER_NAME}$" >/dev/null; then
         CURRENT_ACTIVE_IMAGE=$(docker inspect --format '{{.Config.Image}}' "${APP_CONTAINER_NAME}" 2>/dev/null || true)
         if [[ -n "${CURRENT_ACTIVE_IMAGE}" ]]; then
             log "--> Active image before deployment: ${CURRENT_ACTIVE_IMAGE}"
@@ -379,7 +380,7 @@ if command -v docker >/dev/null 2>&1; then
         exit 1
     }
     for c in "${MONITORING_CONTAINERS[@]}"; do
-        if docker ps --format '{{.Names}}' | grep -q "^${c}$"; then
+        if docker ps --format '{{.Names}}' | grep "^${c}$" >/dev/null; then
             HEALTH_STATUS=$(docker inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{else}}running{{end}}' "${c}" 2>/dev/null || echo "unknown")
             log "    Monitoring Container ${c}: ${HEALTH_STATUS} (UNTOUCHED)"
         fi

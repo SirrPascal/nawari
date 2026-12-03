@@ -13,9 +13,6 @@ from services.api.client.models import (
 from services.api.provisioning.schema import (
     DesiredHost,
     DesiredHostGroup,
-    DesiredInterface,
-    DesiredMacro,
-    DesiredState,
 )
 
 
@@ -50,7 +47,9 @@ class DiffItem:
             ActionType.NOOP: " ",
             ActionType.DELETE: "-",
         }.get(self.action, "?")
-        return f"[{action_symbol}] {self.entity_type.value}: {self.entity_name} ({self.action.value})"
+        return (
+            f"[{action_symbol}] {self.entity_type.value}: {self.entity_name} ({self.action.value})"
+        )
 
 
 @dataclass
@@ -191,9 +190,7 @@ class DiffEngine:
             # Check groups (Zabbix 7.0+ returns hostgroups, older returns groups)
             live_groups_list = live.get("hostgroups") or live.get("groups", [])
             live_group_ids = {str(g["groupid"]) for g in live_groups_list}
-            desired_group_ids = {
-                group_name_to_id[g] for g in dh.groups if g in group_name_to_id
-            }
+            desired_group_ids = {group_name_to_id[g] for g in dh.groups if g in group_name_to_id}
             if desired_group_ids and not desired_group_ids.issubset(live_group_ids):
                 host_updates["groups"] = {
                     "old": [g["name"] for g in live_groups_list],
@@ -201,17 +198,15 @@ class DiffEngine:
                 }
 
             # Check templates
-            live_tpl_ids = {
-                str(t["templateid"]) for t in live.get("parentTemplates", [])
-            }
+            live_tpl_ids = {str(t["templateid"]) for t in live.get("parentTemplates", [])}
             desired_tpl_ids = {
-                template_name_to_id[t]
-                for t in dh.templates
-                if t in template_name_to_id
+                template_name_to_id[t] for t in dh.templates if t in template_name_to_id
             }
             if desired_tpl_ids and not desired_tpl_ids.issubset(live_tpl_ids):
                 host_updates["templates"] = {
-                    "old": [t.get("host") or t.get("name") for t in live.get("parentTemplates", [])],
+                    "old": [
+                        t.get("host") or t.get("name") for t in live.get("parentTemplates", [])
+                    ],
                     "new": dh.templates,
                 }
 

@@ -15,7 +15,7 @@ import re
 import smtplib
 import ssl
 import time
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from datetime import datetime, timezone
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
@@ -63,7 +63,9 @@ class M365Config:
             return False
         if self.auth_mode == M365AuthMode.BASIC and not self.smtp_pass:
             return False
-        if self.auth_mode == M365AuthMode.OAUTH2 and not (self.oauth_token or (self.client_id and self.client_secret)):
+        if self.auth_mode == M365AuthMode.OAUTH2 and not (
+            self.oauth_token or (self.client_id and self.client_secret)
+        ):
             return False
         return True
 
@@ -72,21 +74,32 @@ class M365Config:
         enabled_raw = os.getenv("NAWARI_EMAIL_ENABLED")
         if enabled_raw is None:
             enabled_raw = os.getenv("SMTP_DELIVERY_ENABLED", "false")
-        sender = (os.getenv("NAWARI_EMAIL_FROM") or os.getenv("SMTP_FROM") or "network.alerts@kenya-airways.com").strip()
-        auth_mode_raw = (os.getenv("SMTP_AUTH_MODE") or ("OAUTH2" if os.getenv("NAWARI_EMAIL_PROVIDER") == "m365_smtp_oauth2" else "")).upper()
+        sender = (
+            os.getenv("NAWARI_EMAIL_FROM")
+            or os.getenv("SMTP_FROM")
+            or "network.alerts@kenya-airways.com"
+        ).strip()
+        auth_mode_raw = (
+            os.getenv("SMTP_AUTH_MODE")
+            or ("OAUTH2" if os.getenv("NAWARI_EMAIL_PROVIDER") == "m365_smtp_oauth2" else "")
+        ).upper()
         return cls(
-            smtp_host=os.getenv("NAWARI_SMTP_RELAY_HOST") or os.getenv("SMTP_HOST", "smtp.office365.com"),
-            smtp_port=int(os.getenv("NAWARI_SMTP_RELAY_PORT") or os.getenv("SMTP_PORT", "587")),
+            smtp_host=os.getenv("NAWARI_SMTP_RELAY_HOST")
+            or os.getenv("SMTP_HOST")
+            or "smtp.office365.com",
+            smtp_port=int(os.getenv("NAWARI_SMTP_RELAY_PORT") or os.getenv("SMTP_PORT") or "587"),
             smtp_secure=os.getenv("SMTP_SECURE", "false").lower() == "true",
             smtp_user=os.getenv("SMTP_USER", ""),
             smtp_pass=os.getenv("SMTP_PASS", ""),
             smtp_from=sender,
             auth_mode=M365AuthMode.OAUTH2 if auth_mode_raw == "OAUTH2" else M365AuthMode.BASIC,
             client_id=os.getenv("NAWARI_EMAIL_CLIENT_ID") or os.getenv("AZURE_CLIENT_ID"),
-            client_secret=os.getenv("NAWARI_EMAIL_CLIENT_SECRET") or os.getenv("AZURE_CLIENT_SECRET"),
+            client_secret=os.getenv("NAWARI_EMAIL_CLIENT_SECRET")
+            or os.getenv("AZURE_CLIENT_SECRET"),
             tenant_id=os.getenv("NAWARI_EMAIL_TENANT_ID") or os.getenv("AZURE_TENANT_ID"),
             delivery_enabled=enabled_raw.lower() == "true",
         )
+
 
 def mask_secret(secret: str, unmasked_prefix: int = 2, unmasked_suffix: int = 2) -> str:
     """Safely masks passwords and tokens while preserving brief diagnostic hints."""
@@ -94,7 +107,11 @@ def mask_secret(secret: str, unmasked_prefix: int = 2, unmasked_suffix: int = 2)
         return "<empty>"
     if len(secret) <= (unmasked_prefix + unmasked_suffix):
         return "*" * len(secret)
-    return secret[:unmasked_prefix] + "*" * (len(secret) - unmasked_prefix - unmasked_suffix) + secret[-unmasked_suffix:]
+    return (
+        secret[:unmasked_prefix]
+        + "*" * (len(secret) - unmasked_prefix - unmasked_suffix)
+        + secret[-unmasked_suffix:]
+    )
 
 
 # Alias for compatibility
@@ -120,10 +137,14 @@ class M365EmailProvider:
         """Validates configuration on startup without crashing."""
         if not self.config.delivery_enabled:
             self.status = ProviderStatus.DISABLED
-            logger.info("Microsoft 365 email notifications are DISABLED by default (delivery_enabled=False).")
+            logger.info(
+                "Microsoft 365 email notifications are DISABLED by default (delivery_enabled=False)."
+            )
             return
 
-        if not self.config.smtp_user or (self.config.auth_mode == M365AuthMode.BASIC and not self.config.smtp_pass):
+        if not self.config.smtp_user or (
+            self.config.auth_mode == M365AuthMode.BASIC and not self.config.smtp_pass
+        ):
             self.status = ProviderStatus.UNCONFIGURED
             logger.warning(
                 "Microsoft 365 email provider is UNCONFIGURED: SMTP_USER and SMTP_PASS/OAuth tokens are awaiting administrative handoff. Email channel held in safe state."
@@ -131,7 +152,9 @@ class M365EmailProvider:
             return
 
         self.status = ProviderStatus.HEALTHY
-        logger.info("Microsoft 365 email provider initialized in %s auth mode.", self.config.auth_mode.value)
+        logger.info(
+            "Microsoft 365 email provider initialized in %s auth mode.", self.config.auth_mode.value
+        )
 
     def sanitize_logs(self, text: str) -> str:
         """Masks passwords, client secrets, and OAuth bearer tokens from logs."""
@@ -158,7 +181,10 @@ class M365EmailProvider:
                     return False, "SMTP server does not support mandatory STARTTLS."
                 server.starttls(context=context)
                 server.ehlo()
-                return True, "STARTTLS connection to smtp.office365.com verified with valid certificate."
+                return (
+                    True,
+                    "STARTTLS connection to smtp.office365.com verified with valid certificate.",
+                )
         except Exception as e:
             sanitized = self.sanitize_logs(str(e))
             logger.error("M365 connection check failed: %s", sanitized)
@@ -253,7 +279,7 @@ class M365EmailProvider:
     <div class="body">
       <p><span class="badge">{severity}</span> &nbsp; <b>{html.escape(component)}</b> on <code>{html.escape(entity_id)}</code> ({html.escape(site_id)})</p>
       <p>{html.escape(desc)}</p>
-      
+
       <table class="meta-table">
         <tr><td class="label">Alert Identifier</td><td><code>{html.escape(alert_id)}</code></td></tr>
         <tr><td class="label">Observed Value</td><td><b>{html.escape(str(observed_val))}</b></td></tr>
@@ -289,10 +315,15 @@ class M365EmailProvider:
         Dispatches actionable alert email with retry and backoff.
         If mock_transport is True or delivery is disabled, message is safely recorded in memory.
         """
-        subject, plain_text, html_body = self.render_notification(event_type, alert_dict, dashboard_url)
+        subject, plain_text, html_body = self.render_notification(
+            event_type, alert_dict, dashboard_url
+        )
 
+        sender_address = (
+            self.config.smtp_from or self.config.smtp_user or "network.alerts@kenya-airways.com"
+        )
         msg_record = {
-            "from": self.config.smtp_from or self.config.smtp_user or "network.alerts@kenya-airways.com",
+            "from": sender_address,
             "to": recipients,
             "subject": subject,
             "plain_text": plain_text,
@@ -302,9 +333,17 @@ class M365EmailProvider:
             "alert_id": alert_dict.get("alert_id"),
         }
 
-        if mock_transport or not self.config.delivery_enabled or self.status in (ProviderStatus.DISABLED, ProviderStatus.UNCONFIGURED):
+        if (
+            mock_transport
+            or not self.config.delivery_enabled
+            or self.status in (ProviderStatus.DISABLED, ProviderStatus.UNCONFIGURED)
+        ):
             self._sent_messages.append(msg_record)
-            logger.info("Notification recorded in mock/safe outbox (alert: %s, to: %s)", alert_dict.get("alert_id"), recipients)
+            logger.info(
+                "Notification recorded in mock/safe outbox (alert: %s, to: %s)",
+                alert_dict.get("alert_id"),
+                recipients,
+            )
             return True
 
         # Production delivery loop with bounded exponential backoff
@@ -314,14 +353,16 @@ class M365EmailProvider:
 
         mime_msg = MIMEMultipart("alternative")
         mime_msg["Subject"] = subject
-        mime_msg["From"] = msg_record["from"]
+        mime_msg["From"] = sender_address
         mime_msg["To"] = ", ".join(recipients)
         mime_msg.attach(MIMEText(plain_text, "plain"))
         mime_msg.attach(MIMEText(html_body, "html"))
 
         for attempt in range(1, self.config.max_retries + 1):
             try:
-                with smtplib.SMTP(self.config.smtp_host, self.config.smtp_port, timeout=15.0) as server:
+                with smtplib.SMTP(
+                    self.config.smtp_host, self.config.smtp_port, timeout=15.0
+                ) as server:
                     server.ehlo()
                     server.starttls(context=context)
                     server.ehlo()
@@ -329,10 +370,12 @@ class M365EmailProvider:
                     if self.config.auth_mode == M365AuthMode.BASIC:
                         server.login(self.config.smtp_user, self.config.smtp_pass)
                     elif self.config.auth_mode == M365AuthMode.OAUTH2 and self.config.oauth_token:
-                        auth_str = self.generate_xoauth2_string(self.config.smtp_user, self.config.oauth_token)
+                        auth_str = self.generate_xoauth2_string(
+                            self.config.smtp_user, self.config.oauth_token
+                        )
                         server.docmd("AUTH", f"XOAUTH2 {auth_str}")
 
-                    server.sendmail(msg_record["from"], recipients, mime_msg.as_string())
+                    server.sendmail(sender_address, recipients, mime_msg.as_string())
                     self._sent_messages.append(msg_record)
                     self.status = ProviderStatus.HEALTHY
                     logger.info("Email notification delivered successfully to %s", recipients)
@@ -341,7 +384,12 @@ class M365EmailProvider:
             except Exception as e:
                 sanitized_err = self.sanitize_logs(str(e))
                 self._delivery_errors.append(f"Attempt {attempt}: {sanitized_err}")
-                logger.warning("SMTP delivery failed (attempt %d/%d): %s", attempt, self.config.max_retries, sanitized_err)
+                logger.warning(
+                    "SMTP delivery failed (attempt %d/%d): %s",
+                    attempt,
+                    self.config.max_retries,
+                    sanitized_err,
+                )
                 if attempt < self.config.max_retries:
                     sleep_time = self.config.initial_backoff_seconds * (2 ** (attempt - 1))
                     time.sleep(sleep_time)

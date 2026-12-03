@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import pytest
 
 from services.voice.models import MediaVerificationLevel
 from services.voice.rtp import (
@@ -55,7 +54,7 @@ def test_rtcp_xr_degradation_diagnostics():
     # 3. High mouth-to-ear delay
     delay_metrics = RTCPXRVoIPMetrics(
         round_trip_delay_ms=280.0,  # one-way = 140
-        end_system_delay_ms=30.0,   # total = 170ms > 150ms
+        end_system_delay_ms=30.0,  # total = 170ms > 150ms
         is_valid=True,
     )
     diags3 = RTCPXRAnalyzer.diagnose_media_degradation(delay_metrics)
@@ -167,4 +166,3 @@ a=ptime:30
     assert res_asymm["negotiation_success"] is True
     assert res_asymm["has_anomalies"] is True
     assert any("Asymmetric packetization time" in a for a in res_asymm["anomalies"])
-

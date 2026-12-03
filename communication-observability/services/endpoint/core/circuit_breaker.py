@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import logging
 import os
 import time
 from typing import Any, Dict, Optional
@@ -43,7 +42,9 @@ class CircuitBreaker:
         # Check process CPU utilization
         cpu_pct = self._estimate_process_cpu()
         if cpu_pct is not None and cpu_pct > self.max_cpu_pct:
-            self.trip(f"Process CPU usage ({cpu_pct:.1f}%) exceeded threshold ({self.max_cpu_pct}%)")
+            self.trip(
+                f"Process CPU usage ({cpu_pct:.1f}%) exceeded threshold ({self.max_cpu_pct}%)"
+            )
             return False
 
         return True
@@ -53,7 +54,9 @@ class CircuitBreaker:
         self.is_tripped = True
         self.tripped_reason = reason
         self.tripped_at = time.monotonic()
-        logger.warning(f"Circuit breaker TRIPPED: {reason}. Throttling probes for {self.cooldown_seconds}s.")
+        logger.warning(
+            f"Circuit breaker TRIPPED: {reason}. Throttling probes for {self.cooldown_seconds}s."
+        )
 
     def reset(self) -> None:
         """Reset the breaker to closed state."""

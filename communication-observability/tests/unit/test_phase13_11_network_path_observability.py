@@ -6,24 +6,34 @@ Network Path & WAN Observability, Paris Traceroute, and Outstation Probing.
 
 import asyncio
 import struct
-import pytest
-from services.endpoint.models import DnsResolutionStatus, HopResponseStatus, PathTelemetry
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from threading import Thread
+from services.endpoint.models import DnsResolutionStatus, HopResponseStatus
 from services.endpoint.path.hop_analyzer import HopAnalyzer
-from services.endpoint.path.models import MplsLabelEntry
 from services.endpoint.path.mpls import MplsLabelParser
 from services.endpoint.path.traceroute import ParisTraceroute
 from services.endpoint.probes.dns import DnsProbe
 from services.endpoint.probes.tcp import TcpProbe, TcpConnectStatus
 from services.endpoint.probes.http import HttpProbe, HttpStatusOutcome
-from services.multisite.wan_voice_probes import TransWanVoiceProber, VoiceTrunkStatus, SipOptionsResult
+from services.multisite.wan_voice_probes import (
+    TransWanVoiceProber,
+    VoiceTrunkStatus,
+    SipOptionsResult,
+)
 
 
 def test_paris_traceroute_checksum_invariance():
     """Verify RFC 1071 16-bit one's complement compensation invariant across TTL probes."""
     flow_id = 0x12345678
-    p1 = ParisTraceroute.calculate_paris_checksum_compensation(flow_id, sequence=1, target_constant_sum=0xABCD)
-    p2 = ParisTraceroute.calculate_paris_checksum_compensation(flow_id, sequence=2, target_constant_sum=0xABCD)
-    p3 = ParisTraceroute.calculate_paris_checksum_compensation(flow_id, sequence=3, target_constant_sum=0xABCD)
+    p1 = ParisTraceroute.calculate_paris_checksum_compensation(
+        flow_id, sequence=1, target_constant_sum=0xABCD
+    )
+    p2 = ParisTraceroute.calculate_paris_checksum_compensation(
+        flow_id, sequence=2, target_constant_sum=0xABCD
+    )
+    p3 = ParisTraceroute.calculate_paris_checksum_compensation(
+        flow_id, sequence=3, target_constant_sum=0xABCD
+    )
 
     c1 = ParisTraceroute.rfc1071_checksum(p1)
     c2 = ParisTraceroute.rfc1071_checksum(p2)
@@ -35,9 +45,27 @@ def test_paris_traceroute_checksum_invariance():
 def test_copp_guard_intermediate_hop():
     """Verify silent intermediate hop followed by successful destination is classified as TIMEOUT_COPP."""
     raw_hops = [
-        {"hop_index": 1, "ip_address": "10.2.1.254", "rtts_ms": [1.5], "probes_sent": 1, "probes_received": 1},
-        {"hop_index": 2, "ip_address": None, "rtts_ms": [], "probes_sent": 3, "probes_received": 0},  # Silent
-        {"hop_index": 3, "ip_address": "10.2.156.131", "rtts_ms": [12.0], "probes_sent": 1, "probes_received": 1},
+        {
+            "hop_index": 1,
+            "ip_address": "10.2.1.254",
+            "rtts_ms": [1.5],
+            "probes_sent": 1,
+            "probes_received": 1,
+        },
+        {
+            "hop_index": 2,
+            "ip_address": None,
+            "rtts_ms": [],
+            "probes_sent": 3,
+            "probes_received": 0,
+        },  # Silent
+        {
+            "hop_index": 3,
+            "ip_address": "10.2.156.131",
+            "rtts_ms": [12.0],
+            "probes_sent": 1,
+            "probes_received": 1,
+        },
     ]
     path_telemetry = HopAnalyzer.analyze_hops(raw_hops, "sbce", "10.2.156.131")
 
@@ -53,7 +81,13 @@ def test_copp_guard_intermediate_hop():
 def test_loss_onset_localization():
     """Verify loss onset correctly localized to first failing hop when packet loss persists downstream."""
     raw_hops = [
-        {"hop_index": 1, "ip_address": "10.2.1.254", "rtts_ms": [1.2], "probes_sent": 3, "probes_received": 3},
+        {
+            "hop_index": 1,
+            "ip_address": "10.2.1.254",
+            "rtts_ms": [1.2],
+            "probes_sent": 3,
+            "probes_received": 3,
+        },
         {"hop_index": 2, "ip_address": None, "rtts_ms": [], "probes_sent": 3, "probes_received": 0},
         {"hop_index": 3, "ip_address": None, "rtts_ms": [], "probes_sent": 3, "probes_received": 0},
     ]
@@ -68,9 +102,27 @@ def test_loss_onset_localization():
 def test_latency_jump_localization():
     """Verify delta RTT against previous responsive hop flags latency jumps > 40ms."""
     raw_hops = [
-        {"hop_index": 1, "ip_address": "10.2.1.254", "rtts_ms": [2.0], "probes_sent": 1, "probes_received": 1},
-        {"hop_index": 2, "ip_address": "196.201.214.1", "rtts_ms": [58.0], "probes_sent": 1, "probes_received": 1}, # +56ms jump
-        {"hop_index": 3, "ip_address": "10.2.156.131", "rtts_ms": [60.0], "probes_sent": 1, "probes_received": 1},
+        {
+            "hop_index": 1,
+            "ip_address": "10.2.1.254",
+            "rtts_ms": [2.0],
+            "probes_sent": 1,
+            "probes_received": 1,
+        },
+        {
+            "hop_index": 2,
+            "ip_address": "196.201.214.1",
+            "rtts_ms": [58.0],
+            "probes_sent": 1,
+            "probes_received": 1,
+        },  # +56ms jump
+        {
+            "hop_index": 3,
+            "ip_address": "10.2.156.131",
+            "rtts_ms": [60.0],
+            "probes_sent": 1,
+            "probes_received": 1,
+        },
     ]
     path_telemetry = HopAnalyzer.analyze_hops(
         raw_hops,
@@ -106,16 +158,52 @@ def test_mpls_label_stack_rfc4950():
 def test_path_hashing_and_route_churn():
     """Verify path hash calculation and route divergence detection."""
     raw_1 = [
-        {"hop_index": 1, "ip_address": "10.2.1.254", "rtts_ms": [1.0], "probes_sent": 1, "probes_received": 1},
-        {"hop_index": 2, "ip_address": "196.201.214.1", "rtts_ms": [5.0], "probes_sent": 1, "probes_received": 1},
-        {"hop_index": 3, "ip_address": "10.2.156.131", "rtts_ms": [10.0], "probes_sent": 1, "probes_received": 1},
+        {
+            "hop_index": 1,
+            "ip_address": "10.2.1.254",
+            "rtts_ms": [1.0],
+            "probes_sent": 1,
+            "probes_received": 1,
+        },
+        {
+            "hop_index": 2,
+            "ip_address": "196.201.214.1",
+            "rtts_ms": [5.0],
+            "probes_sent": 1,
+            "probes_received": 1,
+        },
+        {
+            "hop_index": 3,
+            "ip_address": "10.2.156.131",
+            "rtts_ms": [10.0],
+            "probes_sent": 1,
+            "probes_received": 1,
+        },
     ]
     path_1 = HopAnalyzer.analyze_hops(raw_1, "sbce", "10.2.156.131")
 
     raw_2 = [
-        {"hop_index": 1, "ip_address": "10.2.1.254", "rtts_ms": [1.0], "probes_sent": 1, "probes_received": 1},
-        {"hop_index": 2, "ip_address": "196.201.214.5", "rtts_ms": [5.0], "probes_sent": 1, "probes_received": 1}, # Diverged IP
-        {"hop_index": 3, "ip_address": "10.2.156.131", "rtts_ms": [10.0], "probes_sent": 1, "probes_received": 1},
+        {
+            "hop_index": 1,
+            "ip_address": "10.2.1.254",
+            "rtts_ms": [1.0],
+            "probes_sent": 1,
+            "probes_received": 1,
+        },
+        {
+            "hop_index": 2,
+            "ip_address": "196.201.214.5",
+            "rtts_ms": [5.0],
+            "probes_sent": 1,
+            "probes_received": 1,
+        },  # Diverged IP
+        {
+            "hop_index": 3,
+            "ip_address": "10.2.156.131",
+            "rtts_ms": [10.0],
+            "probes_sent": 1,
+            "probes_received": 1,
+        },
     ]
     path_2 = HopAnalyzer.analyze_hops(
         raw_2,
@@ -132,6 +220,21 @@ def test_path_hashing_and_route_churn():
 
 def test_endpoint_probes_dns_tcp_http():
     """Verify endpoint application synthetic probes execute cleanly using asyncio.run."""
+
+    class Handler(BaseHTTPRequestHandler):
+        def do_GET(self):
+            self.send_response(200)
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+
+        def log_message(self, format, *args):
+            pass
+
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    worker = Thread(target=server.serve_forever, daemon=True)
+    worker.start()
+    port = server.server_port
+
     async def _run_probes():
         dns_probe = DnsProbe(timeout_seconds=2.0)
         dns_res = await dns_probe.probe("localhost", record_type="A")
@@ -139,15 +242,19 @@ def test_endpoint_probes_dns_tcp_http():
         assert len(dns_res.resolved_ips) > 0
 
         tcp_probe = TcpProbe(default_timeout_seconds=2.0)
-        tcp_res = await tcp_probe.probe("127.0.0.1", destination_port=8088)
+        tcp_res = await tcp_probe.probe("127.0.0.1", destination_port=port)
         assert tcp_res.status == TcpConnectStatus.SUCCESS
 
         http_probe = HttpProbe(default_timeout_seconds=3.0)
-        http_res = await http_probe.probe("http://127.0.0.1:8088")
+        http_res = await http_probe.probe(f"http://127.0.0.1:{port}")
         assert http_res.status_outcome == HttpStatusOutcome.SUCCESS
         assert http_res.status_code == 200
 
-    asyncio.run(_run_probes())
+    try:
+        asyncio.run(_run_probes())
+    finally:
+        server.shutdown()
+        worker.join()
 
 
 def test_trans_wan_voice_prober_optimal():

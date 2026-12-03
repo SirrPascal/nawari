@@ -2,14 +2,12 @@
 
 import time
 import pytest
-from typing import Any
 
 from services.api.client import ZabbixClient
 from services.api.config import get_settings
 from services.assurance.cli import format_assurance_report
 from services.assurance.correlator import CrossDomainCorrelator
 from services.assurance.models import (
-    EvidenceDomain,
     HypothesisStatus,
     RootCauseDomain,
     ServiceHealthState,
@@ -197,7 +195,9 @@ def test_02_six_failure_scenarios_calibration(zabbix_client: ZabbixClient):
     correlator = CrossDomainCorrelator(zabbix_client=zabbix_client)
 
     # 1. Local Endpoint Problem
-    impaired = make_test_endpoint("kiosk-01", gateway_loss_pct=30.0, is_wifi=True, wifi_quality=20.0, wifi_rssi=-88)
+    impaired = make_test_endpoint(
+        "kiosk-01", gateway_loss_pct=30.0, is_wifi=True, wifi_quality=20.0, wifi_rssi=-88
+    )
     healthy_peer = make_test_endpoint("kiosk-02")
     r1 = correlator.correlate(endpoint_reports=[impaired, healthy_peer], active_problems=[])
     assert r1.primary_hypothesis.status == HypothesisStatus.CONFIRMED
@@ -240,7 +240,9 @@ def test_02_six_failure_scenarios_calibration(zabbix_client: ZabbixClient):
         ),
     )
     sig_ep = make_test_endpoint("desk-04", service_reachable=True)
-    r4 = correlator.correlate(voice_event=voice_sig_fail, endpoint_reports=[sig_ep], active_problems=[])
+    r4 = correlator.correlate(
+        voice_event=voice_sig_fail, endpoint_reports=[sig_ep], active_problems=[]
+    )
     assert r4.primary_hypothesis.status == HypothesisStatus.CONFIRMED
     assert r4.primary_hypothesis.root_cause_domain == RootCauseDomain.VOICE_SIGNALING
 
@@ -279,7 +281,9 @@ def test_03_end_to_end_voice_and_endpoint_loop(zabbix_client: ZabbixClient):
 
     call_result = runner.execute_call(req)
     assert call_result is not None
-    voice_event = CanonicalVoiceEvent.from_call_result(call_result, device_id="nawari-voice-probe-01")
+    voice_event = CanonicalVoiceEvent.from_call_result(
+        call_result, device_id="nawari-voice-probe-01"
+    )
 
     # Fleet of endpoints observing edge connectivity
     endpoints = [

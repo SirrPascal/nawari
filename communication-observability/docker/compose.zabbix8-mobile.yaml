@@ -1,0 +1,72 @@
+# Apply after compose.zabbix8-upgrade.yaml and approved Bridge EULA acceptance.
+# The trusted leaf certificates and enrollment state stay on the server.
+volumes:
+  zabbix-bridge-state:
+    name: nawari-zabbix-bridge-state
+    external: true
+
+services:
+  zabbix-server:
+    environment:
+      ZBX_BRIDGEADAPTERURL: https://zabbix-bridge-adapter:10054/rpc
+      ZBX_TLSCAFILE: /run/zabbix/secrets/tls/ca.crt
+      ZBX_TLSCERTFILE: /run/zabbix/secrets/tls/tls.crt
+      ZBX_TLSKEYFILE: /run/zabbix/secrets/tls/tls.key
+    volumes:
+      - ${NAWARI_ZABBIX_MOBILE_TLS_DIR:?}/server:/run/zabbix/secrets/tls:ro
+
+  zabbix-web:
+    volumes:
+      - ${NAWARI_ZABBIX_MOBILE_TLS_DIR:?}/web:/etc/ssl/nginx:ro
+
+  zabbix-bridge-adapter:
+    image: zabbix/zabbix-bridge-adapter@sha256:74dd78c5239b0aa76684ee8b64b4ddc83cf3db7183860cdd14f0df3c1fed6e32
+    container_name: nawari-zabbix-bridge-adapter
+    restart: unless-stopped
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    tmpfs:
+      - /tmp
+      - /run/zabbix/secrets_internal
+    environment:
+      ZBX_SERVERID: ${NAWARI_ZABBIX_SERVER_ID:?}
+      ZBX_ZABBIXAPIURL: https://zabbix-web:8443/api_jsonrpc.php
+      ZBX_ZABBIXAPITLSCONNECT: verify_full
+      ZBX_ZABBIXAPITLSCAFILE: /run/zabbix/secrets/tls/ca.crt
+      ZBX_LISTENPORT: "10054"
+      ZBX_LISTENHEALTHPORT: "8081"
+      ZBX_TLSMODE: mtls
+      ZBX_TLSCAFILE: /run/zabbix/secrets/tls/ca.crt
+      ZBX_TLSCERTFILE: /run/zabbix/secrets/tls/tls.crt
+      ZBX_TLSKEYFILE: /run/zabbix/secrets/tls/tls.key
+      ZBX_TLSALLOWEDCN: zabbix-server
+      ZBX_ALLOWEDAPIMETHODS_0: apiinfo.version
+      ZBX_ALLOWEDAPIMETHODS_1: device.onboard
+      ZBX_ALLOWEDAPIMETHODS_2: device.offboard
+      ZBX_ALLOWEDAPIMETHODS_3: user.get
+      ZBX_ALLOWEDAPIMETHODS_4: role.get
+      ZBX_ALLOWEDAPIMETHODS_5: problem.get
+      ZBX_ALLOWEDAPIMETHODS_6: event.get
+      ZBX_ALLOWEDAPIMETHODS_7: event.acknowledge
+      ZBX_ALLOWEDAPIMETHODS_8: trigger.get
+      ZBX_ALLOWEDAPIMETHODS_9: alert.get
+      ZBX_ALLOWEDAPIMETHODS_10: host.get
+      ZBX_ALLOWEDAPIMETHODS_11: hostgroup.get
+    volumes:
+      - zabbix-bridge-state:/var/lib/zabbix/bridge-adapter
+      - ${NAWARI_ZABBIX_MOBILE_TLS_DIR:?}/adapter:/run/zabbix/secrets/tls:ro
+    networks:
+      - nawari-internal
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+          cpus: "0.25"
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"

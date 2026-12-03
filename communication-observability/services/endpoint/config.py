@@ -25,12 +25,14 @@ DANGEROUS_CHARS_REGEX = re.compile(r"[;`$&|<>\\\n\r\t\"']")
 
 class ConfigurationError(Exception):
     """Raised when agent configuration or target policy violates validation rules."""
+
     pass
 
 
 @dataclass(frozen=True)
 class TargetPolicy:
     """Diagnostic target policy configuration."""
+
     target_id: str
     target_name: str
     destination: str
@@ -42,7 +44,9 @@ class TargetPolicy:
 
     def __post_init__(self) -> None:
         # Zero-RCE Invariant: No shell metacharacters
-        if DANGEROUS_CHARS_REGEX.search(self.destination) or DANGEROUS_CHARS_REGEX.search(self.target_id):
+        if DANGEROUS_CHARS_REGEX.search(self.destination) or DANGEROUS_CHARS_REGEX.search(
+            self.target_id
+        ):
             raise ConfigurationError(
                 f"Target destination or ID contains forbidden shell metacharacters: {self.destination}"
             )
@@ -70,7 +74,9 @@ class TargetPolicy:
 
         # Timeout validation
         if not (0.1 <= self.timeout_seconds <= 30.0):
-            raise ConfigurationError(f"timeout_seconds out of range [0.1, 30.0]: {self.timeout_seconds}")
+            raise ConfigurationError(
+                f"timeout_seconds out of range [0.1, 30.0]: {self.timeout_seconds}"
+            )
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -101,8 +107,11 @@ class TargetPolicy:
 @dataclass(frozen=True)
 class AgentConfig:
     """Top-level configuration for the endpoint agent."""
+
     agent_id: Optional[str] = None
-    hostname: str = field(default_factory=lambda: os.uname().nodename if hasattr(os, "uname") else "unknown")
+    hostname: str = field(
+        default_factory=lambda: os.uname().nodename if hasattr(os, "uname") else "unknown"
+    )
     state_dir: str = field(default_factory=lambda: str(Path.home() / ".nawari"))
     gateway_url: str = "http://127.0.0.1:8443"
     api_token: str = "nawari-dev-token"
@@ -113,8 +122,12 @@ class AgentConfig:
     max_spool_records: int = 1000
     max_spool_age_seconds: int = 7 * 24 * 60 * 60
     circuit_breaker_max_cpu_pct: float = 25.0
-    allowed_domains: List[str] = field(default_factory=lambda: ["*.internal", "*.local", "localhost"])
-    allowed_subnets: List[str] = field(default_factory=lambda: ["10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "127.0.0.0/8"])
+    allowed_domains: List[str] = field(
+        default_factory=lambda: ["*.internal", "*.local", "localhost"]
+    )
+    allowed_subnets: List[str] = field(
+        default_factory=lambda: ["10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "127.0.0.0/8"]
+    )
     targets: List[TargetPolicy] = field(default_factory=list)
 
     def __post_init__(self) -> None:
@@ -186,26 +199,39 @@ class AgentConfig:
         targets = [TargetPolicy.from_dict(t) for t in data.get("targets", [])]
         return cls(
             agent_id=data.get("agent_id"),
-            hostname=data.get("hostname", os.uname().nodename if hasattr(os, "uname") else "unknown"),
+            hostname=data.get(
+                "hostname", os.uname().nodename if hasattr(os, "uname") else "unknown"
+            ),
             state_dir=data.get("state_dir", str(Path.home() / ".nawari")),
             gateway_url=data.get("gateway_url", "http://127.0.0.1:8443"),
             api_token=data.get("api_token", "nawari-dev-token"),
-            environment=TelemetricEnvironment(data.get("environment", TelemetricEnvironment.MOCK_SIMULATED.value)),
+            environment=TelemetricEnvironment(
+                data.get("environment", TelemetricEnvironment.MOCK_SIMULATED.value)
+            ),
             poll_interval_seconds=int(data.get("poll_interval_seconds", 60)),
             jitter_max_seconds=float(data.get("jitter_max_seconds", 10.0)),
             spool_dir=data.get("spool_dir", str(Path.home() / ".nawari" / "spool")),
             max_spool_records=int(data.get("max_spool_records", 1000)),
             max_spool_age_seconds=int(data.get("max_spool_age_seconds", 7 * 24 * 60 * 60)),
             circuit_breaker_max_cpu_pct=float(data.get("circuit_breaker_max_cpu_pct", 25.0)),
-            allowed_domains=list(data.get("allowed_domains", ["*.internal", "*.local", "localhost"])),
-            allowed_subnets=list(data.get("allowed_subnets", ["10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "127.0.0.0/8"])),
+            allowed_domains=list(
+                data.get("allowed_domains", ["*.internal", "*.local", "localhost"])
+            ),
+            allowed_subnets=list(
+                data.get(
+                    "allowed_subnets",
+                    ["10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "127.0.0.0/8"],
+                )
+            ),
             targets=targets,
         )
 
     @classmethod
     def load_from_env(cls) -> AgentConfig:
         agent_id = os.getenv("NAWARI_AGENT_ID")
-        hostname = os.getenv("NAWARI_AGENT_HOSTNAME", os.uname().nodename if hasattr(os, "uname") else "unknown")
+        hostname = os.getenv(
+            "NAWARI_AGENT_HOSTNAME", os.uname().nodename if hasattr(os, "uname") else "unknown"
+        )
         state_dir = os.getenv("NAWARI_STATE_DIR", str(Path.home() / ".nawari"))
         gateway_url = os.getenv("NAWARI_GATEWAY_URL", "http://127.0.0.1:8443")
         api_token = os.getenv("NAWARI_AGENT_TOKEN", "nawari-dev-token")

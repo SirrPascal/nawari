@@ -8,14 +8,14 @@ from __future__ import annotations
 
 import random
 import time
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from enum import Enum
 from typing import Any, Callable, Optional, Dict
 
 
 class CircuitState(str, Enum):
-    CLOSED = "CLOSED"      # Normal operation
-    OPEN = "OPEN"          # Fast-failing after repeated failures
+    CLOSED = "CLOSED"  # Normal operation
+    OPEN = "OPEN"  # Fast-failing after repeated failures
     HALF_OPEN = "HALF_OPEN"  # Probing whether upstream has recovered
 
 

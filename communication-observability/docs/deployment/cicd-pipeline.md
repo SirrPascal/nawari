@@ -1,5 +1,9 @@
 # Nawari CI/CD Pipeline — Architecture & Operations Guide
 
+> Historical design from November 2026. The current runner stages verified GitHub
+> `main` source only; it does not activate services. See
+> [CI recovery and release status](ci-recovery-20261203.md) before any deployment.
+
 **Repository:** `SirrPascal/nawari`  
 **Deployment Target:** `mon-grafana01` (`10.2.1.58`, Ubuntu Server 24.04.4 LTS)  
 **Deployment execution:** Manual administrator operation on `mon-grafana01`; GitHub Actions uses only GitHub-hosted runners  

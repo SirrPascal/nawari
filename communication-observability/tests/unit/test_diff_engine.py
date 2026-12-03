@@ -1,9 +1,7 @@
 """Unit tests for the deterministic diff engine."""
 
-import pytest
-
 from services.api.client.models import HostGroup, InterfaceType, MacroType
-from services.api.provisioning.diff import ActionType, DiffEngine, EntityType
+from services.api.provisioning.diff import ActionType, DiffEngine
 from services.api.provisioning.schema import (
     DesiredHost,
     DesiredHostGroup,
@@ -144,4 +142,3 @@ def test_diff_hosts_detects_property_updates():
     assert "name" in details
     assert "description" in details
     assert "groups" in details
-

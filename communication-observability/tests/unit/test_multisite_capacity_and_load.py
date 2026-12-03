@@ -13,7 +13,6 @@ Simulates:
 import time
 from services.multisite.edge_forwarder import CentralTelemetryReceiver
 from services.multisite.incident_pipeline import (
-    AlertCorrelationEngine,
     IncidentManager,
     IncidentSeverity,
     OperationalAlert,
@@ -85,21 +84,25 @@ def test_synthetic_multisite_fleet_capacity_and_load():
         router.dispatch_incident_notifications(inc.to_dict())
     notif_duration = time.perf_counter() - start_notif
 
-    assert notif_duration < 0.20, f"Notification dispatch took {notif_duration:.4f}s; expected < 0.20s"
+    assert notif_duration < 0.20, (
+        f"Notification dispatch took {notif_duration:.4f}s; expected < 0.20s"
+    )
     assert len(router.get_outbox()) >= 50
 
     # 5. Central Hub Ingestion Throughput: 1,000 records ingested
     receiver = CentralTelemetryReceiver()
     batch = []
     for i in range(1000):
-        batch.append({
-            "event_id": f"EVT-INGEST-{i:04d}",
-            "station_id": "MBA-STATION",
-            "metric": "bandwidth.bps",
-            "value": 1500000.0,
-            "telemetry_quality": "REPLAYED",
-            "_forwarding_metadata": {"is_replayed": True, "spool_id": f"EVT-INGEST-{i:04d}"},
-        })
+        batch.append(
+            {
+                "event_id": f"EVT-INGEST-{i:04d}",
+                "station_id": "MBA-STATION",
+                "metric": "bandwidth.bps",
+                "value": 1500000.0,
+                "telemetry_quality": "REPLAYED",
+                "_forwarding_metadata": {"is_replayed": True, "spool_id": f"EVT-INGEST-{i:04d}"},
+            }
+        )
 
     start_ingest = time.perf_counter()
     res = receiver.ingest_batch(batch, auth_token="nawari-edge-shared-token-2026")

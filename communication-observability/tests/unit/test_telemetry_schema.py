@@ -19,7 +19,6 @@ from services.voice.telemetry_schema import (
     MilestoneTimestamps,
     SignalingTelemetry,
 )
-from services.voice.zabbix_sender import ZabbixMetric
 
 
 def test_canonical_voice_event_validation_success():

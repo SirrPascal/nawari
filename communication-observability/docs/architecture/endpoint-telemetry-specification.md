@@ -25,19 +25,21 @@ from dataclasses import dataclass, field
 from enum import Enum
 from typing import Optional, List, Dict
 
+
 class TelemetricEnvironment(str, Enum):
     MOCK_SIMULATED = "MOCK_SIMULATED"
     PHYSICAL_PRODUCTION = "PHYSICAL_PRODUCTION"
 
+
 @dataclass(frozen=True)
 class AgentMetadata:
-    agent_id: str                      # Unique UUID v4 generated at registration
-    hostname: str                      # Endpoint OS hostname
-    os_name: str                       # "Windows", "Linux", "Darwin"
-    os_version: str                    # OS kernel/build version string
-    agent_version: str                 # Nawari probe version (e.g. "1.0.0")
-    timestamp_ns: int                  # Nanosecond epoch clock timestamp (time.time_ns())
-    environment: TelemetricEnvironment # Enforced by Ingestion Gateway
+    agent_id: str  # Unique UUID v4 generated at registration
+    hostname: str  # Endpoint OS hostname
+    os_name: str  # "Windows", "Linux", "Darwin"
+    os_version: str  # OS kernel/build version string
+    agent_version: str  # Nawari probe version (e.g. "1.0.0")
+    timestamp_ns: int  # Nanosecond epoch clock timestamp (time.time_ns())
+    environment: TelemetricEnvironment  # Enforced by Ingestion Gateway
 ```
 
 ---
@@ -53,36 +55,39 @@ class InterfaceType(str, Enum):
     LOOPBACK = "LOOPBACK"
     OTHER = "OTHER"
 
+
 class InterfaceState(str, Enum):
     UP = "UP"
     DOWN = "DOWN"
     UNKNOWN = "UNKNOWN"
 
+
 @dataclass(frozen=True)
 class WifiMetrics:
-    ssid: Optional[str] = None         # Connected Wi-Fi SSID
-    bssid: Optional[str] = None        # Access Point BSSID MAC
-    rssi_dbm: Optional[int] = None     # Signal strength in dBm (-30 to -90)
+    ssid: Optional[str] = None  # Connected Wi-Fi SSID
+    bssid: Optional[str] = None  # Access Point BSSID MAC
+    rssi_dbm: Optional[int] = None  # Signal strength in dBm (-30 to -90)
     signal_quality_pct: Optional[float] = None  # Link quality 0.0% to 100.0%
-    channel: Optional[int] = None      # 2.4 GHz or 5/6 GHz channel number
-    band_ghz: Optional[float] = None   # 2.4, 5.0, or 6.0
-    tx_rate_mbps: Optional[float] = None # Current Wi-Fi PHY transmit rate
+    channel: Optional[int] = None  # 2.4 GHz or 5/6 GHz channel number
+    band_ghz: Optional[float] = None  # 2.4, 5.0, or 6.0
+    tx_rate_mbps: Optional[float] = None  # Current Wi-Fi PHY transmit rate
+
 
 @dataclass(frozen=True)
 class LocalNetworkTelemetry:
     default_gateway_ip: Optional[str]
     default_gateway_mac: Optional[str]
     gateway_is_reachable: bool
-    gateway_rtt_ms: Optional[float]    # ICMP ping round-trip time to gateway
-    gateway_loss_pct: float            # Packet loss to default gateway (0.0 to 100.0)
-    interface_name: str                # e.g., "eth0", "Wi-Fi", "en0"
+    gateway_rtt_ms: Optional[float]  # ICMP ping round-trip time to gateway
+    gateway_loss_pct: float  # Packet loss to default gateway (0.0 to 100.0)
+    interface_name: str  # e.g., "eth0", "Wi-Fi", "en0"
     interface_type: InterfaceType
     interface_state: InterfaceState
-    local_ip: str                      # Current IPv4 address
-    subnet_cidr: int                   # Subnet mask length (e.g. 24)
+    local_ip: str  # Current IPv4 address
+    subnet_cidr: int  # Subnet mask length (e.g. 24)
     dhcp_enabled: bool
     configured_dns_servers: List[str]  # Configured DNS resolvers in order
-    wifi: Optional[WifiMetrics] = None # Populated only if interface_type == WIFI
+    wifi: Optional[WifiMetrics] = None  # Populated only if interface_type == WIFI
 ```
 
 ---
@@ -99,14 +104,15 @@ class DnsResolutionStatus(str, Enum):
     REFUSED = "REFUSED"
     ERROR = "ERROR"
 
+
 @dataclass(frozen=True)
 class DnsProbeTelemetry:
-    query_name: str                    # e.g. "sbce-a1.kq.internal" or "voice.nawari.local"
-    record_type: str                   # "A", "AAAA", "SRV"
-    resolver_ip: str                   # The DNS server that answered or timed out
+    query_name: str  # e.g. "sbce-a1.kq.internal" or "voice.nawari.local"
+    record_type: str  # "A", "AAAA", "SRV"
+    resolver_ip: str  # The DNS server that answered or timed out
     status: DnsResolutionStatus
-    resolution_time_ms: float          # Time taken for query completion
-    resolved_ips: List[str]            # Resolved IP addresses
+    resolution_time_ms: float  # Time taken for query completion
+    resolved_ips: List[str]  # Resolved IP addresses
     error_message: Optional[str] = None
 ```
 
@@ -123,20 +129,21 @@ class ServiceProtocol(str, Enum):
     HTTP = "HTTP"
     HTTPS = "HTTPS"
 
+
 @dataclass(frozen=True)
 class ServiceConnectivityTelemetry:
-    target_id: str                     # e.g. "avaya-sbce-sig-a1"
-    target_name: str                   # Human-readable label
+    target_id: str  # e.g. "avaya-sbce-sig-a1"
+    target_name: str  # Human-readable label
     destination_ip: str
     destination_port: Optional[int]
     protocol: ServiceProtocol
     is_reachable: bool
-    icmp_rtt_ms: Optional[float]       # ICMP Echo latency
-    icmp_loss_pct: Optional[float]     # ICMP packet loss (0.0% to 100.0%)
-    tcp_connect_time_ms: Optional[float]   # 3-way handshake duration (SYN -> SYN-ACK)
-    tls_handshake_time_ms: Optional[float] # TLS negotiation duration
-    http_status_code: Optional[int]    # HTTP response code (200, 503, etc.)
-    http_ttfb_ms: Optional[float]      # Time to first byte
+    icmp_rtt_ms: Optional[float]  # ICMP Echo latency
+    icmp_loss_pct: Optional[float]  # ICMP packet loss (0.0% to 100.0%)
+    tcp_connect_time_ms: Optional[float]  # 3-way handshake duration (SYN -> SYN-ACK)
+    tls_handshake_time_ms: Optional[float]  # TLS negotiation duration
+    http_status_code: Optional[int]  # HTTP response code (200, 503, etc.)
+    http_ttfb_ms: Optional[float]  # Time to first byte
     http_total_time_ms: Optional[float]
 ```
 
@@ -147,36 +154,38 @@ Captures directional path performance across intermediate routers between endpoi
 
 ```python
 class HopResponseStatus(str, Enum):
-    RESPONSIVE = "RESPONSIVE"          # Router returned ICMP Time Exceeded with valid RTT
-    TIMEOUT_COPP = "TIMEOUT_COPP"      # Router dropped ICMP TTL Expired (Control Plane Policing)
-    UNREACHABLE = "UNREACHABLE"        # Destination or network unreachable
+    RESPONSIVE = "RESPONSIVE"  # Router returned ICMP Time Exceeded with valid RTT
+    TIMEOUT_COPP = "TIMEOUT_COPP"  # Router dropped ICMP TTL Expired (Control Plane Policing)
+    UNREACHABLE = "UNREACHABLE"  # Destination or network unreachable
     ANONYMOUS_MPLS = "ANONYMOUS_MPLS"  # MPLS core router without IP response
+
 
 @dataclass(frozen=True)
 class HopTelemetry:
-    hop_index: int                     # TTL distance (1, 2, 3... 30)
-    ip_address: Optional[str]          # Resolved IP or None if non-responsive
-    rdns_hostname: Optional[str]       # Reverse DNS PTR or None
-    asn: Optional[int]                 # Autonomous System Number (e.g. 36940)
-    as_org: Optional[str]              # AS Organization (e.g. "Kenya Airways Ltd")
-    rtt_min_ms: Optional[float]        # Min RTT across probe iterations
-    rtt_avg_ms: Optional[float]        # Mean RTT
-    rtt_max_ms: Optional[float]        # Max RTT
-    rtt_stddev_ms: Optional[float]     # Latency jitter across probe bursts
-    loss_pct: float                    # Loss percentage across probe burst (0-100%)
+    hop_index: int  # TTL distance (1, 2, 3... 30)
+    ip_address: Optional[str]  # Resolved IP or None if non-responsive
+    rdns_hostname: Optional[str]  # Reverse DNS PTR or None
+    asn: Optional[int]  # Autonomous System Number (e.g. 36940)
+    as_org: Optional[str]  # AS Organization (e.g. "Kenya Airways Ltd")
+    rtt_min_ms: Optional[float]  # Min RTT across probe iterations
+    rtt_avg_ms: Optional[float]  # Mean RTT
+    rtt_max_ms: Optional[float]  # Max RTT
+    rtt_stddev_ms: Optional[float]  # Latency jitter across probe bursts
+    loss_pct: float  # Loss percentage across probe burst (0-100%)
     status: HopResponseStatus
-    mpls_labels: List[int] = field(default_factory=list) # Extracted RFC 4950 MPLS labels
+    mpls_labels: List[int] = field(default_factory=list)  # Extracted RFC 4950 MPLS labels
+
 
 @dataclass(frozen=True)
 class PathTelemetry:
-    target_id: str                     # Associated target identifier
+    target_id: str  # Associated target identifier
     target_ip: str
-    protocol: str                      # "ICMP", "UDP_PARIS", "TCP_SYN"
+    protocol: str  # "ICMP", "UDP_PARIS", "TCP_SYN"
     total_hops: int
     end_to_end_rtt_ms: Optional[float]
     end_to_end_loss_pct: float
-    path_hash: str                     # SHA-256 hash of ordered responsive hop IPs
-    has_route_changed: bool            # True if path_hash != previous measurement
+    path_hash: str  # SHA-256 hash of ordered responsive hop IPs
+    has_route_changed: bool  # True if path_hash != previous measurement
     hops: List[HopTelemetry] = field(default_factory=list)
 ```
 

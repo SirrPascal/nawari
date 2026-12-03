@@ -23,8 +23,8 @@ def load_env_file(env_path: Optional[Path] = None) -> dict[str, str]:
     """Parse .env file into a dictionary without overriding existing os.environ."""
     if env_path is None:
         env_path = find_project_root() / ".env"
-    
-    loaded = {}
+
+    loaded: dict[str, str] = {}
     if not env_path.exists():
         return loaded
 
@@ -63,10 +63,27 @@ def resolve_secret_reference(value: str) -> str:
 @dataclass
 class ZabbixSettings:
     """Zabbix JSON-RPC client connection settings."""
-    url: str = field(default_factory=lambda: os.environ.get("ZABBIX_URL", os.environ.get("ZBX_API_URL", f"http://localhost:{os.environ.get('ZBX_WEB_PORT', '8080')}/api_jsonrpc.php")))
+
+    url: str = field(
+        default_factory=lambda: os.environ.get(
+            "ZABBIX_URL",
+            os.environ.get(
+                "ZBX_API_URL",
+                f"http://localhost:{os.environ.get('ZBX_WEB_PORT', '8080')}/api_jsonrpc.php",
+            ),
+        )
+    )
     token: Optional[str] = field(default_factory=lambda: os.environ.get("ZBX_API_TOKEN") or None)
-    user: str = field(default_factory=lambda: os.environ.get("ZBX_API_USER", os.environ.get("ZABBIX_USER", "Admin")))
-    password: str = field(default_factory=lambda: os.environ.get("ZBX_API_PASSWORD", os.environ.get("ZABBIX_PASSWORD", "zabbix")))
+    user: str = field(
+        default_factory=lambda: os.environ.get(
+            "ZBX_API_USER", os.environ.get("ZABBIX_USER", "Admin")
+        )
+    )
+    password: str = field(
+        default_factory=lambda: os.environ.get(
+            "ZBX_API_PASSWORD", os.environ.get("ZABBIX_PASSWORD", "zabbix")
+        )
+    )
     timeout_seconds: float = 10.0
     max_retries: int = 3
     backoff_factor: float = 0.5
@@ -75,6 +92,7 @@ class ZabbixSettings:
 @dataclass
 class NawariSettings:
     """Global configuration for Nawari backend and provisioning engine."""
+
     env: str = "development"
     project_root: Path = field(default_factory=find_project_root)
     provisioning_dir: Path = field(init=False)
@@ -87,21 +105,19 @@ class NawariSettings:
 def get_settings() -> NawariSettings:
     """Load settings from environment and .env file."""
     load_env_file()
-    
+
     # Priority for Zabbix URL:
     # 1. ZBX_API_URL or ZABBIX_URL
     # 2. http://localhost:${ZBX_WEB_PORT:-8088}/api_jsonrpc.php
     web_port = os.environ.get("ZBX_WEB_PORT", "8088")
     default_url = f"http://localhost:{web_port}/api_jsonrpc.php"
     zabbix_url = os.environ.get("ZABBIX_URL", os.environ.get("ZBX_API_URL", default_url))
-    
+
     zabbix_token = os.environ.get("ZBX_API_TOKEN") or None
     zabbix_user = os.environ.get("ZBX_API_USER", "Admin")
     zabbix_password = os.environ.get("ZBX_API_PASSWORD", "")
     if not zabbix_token and not zabbix_password:
-        raise ValueError(
-            "ZBX_API_PASSWORD or ZBX_API_TOKEN must be configured for Zabbix access"
-        )
+        raise ValueError("ZBX_API_PASSWORD or ZBX_API_TOKEN must be configured for Zabbix access")
 
     zbx_settings = ZabbixSettings(
         url=zabbix_url,

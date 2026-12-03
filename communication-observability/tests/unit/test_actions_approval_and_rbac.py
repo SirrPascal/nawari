@@ -1,6 +1,5 @@
 """Unit tests for Approval Tokens, Replay Protection, RBAC & Two-Person Rules (Workstream 12B)."""
 
-import time
 import pytest
 from services.actions.action_framework import (
     ActionRiskTier,
@@ -111,4 +110,3 @@ def test_modified_action_parameters_invalidates_approval(approval_engine, high_r
     is_auth, msg = approval_engine.authorize_action(high_risk_action, token)
     assert is_auth is False
     assert "MODIFIED_ACTION_PARAMETERS" in msg
-

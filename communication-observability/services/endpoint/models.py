@@ -15,12 +15,14 @@ from typing import Any, Dict, List, Optional
 
 class TelemetricEnvironment(str, Enum):
     """Authoritative environment provenance for telemetry."""
+
     MOCK_SIMULATED = "MOCK_SIMULATED"
     PHYSICAL_PRODUCTION = "PHYSICAL_PRODUCTION"
 
 
 class InterfaceType(str, Enum):
     """Network interface hardware or virtual classification."""
+
     ETHERNET = "ETHERNET"
     WIFI = "WIFI"
     VPN = "VPN"
@@ -30,6 +32,7 @@ class InterfaceType(str, Enum):
 
 class InterfaceState(str, Enum):
     """Network interface administrative and link state."""
+
     UP = "UP"
     DOWN = "DOWN"
     UNKNOWN = "UNKNOWN"
@@ -37,6 +40,7 @@ class InterfaceState(str, Enum):
 
 class DnsResolutionStatus(str, Enum):
     """Classification of DNS query results."""
+
     NOERROR = "NOERROR"
     SUCCESS = "NOERROR"  # Canonical alias
     NOERROR_EMPTY = "NOERROR_EMPTY"  # Query succeeded but returned no applicable records
@@ -49,6 +53,7 @@ class DnsResolutionStatus(str, Enum):
 
 class ServiceProtocol(str, Enum):
     """Protocols used for service reachability probing."""
+
     ICMP = "ICMP"
     TCP = "TCP"
     TLS = "TLS"
@@ -58,15 +63,17 @@ class ServiceProtocol(str, Enum):
 
 class HopResponseStatus(str, Enum):
     """Classification of intermediate router response in path tracing."""
-    RESPONSIVE = "RESPONSIVE"          # Returned ICMP Time Exceeded with valid RTT
-    TIMEOUT_COPP = "TIMEOUT_COPP"      # Router dropped ICMP TTL Expired (Control Plane Policing)
-    UNREACHABLE = "UNREACHABLE"        # Destination or network unreachable
+
+    RESPONSIVE = "RESPONSIVE"  # Returned ICMP Time Exceeded with valid RTT
+    TIMEOUT_COPP = "TIMEOUT_COPP"  # Router dropped ICMP TTL Expired (Control Plane Policing)
+    UNREACHABLE = "UNREACHABLE"  # Destination or network unreachable
     ANONYMOUS_MPLS = "ANONYMOUS_MPLS"  # MPLS core router without IP response
 
 
 @dataclass(frozen=True)
 class AgentMetadata:
     """Immutable identity and runtime envelope for the endpoint agent."""
+
     agent_id: str
     hostname: str
     os_name: str
@@ -95,13 +102,16 @@ class AgentMetadata:
             os_version=data["os_version"],
             agent_version=data["agent_version"],
             timestamp_ns=data.get("timestamp_ns", time.time_ns()),
-            environment=TelemetricEnvironment(data.get("environment", TelemetricEnvironment.MOCK_SIMULATED.value)),
+            environment=TelemetricEnvironment(
+                data.get("environment", TelemetricEnvironment.MOCK_SIMULATED.value)
+            ),
         )
 
 
 @dataclass(frozen=True)
 class WifiMetrics:
     """Wi-Fi link and PHY layer performance indicators."""
+
     ssid: Optional[str] = None
     bssid: Optional[str] = None
     rssi_dbm: Optional[int] = None
@@ -114,7 +124,9 @@ class WifiMetrics:
         if self.rssi_dbm is not None and not (-120 <= self.rssi_dbm <= 0):
             raise ValueError(f"RSSI dBm out of valid range [-120, 0]: {self.rssi_dbm}")
         if self.signal_quality_pct is not None and not (0.0 <= self.signal_quality_pct <= 100.0):
-            raise ValueError(f"Signal quality percentage out of range [0.0, 100.0]: {self.signal_quality_pct}")
+            raise ValueError(
+                f"Signal quality percentage out of range [0.0, 100.0]: {self.signal_quality_pct}"
+            )
 
     def to_dict(self) -> Dict[str, Any]:
         return asdict(self)
@@ -127,6 +139,7 @@ class WifiMetrics:
 @dataclass(frozen=True)
 class LocalNetworkTelemetry:
     """Local edge connectivity from the endpoint to its default gateway."""
+
     default_gateway_ip: Optional[str]
     default_gateway_mac: Optional[str]
     gateway_is_reachable: bool
@@ -148,7 +161,9 @@ class LocalNetworkTelemetry:
                 f"Wi-Fi metrics must be None when interface_type is {self.interface_type.value}"
             )
         if not (0.0 <= self.gateway_loss_pct <= 100.0):
-            raise ValueError(f"Gateway loss percentage out of range [0.0, 100.0]: {self.gateway_loss_pct}")
+            raise ValueError(
+                f"Gateway loss percentage out of range [0.0, 100.0]: {self.gateway_loss_pct}"
+            )
         if not self.gateway_is_reachable and self.gateway_loss_pct < 100.0:
             raise ValueError("When gateway_is_reachable is False, gateway_loss_pct must be 100.0")
 
@@ -192,6 +207,7 @@ class LocalNetworkTelemetry:
 @dataclass(frozen=True)
 class DnsProbeTelemetry:
     """DNS query execution timing and resolution results."""
+
     query_name: str
     record_type: str
     resolver_ip: str
@@ -227,6 +243,7 @@ class DnsProbeTelemetry:
 @dataclass(frozen=True)
 class ServiceConnectivityTelemetry:
     """Transport and handshake performance to business service endpoints."""
+
     target_id: str
     target_name: str
     destination_ip: str
@@ -304,6 +321,7 @@ class ServiceConnectivityTelemetry:
 @dataclass(frozen=True)
 class HopTelemetry:
     """Individual intermediate router performance along a network path."""
+
     hop_index: int
     ip_address: Optional[str]
     rdns_hostname: Optional[str]
@@ -366,6 +384,7 @@ class HopTelemetry:
 @dataclass(frozen=True)
 class PathTelemetry:
     """Hop-by-hop directional network path trace from endpoint to service."""
+
     target_id: str
     target_ip: str
     protocol: str
@@ -417,6 +436,7 @@ class PathTelemetry:
 @dataclass(frozen=True)
 class EndpointTelemetryReport:
     """Top-level canonical telemetry report submitted by the endpoint agent."""
+
     metadata: AgentMetadata
     local_network: LocalNetworkTelemetry
     dns_probes: List[DnsProbeTelemetry] = field(default_factory=list)
@@ -445,7 +465,9 @@ class EndpointTelemetryReport:
             metadata=AgentMetadata.from_dict(data["metadata"]),
             local_network=LocalNetworkTelemetry.from_dict(data["local_network"]),
             dns_probes=[DnsProbeTelemetry.from_dict(d) for d in data.get("dns_probes", [])],
-            service_probes=[ServiceConnectivityTelemetry.from_dict(s) for s in data.get("service_probes", [])],
+            service_probes=[
+                ServiceConnectivityTelemetry.from_dict(s) for s in data.get("service_probes", [])
+            ],
             path_traces=[PathTelemetry.from_dict(p) for p in data.get("path_traces", [])],
         )
 

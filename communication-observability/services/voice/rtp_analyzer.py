@@ -63,7 +63,9 @@ class RtpAnalyzer:
         rtt = max(0.0, float(rtt_ms)) if rtt_ms is not None else 0.0
 
         # 1. Total one-way mouth-to-ear delay
-        one_way_delay = cls.calculate_mouth_to_ear_delay(rtt, jitter, cls.DEFAULT_PACKETIZATION_DELAY_MS)
+        one_way_delay = cls.calculate_mouth_to_ear_delay(
+            rtt, jitter, cls.DEFAULT_PACKETIZATION_DELAY_MS
+        )
 
         # 2. Delay impairment Id
         # ITU-T G.107 Equation for delay impairment
@@ -191,9 +193,7 @@ class RtpAnalyzer:
         )
 
     @classmethod
-    def parse_ami_rtcp_events(
-        cls, events: list[dict[str, Any]]
-    ) -> MediaQualityMetrics:
+    def parse_ami_rtcp_events(cls, events: list[dict[str, Any]]) -> MediaQualityMetrics:
         """Extract RTCP telemetry from Asterisk AMI event stream.
 
         Recognizes UserEvent (NawariVoiceQuality), RTCPReceived, RTCPSent, and RTPAudioQuality events.
@@ -201,7 +201,8 @@ class RtpAnalyzer:
         """
         # 1. First priority: Check for rich native Asterisk UserEvent emitted by hangup handler
         voice_quality_events = [
-            e for e in events
+            e
+            for e in events
             if e.get("Event") == "UserEvent" and e.get("UserEvent") == "NawariVoiceQuality"
         ]
         if voice_quality_events:
@@ -226,11 +227,15 @@ class RtpAnalyzer:
                     if "=" in part:
                         k, v = part.split("=", 1)
                         if k == "rxcount" and not recv:
-                            try: recv = int(v)
-                            except: pass
+                            try:
+                                recv = int(v)
+                            except ValueError:
+                                pass
                         elif k == "txcount" and not sent:
-                            try: sent = int(v)
-                            except: pass
+                            try:
+                                sent = int(v)
+                            except ValueError:
+                                pass
                         elif k == "rxjitter" and raw_jitter is None:
                             raw_jitter = v
                         elif k == "lp" and raw_loss is None:
@@ -274,18 +279,18 @@ class RtpAnalyzer:
             tx_mes = None
             if raw_tx_mes is not None:
                 try:
-                    v = float(raw_tx_mes)
-                    if v > 0.0:
-                        tx_mes = v
+                    mes_value = float(raw_tx_mes)
+                    if mes_value > 0.0:
+                        tx_mes = mes_value
                 except (ValueError, TypeError):
                     pass
 
             rx_mes = None
             if raw_rx_mes is not None:
                 try:
-                    v = float(raw_rx_mes)
-                    if v > 0.0:
-                        rx_mes = v
+                    mes_value = float(raw_rx_mes)
+                    if mes_value > 0.0:
+                        rx_mes = mes_value
                 except (ValueError, TypeError):
                     pass
 
@@ -347,9 +352,7 @@ class RtpAnalyzer:
                     pass
 
             raw_loss = (
-                ev.get("FractionLost")
-                or ev.get("Report0FractionLost")
-                or ev.get("LossPercent")
+                ev.get("FractionLost") or ev.get("Report0FractionLost") or ev.get("LossPercent")
             )
             if raw_loss is not None:
                 try:

@@ -11,7 +11,6 @@ Validates:
 
 import base64
 import json
-import os
 import subprocess
 import time
 import urllib.request
@@ -43,7 +42,17 @@ def grafana_auth_header():
 def test_01_mock_snmp_container_healthy():
     """Verify that nawari-mock-snmp container is running and responds to SNMP queries."""
     res = subprocess.run(
-        ["docker", "exec", "nawari-mock-snmp", "snmpget", "-v2c", "-c", "public", "127.0.0.1", "SNMPv2-MIB::sysName.0"],
+        [
+            "docker",
+            "exec",
+            "nawari-mock-snmp",
+            "snmpget",
+            "-v2c",
+            "-c",
+            "public",
+            "127.0.0.1",
+            "SNMPv2-MIB::sysName.0",
+        ],
         capture_output=True,
         text=True,
         check=True,
@@ -53,7 +62,9 @@ def test_01_mock_snmp_container_healthy():
 
 def test_02_template_hierarchy_present(zabbix_client):
     """Verify that Nawari Generic SNMP Base and Nawari Network Device by SNMP exist with linkage."""
-    base_tpl = zabbix_client.call("template.get", {"filter": {"host": ["Nawari Generic SNMP Base"]}})
+    base_tpl = zabbix_client.call(
+        "template.get", {"filter": {"host": ["Nawari Generic SNMP Base"]}}
+    )
     assert len(base_tpl) == 1, "Nawari Generic SNMP Base template missing"
 
     net_tpl = zabbix_client.call(
@@ -111,7 +122,9 @@ def test_04_lld_interface_discovery_executed(zabbix_client):
     assert llds[0]["error"] == "", f"Discovery rule reported error: {llds[0]['error']}"
 
     # Verify discovered interface items
-    items = zabbix_client.call("item.get", {"hostids": [hostid], "output": ["itemid", "name", "key_"]})
+    items = zabbix_client.call(
+        "item.get", {"hostids": [hostid], "output": ["itemid", "name", "key_"]}
+    )
     assert len(items) >= 45, f"Expected at least 45 discovered items, found {len(items)}"
 
     # Check key discovered interface names
@@ -128,7 +141,9 @@ def test_05_item_prototypes_created(zabbix_client):
     hosts = zabbix_client.call("host.get", {"filter": {"host": ["mock-core-switch-01"]}})
     hostid = hosts[0]["hostid"]
 
-    items = zabbix_client.call("item.get", {"hostids": [hostid], "output": ["itemid", "name", "key_"]})
+    items = zabbix_client.call(
+        "item.get", {"hostids": [hostid], "output": ["itemid", "name", "key_"]}
+    )
     ge1_keys = [it["key_"] for it in items if "ge-0-0-1" in it["name"] or ".12]" in it["key_"]]
 
     expected_keys_prefix = [
@@ -232,14 +247,21 @@ def test_08_fault_injection_and_problem_lifecycle(zabbix_client):
 
     # 1. Inject link down
     subprocess.run(
-        ["docker", "exec", "nawari-mock-snmp", "/usr/local/bin/inject_fault.sh", "link-down", "ge-0-0-1"],
+        [
+            "docker",
+            "exec",
+            "nawari-mock-snmp",
+            "/usr/local/bin/inject_fault.sh",
+            "link-down",
+            "ge-0-0-1",
+        ],
         check=True,
     )
     time.sleep(5)  # Allow Net-SNMP cache to refresh
 
     # Poll interface status
     zabbix_client.call("task.create", {"type": 6, "request": {"itemid": itemid}})
-    
+
     # Wait for problem to be registered (async task manager dispatch)
     problem_detected = False
     for _ in range(6):
@@ -253,7 +275,14 @@ def test_08_fault_injection_and_problem_lifecycle(zabbix_client):
 
     # 2. Restore link up
     subprocess.run(
-        ["docker", "exec", "nawari-mock-snmp", "/usr/local/bin/inject_fault.sh", "link-up", "ge-0-0-1"],
+        [
+            "docker",
+            "exec",
+            "nawari-mock-snmp",
+            "/usr/local/bin/inject_fault.sh",
+            "link-up",
+            "ge-0-0-1",
+        ],
         check=True,
     )
     time.sleep(5)  # Allow Net-SNMP cache to refresh
@@ -269,7 +298,9 @@ def test_08_fault_injection_and_problem_lifecycle(zabbix_client):
         if len(problems_after) == 0:
             problem_resolved = True
             break
-    assert problem_resolved, f"Expected problem to be resolved within 12s, but found {problems_after}"
+    assert problem_resolved, (
+        f"Expected problem to be resolved within 12s, but found {problems_after}"
+    )
 
 
 def test_09_grafana_dashboards_provisioned(grafana_auth_header):
@@ -283,4 +314,6 @@ def test_09_grafana_dashboards_provisioned(grafana_auth_header):
         dashboards = json.loads(response.read().decode("utf-8"))
         uids = [d.get("uid") for d in dashboards]
         assert "nawari-net-overview" in uids, "nawari-net-overview dashboard not found in Grafana"
-        assert "nawari-interface-health" in uids, "nawari-interface-health dashboard not found in Grafana"
+        assert "nawari-interface-health" in uids, (
+            "nawari-interface-health dashboard not found in Grafana"
+        )

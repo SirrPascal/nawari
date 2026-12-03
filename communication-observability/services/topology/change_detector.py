@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from collections import defaultdict
 from datetime import datetime, timezone
-from typing import Any
 
 from services.topology.models import (
     ChangeType,
@@ -80,18 +79,20 @@ class TopologyChangeDetector:
                     change_type=c_type,
                     target_entity_type=TargetEntityType.INTERFACE,
                     target_entity_id=if_id,
-                    before_state={"oper_status": prev_if.oper_status, "speed_bps": prev_if.speed_bps},
-                    after_state={"oper_status": curr_if.oper_status, "speed_bps": curr_if.speed_bps},
+                    before_state={
+                        "oper_status": prev_if.oper_status,
+                        "speed_bps": prev_if.speed_bps,
+                    },
+                    after_state={
+                        "oper_status": curr_if.oper_status,
+                        "speed_bps": curr_if.speed_bps,
+                    },
                     detected_by="IF_MIB_POLLER",
                 )
                 detected_changes.append(change)
 
             # Link speed degradation
-            if (
-                prev_if.speed_bps
-                and curr_if.speed_bps
-                and curr_if.speed_bps < prev_if.speed_bps
-            ):
+            if prev_if.speed_bps and curr_if.speed_bps and curr_if.speed_bps < prev_if.speed_bps:
                 change = TopologyChange(
                     change_type=ChangeType.SPEED_CHANGED,
                     target_entity_type=TargetEntityType.INTERFACE,
@@ -199,4 +200,3 @@ class TopologyChangeDetector:
                     matches.append(ch)
 
         return matches
-

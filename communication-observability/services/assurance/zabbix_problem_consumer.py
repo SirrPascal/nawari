@@ -13,7 +13,7 @@ from dataclasses import dataclass, field
 from enum import Enum
 from typing import Any, Dict, List, Optional, Set
 
-from services.assurance.models import RootCauseDomain, ServiceHealthState
+from services.assurance.models import RootCauseDomain
 from services.multisite.incident_pipeline import IncidentStatus
 
 logger = logging.getLogger("nawari.zabbix_consumer")
@@ -94,7 +94,9 @@ class ZabbixProblemConsumer:
 
         # State stores
         self.ingested_problems: Dict[str, IngestedZabbixProblem] = {}  # eventid -> Problem
-        self.active_composite_incidents: Dict[str, CompositeServiceIncident] = {}  # service_id -> Incident
+        self.active_composite_incidents: Dict[
+            str, CompositeServiceIncident
+        ] = {}  # service_id -> Incident
         self.resolved_composite_incidents: Dict[str, CompositeServiceIncident] = {}
         self.processed_event_ids: Set[str] = set()
 
@@ -117,7 +119,16 @@ class ZabbixProblemConsumer:
             return []
 
         params: Dict[str, Any] = {
-            "output": ["eventid", "objectid", "name", "severity", "clock", "r_eventid", "r_clock", "acknowledged"],
+            "output": [
+                "eventid",
+                "objectid",
+                "name",
+                "severity",
+                "clock",
+                "r_eventid",
+                "r_clock",
+                "acknowledged",
+            ],
             "selectTags": "extend",
             "selectAcknowledges": "extend",
             "recent": True,
@@ -137,7 +148,9 @@ class ZabbixProblemConsumer:
             problems: List[IngestedZabbixProblem] = []
             if isinstance(res, list):
                 for item in res:
-                    tags = {t.get("tag"): t.get("value") for t in item.get("tags", []) if "tag" in t}
+                    tags = {
+                        t.get("tag"): t.get("value") for t in item.get("tags", []) if "tag" in t
+                    }
                     prob = IngestedZabbixProblem(
                         event_id=str(item.get("eventid")),
                         object_id=str(item.get("objectid")),
@@ -204,15 +217,24 @@ class ZabbixProblemConsumer:
         impact_tag = problem.tags.get("notification_class", "")
         is_single_sbce = self._is_single_sbce_problem(problem)
         active_sbce_hosts = {
-            p.host_name for p in self.ingested_problems.values()
+            p.host_name
+            for p in self.ingested_problems.values()
             if not p.is_recovered and self._is_single_sbce_problem(p)
         }
-        if is_single_sbce and len(active_sbce_hosts) <= 1 and effective_severity == ZabbixSeverity.DISASTER:
+        if (
+            is_single_sbce
+            and len(active_sbce_hosts) <= 1
+            and effective_severity == ZabbixSeverity.DISASTER
+        ):
             effective_severity = ZabbixSeverity.HIGH  # Downgrade to P2 loss_of_redundancy
             impact_tag = "loss_of_redundancy"
 
         if incident is None:
-            title_prefix = f"{service_name} Redundancy Loss" if impact_tag == "loss_of_redundancy" else f"{service_name} Service Degradation"
+            title_prefix = (
+                f"{service_name} Redundancy Loss"
+                if impact_tag == "loss_of_redundancy"
+                else f"{service_name} Service Degradation"
+            )
             # Create new composite incident
             incident = CompositeServiceIncident(
                 incident_id=f"INC-{service_id}-{int(now)}",
@@ -275,7 +297,10 @@ class ZabbixProblemConsumer:
             if any(p.event_id == recovered_problem.event_id for p in incident.underlying_problems):
                 # Check if all problems in this incident are recovered
                 all_clear = all(
-                    (self.ingested_problems.get(p.event_id) and self.ingested_problems[p.event_id].is_recovered)
+                    (
+                        self.ingested_problems.get(p.event_id)
+                        and self.ingested_problems[p.event_id].is_recovered
+                    )
                     for p in incident.underlying_problems
                 )
 
@@ -286,18 +311,45 @@ class ZabbixProblemConsumer:
                     self.resolved_composite_incidents[incident.incident_id] = incident
                     del self.active_composite_incidents[service_id]
 
-                    if self.emit_composite_notifications and self.notification_handler and incident.notification_dispatched:
-                        self._dispatch_composite_notification(incident, "COMPOSITE_SERVICE_RECOVERED")
+                    if (
+                        self.emit_composite_notifications
+                        and self.notification_handler
+                        and incident.notification_dispatched
+                    ):
+                        self._dispatch_composite_notification(
+                            incident, "COMPOSITE_SERVICE_RECOVERED"
+                        )
 
     def _map_service(self, problem: IngestedZabbixProblem) -> tuple[str, str]:
         """Maps Zabbix problem tags/name to canonical Aviation Business Service."""
         comp = problem.tags.get("component", "").lower()
-        scope = problem.tags.get("scope", "").lower()
+        problem.tags.get("scope", "").lower()
         name = problem.name.lower()
 
-        if any(k in comp or k in name or k in problem.host_name.lower() for k in ["sbce", "avsbc", "sipavsbce", "session manager", "avsm", "sip", "trunk", "cm", "avcm", "g450", "voice", "contact-centre", "recording", "cms", "wfo"]):
+        if any(
+            k in comp or k in name or k in problem.host_name.lower()
+            for k in [
+                "sbce",
+                "avsbc",
+                "sipavsbce",
+                "session manager",
+                "avsm",
+                "sip",
+                "trunk",
+                "cm",
+                "avcm",
+                "g450",
+                "voice",
+                "contact-centre",
+                "recording",
+                "cms",
+                "wfo",
+            ]
+        ):
             return "SRV-VOICE-CORP", "Kenya Airways Voice Contact Centre & Telephony"
-        elif any(k in comp or k in name for k in ["wan", "router", "switch", "gateway", "outstation"]):
+        elif any(
+            k in comp or k in name for k in ["wan", "router", "switch", "gateway", "outstation"]
+        ):
             return "SRV-WAN-OUTSTATIONS", "Outstation Ground Operations Connectivity"
         elif "dcs" in name or "checkin" in name:
             return "SRV-DCS-CHECKIN", "Departure Control & Passenger Check-in"
@@ -308,16 +360,20 @@ class ZabbixProblemConsumer:
         if "sip" in comp or "voice" in comp or "call" in comp:
             return RootCauseDomain.VOICE_SIGNALING
         if "network" in comp or "interface" in comp or "infrastructure" in comp:
-            return RootCauseDomain.NETWORK_INFRASTRUCTURE
+            return RootCauseDomain.NETWORK_LINK
         if "management" in comp or "contact-centre" in comp:
             return RootCauseDomain.APPLICATION_SERVICE
         return RootCauseDomain.UNKNOWN
 
-    def _dispatch_composite_notification(self, incident: CompositeServiceIncident, event_type: str) -> None:
+    def _dispatch_composite_notification(
+        self, incident: CompositeServiceIncident, event_type: str
+    ) -> None:
         """Dispatches high-level business service notification via registered handler."""
         if not self.notification_handler:
             return
         try:
             self.notification_handler(incident, event_type)
         except Exception as e:
-            logger.error(f"Error dispatching composite notification for {incident.incident_id}: {e}")
+            logger.error(
+                f"Error dispatching composite notification for {incident.incident_id}: {e}"
+            )

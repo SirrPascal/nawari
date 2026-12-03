@@ -1,6 +1,5 @@
 """Unit tests for Cryptographically Chained Immutable Audit Trail (Workstream 12G)."""
 
-import pytest
 from services.actions.audit_chain import OperationalAuditLedger
 
 
@@ -72,4 +71,3 @@ def test_modified_audit_record_fails_cryptographic_verification():
     is_valid, msg = ledger.verify_integrity()
     assert is_valid is False
     assert "BLOCK_HASH_TAMPERED at block 1" in msg
-

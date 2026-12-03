@@ -10,7 +10,7 @@ import hashlib
 import json
 import time
 from dataclasses import dataclass
-from typing import Any, Optional
+from typing import Any
 
 
 @dataclass
@@ -93,7 +93,14 @@ class OperationalAuditLedger:
     ) -> AuditBlock:
         p_hash = self._compute_payload_hash(payload)
         b_hash = self._compute_block_hash(
-            block_index, timestamp, action_id, incident_id, operator_id, event_type, p_hash, previous_hash
+            block_index,
+            timestamp,
+            action_id,
+            incident_id,
+            operator_id,
+            event_type,
+            p_hash,
+            previous_hash,
         )
         return AuditBlock(
             block_index=block_index,
@@ -139,7 +146,10 @@ class OperationalAuditLedger:
 
             # 1. Previous hash linkage check
             if curr.previous_hash != prev.block_hash:
-                return False, f"CHAIN_LINKAGE_VIOLATION at block {curr.block_index}: previous_hash does not match parent block_hash"
+                return (
+                    False,
+                    f"CHAIN_LINKAGE_VIOLATION at block {curr.block_index}: previous_hash does not match parent block_hash",
+                )
 
             # 2. Block hash computation verification
             recomputed = self._compute_block_hash(
@@ -153,7 +163,9 @@ class OperationalAuditLedger:
                 curr.previous_hash,
             )
             if curr.block_hash != recomputed:
-                return False, f"BLOCK_HASH_TAMPERED at block {curr.block_index}: block_hash does not match recomputed SHA-256"
+                return (
+                    False,
+                    f"BLOCK_HASH_TAMPERED at block {curr.block_index}: block_hash does not match recomputed SHA-256",
+                )
 
         return True, "CHAIN_INTEGRITY_VERIFIED"
-

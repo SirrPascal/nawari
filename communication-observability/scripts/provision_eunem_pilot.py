@@ -15,11 +15,12 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-import yaml
 from services.api.client.zabbix_client import ZabbixClient
 from services.api.config import ZabbixSettings
 
-TEMPLATE_FILE = PROJECT_ROOT / "provisioning/zabbix/templates/template_nawari_end_user_network_experience.yaml"
+TEMPLATE_FILE = (
+    PROJECT_ROOT / "provisioning/zabbix/templates/template_nawari_end_user_network_experience.yaml"
+)
 
 HOST_GROUPS = [
     "Nawari / Endpoints / Pilot",
@@ -88,18 +89,24 @@ def import_template(client: ZabbixClient) -> str:
         "valueMaps": {"createMissing": True, "updateExisting": True},
     }
 
-    client.call("configuration.import", {
-        "format": "yaml",
-        "source": raw_yaml,
-        "rules": rules,
-    })
+    client.call(
+        "configuration.import",
+        {
+            "format": "yaml",
+            "source": raw_yaml,
+            "rules": rules,
+        },
+    )
     print("[TEMPLATE] Imported Template_Nawari_End_User_Network_Experience successfully.")
 
     # Retrieve template ID
-    tmpls = client.call("template.get", {
-        "filter": {"host": ["Template_Nawari_End_User_Network_Experience"]},
-        "output": ["templateid", "host", "name"],
-    })
+    tmpls = client.call(
+        "template.get",
+        {
+            "filter": {"host": ["Template_Nawari_End_User_Network_Experience"]},
+            "output": ["templateid", "host", "name"],
+        },
+    )
     if not tmpls:
         raise RuntimeError("Failed to find imported template in Zabbix")
     tmpl_id = tmpls[0]["templateid"]
@@ -109,44 +116,53 @@ def import_template(client: ZabbixClient) -> str:
 
 def provision_pilot_hosts(client: ZabbixClient, template_id: str, group_id: str) -> None:
     """Provision the 2 pilot laptop hosts."""
-    existing_hosts = client.call("host.get", {
-        "filter": {"host": [h["host"] for h in PILOT_HOSTS]},
-        "output": ["hostid", "host"],
-    })
+    existing_hosts = client.call(
+        "host.get",
+        {
+            "filter": {"host": [h["host"] for h in PILOT_HOSTS]},
+            "output": ["hostid", "host"],
+        },
+    )
     existing_map = {h["host"]: h["hostid"] for h in existing_hosts}
 
     for h_spec in PILOT_HOSTS:
         host_key = h_spec["host"]
         if host_key in existing_map:
             host_id = existing_map[host_key]
-            client.call("host.update", {
-                "hostid": host_id,
-                "name": h_spec["name"],
-                "templates": [{"templateid": template_id}],
-                "groups": [{"groupid": group_id}],
-                "tags": h_spec["tags"],
-                "status": 0,
-            })
+            client.call(
+                "host.update",
+                {
+                    "hostid": host_id,
+                    "name": h_spec["name"],
+                    "templates": [{"templateid": template_id}],
+                    "groups": [{"groupid": group_id}],
+                    "tags": h_spec["tags"],
+                    "status": 0,
+                },
+            )
             print(f"[HOST] Updated pilot host: {h_spec['name']} (ID: {host_id})")
         else:
-            res = client.call("host.create", {
-                "host": host_key,
-                "name": h_spec["name"],
-                "interfaces": [
-                    {
-                        "type": 1,  # Agent interface
-                        "main": 1,
-                        "useip": 1,
-                        "ip": h_spec["ip"],
-                        "dns": h_spec["dns"],
-                        "port": "10050",
-                    }
-                ],
-                "groups": [{"groupid": group_id}],
-                "templates": [{"templateid": template_id}],
-                "tags": h_spec["tags"],
-                "status": 0,  # Monitored
-            })
+            res = client.call(
+                "host.create",
+                {
+                    "host": host_key,
+                    "name": h_spec["name"],
+                    "interfaces": [
+                        {
+                            "type": 1,  # Agent interface
+                            "main": 1,
+                            "useip": 1,
+                            "ip": h_spec["ip"],
+                            "dns": h_spec["dns"],
+                            "port": "10050",
+                        }
+                    ],
+                    "groups": [{"groupid": group_id}],
+                    "templates": [{"templateid": template_id}],
+                    "tags": h_spec["tags"],
+                    "status": 0,  # Monitored
+                },
+            )
             print(f"[HOST] Created pilot host: {h_spec['name']} (ID: {res['hostids'][0]})")
 
 
@@ -170,11 +186,14 @@ def main() -> None:
     provision_pilot_hosts(client, template_id, pilot_group_id)
 
     # Verify items and triggers linked to pilot hosts
-    hosts = client.call("host.get", {
-        "filter": {"host": [h["host"] for h in PILOT_HOSTS]},
-        "selectItems": ["itemid", "name", "key_", "type"],
-        "selectTriggers": ["triggerid", "description", "priority"],
-    })
+    hosts = client.call(
+        "host.get",
+        {
+            "filter": {"host": [h["host"] for h in PILOT_HOSTS]},
+            "selectItems": ["itemid", "name", "key_", "type"],
+            "selectTriggers": ["triggerid", "description", "priority"],
+        },
+    )
 
     print("\n--- PROVISIONING VERIFICATION AUDIT ---")
     for h in hosts:
@@ -189,4 +208,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-

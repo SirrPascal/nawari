@@ -9,9 +9,6 @@ Verifies:
 4. Live Zabbix API Provisioning (Template, Active Checks items, Dual-expression triggers, Pilot hosts).
 """
 
-import time
-import pytest
-
 from services.api.client.zabbix_client import ZabbixClient
 from services.api.config import ZabbixSettings
 from services.endpoint.experience.correlation_engine import EndUserExperienceService
@@ -212,7 +209,7 @@ def test_07_lifecycle_classifier_corporate_gateway_failure():
 def test_08_correlation_engine_dns_infrastructure_issue():
     """Verify multiple endpoints on healthy gateways failing DNS generates DNS_INFRASTRUCTURE_ISSUE."""
     service = EndUserExperienceService()
-    
+
     def make_dns_failing_snap(ep_id: str, bssid: str) -> EndpointTelemetrySnapshot:
         net = NetworkDiagnostics(
             adapter_name="Wi-Fi",
@@ -295,11 +292,14 @@ def test_10_live_zabbix_template_and_pilot_provisioning():
     client.connect()
 
     # 1. Verify template exists
-    tmpls = client.call("template.get", {
-        "filter": {"host": ["Template_Nawari_End_User_Network_Experience"]},
-        "selectItems": ["itemid", "name", "key_", "type"],
-        "selectTriggers": ["triggerid", "description", "priority"],
-    })
+    tmpls = client.call(
+        "template.get",
+        {
+            "filter": {"host": ["Template_Nawari_End_User_Network_Experience"]},
+            "selectItems": ["itemid", "name", "key_", "type"],
+            "selectTriggers": ["triggerid", "description", "priority"],
+        },
+    )
     assert len(tmpls) == 1, "Template_Nawari_End_User_Network_Experience must exist in Zabbix"
     tmpl = tmpls[0]
     items = tmpl.get("items", [])
@@ -314,29 +314,37 @@ def test_10_live_zabbix_template_and_pilot_provisioning():
 
     # 3. Dynamic test of pilot host creation, linkage, and cleanup
     test_host_name = "KQ-LT-PILOT-TEST-01"
-    created = client.call("host.create", {
-        "host": test_host_name,
-        "name": "KQ-LT-PILOT-TEST-01 (Test Laptop)",
-        "interfaces": [{
-            "type": 1,
-            "main": 1,
-            "useip": 1,
-            "ip": "127.0.0.1",
-            "dns": "test.local",
-            "port": "10050",
-        }],
-        "groups": [{"groupid": pilot_group_id}],
-        "templates": [{"templateid": tmpl["templateid"]}],
-        "status": 0,
-    })
+    created = client.call(
+        "host.create",
+        {
+            "host": test_host_name,
+            "name": "KQ-LT-PILOT-TEST-01 (Test Laptop)",
+            "interfaces": [
+                {
+                    "type": 1,
+                    "main": 1,
+                    "useip": 1,
+                    "ip": "127.0.0.1",
+                    "dns": "test.local",
+                    "port": "10050",
+                }
+            ],
+            "groups": [{"groupid": pilot_group_id}],
+            "templates": [{"templateid": tmpl["templateid"]}],
+            "status": 0,
+        },
+    )
     test_host_id = created["hostids"][0]
     try:
         # Verify host inherited items and triggers from EU-NEM template
-        h = client.call("host.get", {
-            "hostids": [test_host_id],
-            "selectItems": ["itemid", "name", "key_"],
-            "selectTriggers": ["triggerid", "description"],
-        })
+        h = client.call(
+            "host.get",
+            {
+                "hostids": [test_host_id],
+                "selectItems": ["itemid", "name", "key_"],
+                "selectTriggers": ["triggerid", "description"],
+            },
+        )
         assert len(h[0].get("items", [])) >= 10
         assert len(h[0].get("triggers", [])) >= 7
     finally:
