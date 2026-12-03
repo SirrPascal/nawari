@@ -10,7 +10,7 @@ failure for a change in physical location.
 from __future__ import annotations
 
 import ipaddress
-from typing import List, Tuple
+from typing import List, Optional, Tuple
 
 from services.endpoint.experience.models import (
     CorporatePresenceState,
@@ -52,10 +52,10 @@ class CorporatePresenceDetector:
 
     def __init__(
         self,
-        corporate_dns_servers: List[str] = None,
-        corporate_domains: List[str] = None,
-        corporate_subnets: List[ipaddress.IPv4Network] = None,
-        corporate_ssids: List[str] = None,
+        corporate_dns_servers: Optional[List[str]] = None,
+        corporate_domains: Optional[List[str]] = None,
+        corporate_subnets: Optional[List[ipaddress.IPv4Network]] = None,
+        corporate_ssids: Optional[List[str]] = None,
     ):
         self.corporate_dns_servers = corporate_dns_servers or DEFAULT_CORPORATE_DNS_SERVERS
         self.corporate_domains = corporate_domains or DEFAULT_CORPORATE_DOMAINS

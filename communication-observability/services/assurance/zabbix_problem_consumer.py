@@ -360,7 +360,7 @@ class ZabbixProblemConsumer:
         if "sip" in comp or "voice" in comp or "call" in comp:
             return RootCauseDomain.VOICE_SIGNALING
         if "network" in comp or "interface" in comp or "infrastructure" in comp:
-            return RootCauseDomain.NETWORK_INFRASTRUCTURE
+            return RootCauseDomain.NETWORK_LINK
         if "management" in comp or "contact-centre" in comp:
             return RootCauseDomain.APPLICATION_SERVICE
         return RootCauseDomain.UNKNOWN

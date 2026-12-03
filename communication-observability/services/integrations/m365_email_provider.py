@@ -85,8 +85,9 @@ class M365Config:
         ).upper()
         return cls(
             smtp_host=os.getenv("NAWARI_SMTP_RELAY_HOST")
-            or os.getenv("SMTP_HOST", "smtp.office365.com"),
-            smtp_port=int(os.getenv("NAWARI_SMTP_RELAY_PORT") or os.getenv("SMTP_PORT", "587")),
+            or os.getenv("SMTP_HOST")
+            or "smtp.office365.com",
+            smtp_port=int(os.getenv("NAWARI_SMTP_RELAY_PORT") or os.getenv("SMTP_PORT") or "587"),
             smtp_secure=os.getenv("SMTP_SECURE", "false").lower() == "true",
             smtp_user=os.getenv("SMTP_USER", ""),
             smtp_pass=os.getenv("SMTP_PASS", ""),
@@ -318,10 +319,11 @@ class M365EmailProvider:
             event_type, alert_dict, dashboard_url
         )
 
+        sender_address = (
+            self.config.smtp_from or self.config.smtp_user or "network.alerts@kenya-airways.com"
+        )
         msg_record = {
-            "from": self.config.smtp_from
-            or self.config.smtp_user
-            or "network.alerts@kenya-airways.com",
+            "from": sender_address,
             "to": recipients,
             "subject": subject,
             "plain_text": plain_text,
@@ -351,7 +353,7 @@ class M365EmailProvider:
 
         mime_msg = MIMEMultipart("alternative")
         mime_msg["Subject"] = subject
-        mime_msg["From"] = msg_record["from"]
+        mime_msg["From"] = sender_address
         mime_msg["To"] = ", ".join(recipients)
         mime_msg.attach(MIMEText(plain_text, "plain"))
         mime_msg.attach(MIMEText(html_body, "html"))
@@ -373,7 +375,7 @@ class M365EmailProvider:
                         )
                         server.docmd("AUTH", f"XOAUTH2 {auth_str}")
 
-                    server.sendmail(msg_record["from"], recipients, mime_msg.as_string())
+                    server.sendmail(sender_address, recipients, mime_msg.as_string())
                     self._sent_messages.append(msg_record)
                     self.status = ProviderStatus.HEALTHY
                     logger.info("Email notification delivered successfully to %s", recipients)

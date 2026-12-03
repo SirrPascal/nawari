@@ -54,7 +54,7 @@ class HopAnalyzer:
             )
 
         # 1. Pre-calculate basic statistics for each hop
-        stats_list = []
+        stats_list: list[dict[str, Any]] = []
         for raw in raw_hops:
             sent = raw.get("probes_sent", 3)
             rec = raw.get("probes_received", 0)

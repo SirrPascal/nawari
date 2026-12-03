@@ -200,6 +200,7 @@ class HttpProbe:
 
         # 4. HTTP Request & TTFB Measurement
         try:
+            conn: http.client.HTTPConnection
             if is_https:
                 conn = http.client.HTTPSConnection(host, port=port, timeout=timeout)
                 conn.sock = active_sock

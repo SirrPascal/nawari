@@ -140,20 +140,22 @@ class EndpointAgentRunner:
 
         elif target.protocol == ServiceProtocol.TLS:
             # TLS handshake measurement
-            res = await self.tls_probe.probe(destination, port or 5061, timeout_seconds=timeout)
+            tls_result = await self.tls_probe.probe(
+                destination, port or 5061, timeout_seconds=timeout
+            )
             return ServiceConnectivityTelemetry(
                 target_id=target.target_id,
                 target_name=target.target_name,
                 destination_ip=destination,
                 destination_port=port or 5061,
                 protocol=ServiceProtocol.TLS,
-                is_reachable=res.is_valid,
-                tls_handshake_time_ms=res.handshake_time_ms,
-                tls_version=res.tls_version,
-                tls_cipher=res.cipher_suite,
-                tls_cert_valid=res.is_valid,
-                tls_cert_days_remaining=res.cert_days_remaining,
-                error_message=res.error_message,
+                is_reachable=tls_result.is_valid,
+                tls_handshake_time_ms=tls_result.handshake_time_ms,
+                tls_version=tls_result.tls_version,
+                tls_cipher=tls_result.cipher_suite,
+                tls_cert_valid=tls_result.is_valid,
+                tls_cert_days_remaining=tls_result.cert_days_remaining,
+                error_message=tls_result.error_message,
             )
 
         elif target.protocol in (ServiceProtocol.HTTP, ServiceProtocol.HTTPS):
@@ -161,22 +163,22 @@ class EndpointAgentRunner:
             scheme = "https" if target.protocol == ServiceProtocol.HTTPS else "http"
             default_port = 443 if scheme == "https" else 80
             url = f"{scheme}://{destination}:{port or default_port}/"
-            res = await self.http_probe.probe(url, timeout_seconds=timeout)
+            http_result = await self.http_probe.probe(url, timeout_seconds=timeout)
             return ServiceConnectivityTelemetry(
                 target_id=target.target_id,
                 target_name=target.target_name,
                 destination_ip=destination,
                 destination_port=port or default_port,
                 protocol=target.protocol,
-                is_reachable=res.is_success,
-                dns_lookup_time_ms=res.dns_time_ms,
-                tcp_connect_time_ms=res.tcp_time_ms,
-                tls_handshake_time_ms=res.tls_time_ms,
-                http_status_code=res.status_code,
-                http_ttfb_ms=res.ttfb_ms,
-                http_total_time_ms=res.total_time_ms,
-                http_response_size_bytes=res.response_size_bytes,
-                error_message=res.error_message,
+                is_reachable=http_result.is_success,
+                dns_lookup_time_ms=http_result.dns_time_ms,
+                tcp_connect_time_ms=http_result.tcp_time_ms,
+                tls_handshake_time_ms=http_result.tls_time_ms,
+                http_status_code=http_result.status_code,
+                http_ttfb_ms=http_result.ttfb_ms,
+                http_total_time_ms=http_result.total_time_ms,
+                http_response_size_bytes=http_result.response_size_bytes,
+                error_message=http_result.error_message,
             )
 
         else:

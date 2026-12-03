@@ -50,7 +50,7 @@ jobs:
 
       - name: "Run type checker (mypy)"
         run: |
-          mypy services/
+          mypy --explicit-package-bases services/
 
       - name: "Validate shell scripts syntax"
         run: |
@@ -61,17 +61,27 @@ jobs:
 
       - name: "Validate Docker Compose configurations"
         run: |
+          set -euo pipefail
+          dummy_secret="$(mktemp)"
+          trap 'rm -f "$dummy_secret"' EXIT
+          printf 'ci-dummy-only\n' > "$dummy_secret"
+          export POSTGRES_PASSWORD=ci_test_password
+          export GRAFANA_ADMIN_PASSWORD=ci_test_password
+          export ZBX_API_PASSWORD=ci_test_password
+          export HOMER_DB_PASSWORD=ci_test_password
+          export AVAYA_SBCE_SNMP_AUTH_SECRET_FILE="$dummy_secret"
+          export AVAYA_SBCE_SNMP_PRIV_SECRET_FILE="$dummy_secret"
+          export AVAYA_SMGR_SNMP_AUTH_SECRET_FILE="$dummy_secret"
+          export AVAYA_SMGR_SNMP_PRIV_SECRET_FILE="$dummy_secret"
+
           echo "Validating docker/compose.yaml..."
-          POSTGRES_PASSWORD=ci_test_password GRAFANA_ADMIN_PASSWORD=ci_test_password ZBX_API_PASSWORD=ci_test_password \
-            docker compose -f docker/compose.yaml config >/dev/null
+          docker compose -f docker/compose.yaml config >/dev/null
 
           echo "Validating docker/compose.prod.yaml..."
-          POSTGRES_PASSWORD=ci_test_password GRAFANA_ADMIN_PASSWORD=ci_test_password ZBX_API_PASSWORD=ci_test_password \
-            docker compose -f docker/compose.yaml -f docker/compose.prod.yaml config >/dev/null
+          docker compose -f docker/compose.yaml -f docker/compose.prod.yaml config >/dev/null
 
           echo "Validating docker/compose.app.yaml overlay..."
-          POSTGRES_PASSWORD=ci_test_password GRAFANA_ADMIN_PASSWORD=ci_test_password ZBX_API_PASSWORD=ci_test_password \
-            docker compose -f docker/compose.yaml -f docker/compose.prod.yaml -f docker/compose.app.yaml config >/dev/null
+          docker compose -f docker/compose.yaml -f docker/compose.prod.yaml -f docker/compose.app.yaml config >/dev/null
 
           echo "Validating deploy/docker-compose.hub-full.yml..."
           docker compose -f deploy/docker-compose.hub-full.yml config >/dev/null

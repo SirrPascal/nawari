@@ -1,0 +1,237 @@
+{
+  "schema_version": 1,
+  "policy": "planning-only; no activation",
+  "components": [
+    {
+      "id": "core-api-workers",
+      "source_paths": [
+        "communication-observability/services/",
+        "communication-observability/Dockerfile",
+        "communication-observability/docker/compose.app.yaml"
+      ],
+      "depends_on": [],
+      "build": "Python unit and integration tests; build pinned OCI image",
+      "runtime_services": [
+        "nawari-core"
+      ],
+      "configuration": "compose app configuration; existing server secret mounts",
+      "health_check": "API health and worker logs; ingestion lag",
+      "deployment": "Deploy digest only after backup and approval",
+      "rollback": "Restore previous image digest; verify ingestion",
+      "status": "implemented, activation gated"
+    },
+    {
+      "id": "network-platform",
+      "source_paths": [
+        "network observability/platform/nawari/",
+        "network observability/server/core/compose.yaml"
+      ],
+      "depends_on": [
+        "database-migrations"
+      ],
+      "build": "Python platform regressions and isolated core image build",
+      "runtime_services": [
+        "api",
+        "worker"
+      ],
+      "configuration": "network platform environment and database URL secret",
+      "health_check": "API health, endpoint identity and event freshness",
+      "deployment": "Deploy verified platform digest after migration compatibility review",
+      "rollback": "Restore previous image digest; forward-repair schema if needed",
+      "status": "implemented, server acceptance pending"
+    },
+    {
+      "id": "application-observability",
+      "source_paths": [
+        "network observability/platform/nawari/assurance.py",
+        "communication-observability/services/assurance/"
+      ],
+      "depends_on": [
+        "core-api-workers"
+      ],
+      "build": "Python assurance tests",
+      "runtime_services": [
+        "nawari-core"
+      ],
+      "configuration": "application source connectors and protected tokens",
+      "health_check": "application evidence freshness and missing-data states",
+      "deployment": "Release API/worker image only after connector audit",
+      "rollback": "Restore prior digest and connector config backup",
+      "status": "implemented, activation gated"
+    },
+    {
+      "id": "investigation-portal",
+      "source_paths": [
+        "network observability/platform/web/"
+      ],
+      "depends_on": [
+        "network-platform"
+      ],
+      "build": "npm ci; npm run build",
+      "runtime_services": [
+        "portal"
+      ],
+      "configuration": "portal API base URL and authentication",
+      "health_check": "served route, API requests and browser rendering",
+      "deployment": "Publish immutable frontend assets after API compatibility check",
+      "rollback": "Restore previous asset release",
+      "status": "implemented, production route unverified"
+    },
+    {
+      "id": "go-collectors",
+      "source_paths": [
+        "network observability/collectors/nawari/"
+      ],
+      "depends_on": [
+        "network-platform"
+      ],
+      "build": "go test and cross-platform builds",
+      "runtime_services": [
+        "netdata-collector"
+      ],
+      "configuration": "collector credential file or OS keychain",
+      "health_check": "collector source identity, timestamps and delivery acknowledgements",
+      "deployment": "Publish platform-specific signed/hashed binary with endpoint rollout",
+      "rollback": "Restore previous collector binary and config",
+      "status": "implemented, endpoint rollout gated"
+    },
+    {
+      "id": "zabbix-integration",
+      "source_paths": [
+        "communication-observability/provisioning/zabbix/",
+        "communication-observability/docker/compose.zabbix8-upgrade.yaml",
+        "communication-observability/docker/compose.zabbix8-mobile.yaml",
+        "communication-observability/docker/compose.m365-alerts.yaml",
+        "network observability/monitoring/zabbix/"
+      ],
+      "depends_on": [],
+      "build": "Validate YAML/XML, template and alert tests",
+      "runtime_services": [
+        "zabbix-server",
+        "zabbix-web"
+      ],
+      "configuration": "Zabbix API authorization; server protected secrets",
+      "health_check": "host/item support, event IDs and queue health",
+      "deployment": "Import only approved templates/actions with export backup",
+      "rollback": "Reimport prior template/action export; verify items",
+      "status": "implemented, notification hold"
+    },
+    {
+      "id": "grafana-provisioning",
+      "source_paths": [
+        "communication-observability/docker/grafana/",
+        "network observability/dashboards/"
+      ],
+      "depends_on": [
+        "zabbix-integration"
+      ],
+      "build": "Regenerate and validate dashboard JSON and UIDs",
+      "runtime_services": [
+        "grafana"
+      ],
+      "configuration": "datasource UIDs and provisioning owner",
+      "health_check": "browser panels, query freshness and Grafana health",
+      "deployment": "Deploy affected provisioned dashboards with checksum backup",
+      "rollback": "Restore prior dashboard JSON and provisioning files",
+      "status": "implemented, browser acceptance pending"
+    },
+    {
+      "id": "loki-alloy",
+      "source_paths": [
+        "network observability/server/platform/config.alloy",
+        "network observability/server/platform/loki.yaml",
+        "network observability/server/local-lab/config.alloy",
+        "network observability/server/local-lab/loki.yaml"
+      ],
+      "depends_on": [],
+      "build": "Validate Alloy and Loki configuration",
+      "runtime_services": [
+        "alloy",
+        "loki"
+      ],
+      "configuration": "pipeline endpoints, labels and credentials",
+      "health_check": "query recent logs and ingestion lag",
+      "deployment": "Apply one pipeline config after snapshot and canary",
+      "rollback": "Restore prior pipeline config and replay buffered logs",
+      "status": "implemented, production acceptance pending"
+    },
+    {
+      "id": "voice-homer",
+      "source_paths": [
+        "communication-observability/services/voice/",
+        "network observability/platform/nawari/homer_client.py",
+        "network observability/platform/nawari/avaya_assurance.py"
+      ],
+      "depends_on": [
+        "zabbix-integration",
+        "loki-alloy"
+      ],
+      "build": "Voice unit tests and Compose validation",
+      "runtime_services": [
+        "asterisk",
+        "heplify",
+        "homer"
+      ],
+      "configuration": "SIP capture permissions and protected endpoints",
+      "health_check": "SIP event identity, trace freshness and RTCP evidence",
+      "deployment": "Release voice components only with capture continuity check",
+      "rollback": "Restore prior image/config and verify capture continuity",
+      "status": "implemented, live validation gated"
+    },
+    {
+      "id": "database-migrations",
+      "source_paths": [
+        "network observability/platform/nawari/migrations/",
+        "network observability/server/core/bootstrap_database.py"
+      ],
+      "depends_on": [],
+      "build": "Fresh and upgrade migrations with isolated restore",
+      "runtime_services": [
+        "postgres"
+      ],
+      "configuration": "database roles, secret files and backup target",
+      "health_check": "schema revision and read-only query",
+      "deployment": "Backup and test restore before forward migration",
+      "rollback": "Forward-repair or restore database backup under approved outage",
+      "status": "implemented, production schema gate"
+    },
+    {
+      "id": "reverse-proxy",
+      "source_paths": [
+        "network observability/server/core/nginx.conf",
+        "network observability/server/platform/tls/"
+      ],
+      "depends_on": [
+        "core-api-workers",
+        "investigation-portal"
+      ],
+      "build": "nginx -t or equivalent syntax check",
+      "runtime_services": [
+        "proxy"
+      ],
+      "configuration": "TLS certs, DNS and allowlists",
+      "health_check": "TLS hostname, route and upstream health",
+      "deployment": "Apply only approved proxy config after listener audit",
+      "rollback": "Restore prior config and reload after syntax validation",
+      "status": "implemented, listener review pending"
+    }
+  ],
+  "shared_paths": [
+    "communication-observability/docker/compose.yaml",
+    "communication-observability/docker/compose.prod.yaml",
+    "network observability/server/compose.yaml"
+  ],
+  "review_only_paths": [
+    ".github/",
+    "README.md",
+    "AGENTS.md",
+    "docs/",
+    "tests/",
+    "communication-observability/docs/",
+    "communication-observability/tests/",
+    "network observability/docs/",
+    "network observability/tests/",
+    "communication-observability/deploy/component-manifest.json",
+    "communication-observability/scripts/deploy/plan_components.py"
+  ]
+}

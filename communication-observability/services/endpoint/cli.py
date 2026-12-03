@@ -189,6 +189,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         except (KeyboardInterrupt, SystemExit):
             return 0
 
+    return 2
+
 
 if __name__ == "__main__":
     sys.exit(main())

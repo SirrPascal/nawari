@@ -9,7 +9,7 @@ import ssl
 import time
 from dataclasses import dataclass
 from enum import Enum
-from typing import Optional
+from typing import Any, Optional, cast
 
 
 class TlsHandshakeStatus(str, Enum):
@@ -146,7 +146,7 @@ class TlsProbe:
             cipher_name = cipher_info[0] if cipher_info else None
 
             # Parse certificate details
-            peer_cert = tls_sock.getpeercert()
+            peer_cert = cast(dict[str, Any], tls_sock.getpeercert())
             cert_subject = None
             cert_issuer = None
             not_after_str = None
@@ -155,7 +155,8 @@ class TlsProbe:
             err_msg = None
 
             if peer_cert:
-                not_after_str = peer_cert.get("notAfter")
+                raw_not_after = peer_cert.get("notAfter")
+                not_after_str = raw_not_after if isinstance(raw_not_after, str) else None
                 if not_after_str:
                     try:
                         # Format e.g. "May 25 12:00:00 2027 GMT"

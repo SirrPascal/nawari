@@ -61,7 +61,7 @@ class ZabbixClient:
             raise ZabbixAuthError("Failed to obtain authentication token from Zabbix user.login")
         self._session_auth = res
         logger.info("Zabbix user.login successful; session established.")
-        return self._session_auth
+        return res
 
     def disconnect(self) -> None:
         """Logout active session if applicable."""

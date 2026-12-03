@@ -23,7 +23,7 @@ def load_env_file(env_path: Optional[Path] = None) -> dict[str, str]:
     if env_path is None:
         env_path = find_project_root() / ".env"
 
-    loaded = {}
+    loaded: dict[str, str] = {}
     if not env_path.exists():
         return loaded
 

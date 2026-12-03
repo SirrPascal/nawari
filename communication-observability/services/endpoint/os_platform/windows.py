@@ -20,7 +20,7 @@ class WindowsAdapter(PlatformAdapter):
         is_admin = False
         if platform.system() == "Windows":
             try:
-                is_admin = bool(ctypes.windll.shell32.IsUserAnAdmin())
+                is_admin = bool(getattr(ctypes, "windll").shell32.IsUserAnAdmin())
             except Exception:
                 is_admin = False
 

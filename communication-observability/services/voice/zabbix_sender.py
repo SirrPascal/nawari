@@ -147,7 +147,7 @@ class ZabbixSender:
                         )
 
                     if not hdr.startswith(b"ZBXD"):
-                        raise ZabbixSenderError(f"Invalid Zabbix protocol magic: {hdr[:4]}")
+                        raise ZabbixSenderError(f"Invalid Zabbix protocol magic: {hdr[:4]!r}")
 
                     expected_len = struct.unpack("<Q", hdr[5:13])[0]
                     resp_bytes = b""

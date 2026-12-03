@@ -307,30 +307,30 @@ class CrossDomainCorrelator:
         # -------------------------------------------------------------
         dns_failures = []
         for r in reports:
-            for p in r.dns_probes:
+            for dns_probe in r.dns_probes:
                 is_failed = (
-                    p.status
+                    dns_probe.status
                     not in (
                         DnsResolutionStatus.NOERROR,
                         DnsResolutionStatus.SUCCESS,
                         DnsResolutionStatus.NOERROR_EMPTY,
                     )
-                    or p.resolution_time_ms > 500.0
+                    or dns_probe.resolution_time_ms > 500.0
                 )
                 if is_failed:
-                    dns_failures.append((r, p))
+                    dns_failures.append((r, dns_probe))
 
         endpoint_summary["dns_failures"] = len(dns_failures)
         if dns_failures:
             transport_ok = any(r.local_network.gateway_is_reachable for r, _ in dns_failures)
             has_explicit_rcode = any(
-                p.status
+                dns_probe.status
                 in (
                     DnsResolutionStatus.NXDOMAIN,
                     DnsResolutionStatus.SERVFAIL,
                     DnsResolutionStatus.REFUSED,
                 )
-                for _, p in dns_failures
+                for _, dns_probe in dns_failures
             )
             status = (
                 HypothesisStatus.CONFIRMED
@@ -339,15 +339,15 @@ class CrossDomainCorrelator:
             )
 
             dns_evidence = []
-            for rep, p in dns_failures:
+            for rep, dns_probe in dns_failures:
                 dns_evidence.append(
                     EvidenceItem(
                         domain=EvidenceDomain.DNS,
                         source=f"endpoint.{rep.metadata.hostname}.dns",
-                        identifier=f"DNS Failure: {p.query_name} ({p.status.value})",
+                        identifier=f"DNS Failure: {dns_probe.query_name} ({dns_probe.status.value})",
                         severity="HIGH" if status == HypothesisStatus.CONFIRMED else "WARNING",
-                        description=f"Query for '{p.query_name}' failed with status {p.status.value} (latency: {p.resolution_time_ms:.1f}ms).",
-                        value=p.status.value,
+                        description=f"Query for '{dns_probe.query_name}' failed with status {dns_probe.status.value} (latency: {dns_probe.resolution_time_ms:.1f}ms).",
+                        value=dns_probe.status.value,
                     )
                 )
 
@@ -446,7 +446,7 @@ class CrossDomainCorrelator:
                         "5061" in s.target_id
                         or "sbce" in s.target_id
                         or "voice" in s.target_id
-                        or s.port == 5061
+                        or s.destination_port == 5061
                     ):
                         if s.is_reachable:
                             tcp_voice_ok = True
@@ -883,8 +883,8 @@ class CrossDomainCorrelator:
                 for hyp in hypotheses:
                     if hyp.root_cause_domain in (
                         RootCauseDomain.NETWORK_LINK,
-                        RootCauseDomain.NETWORK_TRANSIT,
-                        RootCauseDomain.LOCAL_NETWORK,
+                        RootCauseDomain.NETWORK_TRANSIT_PATH,
+                        RootCauseDomain.LOCAL_ENDPOINT,
                     ):
                         hyp.status = HypothesisStatus.CONFIRMED
                         hyp.confidence = max(hyp.confidence, 0.98)

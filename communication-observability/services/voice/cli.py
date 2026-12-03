@@ -182,15 +182,15 @@ def main(args: Optional[list[str]] = None) -> int:
             caller_id=parsed.caller_id,
         )
 
-        res = runner.execute_call(req)
-        res_dict = res.to_dict()
+        call_result = runner.execute_call(req)
+        res_dict = call_result.to_dict()
 
         if parsed.json:
             print(json.dumps(res_dict, indent=2))
         else:
             print(format_table_report(res_dict))
 
-        return 0 if res.success else 1
+        return 0 if call_result.success else 1
 
     return 0
 

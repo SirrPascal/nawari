@@ -352,7 +352,7 @@ class ZabbixEndpointMapper:
                     )
 
                     # Status mapping: 0=Responsive, 1=CoPP Rate-Limited, 2=Unreachable, 3=Anonymous MPLS
-                    status_map = {
+                    hop_status_map = {
                         HopResponseStatus.RESPONSIVE: 0,
                         HopResponseStatus.TIMEOUT_COPP: 1,
                         HopResponseStatus.UNREACHABLE: 2,
@@ -362,7 +362,7 @@ class ZabbixEndpointMapper:
                         ZabbixMetric(
                             host=hostname,
                             key=f"nawari.path.hop.status[{t},{hop_idx}]",
-                            value=status_map.get(h.status, 2),
+                            value=hop_status_map.get(h.status, 2),
                             clock=clock,
                         )
                     )

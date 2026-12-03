@@ -97,7 +97,7 @@ class DnsProbe:
             family = socket.AF_INET6 if record_type == "AAAA" else socket.AF_INET
             addr_info = socket.getaddrinfo(query_name, None, family=family)
             elapsed_ms = (time.perf_counter() - t_start) * 1000.0
-            ips = list({info[4][0] for info in addr_info if info[4]})
+            ips = list({str(info[4][0]) for info in addr_info if info[4]})
 
             status = DnsResolutionStatus.NOERROR if ips else DnsResolutionStatus.NOERROR_EMPTY
             return DnsProbeTelemetry(

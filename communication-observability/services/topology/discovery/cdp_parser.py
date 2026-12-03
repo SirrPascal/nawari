@@ -74,6 +74,8 @@ class CDPParser:
         for vb in raw_entries:
             oid = vb.get("oid", "")
             val = vb.get("value")
+            if val is None:
+                continue
             match = oid_pattern.match(oid)
             if not match:
                 continue

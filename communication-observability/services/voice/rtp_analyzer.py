@@ -279,18 +279,18 @@ class RtpAnalyzer:
             tx_mes = None
             if raw_tx_mes is not None:
                 try:
-                    v = float(raw_tx_mes)
-                    if v > 0.0:
-                        tx_mes = v
+                    mes_value = float(raw_tx_mes)
+                    if mes_value > 0.0:
+                        tx_mes = mes_value
                 except (ValueError, TypeError):
                     pass
 
             rx_mes = None
             if raw_rx_mes is not None:
                 try:
-                    v = float(raw_rx_mes)
-                    if v > 0.0:
-                        rx_mes = v
+                    mes_value = float(raw_rx_mes)
+                    if mes_value > 0.0:
+                        rx_mes = mes_value
                 except (ValueError, TypeError):
                     pass
 

@@ -423,7 +423,7 @@ class MultiSiteRegistry:
 
     def detect_orphaned_facilities(self) -> List[str]:
         """Detect facilities associated with non-existent or decommissioned stations."""
-        orphaned = []
+        orphaned: List[str] = []
         for station in self._stations.values():
             if station.lifecycle == EntityLifecycle.DECOMMISSIONED:
                 orphaned.extend(station.facilities.keys())
@@ -449,10 +449,10 @@ class MultiSiteRegistry:
                         found = True
             return found
         else:
-            station = self.get_station(station_or_circuit_id)
-            if not station:
+            selected_station = self.get_station(station_or_circuit_id)
+            if not selected_station:
                 return False
-            for c in station.wan_circuits:
+            for c in selected_station.wan_circuits:
                 if c.circuit_id == circuit_id_or_status:
                     c.status = status.upper()
                     c.last_observed = datetime.now(timezone.utc).isoformat()

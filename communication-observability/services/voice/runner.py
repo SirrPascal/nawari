@@ -150,6 +150,8 @@ class SyntheticCallRunner:
                     if ev.get("Event") == "Hangup" and ev.get("Channel")
                 }
                 for unclosed in opened_channels - closed_channels:
+                    if unclosed is None:
+                        continue
                     try:
                         ami.hangup(unclosed)
                         extra = ami.collect_events_until(
