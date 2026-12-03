@@ -31,9 +31,7 @@ def verified_physical_member_ids(
         candidates[canonical_id] = serial
     serial_counts = Counter(candidates.values())
     return frozenset(
-        canonical_id
-        for canonical_id, serial in candidates.items()
-        if serial_counts[serial] == 1
+        canonical_id for canonical_id, serial in candidates.items() if serial_counts[serial] == 1
     )
 
 
