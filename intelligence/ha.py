@@ -15,18 +15,40 @@ def classify_ha_group(
     member roles, reachability, synchronization, and service state. A virtual IP
     is a service endpoint, never an extra physical member.
     """
-    members = evidence.get("members") or []
+    members = evidence.get("members")
     result: dict[str, Any] = {
         "group_id": evidence.get("group_id"),
         "status": "unknown",
         "reason": "insufficient_evidence",
         "evidence_sources": [],
     }
-    if not members:
+    if members is None or members == []:
         result.update(status="uninstrumented", reason="no_member_evidence")
         return result
 
-    observations = [*members, evidence]
+    if (
+        not isinstance(members, list)
+        or len(members) != 2
+        or not all(isinstance(member, Mapping) for member in members)
+    ):
+        result["reason"] = "invalid_member_evidence"
+        return result
+
+    member_ids = [member.get("id") for member in members]
+    if any(
+        not isinstance(member_id, str) or not member_id for member_id in member_ids
+    ) or len(set(member_ids)) != len(member_ids):
+        result["reason"] = "members_not_distinct"
+        return result
+
+    previous = evidence.get("previous_active")
+    if previous is not None and (
+        not isinstance(previous, Mapping) or previous.get("id") not in member_ids
+    ):
+        result["reason"] = "invalid_previous_active"
+        return result
+
+    observations = [*members, evidence, *([previous] if previous is not None else [])]
     result["evidence_sources"] = list(
         dict.fromkeys(
             str(item["source"]) for item in observations if item.get("source")
@@ -53,7 +75,7 @@ def classify_ha_group(
         result.update(status="degraded", reason="redundancy_compromised")
     elif any(value is not True for value in reachability):
         result["reason"] = "member_reachability_unverified"
-    elif len(members) != 2 or roles.count("active") != 1 or roles.count("standby") != 1:
+    elif roles.count("active") != 1 or roles.count("standby") != 1:
         result["reason"] = "member_roles_unverified"
     elif evidence.get("synchronized") is not True:
         result["reason"] = "synchronization_unverified"
@@ -61,8 +83,7 @@ def classify_ha_group(
         active_id = next(
             member["id"] for member in members if member["role"] == "active"
         )
-        previous = evidence.get("previous_active_id")
-        if previous and previous != active_id:
+        if previous is not None and previous["id"] != active_id:
             result.update(status="failover", reason="active_member_changed")
         else:
             result.update(status="healthy", reason="roles_sync_and_service_verified")

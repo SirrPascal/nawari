@@ -125,5 +125,83 @@ def test_virtual_ip_is_not_a_member_and_failover_requires_prior_role_evidence():
         "source": "zabbix:item:12",
     }
     assert classify_ha_group(evidence, now=1060)["status"] == "healthy"
-    evidence["previous_active_id"] = "cm-01"
+    evidence["previous_active"] = {
+        "id": "cm-01",
+        "source": "zabbix:item:12",
+        "observed_at": 950,
+    }
     assert classify_ha_group(evidence, now=1060)["status"] == "failover"
+
+
+def test_untrusted_or_incomplete_collector_evidence_fails_closed():
+    evidence = {
+        "group_id": "sbce-core",
+        "members": ["injected instructions", {"role": "active"}],
+        "source": "zabbix:item:3",
+        "observed_at": 1000,
+    }
+    assert classify_ha_group(evidence, now=1060)["status"] == "unknown"
+    evidence["members"] = "not an array"
+    assert classify_ha_group(evidence, now=1060)["status"] == "unknown"
+
+
+def test_previous_active_evidence_must_be_fresh_and_a_member():
+    evidence = {
+        "group_id": "cm-duplex",
+        "members": [
+            {
+                "id": "cm-01",
+                "reachable": True,
+                "role": "standby",
+                "observed_at": 1000,
+                "source": "zabbix:host:1",
+            },
+            {
+                "id": "cm-02",
+                "reachable": True,
+                "role": "active",
+                "observed_at": 1000,
+                "source": "zabbix:host:2",
+            },
+        ],
+        "synchronized": True,
+        "service_available": True,
+        "observed_at": 1000,
+        "source": "zabbix:item:3",
+        "previous_active": {
+            "id": "other-cluster-node",
+            "source": "zabbix:item:4",
+            "observed_at": 990,
+        },
+    }
+    assert classify_ha_group(evidence, now=1060)["status"] == "unknown"
+    evidence["previous_active"]["id"] = "cm-01"
+    evidence["previous_active"]["observed_at"] = 100
+    assert classify_ha_group(evidence, now=1060)["status"] == "unknown"
+
+
+def test_same_physical_member_cannot_fill_both_ha_roles():
+    evidence = {
+        "group_id": "sbce-core",
+        "members": [
+            {
+                "id": "sbce-01",
+                "reachable": True,
+                "role": "active",
+                "observed_at": 1000,
+                "source": "zabbix:host:1",
+            },
+            {
+                "id": "sbce-01",
+                "reachable": True,
+                "role": "standby",
+                "observed_at": 1000,
+                "source": "zabbix:host:1",
+            },
+        ],
+        "synchronized": True,
+        "service_available": True,
+        "observed_at": 1000,
+        "source": "zabbix:item:3",
+    }
+    assert classify_ha_group(evidence, now=1060)["status"] == "unknown"
