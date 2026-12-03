@@ -5,17 +5,21 @@ from __future__ import annotations
 
 import argparse
 from datetime import datetime, timezone
+import fcntl
 import hashlib
 import json
 import os
 from pathlib import Path, PurePosixPath
 import re
 import shutil
+import subprocess
 import tarfile
 import tempfile
 
 
 RELEASE_ROOT = Path("/var/lib/nawari-ci/releases")
+STATE_ROOT = RELEASE_ROOT.parent
+REPOSITORY_URL = "https://github.com/SirrPascal/nawari.git"
 MAX_ARCHIVE_BYTES = 500 * 1024 * 1024
 MAX_EXTRACTED_BYTES = 2 * 1024 * 1024 * 1024
 
@@ -95,12 +99,81 @@ def stage(archive: Path, sha: str, root: Path = RELEASE_ROOT) -> Path:
     return destination
 
 
+def fetch_and_stage(
+    sha: str, state_root: Path = STATE_ROOT, repository_url: str = REPOSITORY_URL
+) -> Path:
+    """Fetch main independently of runner workspace and archive a verified commit."""
+    if not re.fullmatch(r"[0-9a-f]{40}", sha):
+        raise ValueError("release SHA must be a full 40-character Git commit ID")
+    state_root.mkdir(mode=0o750, parents=True, exist_ok=True)
+    with (state_root / "stage.lock").open("a+") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        repository = state_root / "repository.git"
+        if not repository.exists():
+            subprocess.run(
+                ["git", "init", "--bare", str(repository)], check=True, capture_output=True
+            )
+            subprocess.run(
+                ["git", "-C", str(repository), "remote", "add", "origin", repository_url],
+                check=True,
+                capture_output=True,
+            )
+        remote = subprocess.check_output(
+            ["git", "-C", str(repository), "remote", "get-url", "origin"], text=True
+        ).strip()
+        if remote != repository_url:
+            raise ValueError("release repository origin differs from approved GitHub URL")
+        subprocess.run(
+            [
+                "git",
+                "-C",
+                str(repository),
+                "fetch",
+                "--no-tags",
+                "origin",
+                "refs/heads/main:refs/remotes/origin/main",
+            ],
+            check=True,
+            capture_output=True,
+        )
+        belongs_to_main = subprocess.run(
+            [
+                "git",
+                "-C",
+                str(repository),
+                "merge-base",
+                "--is-ancestor",
+                sha,
+                "refs/remotes/origin/main",
+            ],
+            check=False,
+            capture_output=True,
+        )
+        if belongs_to_main.returncode != 0:
+            raise ValueError("release SHA is not an ancestor of GitHub main")
+        with tempfile.TemporaryDirectory(prefix="archive-", dir=state_root) as temporary:
+            archive = Path(temporary) / "release.tar"
+            subprocess.run(
+                [
+                    "git",
+                    "-C",
+                    str(repository),
+                    "archive",
+                    "--format=tar",
+                    f"--output={archive}",
+                    sha,
+                ],
+                check=True,
+                capture_output=True,
+            )
+            return stage(archive, sha, state_root / "releases")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--sha", required=True)
-    parser.add_argument("--archive", required=True, type=Path)
     args = parser.parse_args()
-    print(stage(args.archive, args.sha))
+    print(fetch_and_stage(args.sha))
 
 
 if __name__ == "__main__":

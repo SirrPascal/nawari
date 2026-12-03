@@ -24,22 +24,12 @@ jobs:
     environment: production-sync
     timeout-minutes: 20
     steps:
-      - name: Check out the exact CI revision
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-        with:
-          ref: ${{ github.event.workflow_run.head_sha }}
-          persist-credentials: false
-
       - name: Verify exact CI revision and stage tracked source
         env:
           RELEASE_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD)" = "$RELEASE_SHA"
-          git archive --format=tar --output="$RUNNER_TEMP/nawari-release.tar" "$RELEASE_SHA"
-          sudo -n /usr/local/bin/nawari-stage-release \
-            --sha "$RELEASE_SHA" \
-            --archive "$RUNNER_TEMP/nawari-release.tar"
+          sudo -n /usr/local/bin/nawari-stage-release --sha "$RELEASE_SHA"
 
       - name: Record synchronization scope
         env:
