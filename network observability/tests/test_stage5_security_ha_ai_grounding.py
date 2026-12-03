@@ -114,8 +114,8 @@ def test_platform_deep_health_checks(store):
     assert health["components"]["database"]["status"] == "healthy"
 
 
-def test_disaster_recovery_snapshot_and_restoration(store):
-    dr = DisasterRecoveryManager(store)
+def test_disaster_recovery_snapshot_and_restoration(store, tmp_path):
+    dr = DisasterRecoveryManager(store, backup_dir=str(tmp_path))
 
     # 1. Create point-in-time snapshot
     snap = dr.create_snapshot_backup()

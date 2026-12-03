@@ -7,6 +7,7 @@ import os
 import sqlite3
 import tempfile
 import time
+from unittest.mock import patch
 import pytest
 from services.multisite.edge_forwarder import (
     CentralTelemetryReceiver,
@@ -295,16 +296,12 @@ def test_critical_spool_saturation_backpressure_and_emergency_log(temp_spool_db)
 def test_sqlite_operational_write_failure_raises_spool_storage_error(temp_spool_db):
     db = EdgeSpoolDatabase(db_path=temp_spool_db)
 
-    # Make SQLite database file read-only to simulate disk / filesystem write failure
-    os.chmod(temp_spool_db, 0o400)
-
-    try:
+    # A patched SQLite failure is deterministic even when CI runs as root.
+    with patch.object(db, "_get_connection", side_effect=sqlite3.OperationalError("disk full")):
         with pytest.raises(SpoolStorageError) as exc_info:
             db.enqueue("KIS-STATION", "metric", {"val": 99})
 
-        assert "SPOOL_DISK_ERROR" in str(exc_info.value)
-    finally:
-        os.chmod(temp_spool_db, 0o600)
+    assert "SPOOL_DISK_ERROR" in str(exc_info.value)
 
 
 def test_central_receiver_queue_depth_saturation_backpressure():

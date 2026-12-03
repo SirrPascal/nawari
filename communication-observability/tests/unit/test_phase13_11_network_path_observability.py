@@ -6,6 +6,8 @@ Network Path & WAN Observability, Paris Traceroute, and Outstation Probing.
 
 import asyncio
 import struct
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from threading import Thread
 from services.endpoint.models import DnsResolutionStatus, HopResponseStatus
 from services.endpoint.path.hop_analyzer import HopAnalyzer
 from services.endpoint.path.mpls import MplsLabelParser
@@ -219,6 +221,20 @@ def test_path_hashing_and_route_churn():
 def test_endpoint_probes_dns_tcp_http():
     """Verify endpoint application synthetic probes execute cleanly using asyncio.run."""
 
+    class Handler(BaseHTTPRequestHandler):
+        def do_GET(self):
+            self.send_response(200)
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+
+        def log_message(self, format, *args):
+            pass
+
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    worker = Thread(target=server.serve_forever, daemon=True)
+    worker.start()
+    port = server.server_port
+
     async def _run_probes():
         dns_probe = DnsProbe(timeout_seconds=2.0)
         dns_res = await dns_probe.probe("localhost", record_type="A")
@@ -226,15 +242,19 @@ def test_endpoint_probes_dns_tcp_http():
         assert len(dns_res.resolved_ips) > 0
 
         tcp_probe = TcpProbe(default_timeout_seconds=2.0)
-        tcp_res = await tcp_probe.probe("127.0.0.1", destination_port=8088)
+        tcp_res = await tcp_probe.probe("127.0.0.1", destination_port=port)
         assert tcp_res.status == TcpConnectStatus.SUCCESS
 
         http_probe = HttpProbe(default_timeout_seconds=3.0)
-        http_res = await http_probe.probe("http://127.0.0.1:8088")
+        http_res = await http_probe.probe(f"http://127.0.0.1:{port}")
         assert http_res.status_outcome == HttpStatusOutcome.SUCCESS
         assert http_res.status_code == 200
 
-    asyncio.run(_run_probes())
+    try:
+        asyncio.run(_run_probes())
+    finally:
+        server.shutdown()
+        worker.join()
 
 
 def test_trans_wan_voice_prober_optimal():

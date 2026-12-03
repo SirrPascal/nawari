@@ -44,6 +44,21 @@ def test_stages_revision_and_safe_relative_dashboard_link(tmp_path: Path) -> Non
     assert module.stage(bundle, SHA, tmp_path / "releases") == release
 
 
+def test_same_revision_rejects_changed_archive_without_activation(tmp_path: Path) -> None:
+    first = tmp_path / "first.tar"
+    second = tmp_path / "second.tar"
+    archive_at(first, [("README.md", b"approved\n", None)])
+    archive_at(second, [("README.md", b"different\n", None)])
+    root = tmp_path / "releases"
+    release = module.stage(first, SHA, root)
+
+    with pytest.raises(ValueError, match="different archive"):
+        module.stage(second, SHA, root)
+
+    assert (release / "README.md").read_text() == "approved\n"
+    assert '"activation": "not applied"' in (release / ".nawari-release.json").read_text()
+
+
 def test_fetches_verified_main_commit_independent_of_runner_archive(tmp_path: Path) -> None:
     source = tmp_path / "source"
     subprocess.run(["git", "init", "-b", "main", str(source)], check=True, capture_output=True)

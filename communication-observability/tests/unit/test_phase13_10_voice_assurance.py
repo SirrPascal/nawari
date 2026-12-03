@@ -20,7 +20,6 @@ Validates:
 from __future__ import annotations
 
 import json
-import subprocess
 from pathlib import Path
 import pytest
 
@@ -41,31 +40,19 @@ from services.voice.sip import (
 )
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
-SENTRA_ROOT = Path("/Users/madeira/Desktop/Projects/sentra")
 SNAPSHOT_FILE = (
     PROJECT_ROOT / "provisioning/zabbix/snapshots/phase13_10_voice_assurance_evidence.json"
 )
 
 
 def test_01_environment_safety_and_baseline():
-    """Verify Sentra repository isolation and clean baseline."""
-    res_sentra = subprocess.run(
-        ["git", "rev-parse", "--short", "HEAD"],
-        cwd=SENTRA_ROOT,
-        capture_output=True,
-        text=True,
-        check=True,
-    )
-    assert res_sentra.stdout.strip() == "9970404"
-
-    res_status = subprocess.run(
-        ["git", "status", "--porcelain"],
-        cwd=SENTRA_ROOT,
-        capture_output=True,
-        text=True,
-        check=True,
-    )
-    assert not res_status.stdout.strip(), "Sentra working tree is not clean!"
+    """Voice runtime code must not depend on an unrelated local checkout."""
+    voice_sources = list((PROJECT_ROOT / "services/voice").rglob("*.py"))
+    assert voice_sources
+    for source in voice_sources:
+        text = source.read_text()
+        assert "/Users/madeira" not in text
+        assert "sentra" not in text.lower()
 
 
 def test_02_sip_transaction_parsing():

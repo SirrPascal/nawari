@@ -102,7 +102,11 @@
         "communication-observability/docker/compose.zabbix8-upgrade.yaml",
         "communication-observability/docker/compose.zabbix8-mobile.yaml",
         "communication-observability/docker/compose.m365-alerts.yaml",
-        "network observability/monitoring/zabbix/"
+        "network observability/monitoring/zabbix/",
+        "communication-observability/scripts/zabbix/",
+        "communication-observability/scripts/zabbix_graph_mail_sender.py",
+        "communication-observability/scripts/zabbix_m365_oauth_sender.py",
+        "communication-observability/scripts/grafana_zabbix_webhook.py"
       ],
       "depends_on": [],
       "build": "Validate YAML/XML, template and alert tests",
@@ -120,7 +124,12 @@
       "id": "grafana-provisioning",
       "source_paths": [
         "communication-observability/docker/grafana/",
-        "network observability/dashboards/"
+        "network observability/dashboards/",
+        "communication-observability/scripts/build_consolidated_dashboards.py",
+        "communication-observability/scripts/enrich_dashboard_telemetry.py",
+        "communication-observability/scripts/generate_navigation_architecture.py",
+        "communication-observability/scripts/grafana_zabbix_sync.py",
+        "communication-observability/scripts/update_phase13_5_dashboards.py"
       ],
       "depends_on": [
         "zabbix-integration"
@@ -232,6 +241,8 @@
     "network observability/docs/",
     "network observability/tests/",
     "communication-observability/deploy/component-manifest.json",
-    "communication-observability/scripts/deploy/plan_components.py"
+    "communication-observability/scripts/deploy/plan_components.py",
+    "communication-observability/scripts/",
+    "network observability/scripts/"
   ]
 }
