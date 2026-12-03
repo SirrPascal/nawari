@@ -18,6 +18,14 @@ def test_candidate_is_isolated_and_cannot_contact_external_ai_by_default():
     assert services["open-webui"]["environment"]["ENABLE_OPENAI_API"] == "false"
     assert services["open-webui"]["environment"]["ENABLE_TOOL_SERVERS"] == "false"
     assert services["open-webui"]["environment"]["ENABLE_SIGNUP"] == "false"
+    assert services["open-webui"]["environment"]["WEBUI_SECRET_KEY_FILE"] == (
+        "/app/backend/data/.webui_secret_key"
+    )
+    assert services["open-webui"]["command"] == [
+        "bash",
+        "-c",
+        "umask 077; exec bash start.sh",
+    ]
     assert all(
         service["mem_limit"] and service["cpus"] for service in services.values()
     )

@@ -6,6 +6,7 @@ services:
   open-webui:
     image: ghcr.io/open-webui/open-webui@sha256:e0dc5a8bf5c71cadf339d1e7b9408b357da75fb2854f82cad57a1609fadf2a22 # v0.13.5
     platform: linux/amd64
+    command: ["bash", "-c", "umask 077; exec bash start.sh"]
     profiles: [candidate]
     restart: unless-stopped
     depends_on:
@@ -16,6 +17,7 @@ services:
       ENABLE_OPENAI_API: "false"
       ENABLE_SIGNUP: "false"
       WEBUI_AUTH: "true"
+      WEBUI_SECRET_KEY_FILE: /app/backend/data/.webui_secret_key
       ENABLE_TOOL_SERVERS: "false"
       ENABLE_WEB_SEARCH: "false"
       ENABLE_COMMUNITY_SHARING: "false"

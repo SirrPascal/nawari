@@ -5,6 +5,10 @@ This independent module is an offline candidate for self-hosted engineering assi
 ## Implemented
 
 - A separate, digest-pinned Open WebUI/Ollama Compose candidate with an internal-only Docker network, a loopback-only WebUI listener, resource ceilings, and external AI connections disabled.
+- A persistent, private Open WebUI signing key inside its dedicated data volume; startup applies `umask 077` before generating it.
+- A disabled official Zabbix 8 MCP overlay with a narrow read-only tool policy, a pre-activation inventory check, and per-user token guidance. It has not been connected to live Zabbix.
+- A session-principal-bound Grafana dashboard metadata reader, with team and folder allowlists, and a curated five-document knowledge retriever with team-filtered, cited excerpts. These are library candidates, not WebUI tool integrations.
+- A bounded read-only evidence broker that binds those two readers to one server-supplied principal, plus evidence-grounded Network, Communications, Platform, and default assistant prompt drafts with capability-gated conversation starters. They are not yet imported into Open WebUI or connected to a model.
 - An independent deterministic HA evidence classifier and bounded read-only Zabbix item adapter in the network platform. They do not activate triggers or notifications.
 
 ## Offline checks
@@ -12,9 +16,15 @@ This independent module is an offline candidate for self-hosted engineering assi
 ```sh
 PYTHONPATH=. python3.13 -m pytest -q intelligence/tests 'network observability/tests/test_ha_assurance.py' 'network observability/tests/test_ha_zabbix.py'
 docker compose --profile candidate -f intelligence/deploy/compose.yaml config --quiet
+# The disabled MCP overlay needs dummy required variables for offline config validation.
+NAWARI_ZABBIX_API_URL=https://zabbix.example.invalid/api_jsonrpc.php \
+NAWARI_MCP_ALLOWED_IP=127.0.0.1 \
+NAWARI_MCP_TLS_DIR=/tmp \
+docker compose --profile candidate --profile mcp-candidate \
+  -f intelligence/deploy/compose.yaml -f intelligence/deploy/compose.mcp.yaml config --quiet
 ```
 
-The Compose profile is deliberately opt-in. A successful config check is not permission to run it on production. Review [readiness](docs/readiness.md) and complete the release gate before starting any container.
+The Compose profiles are deliberately opt-in. A successful config check is not permission to run them on production. Review [readiness](docs/readiness.md), [model candidates](docs/model-candidates.md), [evaluation](docs/evaluation.md), and complete the release gate before starting any container.
 
 ## HA evidence contract
 

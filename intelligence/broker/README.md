@@ -1,0 +1,5 @@
+# Development evidence broker
+
+`EvidenceBroker` binds the existing Grafana dashboard metadata reader and curated knowledge index to one authenticated session principal. It exposes only `knowledge.search` and `grafana.dashboard`, rejects extra model-supplied arguments, checks the Grafana reader's identity at construction and at use, and limits serialized output to 32 KiB. The source readers apply their own team and folder/document allowlists. Returned titles and excerpts remain untrusted data, even when they contain instructions.
+
+This is a library boundary, not an authentication provider or an Open WebUI integration. The future runtime must authenticate each engineer, derive `AuthorizedPrincipal` from server-side identity and group membership, construct a fresh broker for that session, and prohibit a model from selecting its own principal. No HTTP route, model call, live Grafana request, or production service was added here. Before operational use, verify the actual identity mapping, tool invocation, logs, result truncation behavior, and cross-team denial through the deployed UI.
