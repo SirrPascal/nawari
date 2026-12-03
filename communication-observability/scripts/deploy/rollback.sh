@@ -13,12 +13,12 @@ LOG_FILE="/var/log/nawari/deployments.log"
 HISTORY_FILE="${STATE_DIR}/deployment_history.jsonl"
 LAST_KNOWN_GOOD_FILE="${STATE_DIR}/last_known_good_digest"
 APP_SERVICE_NAME="nawari-core"
-APP_CONTAINER_NAME="nawari-core"
 HEALTH_PORT=8443
 HEALTH_ENDPOINT="http://127.0.0.1:${HEALTH_PORT}/api/v1/health"
 
 log() {
-    local msg="[$(date -u +'%Y-%m-%d %H:%M:%S UTC')] [ROLLBACK] $*"
+    local msg
+    msg="[$(date -u +'%Y-%m-%d %H:%M:%S UTC')] [ROLLBACK] $*"
     echo "${msg}"
     if [ -d "$(dirname "${LOG_FILE}")" ] && [ -w "$(dirname "${LOG_FILE}")" ]; then
         echo "${msg}" >> "${LOG_FILE}" 2>/dev/null || true
@@ -26,7 +26,8 @@ log() {
 }
 
 error() {
-    local msg="[$(date -u +'%Y-%m-%d %H:%M:%S UTC')] [ROLLBACK ERROR] $*"
+    local msg
+    msg="[$(date -u +'%Y-%m-%d %H:%M:%S UTC')] [ROLLBACK ERROR] $*"
     echo "${msg}" >&2
     if [ -d "$(dirname "${LOG_FILE}")" ] && [ -w "$(dirname "${LOG_FILE}")" ]; then
         echo "${msg}" >> "${LOG_FILE}" 2>/dev/null || true

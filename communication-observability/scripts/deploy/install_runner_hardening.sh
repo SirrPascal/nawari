@@ -32,7 +32,7 @@ if ! id "${RUNNER_USER}" >/dev/null 2>&1; then
 fi
 
 # Ensure user is NOT in the docker group
-if id -nG "${RUNNER_USER}" | grep -qw "docker"; then
+if id -nG "${RUNNER_USER}" | grep -w "docker" >/dev/null; then
     echo "--> WARNING: Removing ${RUNNER_USER} from 'docker' group to enforce least privilege..."
     gpasswd -d "${RUNNER_USER}" docker || true
 fi

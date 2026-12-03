@@ -120,7 +120,7 @@ jobs:
             tests/test_sbce_device_views.py \
             tests/test_avaya_dev_provider.py
 
-      - name: "Execute verified offline unit test suite (409 tests)"
+      - name: "Execute verified offline unit test suite"
         run: |
           mkdir -p reports
           PYTHONPATH=. pytest tests/unit/ \

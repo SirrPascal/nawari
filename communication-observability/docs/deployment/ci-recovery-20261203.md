@@ -41,10 +41,12 @@ not operational acceptance of its components.
 | Go collector | `collectorCredential` and Windows parsers absent | Recovered OS-specific implementations; unit, race, Linux AMD64, macOS ARM64, and Windows AMD64 builds passed locally. |
 | Investigation portal | Imported pages/context/components absent | Recovered actual implementations; TypeScript and Vite production build passed. |
 | Python unit/integration | Older branch and host-dependent tests | Python 3.13 CI selection passed locally; clean Linux result below. Loopback TCP/HTTP tests now start their own server. SQLite failure injection no longer depends on Unix permissions. |
-| Static analysis | Existing Ruff backlog and mypy duplicate-module/type errors | Ruff format/check passed on 497 files; `mypy --explicit-package-bases services/` passed on 160 source files. The workflow uses the same command. |
+| Static analysis | Existing Ruff backlog, mypy duplicate-module/type errors, and ShellCheck findings | Ruff format/check passed; `mypy --explicit-package-bases services/` passed on 160 source files. The deployment and backup scripts passed ShellCheck after the first candidate CI run exposed warnings. |
 
-The earlier ten-failure GitHub run was on the older runner branch. The current
-candidate has not yet produced a green GitHub Actions run.
+The earlier ten-failure GitHub run was on the older runner branch. The first
+recovery [GitHub run](https://github.com/SirrPascal/nawari/actions/runs/47045850295)
+passed five of six jobs; ShellCheck stopped static analysis. The ShellCheck
+fix is pending a new GitHub run.
 
 ## Validation evidence
 

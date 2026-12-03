@@ -26,7 +26,7 @@ echo "--> Output Directory: ${BACKUP_DIR}"
 # 1. PostgreSQL Telemetry, State & Configuration Dump
 DB_BACKUP_FILE="${BACKUP_DIR}/nawari_db_${TIMESTAMP}.sql.gz"
 echo "--> Dumping PostgreSQL database (${POSTGRES_DB}) from ${POSTGRES_CONTAINER}..."
-if docker ps --format '{{.Names}}' | grep -q "^${POSTGRES_CONTAINER}$"; then
+if docker ps --format '{{.Names}}' | grep "^${POSTGRES_CONTAINER}$" >/dev/null; then
     docker exec "${POSTGRES_CONTAINER}" pg_dump -U "${POSTGRES_USER}" -d "${POSTGRES_DB}" --clean --if-exists | gzip -c > "${DB_BACKUP_FILE}"
 else
     echo "ERROR: PostgreSQL container ${POSTGRES_CONTAINER} is not running!" >&2
@@ -61,7 +61,7 @@ echo "    Configuration archive created ($(du -h "${CONFIG_ARCHIVE}" | cut -f1))
 # 4. Generate Cryptographic SHA-256 Checksums
 echo "--> Generating SHA-256 checksums..."
 cd "${BACKUP_DIR}"
-sha256sum *.gz > SHA256SUMS
+sha256sum ./*.gz > SHA256SUMS
 cd "${PROJECT_ROOT}"
 echo "    Checksums generated in ${BACKUP_DIR}/SHA256SUMS"
 

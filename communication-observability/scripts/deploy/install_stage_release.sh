@@ -14,7 +14,7 @@ RUNNER_HOME="/opt/actions-runner"
 SUDOERS_TARGET="/etc/sudoers.d/nawari-stage-release"
 
 id "${RUNNER_USER}" >/dev/null
-if id -nG "${RUNNER_USER}" | grep -qw docker; then
+if id -nG "${RUNNER_USER}" | grep -w docker >/dev/null; then
     echo "Runner account must not belong to the docker group." >&2
     exit 1
 fi
