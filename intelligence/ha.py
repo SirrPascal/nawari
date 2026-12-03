@@ -7,7 +7,11 @@ from typing import Any
 
 
 def classify_ha_group(
-    evidence: Mapping[str, Any], *, now: float, max_age_seconds: float = 120
+    evidence: Mapping[str, Any],
+    *,
+    now: float,
+    max_age_seconds: float = 120,
+    max_observation_skew_seconds: float = 30,
 ) -> dict[str, Any]:
     """Return a conservative HA status from source-identified observations.
 
@@ -61,6 +65,14 @@ def classify_ha_group(
         for item in observations
     ):
         result["reason"] = "missing_or_stale_source_evidence"
+        return result
+
+    current_times = [item["observed_at"] for item in [*members, evidence]]
+    if max(current_times) - min(current_times) > max_observation_skew_seconds:
+        result["reason"] = "observations_not_simultaneous"
+        return result
+    if previous is not None and previous["observed_at"] >= min(current_times):
+        result["reason"] = "previous_role_not_prior"
         return result
 
     reachability = [member.get("reachable") for member in members]

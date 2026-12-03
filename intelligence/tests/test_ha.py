@@ -205,3 +205,37 @@ def test_same_physical_member_cannot_fill_both_ha_roles():
         "source": "zabbix:item:3",
     }
     assert classify_ha_group(evidence, now=1060)["status"] == "unknown"
+
+
+def test_mismatched_poll_times_do_not_prove_a_single_cluster_state():
+    evidence = {
+        "group_id": "sbce-core",
+        "members": [
+            {
+                "id": "a",
+                "reachable": True,
+                "role": "active",
+                "observed_at": 1000,
+                "source": "zabbix:item:1",
+            },
+            {
+                "id": "b",
+                "reachable": True,
+                "role": "standby",
+                "observed_at": 1050,
+                "source": "zabbix:item:2",
+            },
+        ],
+        "synchronized": True,
+        "service_available": True,
+        "observed_at": 1050,
+        "source": "zabbix:item:3",
+    }
+    assert classify_ha_group(evidence, now=1060)["status"] == "unknown"
+    evidence["members"][0]["observed_at"] = 1050
+    evidence["previous_active"] = {
+        "id": "b",
+        "source": "zabbix:item:4",
+        "observed_at": 1060,
+    }
+    assert classify_ha_group(evidence, now=1060)["status"] == "unknown"
