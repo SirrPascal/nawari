@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from .ha_freshness import is_fresh_observation
+
 
 class ReadOnlyHAItems:
     """Fetch only configured host/item IDs; never grant the model raw API access."""
@@ -66,9 +68,9 @@ class ReadOnlyHAItems:
                 freshness = "disabled"
             elif str(row.get("state")) != "0":
                 freshness = "unsupported"
-            elif not observed_at or not interval or interval < 0 or interval > 3600:
+            elif not observed_at or not 0 < interval <= 3600:
                 freshness = "unknown"
-            elif not 0 <= now - observed_at <= max(120, 2.5 * interval):
+            elif not is_fresh_observation(observed_at, now=now, expected_interval_seconds=interval):
                 freshness = "stale"
             else:
                 freshness = "fresh"

@@ -3,11 +3,11 @@ from pathlib import Path
 
 import pytest
 
-PLATFORM = Path(__file__).resolve().parents[2] / "network observability" / "platform"
+PLATFORM = Path(__file__).resolve().parents[1] / "platform"
 if str(PLATFORM) not in sys.path:
     sys.path.insert(0, str(PLATFORM))
 
-from nawari.ha_zabbix import ReadOnlyHAItems
+from nawari.ha_zabbix import ReadOnlyHAItems  # noqa: E402
 
 
 class FakeConnector:
@@ -74,9 +74,7 @@ def test_adapter_rejects_other_hosts_and_suppresses_stale_or_unsupported_values(
             }
         ]
     )
-    adapter = ReadOnlyHAItems(
-        connector, allowed_host_ids={"10866"}, allowed_keys={"role"}
-    )
+    adapter = ReadOnlyHAItems(connector, allowed_host_ids={"10866"}, allowed_keys={"role"})
     with pytest.raises(PermissionError):
         adapter.get_items("999", now=1000)
     assert connector.calls == []

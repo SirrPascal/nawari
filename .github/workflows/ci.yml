@@ -118,7 +118,12 @@ jobs:
 
       - name: "Run offline Intelligence policy tests"
         working-directory: .
-        run: PYTHONPATH=. python -m pytest -q intelligence/tests tests/test_canonical_entities_and_ha.py
+        run: |
+          PYTHONPATH=. python -m pytest -q \
+            intelligence/tests \
+            'network observability/tests/test_ha_assurance.py' \
+            'network observability/tests/test_ha_zabbix.py' \
+            tests/test_canonical_entities_and_ha.py
 
       - name: "Verify production Grafana dashboard models offline"
         working-directory: .
