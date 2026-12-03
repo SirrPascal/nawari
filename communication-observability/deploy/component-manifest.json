@@ -205,6 +205,18 @@
       "status": "implemented, production schema gate"
     },
     {
+      "id": "nawari-intelligence",
+      "source_paths": ["intelligence/"],
+      "depends_on": [],
+      "build": "Offline HA policy tests and isolated Compose validation",
+      "runtime_services": ["open-webui", "ollama"],
+      "configuration": "Independent Compose project; identity, TLS, and protected volumes pending",
+      "health_check": "UI and inference health plus monitoring workload headroom",
+      "deployment": "Not approved; separate component review and baseline required",
+      "rollback": "Stop independent Compose project; restore dedicated volumes from tested backup",
+      "status": "offline candidate; production start blocked"
+    },
+    {
       "id": "reverse-proxy",
       "source_paths": [
         "network observability/server/core/nginx.conf",
