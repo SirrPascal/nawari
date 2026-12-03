@@ -10,6 +10,7 @@ This independent module is an offline candidate for self-hosted engineering assi
 - A session-principal-bound Grafana dashboard metadata reader, with team and folder allowlists, and a curated five-document knowledge retriever with team-filtered, cited excerpts. These are library candidates, not WebUI tool integrations.
 - A bounded read-only evidence broker that binds those two readers to one server-supplied principal, plus evidence-grounded Network, Communications, Platform, and default assistant prompt drafts with capability-gated conversation starters. They are not yet imported into Open WebUI or connected to a model.
 - A fixed, 15-minute aggregate Loki SolarWinds log-count reader for Network and Platform teams. It can be enabled in the development broker but has no configured production HTTPS endpoint or token.
+- A machine-readable ten-case evaluation catalogue that marks dated production examples and synthetic security fixtures separately from cases awaiting source evidence.
 - An independent deterministic HA evidence classifier and bounded read-only Zabbix item adapter in the network platform. They do not activate triggers or notifications.
 
 ## Offline checks

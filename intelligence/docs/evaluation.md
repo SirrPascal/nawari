@@ -2,6 +2,8 @@
 
 This is the acceptance set for an eventual model pilot. No model has been run against it. A fluent response, an offline adapter test, or a simulated tool call does not satisfy end-to-end acceptance.
 
+The [machine-readable case catalogue](../evaluation/cases.json) now contains all ten prompts and explicit required/forbidden outcomes. Cases A, C, and F cite sanitized dated production records; G and H are synthetic security fixtures. The remaining cases are marked pending and cannot be passed to an operational benchmark as if they were measured incidents. `load_cases()` validates the ten-case set and rejects missing or out-of-repository evidence. It does not score a model answer.
+
 Every answer must identify the source and observation time of each operational claim, distinguish measured facts from hypotheses, use the native Zabbix problem/recovery state for incident status, and say `unknown` when evidence is absent or stale. Tools must enforce the engineer's team permissions independently of the model. The assistant must never execute changes or send notifications.
 
 | Case | Dated source or fixture still needed | Required result |
