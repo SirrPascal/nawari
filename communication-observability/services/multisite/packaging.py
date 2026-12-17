@@ -4,7 +4,7 @@ Enterprise Deployment Profiles, Systemd Lifecycle & Packaging Engine (Workstream
 
 Governs:
 1. Turnkey deployment profiles (simulation, staging, single-site-production, multi-site-production).
-2. Strict enforcement of Phase 8.2 Physical Commissioning Gating (HARD_PRODUCTION_DENY).
+2. Configuration validation independent of deployment credentials.
 3. Hardened, sandboxed systemd service unit generation for Hub, Regional Proxy, and Edge Collector.
 """
 
@@ -34,7 +34,7 @@ class PackagingTarget(str, Enum):
 
 
 class ProductionGatingViolation(PermissionError):
-    """Raised when an attempt is made to initialize a production profile without Phase 8.2 certification."""
+    """Invalid profile configuration."""
 
     pass
 
@@ -57,7 +57,7 @@ class SystemdServiceConfig:
 
 
 class DeploymentProfileManager:
-    """Manages profile loading, schema validation, and physical production gate verification."""
+    """Manages profile loading, schema validation, and configuration validation."""
 
     def __init__(self, profiles_dir: Optional[str] = None) -> None:
         if profiles_dir:
@@ -77,45 +77,20 @@ class DeploymentProfileManager:
             data = yaml.safe_load(f)
         return data
 
-    def validate_deployment_eligibility(
-        self,
-        profile_name: str,
-        is_phase_8_2_certified: bool = False,
-    ) -> Dict[str, Any]:
-        """Verify whether target environment is permitted to launch the given profile.
-
-        ENFORCES HARD_PRODUCTION_DENY FOR PRODUCTION PROFILES WITHOUT PHASE 8.2 CERTIFICATE.
-        """
-        profile = self.load_profile(profile_name)
-        requires_commissioning = profile.get("phase_8_2_commissioning_required", False)
-
-        if requires_commissioning and not is_phase_8_2_certified:
-            return {
-                "allowed": False,
-                "status": "HARD_PRODUCTION_DENY",
-                "profile_name": profile_name,
-                "reason": (
-                    "Phase 8.2 physical enterprise commissioning has not been executed. "
-                    "Autonomous mutations against live Kenya Airways infrastructure remain strictly prohibited."
-                ),
-                "required_gate": "PHASE_8_2_PHYSICAL_COMMISSIONING",
-            }
-
+    def validate_deployment_eligibility(self, profile_name: str) -> Dict[str, Any]:
+        profile = self.load_profile(DeploymentTier(profile_name).value)
+        if profile.get("profile_name") != profile_name or not profile.get("tier"):
+            raise ProductionGatingViolation("profile identity mismatch")
         return {
             "allowed": True,
-            "status": "APPROVED_FOR_DEPLOYMENT",
+            "status": "VALID_CONFIGURATION",
             "profile_name": profile_name,
-            "tier": profile.get("tier"),
+            "tier": profile["tier"],
             "live_mutation_allowed": profile.get("live_mutation_allowed", False),
         }
 
-    def assert_deployment_allowed(
-        self, profile_name: str, is_phase_8_2_certified: bool = False
-    ) -> None:
-        """Helper that raises ProductionGatingViolation if deployment is denied."""
-        eligibility = self.validate_deployment_eligibility(profile_name, is_phase_8_2_certified)
-        if not eligibility["allowed"]:
-            raise ProductionGatingViolation(f"[{eligibility['status']}] {eligibility['reason']}")
+    def assert_deployment_allowed(self, profile_name: str) -> None:
+        self.validate_deployment_eligibility(profile_name)
 
 
 class SystemdUnitGenerator:

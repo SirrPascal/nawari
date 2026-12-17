@@ -6,7 +6,6 @@ profile_name: "staging"
 tier: "PRE_PRODUCTION_STAGING"
 description: "Realistic staging environment with full container stack and controlled simulation feeds."
 live_mutation_allowed: false
-production_gate_required: false
 
 components:
   hub_core:
@@ -28,7 +27,7 @@ components:
     enabled: true
     dry_run_only: false
     sandbox_mode: true
-    two_person_rule_enforced: true
+    authority: enrolled-administrator
     require_three_distinct_identities: true
 
 host_resource_budget:

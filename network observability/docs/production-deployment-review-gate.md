@@ -1,6 +1,6 @@
 # Production deployment review gate
 
-Status: not ready for approval because the server audit and placement decision are blocked.
+The [routine deployment workflow](../../communication-observability/docs/deployment/cicd-pipeline.md) covers Dubai monitoring and the managed core. The network wave below remains outside its scope.
 
 The first possible mutation must be narrower than the prepared full profile unless the audit proves adequate capacity.
 

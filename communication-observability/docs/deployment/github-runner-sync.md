@@ -1,56 +1,15 @@
-# GitHub runner and automatic server source synchronization
+# One-time deployment setup
 
-The `sync-server.yml` workflow stages **all tracked repository source** from a
-successful `main` push CI run on `mon-grafana01`. The root-owned controller
-fetches `main` from GitHub and verifies the exact CI commit is an ancestor. It
-preserves safe relative symlinks and records its archive checksum in
-`/var/lib/nawari-ci/releases/<40-character-commit>/.nawari-release.json`. It does not
-replace `/opt/nawari` or change running services. This distinction matters:
-Grafana provisioning, Zabbix API configuration, database migrations, container
-images, and secret files each need a verified component release procedure.
+Use a trusted copy of this release. Platform access, sudo installation and initial administrator credentials are one-time privileged work. Never send tokens in chat, workflow arguments or logs. Use only a runner restricted to the trusted deployment workflow on protected main. Avoid executing untrusted pull requests on a production runner. If repository settings cannot enforce that isolation, use a dedicated private deployment repository and runner.
 
-## One-time host setup
+1. Configure the repository variable NAWARI_ADMIN and the server target administrator with the deployment administrator’s GitHub login. Protect main and the production environment. Preserve externally required protections. Assign the existing Nawari-specific runner the label nawari-production. The workflow uses the short-lived GitHub token for Actions and contents reads. Allow packages write only in the build job. The core path needs server pull access to the private image if applicable.
+2. On mon-grafana01, from communication-observability, run `sudo bash scripts/deploy/install.sh` once. This installs one locked deployment identity and a root-owned, fixed command wrapper. The runner receives no shell, API secrets or Docker membership. Retire the old staging sudo rule after verifying its owner. Keep past signed records, registry and audit history untouched. Changes to this privileged receiver require a separate trusted installation.
+3. Create /etc/nawari-deploy/target.json from deploy/target.example.json with the real repository, administrator, addresses, host, interface and Zabbix and Loki datasource UIDs. Install the verified TLS chain as ca.pem. Deliver grafana.token and zabbix.token through the server secret store. Each file must be a regular root-owned file with group nawari-deploy and mode 0640. The tokens are reusable backend credentials for the same deployment identity. Do not use the broad administrator account for delivery.
+4. Give the Grafana identity Viewer plus Edit only on **Voice & Communications → Dubai PABX**. Create that child once with UID nawari-dubai-pabx under nawari-folder-voice-comms. Keep the parent read-only and verify the existing Zabbix and Loki bindings. No parent permissions are changed by deployment.
+5. Restrict the Zabbix identity to a GUI-disabled group, Admin-type custom API role, API allowlist, and read-write only on the Grandstream group and Templates/Network devices. The latter is shared. The adapter accepts only the two tested template payloads and uses create-only imports. Do not grant this role without authorization for the shared template group. Allow host.get, hostgroup.get, item.get, discoveryrule.get, trigger.get, history.get, template.get, host.massadd, host.massremove, configuration.import, item.update and discoveryrule.update. No token generation or template deletion by the executor.
+6. Optional core updates require an existing digest-pinned healthy nawari-core with the OCI revision label. Supply a trusted existing Compose definition under /etc/nawari-deploy/core/compose.yaml using image `${NAWARI_DEPLOY_IMAGE}`, a project file containing its Compose project name, and a repository file containing its exact lower-case GHCR image path. The directory is root-only mode 0700. Do not point this at network-core or any shared database. Unsupported migrations remain separate.
 
-Complete the read-only host inventory and the production deployment review
-gate before enabling any service activation. Confirm that the host has sufficient
-disk space for versioned source archives and that `/opt/nawari` is backed up.
-
-1. The existing repository runner is registered as `mon-grafana01-nawari` in
-   `/opt/actions-runner` under the dedicated `gh-runner` account. It must be
-   installed as a service using its existing `svc.sh`. Confirm the GitHub runner
-   page shows it online. Do not add `gh-runner` to the `docker` group.
-2. From an audited server checkout of the intended revision, install only the
-   root-owned staging controller and validate its separate sudoers rule:
-
-   ```bash
-   sudo bash communication-observability/scripts/deploy/install_stage_release.sh
-   sudo visudo -cf /etc/sudoers.d/nawari-stage-release
-   sudo -u gh-runner sudo -n -l
-   ```
-
-3. Set repository variable `NAWARI_AUTO_SYNC_ENABLED=true` only after the
-   runner is online and the restricted controller is installed. Protect `main`
-   with required CI checks and reviews. The `production-sync` GitHub environment
-   can restrict deployments to `main`.
-4. Merge a harmless tracked source change to `main`; check that CI succeeds,
-   the sync workflow succeeds, and the new manifest contains the exact commit
-   and checksum. Compare a few staged files with the Git revision. Confirm
-   Zabbix, Grafana, and data ingestion remain unchanged.
-
-## Scope and recovery
-
-The repository variable defaults to disabled. A failed CI run, non-`main`
-push, pull request, or missing runner does not stage a release. To stop future
-syncs, set `NAWARI_AUTO_SYNC_ENABLED=false` and stop the runner service if
-needed. A staged release is immutable; retain it for audit and remove it only
-under the server retention procedure. It has no service rollback requirement
-because staging does not activate components.
-
-The existing manual `deploy.yml` still applies only the `nawari-core` image.
-Do not interpret a successful source sync as operational acceptance of any
-component. The service activation workflow must be built against the actual
-server mounts, ownership, backup and restore evidence, and component-specific
-health checks before it can be enabled automatically.
+The receiver checks the actor, triggering actor, current main SHA, active job, exact operation and successful build over HTTPS. A fresh run is required for a retry. Inspect the Actions summary for sanitized audit data. Initial monitoring publication waits up to 15 minutes per new template for two fresh samples. Investigate collection failures on the server before retrying.
 
 ## Commissioning evidence — 3 December 2026 (EAT)
 

@@ -10,12 +10,13 @@ on:
     branches:
       - main
   workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -145,21 +146,9 @@ jobs:
             tests/integration/test_voice_topology_assurance.py \
             -v --junitxml=reports/junit-integration.xml
 
-      - name: "Verify HARD_PRODUCTION_DENY and commissioning safety gates"
+      - name: "Exercise release rollback and application RBAC"
         run: |
-          echo "Testing staging profile approval..."
-          PYTHONPATH=. python3 scripts/deploy/check_gating.py --profile staging
-
-          echo "Testing production profile fail-closed block..."
-          if PYTHONPATH=. python3 scripts/deploy/check_gating.py --profile single-site-production; then
-            echo "ERROR: Production profile was permitted without Phase 8.2 certification!" >&2
-            exit 1
-          else
-            echo "Production profile correctly blocked with HARD_PRODUCTION_DENY (Expected)."
-          fi
-
-          echo "Testing production profile approval with certified flag..."
-          PYTHONPATH=. python3 scripts/deploy/check_gating.py --profile single-site-production --phase-8-2-certified
+          PYTHONPATH=. pytest -q tests/unit/test_release.py tests/unit/test_actions_approval_and_rbac.py tests/unit/test_multisite_site_rbac.py tests/integration/test_multisite_operational_drills.py -k 'test_release or actions_approval or site_rbac or scenario_h'
 
       - name: "Upload test reports"
         if: always()

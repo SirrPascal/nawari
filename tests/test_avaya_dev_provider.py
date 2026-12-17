@@ -28,6 +28,11 @@ def test_production_mounts_only_the_canonical_release_dashboard_tree():
     assert (compose.parent / dashboard_mount.split(":")[0]).resolve() == root / "docker/grafana/dashboards"
     assert (compose.parent / provider_mount.split(":")[0]).resolve() == root / "docker/grafana/provisioning/dashboards"
 
-    deploy = (root / "scripts/deploy_production_package.sh").read_text()
+    deploy = "\n".join(
+        path.read_text() for path in (root / "communication-observability/scripts/deploy").iterdir()
+        if path.suffix in {".sh", ".py"}
+    )
+    assert "nawari-dubai-pabx" in deploy
+    assert "nawari-comm-overview" not in deploy
     assert "communication-observability/docker/grafana/dashboards" not in deploy
     assert "cp -r" not in deploy

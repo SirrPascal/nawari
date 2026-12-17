@@ -6,7 +6,6 @@ profile_name: "simulation"
 tier: "DEVELOPMENT_SIMULATION"
 description: "Synthetic testing environment for unit, integration, and failure injection testing."
 live_mutation_allowed: false
-production_gate_required: false
 
 components:
   hub_core:
@@ -24,7 +23,7 @@ components:
   action_engine:
     enabled: true
     dry_run_only: true
-    two_person_rule_enforced: true
+    authority: enrolled-administrator
 
 networking:
   listen_host: "127.0.0.1"

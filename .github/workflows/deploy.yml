@@ -1,270 +1,97 @@
-name: "Nawari Production & Staging Deployment (Stages B–F)"
-
+name: Nawari deployment
+run-name: Nawari ${{ inputs.action }} ${{ inputs.component }} ${{ inputs.request }}
 on:
   workflow_dispatch:
     inputs:
-      environment:
-        description: "Deployment environment tier"
-        required: true
-        type: choice
-        default: "staging"
-        options:
-          - "staging"
-          - "production"
-      profile:
-        description: "Target deployment profile"
-        required: true
-        type: choice
-        default: "staging"
-        options:
-          - "staging"
-          - "single-site-production"
-          - "simulation"
-      phase_8_2_certified:
-        description: "Phase 8.2 Commissioning Certified (Required for production)"
-        required: false
-        type: boolean
-        default: false
       action:
-        description: "Deployment action (deploy or rollback)"
-        required: true
         type: choice
-        default: "deploy"
-        options:
-          - "deploy"
-          - "rollback"
-      rollback_digest:
-        description: "Specific image digest for rollback (leave empty for last known good)"
-        required: false
+        options: [deploy, rollback, status, logs]
+        default: deploy
+        required: true
+      component:
+        type: choice
+        options: [monitoring, core]
+        default: monitoring
+        required: true
+      expected_sha:
+        description: Optional exact revision supplied by make
         type: string
         default: ""
-
+      request:
+        description: Optional correlation ID supplied by make
+        type: string
+        default: manual
 permissions:
   contents: read
-
 concurrency:
-  group: nawari-deploy-${{ inputs.environment || 'staging' }}
+  group: nawari-production
   cancel-in-progress: false
-
 jobs:
-  validate-inputs:
-    name: "Stage A: Validate Deployment Inputs"
+  authorize:
     runs-on: ubuntu-latest
     steps:
-      - name: "Validate deployment request"
+      - name: Check initiator and protected branch
         env:
-          DEPLOY_ENVIRONMENT: ${{ inputs.environment || 'staging' }}
-          DEPLOY_PROFILE: ${{ inputs.profile || 'staging' }}
-          DEPLOY_ACTION: ${{ inputs.action || 'deploy' }}
-          PHASE_CERTIFIED: ${{ inputs.phase_8_2_certified || 'false' }}
-          ROLLBACK_DIGEST: ${{ inputs.rollback_digest || '' }}
-          EVENT_NAME: ${{ github.event_name }}
+          EXPECTED_SHA: ${{ inputs.expected_sha }}
+          ADMIN: ${{ vars.NAWARI_ADMIN }}
+          TRIGGER: ${{ github.triggering_actor }}
         run: |
-          set -euo pipefail
-
-          case "${DEPLOY_ENVIRONMENT}" in
-            staging|production) ;;
-            *) echo "Invalid deployment environment." >&2; exit 1 ;;
-          esac
-          case "${DEPLOY_PROFILE}" in
-            staging|simulation|single-site-production) ;;
-            *) echo "Invalid deployment profile." >&2; exit 1 ;;
-          esac
-          case "${DEPLOY_ACTION}" in
-            deploy|rollback) ;;
-            *) echo "Invalid deployment action." >&2; exit 1 ;;
-          esac
-          case "${PHASE_CERTIFIED}" in
-            true|false) ;;
-            *) echo "Invalid commissioning certification value." >&2; exit 1 ;;
-          esac
-
-          if [ "${DEPLOY_ENVIRONMENT}" = "production" ] &&
-             [ "${DEPLOY_PROFILE}" != "single-site-production" ]; then
-            echo "Production deployments require the single-site-production profile." >&2
-            exit 1
-          fi
-          if [ "${DEPLOY_ENVIRONMENT}" = "staging" ] &&
-             [ "${DEPLOY_PROFILE}" = "single-site-production" ]; then
-            echo "The production profile cannot target staging." >&2
-            exit 1
-          fi
-          if [ "${DEPLOY_ENVIRONMENT}" = "production" ] &&
-             [ "${PHASE_CERTIFIED}" != "true" ]; then
-            echo "Production deployments require Phase 8.2 certification." >&2
-            exit 1
-          fi
-          if [ "${EVENT_NAME}" != "workflow_dispatch" ]; then
-            echo "Only manual workflow_dispatch triggers are permitted." >&2
-            exit 1
-          fi
-          if [ "${DEPLOY_ACTION}" = "deploy" ] && [ -n "${ROLLBACK_DIGEST}" ]; then
-            echo "Rollback digest must not be provided for deploy action." >&2
-            exit 1
-          fi
-          if [ -n "${ROLLBACK_DIGEST}" ] &&
-             ! printf '%s\n' "${ROLLBACK_DIGEST}" | grep -Eq '^sha256:[0-9a-f]{64}$'; then
-            echo "Rollback digest must be a full sha256 digest." >&2
-            exit 1
-          fi
-
-  safety-gate-and-approval:
-    name: "Stage B: Deployment Approval & HARD_PRODUCTION_DENY Gate"
+          test -z "$EXPECTED_SHA" || test "$GITHUB_SHA" = "$EXPECTED_SHA"
+          test -n "$ADMIN" && test "$GITHUB_ACTOR" = "$ADMIN" && test "$TRIGGER" = "$ADMIN" && test "$GITHUB_REF" = refs/heads/main
+  ci:
+    needs: authorize
+    if: inputs.action == 'deploy'
+    uses: ./.github/workflows/ci.yml
+  build:
+    name: Build release
+    needs: [authorize, ci]
+    if: always() && needs.authorize.result == 'success' && (needs.ci.result == 'success' || (inputs.action != 'deploy' && needs.ci.result == 'skipped'))
     runs-on: ubuntu-latest
-    needs: [validate-inputs]
-    environment:
-      name: ${{ inputs.environment || 'staging' }}
-    defaults:
-      run:
-        working-directory: communication-observability
-    steps:
-      - name: "Checkout repository"
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-
-      - name: "Set up Python 3.13"
-        uses: actions/setup-python@0b93645e9fea7318ecaed2b359559ac225c90a2b # v5.3.0
-        with:
-          python-version: "3.13"
-          cache: "pip"
-          cache-dependency-path: "communication-observability/requirements*.txt"
-
-      - name: "Install runtime dependencies for gating engine"
-        run: |
-          pip install --no-cache-dir -r requirements.txt
-
-      - name: "Evaluate Stage B Commissioning Gate"
-        env:
-          TARGET_PROFILE: ${{ inputs.profile || 'staging' }}
-          PHASE_CERTIFIED: ${{ inputs.phase_8_2_certified || 'false' }}
-        run: |
-          set -euo pipefail
-
-          CERT_FLAG=""
-          if [ "${PHASE_CERTIFIED}" = "true" ]; then
-            CERT_FLAG="--phase-8-2-certified"
-          fi
-
-          echo "Evaluating profile: ${TARGET_PROFILE} (Certified: ${PHASE_CERTIFIED})"
-          PYTHONPATH=. python3 scripts/deploy/check_gating.py --profile "${TARGET_PROFILE}" ${CERT_FLAG}
-
-  build-and-publish:
-    name: "Stage C: Container Image Build & GHCR Publish"
-    runs-on: ubuntu-latest
-    needs: [validate-inputs, safety-gate-and-approval]
-    if: ${{ needs.validate-inputs.result == 'success' && needs.safety-gate-and-approval.result == 'success' && (inputs.action || 'deploy') != 'rollback' }}
     permissions:
       contents: read
       packages: write
-      id-token: write
-      attestations: write
     outputs:
-      digest: ${{ steps.build.outputs.digest }}
-      image_tag: ${{ steps.meta.outputs.version }}
+      digest: ${{ steps.image.outputs.digest }}
     steps:
-      - name: "Checkout repository"
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-
-      - name: "Set up QEMU (x86_64 target architecture)"
-        uses: docker/setup-qemu-action@49b3bc8e6bdd4a60e6116a5414239cba5943d3cf # v3.2.0
-
-      - name: "Set up Docker Buildx"
-        uses: docker/setup-buildx-action@c47758b77c9736f4b2ef4073d4d51994fabfe349 # v3.7.1
-
-      - name: "Log in to GitHub Container Registry (GHCR)"
-        uses: docker/login-action@9780b0c442fbb1117ed29e0efdff1e18412f7567 # v3.3.0
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: "Extract metadata and immutable tags"
-        id: meta
-        uses: docker/metadata-action@369eb591f429131d6889c46b94e711f089e6ca96 # v5.6.1
-        with:
-          images: ghcr.io/sirrpascal/nawari/nawari-core
-          tags: |
-            type=sha,prefix=sha-,format=short
-            type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' }}
-            type=raw,value=1.0.0-phase13
-
-      - name: "Build and publish nawari-core image"
-        id: build
-        uses: docker/build-push-action@48aba3b46d1b1fec4febb7c5d0c644b249a11355 # v6.10.0
-        with:
-          context: communication-observability
-          file: communication-observability/Dockerfile
-          platforms: linux/amd64
-          push: true
-          tags: ${{ steps.meta.outputs.tags }}
-          labels: ${{ steps.meta.outputs.labels }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
-          provenance: true
-          sbom: true
-
-      - name: "Output image digest for downstream verification"
-        run: |
-          echo "=================================================================="
-          echo "IMAGE PUBLISHED TO GHCR SUCCESSFULLY"
-          echo "Registry:  ghcr.io/sirrpascal/nawari/nawari-core"
-          echo "Digest:    ${{ steps.build.outputs.digest }}"
-          echo "=================================================================="
-
-  manual-deployment-handoff:
-    name: "Stage D–F: Manual Administrator Deployment Handoff"
-    runs-on: ubuntu-latest
-    needs: [validate-inputs, safety-gate-and-approval, build-and-publish]
-    if: ${{ always() && needs.validate-inputs.result == 'success' &&
-      needs.safety-gate-and-approval.result == 'success' &&
-      (needs.build-and-publish.result == 'success' || (inputs.action || 'deploy') == 'rollback') }}
-    steps:
-      - name: "Publish controlled deployment instructions"
+          persist-credentials: false
+      - name: Verify exact source revision
+        run: test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Validate monitoring payload
+        if: inputs.action == 'deploy' && inputs.component == 'monitoring'
+        working-directory: communication-observability
+        run: python3 -m scripts.deploy.build
+      - name: Publish immutable core image
+        if: inputs.action == 'deploy' && inputs.component == 'core'
+        id: image
+        working-directory: communication-observability
         env:
-          DEPLOY_ENVIRONMENT: ${{ inputs.environment || 'staging' }}
-          DEPLOY_PROFILE: ${{ inputs.profile || 'staging' }}
-          DEPLOY_ACTION: ${{ inputs.action || 'deploy' }}
-          PHASE_CERTIFIED: ${{ inputs.phase_8_2_certified || 'false' }}
-          ROLLBACK_DIGEST: ${{ inputs.rollback_digest || '' }}
-          IMAGE_DIGEST: ${{ needs.build-and-publish.outputs.digest }}
-          COMMIT_SHA: ${{ github.sha }}
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          {
-            echo "## Nawari controlled deployment handoff"
-            echo
-            echo "- **Environment:** \`${DEPLOY_ENVIRONMENT}\`"
-            echo "- **Profile:** \`${DEPLOY_PROFILE}\`"
-            echo "- **Action:** \`${DEPLOY_ACTION}\`"
-            echo "- **Commit:** \`${COMMIT_SHA}\`"
-            echo "- **Build status:** \`${{ needs.build-and-publish.result }}\`"
-            echo "- **Safety gate status:** \`${{ needs.safety-gate-and-approval.result }}\`"
-            echo "- **Phase 8.2 certified:** \`${PHASE_CERTIFIED}\`"
-            if [ "${DEPLOY_ACTION}" = "rollback" ]; then
-              echo "- **Rollback digest:** \`${ROLLBACK_DIGEST:-server last-known-good digest}\`"
-              echo
-              echo "No image was built or published for this rollback request."
-            else
-              echo "- **Image:** \`ghcr.io/sirrpascal/nawari/nawari-core@${IMAGE_DIGEST}\`"
-              echo
-              echo "The image digest above is immutable. Do not substitute a mutable tag."
-            fi
-            echo
-            echo "### Administrator action on mon-grafana01"
-            echo
-            echo "Connect to \`mon-grafana01\` and execute the installed root-owned restricted controller:"
-            if [ "${DEPLOY_ACTION}" = "rollback" ]; then
-              echo '```bash'
-              if [ -n "${ROLLBACK_DIGEST}" ]; then
-                echo "sudo /usr/local/bin/nawari-rollback --digest ${ROLLBACK_DIGEST} --profile ${DEPLOY_PROFILE}"
-              else
-                echo "sudo /usr/local/bin/nawari-rollback --profile ${DEPLOY_PROFILE}"
-              fi
-              echo '```'
-            else
-              echo '```bash'
-              echo "sudo /usr/local/bin/nawari-deploy --digest ${IMAGE_DIGEST} --profile ${DEPLOY_PROFILE}"
-              echo '```'
-            fi
-            echo
-            echo "The server controller independently authenticates to GHCR, enforces HARD_PRODUCTION_DENY, deploys only \`nawari-core\`, verifies health, protects monitoring services, and records audit evidence."
-          } >> "${GITHUB_STEP_SUMMARY}"
+          image="ghcr.io/${GITHUB_REPOSITORY,,}/nawari-core"
+          printf '%s' "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker buildx build --platform linux/amd64 --push --metadata-file "$RUNNER_TEMP/image.json" --label "org.opencontainers.image.revision=$GITHUB_SHA" -t "$image:$GITHUB_SHA" .
+          echo "digest=$(jq -er '.["containerimage.digest"]' "$RUNNER_TEMP/image.json")" >> "$GITHUB_OUTPUT"
+  activate:
+    name: Activate on mon-grafana01
+    needs: [build]
+    if: always() && !cancelled() && needs.build.result == 'success'
+    runs-on: [self-hosted, linux, x64, nawari-production]
+    environment: production
+    timeout-minutes: 45
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - name: Image ${{ needs.build.outputs.digest || 'none' }}
+        run: test "$(hostname -s)" = mon-grafana01
+      - name: Apply, verify and recover automatically
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          OP: ${{ inputs.action }}
+          COMPONENT: ${{ inputs.component }}
+        run: |
+          set -euo pipefail
+          printf '%s\n' "$GH_TOKEN" | sudo -n -u nawari-deploy /usr/local/bin/nawari-release "$GITHUB_RUN_ID" "$OP" "$COMPONENT" | tee -a "$GITHUB_STEP_SUMMARY"

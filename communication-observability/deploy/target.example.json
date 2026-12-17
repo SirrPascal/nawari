@@ -1,0 +1,12 @@
+{
+  "repository": "OWNER/REPOSITORY",
+  "administrator": "GITHUB_LOGIN",
+  "server_ip": "192.0.2.10",
+  "port": 18443,
+  "hostid": "10001",
+  "interfaceid": "10002",
+  "device": "EXAMPLE-PBX",
+  "ip": "192.0.2.20",
+  "datasource": "ZABBIX_DATASOURCE_UID",
+  "loki": "LOKI_DATASOURCE_UID"
+}

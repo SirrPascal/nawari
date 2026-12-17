@@ -1,0 +1,79 @@
+{
+  "zabbix_export": {
+    "template_groups": [
+      {
+        "name": "Templates/Network devices",
+        "uuid": "36bff6c29af64692839d077febfc7079"
+      }
+    ],
+    "templates": [
+      {
+        "description": "Dubai availability, latency and loss",
+        "groups": [
+          {
+            "name": "Templates/Network devices"
+          }
+        ],
+        "items": [
+          {
+            "delay": "1m",
+            "key": "icmpping",
+            "name": "ICMP reachability",
+            "tags": [
+              {
+                "tag": "component",
+                "value": "reachability"
+              }
+            ],
+            "type": "SIMPLE",
+            "uuid": "ca74242769fe4d97a35a0d40bc2477e8"
+          },
+          {
+            "delay": "1m",
+            "key": "icmppingloss",
+            "name": "ICMP packet loss",
+            "tags": [
+              {
+                "tag": "component",
+                "value": "reachability"
+              }
+            ],
+            "type": "SIMPLE",
+            "units": "%",
+            "uuid": "7d70ba4f8d8f4d3faed6a2b9f0a82d3a",
+            "value_type": "FLOAT"
+          },
+          {
+            "delay": "1m",
+            "key": "icmppingsec",
+            "name": "ICMP latency",
+            "preprocessing": [
+              {
+                "error_handler": "DISCARD_VALUE",
+                "parameters": [
+                  "0.000000001",
+                  ""
+                ],
+                "type": "IN_RANGE"
+              }
+            ],
+            "tags": [
+              {
+                "tag": "component",
+                "value": "reachability"
+              }
+            ],
+            "type": "SIMPLE",
+            "units": "s",
+            "uuid": "ad495399157742d786dd46a9c7ec27cc",
+            "value_type": "FLOAT"
+          }
+        ],
+        "name": "Nawari Grandstream UCM6300 ICMP",
+        "template": "Nawari Grandstream UCM6300 ICMP",
+        "uuid": "b8c04d758f894738aafe656ebd0b3484"
+      }
+    ],
+    "version": "7.4"
+  }
+}

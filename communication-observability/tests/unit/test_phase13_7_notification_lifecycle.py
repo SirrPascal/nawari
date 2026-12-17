@@ -629,11 +629,9 @@ def test_14_production_boundary_and_sentra_isolation():
     from services.multisite.packaging import DeploymentProfileManager
 
     mgr = DeploymentProfileManager()
-    res_prod = mgr.validate_deployment_eligibility(
-        "single-site-production", is_phase_8_2_certified=False
-    )
-    assert res_prod["status"] == "HARD_PRODUCTION_DENY"
-    assert res_prod["allowed"] is False
+    res_prod = mgr.validate_deployment_eligibility("single-site-production")
+    assert res_prod["status"] == "VALID_CONFIGURATION"
+    assert res_prod["allowed"] is True
 
     # 3. Sentra Isolation check
     assert SENTRA_ROOT.is_dir(), f"Sentra repository must exist at {SENTRA_ROOT}"

@@ -1,0 +1,1097 @@
+{
+  "zabbix_export": {
+    "template_groups": [
+      {
+        "name": "Templates/Network devices",
+        "uuid": "36bff6c29af64692839d077febfc7079"
+      }
+    ],
+    "templates": [
+      {
+        "description": "Attach only to a reconciled host with one verified read-only SNMPv3 authPriv interface. IF-MIB HC counters and ifHighSpeed require device support.",
+        "discovery_rules": [
+          {
+            "delay": "1h",
+            "filter": {
+              "conditions": [
+                {
+                  "formulaid": "A",
+                  "macro": "{#IFNAME}",
+                  "value": "^(eth0|eth1)$"
+                }
+              ]
+            },
+            "item_prototypes": [
+              {
+                "delay": "0",
+                "history": "1h",
+                "key": "grandstream.if.sample[{#IFNAME}]",
+                "master_item": {
+                  "key": "grandstream.if.walk"
+                },
+                "name": "Interface {#IFNAME}: Counter sample",
+                "preprocessing": [
+                  {
+                    "error_handler": "DISCARD_VALUE",
+                    "parameters": [
+                      "$[?(@.index == '{#SNMPINDEX}')].first()"
+                    ],
+                    "type": "JSONPATH"
+                  },
+                  {
+                    "error_handler": "DISCARD_VALUE",
+                    "parameters": [
+                      "var row = JSON.parse(value);\nif (row.name !== '{#IFNAME}') throw 'Interface identity changed';\nfunction positive(raw, maximum) {\n    var n = Number(raw);\n    return /^\\d+$/.test(String(raw)) && n > 0 && n <= maximum ? n : 0;\n}\nvar high = positive(row.highMbps, 4294967295);\nvar low = positive(row.lowBps, 4294967294);\nvar approved = positive('{$IF.SPEED:\"{#IFNAME}\"}', 9007199254740991);\nrow.capacity = high ? high * 1000000 : low || approved || undefined;\nreturn JSON.stringify(row);"
+                    ],
+                    "type": "JAVASCRIPT"
+                  }
+                ],
+                "trends": "0",
+                "type": "DEPENDENT",
+                "uuid": "a2aebe48833d4bf1a58978d0c5791204",
+                "value_type": "TEXT"
+              },
+              {
+                "delay": "1m",
+                "history": "0",
+                "key": "grandstream.if.rates[{#IFNAME}]",
+                "name": "Interface {#IFNAME}: Counter interval",
+                "params": "concat(\"[\",last(//grandstream.if.sample[{#IFNAME}],#2),\",\",last(//grandstream.if.sample[{#IFNAME}]),\"]\")",
+                "preprocessing": [
+                  {
+                    "error_handler": "DISCARD_VALUE",
+                    "parameters": [
+                      "var samples = JSON.parse(value), before = samples[0], after = samples[1];\nfunction ticks(raw) {\n    var m = /^(?:[(]([0-9]+)[)].*|([0-9]+))$/.exec(String(raw));\n    return m ? Number(m[1] || m[2]) : NaN;\n}\nvar elapsed = (ticks(after.agentTicks) - ticks(before.agentTicks)) / 100;\nvar wall = (after.sampled - before.sampled) / 1000;\nvar age = (Date.now() - after.sampled) / 1000;\nif (!(wall > 0 && wall <= 90 && elapsed > 0 && Math.abs(wall - elapsed) <= 5\n        && age >= 0 && age <= 90 && before.name === after.name\n        && before.index === after.index && /^[0-9]+$/.test(String(after.index))\n        && ticks(before.discontinuity) === ticks(after.discontinuity))) {\n    throw 'Missing or discontinuous interval';\n}\nfunction delta(oldValue, newValue) {\n    var a = String(oldValue), b = String(newValue);\n    if (!/^[0-9]{1,20}$/.test(a) || !/^[0-9]{1,20}$/.test(b)) return null;\n    while (a.length < b.length) a = '0' + a;\n    while (b.length < a.length) b = '0' + b;\n    if (b < a) return null;\n    var result = '', borrow = 0;\n    for (var i = a.length - 1; i >= 0; i--) {\n        var digit = Number(b[i]) - Number(a[i]) - borrow;\n        borrow = digit < 0 ? 1 : 0;\n        result = String(digit + 10 * borrow) + result;\n    }\n    return Number(result);\n}\nvar rates = {sampled: after.sampled};\n['inOctets','outOctets','inErrors','outErrors','inDiscards','outDiscards'].forEach(function(field) {\n    var change = delta(before[field], after[field]);\n    if (change === null) return;\n    var octets = field.indexOf('Octets') >= 0;\n    rates[field] = change * (octets ? 8 : 1) / elapsed;\n    if (octets && after.capacity > 0 && before.capacity === after.capacity) {\n        rates[field+'Pct'] = 100 * rates[field] / after.capacity;\n    }\n});\nreturn JSON.stringify(rates);"
+                    ],
+                    "type": "JAVASCRIPT"
+                  },
+                  {
+                    "parameters": [
+                      ""
+                    ],
+                    "type": "DISCARD_UNCHANGED"
+                  }
+                ],
+                "trends": "0",
+                "type": "CALCULATED",
+                "uuid": "ea1db0c1a4c24bd1858ef434ec2a4bb4",
+                "value_type": "TEXT"
+              },
+              {
+                "delay": "0",
+                "key": "grandstream.if.speed[{#IFNAME}]",
+                "master_item": {
+                  "key": "grandstream.if.sample[{#IFNAME}]"
+                },
+                "name": "Interface {#IFNAME}: Speed",
+                "preprocessing": [
+                  {
+                    "error_handler": "DISCARD_VALUE",
+                    "parameters": [
+                      "$.capacity"
+                    ],
+                    "type": "JSONPATH"
+                  }
+                ],
+                "type": "DEPENDENT",
+                "units": "bps",
+                "uuid": "5de6c2925b2a47a085606c07e4b84eb6",
+                "value_type": "UNSIGNED"
+              },
+              {
+                "delay": "0",
+                "key": "grandstream.if.admin[{#IFNAME}]",
+                "master_item": {
+                  "key": "grandstream.if.sample[{#IFNAME}]"
+                },
+                "name": "Interface {#IFNAME}: Administrative status",
+                "preprocessing": [
+                  {
+                    "error_handler": "DISCARD_VALUE",
+                    "parameters": [
+                      "$.admin"
+                    ],
+                    "type": "JSONPATH"
+                  },
+                  {
+                    "error_handler": "DISCARD_VALUE",
+                    "parameters": [
+                      "1",
+                      "3"
+                    ],
+                    "type": "IN_RANGE"
+                  }
+                ],
+                "type": "DEPENDENT",
+                "uuid": "11d7dae5c5994605a3908054aad1b70d",
+                "value_type": "UNSIGNED"
+              },
+              {
+                "delay": "0",
+                "key": "grandstream.if.oper[{#IFNAME}]",
+                "master_item": {
+                  "key": "grandstream.if.sample[{#IFNAME}]"
+                },
+                "name": "Interface {#IFNAME}: Operational status",
+                "preprocessing": [
+                  {
+                    "error_handler": "DISCARD_VALUE",
+                    "parameters": [
+                      "$.oper"
+                    ],
+                    "type": "JSONPATH"
+                  },
+                  {
+                    "error_handler": "DISCARD_VALUE",
+                    "parameters": [
+                      "1",
+                      "7"
+                    ],
+                    "type": "IN_RANGE"
+                  }
+                ],
+                "type": "DEPENDENT",
+                "uuid": "65375ea38c90453588a22e164fc93686",
+                "value_type": "UNSIGNED"
+              },
+              {
+                "delay": "0",
+                "key": "grandstream.if.mtu[{#IFNAME}]",
+                "master_item": {
+                  "key": "grandstream.if.sample[{#IFNAME}]"
+                },
+                "name": "Interface {#IFNAME}: MTU",
+                "preprocessing": [
+                  {
+                    "error_handler": "DISCARD_VALUE",
+                    "parameters": [
+                      "$.mtu"
+                    ],
+                    "type": "JSONPATH"
+                  }
+                ],
+                "type": "DEPENDENT",
+                "units": "B",
+                "uuid": "ca4179a55eb748bc8182d4061f9ce279",
+                "value_type": "UNSIGNED"
+              },
+              {
+                "delay": "0",
+                "key": "grandstream.if.discontinuity[{#IFNAME}]",
+                "master_item": {
+                  "key": "grandstream.if.sample[{#IFNAME}]"
+                },
+                "name": "Interface {#IFNAME}: Counter discontinuity",
+                "preprocessing": [
+                  {
+                    "error_handler": "DISCARD_VALUE",
+                    "parameters": [
+                      "$.discontinuity"
+                    ],
+                    "type": "JSONPATH"
+                  },
+                  {
+                    "error_handler": "DISCARD_VALUE",
+                    "parameters": [
+                      "^\\(?([0-9]+)\\)?.*$",
+                      "\\1"
+                    ],
+                    "type": "REGEX"
+                  }
+                ],
+                "type": "DEPENDENT",
+                "uuid": "fe1ba19378594435a62a381588de2939",
+                "value_type": "UNSIGNED"
+              },
+              {
+                "delay": "0",
+                "key": "grandstream.if.in.bps[{#IFNAME}]",
+                "master_item": {
+                  "key": "grandstream.if.rates[{#IFNAME}]"
+                },
+                "name": "Interface {#IFNAME}: Received traffic",
+                "preprocessing": [
+                  {
+                    "error_handler": "DISCARD_VALUE",
+                    "parameters": [
+                      "$.inOctets"
+                    ],
+                    "type": "JSONPATH"
+                  }
+                ],
+                "type": "DEPENDENT",
+                "units": "bps",
+                "uuid": "4d0818e402a041809a8113798bfd465f",
+                "value_type": "FLOAT"
+              },
+              {
+                "delay": "0",
+                "key": "grandstream.if.in.pct[{#IFNAME}]",
+                "master_item": {
+                  "key": "grandstream.if.rates[{#IFNAME}]"
+                },
+                "name": "Interface {#IFNAME}: Receive utilization",
+                "preprocessing": [
+                  {
+                    "error_handler": "DISCARD_VALUE",
+                    "parameters": [
+                      "$.inOctetsPct"
+                    ],
+                    "type": "JSONPATH"
+                  }
+                ],
+                "type": "DEPENDENT",
+                "units": "%",
+                "uuid": "f7b03e1b1e814a5a8137aecc60bdf08d",
+                "value_type": "FLOAT"
+              },
+              {
+                "delay": "0",
+                "key": "grandstream.if.in.errors[{#IFNAME}]",
+                "master_item": {
+                  "key": "grandstream.if.rates[{#IFNAME}]"
+                },
+                "name": "Interface {#IFNAME}: Receive errors",
+                "preprocessing": [
+                  {
+                    "error_handler": "DISCARD_VALUE",
+                    "parameters": [
+                      "$.inErrors"
+                    ],
+                    "type": "JSONPATH"
+                  }
+                ],
+                "type": "DEPENDENT",
+                "units": "errors/s",
+                "uuid": "10b071dd6b0340c4bbed011da2f31227",
+                "value_type": "FLOAT"
+              },
+              {
+                "delay": "0",
+                "key": "grandstream.if.in.discards[{#IFNAME}]",
+                "master_item": {
+                  "key": "grandstream.if.rates[{#IFNAME}]"
+                },
+                "name": "Interface {#IFNAME}: Receive discards",
+                "preprocessing": [
+                  {
+                    "error_handler": "DISCARD_VALUE",
+                    "parameters": [
+                      "$.inDiscards"
+                    ],
+                    "type": "JSONPATH"
+                  }
+                ],
+                "type": "DEPENDENT",
+                "units": "packets/s",
+                "uuid": "435b3dcfe19446e0b2600fc1bd51a490",
+                "value_type": "FLOAT"
+              },
+              {
+                "delay": "0",
+                "key": "grandstream.if.in.discards.total[{#IFNAME}]",
+                "master_item": {
+                  "key": "grandstream.if.sample[{#IFNAME}]"
+                },
+                "name": "Interface {#IFNAME}: Receive discards total",
+                "preprocessing": [
+                  {
+                    "error_handler": "DISCARD_VALUE",
+                    "parameters": [
+                      "$.inDiscards"
+                    ],
+                    "type": "JSONPATH"
+                  }
+                ],
+                "type": "DEPENDENT",
+                "uuid": "b943a08dd730458a95fa0b9c4cb68658",
+                "value_type": "UNSIGNED"
+              },
+              {
+                "delay": "0",
+                "key": "grandstream.if.out.bps[{#IFNAME}]",
+                "master_item": {
+                  "key": "grandstream.if.rates[{#IFNAME}]"
+                },
+                "name": "Interface {#IFNAME}: Transmitted traffic",
+                "preprocessing": [
+                  {
+                    "error_handler": "DISCARD_VALUE",
+                    "parameters": [
+                      "$.outOctets"
+                    ],
+                    "type": "JSONPATH"
+                  }
+                ],
+                "type": "DEPENDENT",
+                "units": "bps",
+                "uuid": "b45c47ff621e48c69484fdcae3ed4633",
+                "value_type": "FLOAT"
+              },
+              {
+                "delay": "0",
+                "key": "grandstream.if.out.pct[{#IFNAME}]",
+                "master_item": {
+                  "key": "grandstream.if.rates[{#IFNAME}]"
+                },
+                "name": "Interface {#IFNAME}: Transmit utilization",
+                "preprocessing": [
+                  {
+                    "error_handler": "DISCARD_VALUE",
+                    "parameters": [
+                      "$.outOctetsPct"
+                    ],
+                    "type": "JSONPATH"
+                  }
+                ],
+                "type": "DEPENDENT",
+                "units": "%",
+                "uuid": "e5cfe806d8184218adbaac30b1811114",
+                "value_type": "FLOAT"
+              },
+              {
+                "delay": "0",
+                "key": "grandstream.if.out.errors[{#IFNAME}]",
+                "master_item": {
+                  "key": "grandstream.if.rates[{#IFNAME}]"
+                },
+                "name": "Interface {#IFNAME}: Transmit errors",
+                "preprocessing": [
+                  {
+                    "error_handler": "DISCARD_VALUE",
+                    "parameters": [
+                      "$.outErrors"
+                    ],
+                    "type": "JSONPATH"
+                  }
+                ],
+                "type": "DEPENDENT",
+                "units": "errors/s",
+                "uuid": "dfb1579c3d5a4692ba0154f197b9d305",
+                "value_type": "FLOAT"
+              },
+              {
+                "delay": "0",
+                "key": "grandstream.if.out.discards[{#IFNAME}]",
+                "master_item": {
+                  "key": "grandstream.if.rates[{#IFNAME}]"
+                },
+                "name": "Interface {#IFNAME}: Transmit discards",
+                "preprocessing": [
+                  {
+                    "error_handler": "DISCARD_VALUE",
+                    "parameters": [
+                      "$.outDiscards"
+                    ],
+                    "type": "JSONPATH"
+                  }
+                ],
+                "type": "DEPENDENT",
+                "units": "packets/s",
+                "uuid": "b57d641d0116478faad6e1daf84bc071",
+                "value_type": "FLOAT"
+              },
+              {
+                "delay": "0",
+                "key": "grandstream.if.out.discards.total[{#IFNAME}]",
+                "master_item": {
+                  "key": "grandstream.if.sample[{#IFNAME}]"
+                },
+                "name": "Interface {#IFNAME}: Transmit discards total",
+                "preprocessing": [
+                  {
+                    "error_handler": "DISCARD_VALUE",
+                    "parameters": [
+                      "$.outDiscards"
+                    ],
+                    "type": "JSONPATH"
+                  }
+                ],
+                "type": "DEPENDENT",
+                "uuid": "c1c82c79b9904544aadd4b65a312bed0",
+                "value_type": "UNSIGNED"
+              }
+            ],
+            "key": "grandstream.if.discovery",
+            "name": "Discover named interfaces",
+            "snmp_oid": "discovery[{#IFNAME},1.3.6.1.2.1.31.1.1.1.1]",
+            "type": "SNMP_AGENT",
+            "uuid": "aa3f5e315f234018a488f325393d5216"
+          },
+          {
+            "delay": "0",
+            "item_prototypes": [
+              {
+                "delay": "0",
+                "key": "grandstream.storage.allocation[{#STORAGE}]",
+                "master_item": {
+                  "key": "grandstream.storage.snapshot"
+                },
+                "name": "Storage {#STORAGE}: Allocation unit",
+                "preprocessing": [
+                  {
+                    "error_handler": "DISCARD_VALUE",
+                    "parameters": [
+                      "$.samples[\"{#STORAGE}\"].allocation"
+                    ],
+                    "type": "JSONPATH"
+                  }
+                ],
+                "tags": [
+                  {
+                    "tag": "component",
+                    "value": "{#RESOURCE}"
+                  },
+                  {
+                    "tag": "resource",
+                    "value": "{#STORAGE}"
+                  }
+                ],
+                "type": "DEPENDENT",
+                "units": "B",
+                "uuid": "a154992124d644abb9ded54f3685a5b2",
+                "value_type": "UNSIGNED"
+              },
+              {
+                "delay": "0",
+                "key": "grandstream.storage.size[{#STORAGE}]",
+                "master_item": {
+                  "key": "grandstream.storage.snapshot"
+                },
+                "name": "Storage {#STORAGE}: Size units",
+                "preprocessing": [
+                  {
+                    "error_handler": "DISCARD_VALUE",
+                    "parameters": [
+                      "$.samples[\"{#STORAGE}\"].size"
+                    ],
+                    "type": "JSONPATH"
+                  }
+                ],
+                "tags": [
+                  {
+                    "tag": "component",
+                    "value": "{#RESOURCE}"
+                  },
+                  {
+                    "tag": "resource",
+                    "value": "{#STORAGE}"
+                  }
+                ],
+                "type": "DEPENDENT",
+                "uuid": "020061afe21245a2b9e5e43e8231c07c",
+                "value_type": "UNSIGNED"
+              },
+              {
+                "delay": "0",
+                "key": "grandstream.storage.used[{#STORAGE}]",
+                "master_item": {
+                  "key": "grandstream.storage.snapshot"
+                },
+                "name": "Storage {#STORAGE}: Used units",
+                "preprocessing": [
+                  {
+                    "error_handler": "DISCARD_VALUE",
+                    "parameters": [
+                      "$.samples[\"{#STORAGE}\"].used"
+                    ],
+                    "type": "JSONPATH"
+                  }
+                ],
+                "tags": [
+                  {
+                    "tag": "component",
+                    "value": "{#RESOURCE}"
+                  },
+                  {
+                    "tag": "resource",
+                    "value": "{#STORAGE}"
+                  }
+                ],
+                "type": "DEPENDENT",
+                "uuid": "5c4fcb737d6549119bb976a95d83afe8",
+                "value_type": "UNSIGNED"
+              },
+              {
+                "delay": "0",
+                "key": "grandstream.storage.total[{#STORAGE}]",
+                "master_item": {
+                  "key": "grandstream.storage.snapshot"
+                },
+                "name": "Storage {#STORAGE}: Total bytes",
+                "preprocessing": [
+                  {
+                    "error_handler": "DISCARD_VALUE",
+                    "parameters": [
+                      "$.samples[\"{#STORAGE}\"].total"
+                    ],
+                    "type": "JSONPATH"
+                  }
+                ],
+                "tags": [
+                  {
+                    "tag": "component",
+                    "value": "{#RESOURCE}"
+                  },
+                  {
+                    "tag": "resource",
+                    "value": "{#STORAGE}"
+                  }
+                ],
+                "type": "DEPENDENT",
+                "units": "B",
+                "uuid": "13f310752d67401fa296c2a4bdb8d58a",
+                "value_type": "UNSIGNED"
+              },
+              {
+                "delay": "0",
+                "key": "grandstream.storage.used.bytes[{#STORAGE}]",
+                "master_item": {
+                  "key": "grandstream.storage.snapshot"
+                },
+                "name": "Storage {#STORAGE}: Used bytes",
+                "preprocessing": [
+                  {
+                    "error_handler": "DISCARD_VALUE",
+                    "parameters": [
+                      "$.samples[\"{#STORAGE}\"].used_bytes"
+                    ],
+                    "type": "JSONPATH"
+                  }
+                ],
+                "tags": [
+                  {
+                    "tag": "component",
+                    "value": "{#RESOURCE}"
+                  },
+                  {
+                    "tag": "resource",
+                    "value": "{#STORAGE}"
+                  }
+                ],
+                "type": "DEPENDENT",
+                "units": "B",
+                "uuid": "b972205a2e6d44bbb546a9bbdc5533ef",
+                "value_type": "UNSIGNED"
+              },
+              {
+                "delay": "0",
+                "key": "grandstream.storage.available.bytes[{#STORAGE}]",
+                "master_item": {
+                  "key": "grandstream.storage.snapshot"
+                },
+                "name": "Storage {#STORAGE}: Available bytes",
+                "preprocessing": [
+                  {
+                    "error_handler": "DISCARD_VALUE",
+                    "parameters": [
+                      "$.samples[\"{#STORAGE}\"].available_bytes"
+                    ],
+                    "type": "JSONPATH"
+                  }
+                ],
+                "tags": [
+                  {
+                    "tag": "component",
+                    "value": "{#RESOURCE}"
+                  },
+                  {
+                    "tag": "resource",
+                    "value": "{#STORAGE}"
+                  }
+                ],
+                "type": "DEPENDENT",
+                "units": "B",
+                "uuid": "b6946e4bac8748fca2cca8fa0e11831a",
+                "value_type": "UNSIGNED"
+              },
+              {
+                "delay": "0",
+                "key": "grandstream.storage.util[{#STORAGE}]",
+                "master_item": {
+                  "key": "grandstream.storage.snapshot"
+                },
+                "name": "Storage {#STORAGE}: Utilization",
+                "preprocessing": [
+                  {
+                    "error_handler": "DISCARD_VALUE",
+                    "parameters": [
+                      "$.samples[\"{#STORAGE}\"].util"
+                    ],
+                    "type": "JSONPATH"
+                  }
+                ],
+                "tags": [
+                  {
+                    "tag": "component",
+                    "value": "{#RESOURCE}"
+                  },
+                  {
+                    "tag": "resource",
+                    "value": "{#STORAGE}"
+                  }
+                ],
+                "type": "DEPENDENT",
+                "units": "%",
+                "uuid": "1bde2685d7e748149bc419668ac9a33d",
+                "value_type": "FLOAT"
+              }
+            ],
+            "key": "grandstream.storage.discovery",
+            "master_item": {
+              "key": "grandstream.storage.snapshot"
+            },
+            "name": "Discover physical memory and monitored filesystems",
+            "preprocessing": [
+              {
+                "parameters": [
+                  "$.discovery"
+                ],
+                "type": "JSONPATH"
+              },
+              {
+                "parameters": [
+                  "1h"
+                ],
+                "type": "DISCARD_UNCHANGED_HEARTBEAT"
+              }
+            ],
+            "type": "DEPENDENT",
+            "uuid": "f41753c350fe4d599dec374807f1faed"
+          },
+          {
+            "delay": "0",
+            "item_prototypes": [
+              {
+                "delay": "0",
+                "key": "grandstream.cpu.load[{#SNMPINDEX}]",
+                "master_item": {
+                  "key": "grandstream.cpu.snapshot"
+                },
+                "name": "Processor {#SNMPINDEX}: load",
+                "preprocessing": [
+                  {
+                    "error_handler": "DISCARD_VALUE",
+                    "parameters": [
+                      "$.samples[\"{#SNMPINDEX}\"]"
+                    ],
+                    "type": "JSONPATH"
+                  }
+                ],
+                "type": "DEPENDENT",
+                "units": "%",
+                "uuid": "a4769e3467e349338ec7cdd478f312ee",
+                "value_type": "UNSIGNED"
+              }
+            ],
+            "key": "grandstream.cpu.discovery",
+            "master_item": {
+              "key": "grandstream.cpu.snapshot"
+            },
+            "name": "Discover processor load entries",
+            "preprocessing": [
+              {
+                "parameters": [
+                  "$.discovery"
+                ],
+                "type": "JSONPATH"
+              },
+              {
+                "parameters": [
+                  "1h"
+                ],
+                "type": "DISCARD_UNCHANGED_HEARTBEAT"
+              }
+            ],
+            "type": "DEPENDENT",
+            "uuid": "11d7cc6aeb9e4e65909f6215f483c139"
+          }
+        ],
+        "groups": [
+          {
+            "name": "Templates/Network devices"
+          }
+        ],
+        "items": [
+          {
+            "delay": "5m",
+            "history": "0",
+            "key": "grandstream.storage.snapshot",
+            "name": "HOST-RESOURCES storage snapshot",
+            "preprocessing": [
+              {
+                "parameters": [
+                  "{#TYPE}",
+                  "1.3.6.1.2.1.25.2.3.1.2",
+                  "0",
+                  "{#STORAGE}",
+                  "1.3.6.1.2.1.25.2.3.1.3",
+                  "0",
+                  "{#ALLOC}",
+                  "1.3.6.1.2.1.25.2.3.1.4",
+                  "0",
+                  "{#SIZE}",
+                  "1.3.6.1.2.1.25.2.3.1.5",
+                  "0",
+                  "{#USED}",
+                  "1.3.6.1.2.1.25.2.3.1.6",
+                  "0"
+                ],
+                "type": "SNMP_WALK_TO_JSON"
+              },
+              {
+                "parameters": [
+                  "var rows = JSON.parse(value);\nvar output = {discovery: [], samples: {}};\nfunction integer(input) {\n    return /^[0-9]+$/.test(String(input)) ? Number(input) : NaN;\n}\nvar occurrences = {};\nrows.forEach(function (row) {\n    var key = 'resource:' + row['{#STORAGE}'];\n    occurrences[key] = (occurrences[key] || 0) + 1;\n});\nrows.forEach(function (row) {\n    var index = String(row['{#SNMPINDEX}']);\n    var name = row['{#STORAGE}'];\n    var type = String(row['{#TYPE}']).replace(/^OID: /, '').replace(/^HOST-RESOURCES-TYPES::/, '').replace(/^\\./, '');\n    var memory = name === 'Physical memory' && (type === '1.3.6.1.2.1.25.2.1.2' || type === 'hrStorageRam');\n    var disk = ['/data', '/cfg', '/log'].indexOf(name) >= 0 && (type === '1.3.6.1.2.1.25.2.1.4' || type === 'hrStorageFixedDisk');\n    if (occurrences['resource:' + name] !== 1 || !/^[0-9]+$/.test(index) || !(memory || disk)) { return; }\n    output.discovery.push({'{#SNMPINDEX}': index, '{#STORAGE}': name, '{#RESOURCE}': memory ? 'memory' : 'storage'});\n    var allocation = integer(row['{#ALLOC}']);\n    var size = integer(row['{#SIZE}']);\n    var used = integer(row['{#USED}']);\n    if (!(allocation > 0 && size > 0 && used >= 0 && used <= size && size * allocation <= 9007199254740991)) { return; }\n    output.samples[name] = {\n        allocation: allocation, size: size, used: used, total: size * allocation,\n        used_bytes: used * allocation, available_bytes: (size - used) * allocation,\n        util: 100 * used / size\n    };\n});\nreturn JSON.stringify(output);"
+                ],
+                "type": "JAVASCRIPT"
+              }
+            ],
+            "snmp_oid": "walk[1.3.6.1.2.1.25.2.3.1.2,1.3.6.1.2.1.25.2.3.1.3,1.3.6.1.2.1.25.2.3.1.4,1.3.6.1.2.1.25.2.3.1.5,1.3.6.1.2.1.25.2.3.1.6]",
+            "tags": [
+              {
+                "tag": "component",
+                "value": "system"
+              }
+            ],
+            "trends": "0",
+            "type": "SNMP_AGENT",
+            "uuid": "03ab023d073e4072aff5fb2c76d663a0",
+            "value_type": "TEXT"
+          },
+          {
+            "delay": "1m",
+            "history": "0",
+            "key": "grandstream.cpu.snapshot",
+            "name": "HOST-RESOURCES processor snapshot",
+            "preprocessing": [
+              {
+                "parameters": [
+                  "{#CPULOAD}",
+                  "1.3.6.1.2.1.25.3.3.1.2",
+                  "0"
+                ],
+                "type": "SNMP_WALK_TO_JSON"
+              },
+              {
+                "parameters": [
+                  "var rows = JSON.parse(value);\nvar output = {discovery: [], samples: {}};\nvar sum = 0;\nvar count = 0;\nrows.forEach(function (row) {\n    var index = String(row['{#SNMPINDEX}']);\n    var load = String(row['{#CPULOAD}']);\n    if (!/^[0-9]+$/.test(index)) { return; }\n    output.discovery.push({'{#SNMPINDEX}': index});\n    if (!/^[0-9]+$/.test(load) || Number(load) > 100 || index in output.samples) { return; }\n    output.samples[index] = Number(load);\n    sum += Number(load);\n    count++;\n});\nif (count > 0 && count === rows.length) { output.average = sum / count; }\nreturn JSON.stringify(output);"
+                ],
+                "type": "JAVASCRIPT"
+              }
+            ],
+            "snmp_oid": "walk[1.3.6.1.2.1.25.3.3.1.2]",
+            "tags": [
+              {
+                "tag": "component",
+                "value": "system"
+              }
+            ],
+            "trends": "0",
+            "type": "SNMP_AGENT",
+            "uuid": "ca15f2f08a3241ac9724c004a33524f8",
+            "value_type": "TEXT"
+          },
+          {
+            "delay": "0",
+            "key": "grandstream.cpu.util",
+            "master_item": {
+              "key": "grandstream.cpu.snapshot"
+            },
+            "name": "CPU utilization (reported processors)",
+            "preprocessing": [
+              {
+                "error_handler": "DISCARD_VALUE",
+                "parameters": [
+                  "$.average"
+                ],
+                "type": "JSONPATH"
+              }
+            ],
+            "tags": [
+              {
+                "tag": "component",
+                "value": "system"
+              }
+            ],
+            "type": "DEPENDENT",
+            "units": "%",
+            "uuid": "ffc80921e10f4ed18cb47254dd6b7ece",
+            "value_type": "FLOAT"
+          },
+          {
+            "delay": "1m",
+            "key": "grandstream.agent.uptime",
+            "name": "SNMP agent uptime",
+            "preprocessing": [
+              {
+                "parameters": [
+                  "0.01"
+                ],
+                "type": "MULTIPLIER"
+              }
+            ],
+            "snmp_oid": "1.3.6.1.2.1.1.3.0",
+            "tags": [
+              {
+                "tag": "component",
+                "value": "system"
+              }
+            ],
+            "type": "SNMP_AGENT",
+            "units": "uptime",
+            "uuid": "8209a83a9bfb493782c1c62eb589821c",
+            "value_type": "FLOAT"
+          },
+          {
+            "delay": "1h",
+            "key": "grandstream.sys.name",
+            "name": "System name",
+            "snmp_oid": "1.3.6.1.2.1.1.5.0",
+            "tags": [
+              {
+                "tag": "component",
+                "value": "system"
+              }
+            ],
+            "type": "SNMP_AGENT",
+            "uuid": "da48fea4b13849a795dc7f6b08a67805",
+            "value_type": "CHAR"
+          },
+          {
+            "delay": "1m",
+            "description": "0 unavailable, 1 available, 2 unknown.",
+            "key": "zabbix[host,snmp,available]",
+            "name": "SNMP interface availability",
+            "tags": [
+              {
+                "tag": "component",
+                "value": "monitoring"
+              }
+            ],
+            "type": "INTERNAL",
+            "uuid": "08d88cd01d9c43c59627e85842b15ec4"
+          },
+          {
+            "delay": "1m",
+            "history": "0",
+            "key": "grandstream.if.walk",
+            "name": "LAN SNMP snapshot",
+            "preprocessing": [
+              {
+                "error_handler": "DISCARD_VALUE",
+                "parameters": [
+                  "name",
+                  "1.3.6.1.2.1.31.1.1.1.1",
+                  "0",
+                  "highMbps",
+                  "1.3.6.1.2.1.31.1.1.1.15",
+                  "0",
+                  "lowBps",
+                  "1.3.6.1.2.1.2.2.1.5",
+                  "0",
+                  "discontinuity",
+                  "1.3.6.1.2.1.31.1.1.1.19",
+                  "0",
+                  "inOctets",
+                  "1.3.6.1.2.1.31.1.1.1.6",
+                  "0",
+                  "outOctets",
+                  "1.3.6.1.2.1.31.1.1.1.10",
+                  "0",
+                  "inErrors",
+                  "1.3.6.1.2.1.2.2.1.14",
+                  "0",
+                  "outErrors",
+                  "1.3.6.1.2.1.2.2.1.20",
+                  "0",
+                  "inDiscards",
+                  "1.3.6.1.2.1.2.2.1.13",
+                  "0",
+                  "outDiscards",
+                  "1.3.6.1.2.1.2.2.1.19",
+                  "0",
+                  "admin",
+                  "1.3.6.1.2.1.2.2.1.7",
+                  "0",
+                  "oper",
+                  "1.3.6.1.2.1.2.2.1.8",
+                  "0",
+                  "mtu",
+                  "1.3.6.1.2.1.2.2.1.4",
+                  "0",
+                  "agentTicks",
+                  "1.3.6.1.2.1.1.3",
+                  "0"
+                ],
+                "type": "SNMP_WALK_TO_JSON"
+              },
+              {
+                "error_handler": "DISCARD_VALUE",
+                "parameters": [
+                  "var rows = JSON.parse(value);\nvar uptime = null;\nvar counts = {};\nvar sampled = Date.now();\nfor (var i = 0; i < rows.length; i++) {\n    var key = 'lan:' + rows[i].name;\n    counts[key] = (counts[key] || 0) + 1;\n    if (rows[i]['{#SNMPINDEX}'] == '0') uptime = rows[i].agentTicks;\n}\nfor (var j = 0; j < rows.length; j++) {\n    rows[j].index = String(rows[j]['{#SNMPINDEX}']);\n    rows[j].sampled = sampled;\n    rows[j].agentTicks = uptime;\n}\nreturn JSON.stringify(rows.filter(function (row) {\n    return counts['lan:' + row.name] === 1;\n}));"
+                ],
+                "type": "JAVASCRIPT"
+              }
+            ],
+            "snmp_oid": "walk[1.3.6.1.2.1.31.1.1.1.1,1.3.6.1.2.1.31.1.1.1.15,1.3.6.1.2.1.2.2.1.5,1.3.6.1.2.1.31.1.1.1.19,1.3.6.1.2.1.31.1.1.1.6,1.3.6.1.2.1.31.1.1.1.10,1.3.6.1.2.1.2.2.1.14,1.3.6.1.2.1.2.2.1.20,1.3.6.1.2.1.2.2.1.13,1.3.6.1.2.1.2.2.1.19,1.3.6.1.2.1.2.2.1.7,1.3.6.1.2.1.2.2.1.8,1.3.6.1.2.1.2.2.1.4,1.3.6.1.2.1.1.3]",
+            "tags": [
+              {
+                "tag": "component",
+                "value": "system"
+              }
+            ],
+            "trends": "0",
+            "type": "SNMP_AGENT",
+            "uuid": "2159f83833fc4c1e99ef96a688d69340",
+            "value_type": "TEXT"
+          },
+          {
+            "delay": "1h",
+            "key": "grandstream.sys.description",
+            "name": "System description",
+            "snmp_oid": "1.3.6.1.2.1.1.1.0",
+            "tags": [
+              {
+                "tag": "component",
+                "value": "system"
+              }
+            ],
+            "type": "SNMP_AGENT",
+            "uuid": "552d3796bb464462bf0eb89941e663aa",
+            "value_type": "TEXT"
+          },
+          {
+            "delay": "1h",
+            "key": "grandstream.sys.location",
+            "name": "System location",
+            "snmp_oid": "1.3.6.1.2.1.1.6.0",
+            "tags": [
+              {
+                "tag": "component",
+                "value": "system"
+              }
+            ],
+            "type": "SNMP_AGENT",
+            "uuid": "8d7ce68570c94b8793eca2b712abf16d",
+            "value_type": "CHAR"
+          },
+          {
+            "delay": "1h",
+            "key": "grandstream.sys.objectid",
+            "name": "System object ID",
+            "snmp_oid": "1.3.6.1.2.1.1.2.0",
+            "tags": [
+              {
+                "tag": "component",
+                "value": "system"
+              }
+            ],
+            "type": "SNMP_AGENT",
+            "uuid": "67ab973b881a40c2a46d054cc3ec6506",
+            "value_type": "CHAR"
+          },
+          {
+            "delay": "1m",
+            "key": "grandstream.snmp.stale",
+            "name": "SNMP uptime sample stale",
+            "params": "nodata(//grandstream.agent.uptime,{$GS.STALE})",
+            "tags": [
+              {
+                "tag": "component",
+                "value": "monitoring"
+              }
+            ],
+            "type": "CALCULATED",
+            "uuid": "43f57db5e46d4deebefede8e3750cb46"
+          }
+        ],
+        "macros": [
+          {
+            "description": "Maximum age of SNMP uptime history.",
+            "macro": "{$GS.STALE}",
+            "value": "5m"
+          },
+          {
+            "description": "Processor load warning in percent.",
+            "macro": "{$GS.CPU.WARN}",
+            "value": "80"
+          },
+          {
+            "description": "Used percent warning. Host contexts accept the storage description.",
+            "macro": "{$GS.RESOURCE.WARN}",
+            "value": "80"
+          },
+          {
+            "description": "LAN utilization warning in percent.",
+            "macro": "{$GS.IF.UTIL}",
+            "value": "75"
+          },
+          {
+            "description": "Initial errors per second threshold. Tune per LAN baseline.",
+            "macro": "{$GS.IF.ERROR}",
+            "value": "1"
+          },
+          {
+            "description": "Initial discards per second threshold. Tune per LAN baseline.",
+            "macro": "{$GS.IF.DISCARD}",
+            "value": "1"
+          },
+          {
+            "description": "Percentage points below utilization threshold for recovery.",
+            "macro": "{$GS.RECOVERY}",
+            "value": "5"
+          },
+          {
+            "description": "Capacity override in bps. Confirm each interface context before setting it.",
+            "macro": "{$IF.SPEED}",
+            "value": "0"
+          },
+          {
+            "description": "Observation window",
+            "macro": "{$GS.DOWN.WINDOW}",
+            "value": "3m"
+          },
+          {
+            "description": "Minimum samples required in the corresponding observation window",
+            "macro": "{$GS.DOWN.SAMPLES}",
+            "value": "3"
+          },
+          {
+            "description": "Observation window",
+            "macro": "{$GS.UP.WINDOW}",
+            "value": "2m"
+          },
+          {
+            "description": "Minimum samples required in the corresponding observation window",
+            "macro": "{$GS.UP.SAMPLES}",
+            "value": "2"
+          },
+          {
+            "description": "Observation window",
+            "macro": "{$GS.LOAD.WINDOW}",
+            "value": "5m"
+          },
+          {
+            "description": "Minimum samples required in the corresponding observation window",
+            "macro": "{$GS.LOAD.SAMPLES}",
+            "value": "5"
+          },
+          {
+            "description": "Observation window",
+            "macro": "{$GS.RESOURCE.WINDOW}",
+            "value": "15m"
+          },
+          {
+            "description": "Minimum samples required in the corresponding observation window",
+            "macro": "{$GS.RESOURCE.SAMPLES}",
+            "value": "3"
+          }
+        ],
+        "name": "Nawari Grandstream UCM6300 by SNMP",
+        "template": "Nawari Grandstream UCM6300 by SNMP",
+        "uuid": "28194450c2e04e738d684589e283b1aa"
+      }
+    ],
+    "version": "7.4"
+  }
+}
